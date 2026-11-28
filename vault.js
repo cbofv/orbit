@@ -722,7 +722,7 @@
   /* Ask the marker. Returns a mark, or throws { message, code } */
   async function aiMark(p, a, override) {
     const sb = window.orchardAuth && window.orchardAuth.client;
-    if (S.mode !== "db" || !sb || !sb.functions) throw { message: "Sign in to use AI marking. You can mark this yourself with the mark scheme.", code: "offline" };
+    if (S.mode !== "db" || !sb || !sb.functions) throw { message: "Sign in to have this marked. You can mark it yourself with the mark scheme.", code: "offline" };
     const body = { paperId: p.srcPaper || A.id, partId: p.srcPart || p.id, answer: { mode: a.mode || defaultMode(p), text: a.text || "", final: a.final || "", choice: a.choice || [] } };
     if (override) { body.answer = { ...body.answer, mode: "type", text: override, corrected: true }; }
     else if ((a.mode || defaultMode(p)) === "ink" && a.ink > 0) {
@@ -734,7 +734,7 @@
     if (error) {
       let msg = "Couldn’t reach the marker. Check your connection and try again.", code = "";
       try { const j = await error.context.json(); if (j && j.error) { msg = j.error; code = j.code || ""; } } catch (e) {}
-      if (error.context && error.context.status === 404) { msg = "AI marking isn’t set up yet. You can mark this yourself with the mark scheme."; code = "setup"; }
+      if (error.context && error.context.status === 404) { msg = "Marking isn’t set up yet. You can mark this yourself with the mark scheme."; code = "setup"; }
       throw { message: msg, code };
     }
     return data;

@@ -200,8 +200,8 @@ let client: Anthropic | null = null;
 export async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   if (req.method !== "POST") return json(req, 405, { error: "Use POST." });
-  if (!SITE.startsWith("https://") && !SITE.startsWith("http://localhost")) return json(req, 500, { error: "AI marking isn't set up yet: VAULT_SITE_URL is missing.", code: "setup" });
-  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json(req, 500, { error: "AI marking isn't set up yet: ANTHROPIC_API_KEY is missing.", code: "setup" });
+  if (!SITE.startsWith("https://") && !SITE.startsWith("http://localhost")) return json(req, 500, { error: "Marking isn't set up yet: VAULT_SITE_URL is missing.", code: "setup" });
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json(req, 500, { error: "Marking isn't set up yet: ANTHROPIC_API_KEY is missing.", code: "setup" });
 
   // 1. Who is asking?
   const auth = req.headers.get("authorization") || "";
@@ -233,8 +233,8 @@ export async function handle(req: Request): Promise<Response> {
 
   // 3. One marking from today's allowance
   const { data: used, error: useErr } = await sb.rpc("vault_take_mark", { p_limit: DAILY_LIMIT });
-  if (useErr) return json(req, 500, { error: "AI marking isn't set up yet: run supabase-vault-setup.sql in Supabase.", code: "setup" });
-  if (used === -1) return json(req, 429, { error: `You’ve used today’s ${DAILY_LIMIT} AI markings. They reset at midnight (UK time).`, code: "limit" });
+  if (useErr) return json(req, 500, { error: "Marking isn't set up yet: run supabase-vault-setup.sql in Supabase.", code: "setup" });
+  if (used === -1) return json(req, 429, { error: `You’ve used today’s ${DAILY_LIMIT} markings. They reset at midnight (UK time).`, code: "limit" });
 
   // 4. Mark it
   client ??= new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
@@ -256,7 +256,7 @@ export async function handle(req: Request): Promise<Response> {
     return json(req, 200, { ...tidy(p, marked), by: "ai", model: response.model, remaining: Math.max(0, DAILY_LIMIT - Number(used)) });
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return json(req, 503, { error: "Lots of people are marking right now. Try again in a minute." });
-    if (e instanceof Anthropic.AuthenticationError) return json(req, 500, { error: "AI marking isn't set up correctly: the API key was rejected.", code: "setup" });
+    if (e instanceof Anthropic.AuthenticationError) return json(req, 500, { error: "Marking isn't set up correctly: the API key was rejected.", code: "setup" });
     if (e instanceof Anthropic.BadRequestError) { console.error("bad request", e.message); return json(req, 502, { error: "Marking went wrong. Try again." }); }
     if (e instanceof Anthropic.APIError) { console.error("api error", e.status, e.message); return json(req, 502, { error: "Couldn't reach the marker. Try again in a moment." }); }
     console.error(e);
