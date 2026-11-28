@@ -189,7 +189,11 @@
     if (S.mode === "db" && S.db) await S.db.doc(`${S.base}/ink/${inkPath(id, part)}`).set(data);
     else { try { localStorage.setItem("orchard-vault-ink:" + inkPath(id, part), JSON.stringify(data)); } catch (e) { throw new Error("This device is out of space for drawings."); } }
   }
-  const isAnswered = x => !!(x && (String(x.text || "").trim() || String(x.final || "").trim() || (x.choice && x.choice.length) || x.ink > 0));
+  /* Self-marked papers: no answer boxes, just the questions, the mark scheme and "Your mark".
+     A paper can ask for it with "selfMark": true; these subjects always use it. */
+  const SELF_MARK_SUBJECTS = new Set(["English Literature"]);
+  const selfMode = d => !!d && (d.selfMark === true || SELF_MARK_SUBJECTS.has(d.subject));
+  const isAnswered = x => !!(x && (String(x.text || "").trim() || String(x.final || "").trim() || (x.choice && x.choice.length) || x.ink > 0 || (x.mark && x.mark.by === "self")));
 
   /* Status of a paper for this person */
   function statusOf(m) {
@@ -200,7 +204,7 @@
       return { key: "done", label: `${score}/${total}`, pct: total ? Math.round(score / total * 100) : 0, score, total };
     }
     const slots = slotsOf(m.parts), answered = slots.filter(g => slotAnswered(g, a.answers || {})).length;
-    return { key: "going", label: `${answered}/${slots.length} answered`, pct: Math.round(answered / slots.length * 100) };
+    return { key: "going", label: `${answered}/${slots.length} ${selfMode(m) ? "marked" : "answered"}`, pct: Math.round(answered / slots.length * 100) };
   }
   const statusPill = st => `<span class="vt-status" data-s="${st.key}"><i aria-hidden="true"></i>${st.key === "done" ? `Completed · <b>${H(st.label)}</b>` : H(st.key === "going" ? `In progress · ${st.label}` : st.label)}</span>`;
 
@@ -415,9 +419,33 @@
       <div class="vt-part-top"><span class="vt-label">${H(p.label)}</span><div class="vt-text">${fmt(p.text)}</div><span class="vt-marks">${p.marks} ${p.marks === 1 ? "mark" : "marks"}</span></div>
       ${figuresHTML(p.figures)}
       <div class="vt-part-foot">${p.topics.map(tagHTML).join("")}<span class="vt-type">${TYPE_LABEL[p.type] || ""}</span></div>
-      ${answerHTML(p, a || {})}
-      ${A ? `<div class="vt-result" aria-live="polite">${resultHTML(p, A.att.answers[p.id] || {})}</div>` : ""}
+      ${A && selfMode(A.d) ? `${msHTML(p)}${selfMarkInputHTML(p, a || {})}` : `${answerHTML(p, a || {})}
+      ${A ? `<div class="vt-result" aria-live="polite">${resultHTML(p, A.att.answers[p.id] || {})}</div>` : ""}`}
     </div>`;
+  }
+  const levelFor = (p, n) => { const L = (p.scheme.levels || []).find(l => n >= l.min && n <= l.max); return L ? L.level : (p.scheme.levels && n === 0 ? 0 : null); };
+  function selfMarkInputHTML(p, a) {
+    const m = a.mark && a.mark.by === "self" ? a.mark : null, spag = p.scheme.spag, main = p.marks - (spag ? spag.marks : 0);
+    const mv = m ? m.awarded - (m.spag || 0) : "", sv = m && spag ? (m.spag ?? "") : "";
+    const lv = m && p.scheme.levels ? levelFor(p, mv) : null;
+    return `<div class="vt-selfmark" role="group" aria-label="Your mark for ${H(p.label)}">
+      <label><span>Your mark</span><input class="input" type="number" inputmode="numeric" min="0" max="${main}" step="1" data-selfmark="main" value="${mv}" aria-label="Your mark out of ${main}"><i>/ ${main}</i></label>
+      ${spag ? `<label><span>SPaG</span><input class="input" type="number" inputmode="numeric" min="0" max="${spag.marks}" step="1" data-selfmark="spag" value="${sv}" aria-label="Spelling, punctuation and grammar out of ${spag.marks}"><i>/ ${spag.marks}</i></label>` : ""}
+      <span class="vt-sm-level" aria-live="polite">${lv ? `Level ${lv}` : ""}</span>
+    </div>`;
+  }
+  function setSelfMark(partEl) {
+    const pid = partEl.dataset.part, p = A.d.parts.find(x => x.id === pid), a = answerOf(pid), spag = p.scheme.spag, main = p.marks - (spag ? spag.marks : 0);
+    const read = (sel, max) => { const el = partEl.querySelector(sel); if (!el || el.value === "") return null; const n = Math.max(0, Math.min(max, Math.round(+el.value))); if (+el.value !== n) el.value = n; return n; };
+    const mv = read('[data-selfmark="main"]', main), sv = spag ? read('[data-selfmark="spag"]', spag.marks) : null;
+    if (mv === null && sv === null) delete a.mark;
+    else {
+      const lv = p.scheme.levels ? levelFor(p, mv || 0) : null;
+      a.mark = { awarded: (mv || 0) + (sv || 0), max: p.marks, level: lv || null, points: [], feedback: "", read: "", by: "self", sig: sigOf(a), at: Date.now(), ...(spag ? { spag: sv || 0, spagMax: spag.marks } : {}) };
+    }
+    const hint = partEl.querySelector(".vt-sm-level");
+    if (hint) hint.textContent = a.mark && a.mark.level ? `Level ${a.mark.level}` : "";
+    touched(pid);
   }
 
   /* ---------- a paper's cover ---------- */
@@ -543,7 +571,7 @@
     if (!A) return;
     const slots = slotsOf(A.d.parts), n = slots.filter(g => slotAnswered(g, A.att.answers)).length;
     const el = document.getElementById("vt-progress");
-    if (el) el.textContent = `${n} of ${slots.length} answered`;
+    if (el) el.textContent = `${n} of ${slots.length} ${selfMode(A.d) ? "marked" : "answered"}`;
     const bar = document.getElementById("vt-progress-bar");
     if (bar) bar.style.width = Math.round(n / slots.length * 100) + "%";
     view.querySelectorAll(".vt-jump [data-jump]").forEach(b => b.dataset.on = String(isAnswered(A.att.answers[b.dataset.jump])));
@@ -590,7 +618,7 @@
         <a class="icon-btn vt-tbar-back" href="${d.virtual ? "#vault" : `#vault/paper/${encodeURIComponent(d.id)}`}" aria-label="${d.virtual ? "Back to the Vault" : "Back to the paper’s cover"}">${ICON.back}</a>
         <div class="vt-tbar-t"><b>${d.virtual ? `Practise: ${H(d.title)}` : `${H(d.subject)} ${H(d.paper)}`}</b><small><span id="vt-progress"></span> · <span id="vt-save" class="vt-save" data-s="saved"></span></small></div>
         ${(d.sources || []).map(s => `<button type="button" class="chip sm" data-vt="source" data-src="${H(s.id)}" aria-expanded="false">${H(s.title)}</button>`).join("")}
-        ${locked ? `<a class="chip sm" href="#vault/paper/${encodeURIComponent(d.id)}/review">Review</a>` : `<div class="vt-fb" role="group" aria-label="When to show marks"><span class="vt-fb-k">Marks</span><button type="button" data-fb="each" aria-pressed="${fbMode() === "each"}" title="Show the mark and mark scheme as soon as you submit each question"><span class="l">After each</span><span class="s">Each</span></button><button type="button" data-fb="end" aria-pressed="${fbMode() === "end"}" title="Hide all marks until you hand in"><span class="l">At the end</span><span class="s">End</span></button></div>
+        ${locked ? `<a class="chip sm" href="#vault/paper/${encodeURIComponent(d.id)}/review">Review</a>` : `${selfMode(d) ? "" : `<div class="vt-fb" role="group" aria-label="When to show marks"><span class="vt-fb-k">Marks</span><button type="button" data-fb="each" aria-pressed="${fbMode() === "each"}" title="Show the mark and mark scheme as soon as you submit each question"><span class="l">After each</span><span class="s">Each</span></button><button type="button" data-fb="end" aria-pressed="${fbMode() === "end"}" title="Hide all marks until you hand in"><span class="l">At the end</span><span class="s">End</span></button></div>`}
         <button type="button" class="chip sm vt-timer" data-vt="timer" aria-expanded="false" aria-controls="vt-timerpanel"></button>`}
         <button type="button" class="chip sm" data-vt="jump" aria-expanded="false" aria-controls="vt-jump">Questions</button>
         <span class="vt-tbar-prog" aria-hidden="true"><i id="vt-progress-bar"></i></span>
@@ -607,10 +635,10 @@
           ${q.parts.map(p => partHTML(p, A.att.answers[p.id])).join("")}
         </section>`;
       }).join("")}</div>
-      <div class="vt-end glass">${locked ? `<p><b>Handed in.</b> Your marks are above each answer. Scroll to the top for your score.</p><a class="chip" href="#vault/paper/${encodeURIComponent(d.id)}">Back to the cover</a>` : `<p><b>End of paper.</b> Your answers save as you go. Hand in when you’re ready and every question gets marked.</p><button type="button" class="primary" data-act="handin">Hand in and mark</button>`}</div>
+      <div class="vt-end glass">${locked ? `<p><b>Handed in.</b> Your marks are above each answer. Scroll to the top for your score.</p><a class="chip" href="#vault/paper/${encodeURIComponent(d.id)}">Back to the cover</a>` : (selfMode(d) ? `<p><b>End of paper.</b> Your marks save as you go. Hand in when you’ve marked every question to see your total and grade.</p><button type="button" class="primary" data-act="handin">Hand in</button>` : `<p><b>End of paper.</b> Your answers save as you go. Hand in when you’re ready and every question gets marked.</p><button type="button" class="primary" data-act="handin">Hand in and mark</button>`)}</div>
       <aside class="vt-srcpanel glass" id="vt-srcpanel" hidden aria-label="Source"><div class="vt-srcpanel-head"><b></b><button type="button" class="icon-btn" data-vt="source-close" aria-label="Close">${ICON.x}</button></div><div class="vt-srcpanel-body"></div></aside>
     </div>`;
-    if (locked) view.querySelectorAll(".vt-ans .vt-ta, .vt-ans [data-final]").forEach(x => { x.readOnly = true; });
+    if (locked) view.querySelectorAll(".vt-ans .vt-ta, .vt-ans [data-final], [data-selfmark]").forEach(x => { x.readOnly = true; });
     view.querySelectorAll(".vt-ta").forEach(grow);
     d.parts.forEach(p => { if (p.type !== "mcq" && (A.att.answers[p.id]?.mode || defaultMode(p)) === "ink") mountInk(p.id); });
     updateProgress(); setSaveState(); renderTimer();
@@ -848,11 +876,11 @@
   }
   async function handIn(btn) {
     const open = slotsOf(A.d.parts).filter(g => !slotAnswered(g, A.att.answers)).length;
-    if (open && !btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = `${open} unanswered · hand in anyway`; return; }
+    if (open && !btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = `${open} ${selfMode(A.d) ? "without a mark" : "unanswered"} · hand in anyway`; return; }
     await flushAll();
     const end = view.querySelector(".vt-end");
     btn.disabled = true;
-    await markMany(chosenParts(A.d.parts, A.att.answers).filter(p => !fresh(A.att.answers[p.id])), (n, of) => { if (end) end.querySelector("p").innerHTML = `<b>Marking…</b> ${n} of ${of} done`; });
+    if (!selfMode(A.d)) await markMany(chosenParts(A.d.parts, A.att.answers).filter(p => !fresh(A.att.answers[p.id])), (n, of) => { if (end) end.querySelector("p").innerHTML = `<b>Marking…</b> ${n} of ${of} done`; });
     if (!A) return;
     stopTimer(true);
     const { got, max } = score();
@@ -1019,11 +1047,11 @@
         return `<section class="vt-rv glass" data-tone="${tone}" aria-label="Question ${H(p.label)}">
           <div class="vt-rv-top"><span class="vt-label">${H(p.label)}</span><div class="vt-text">${lead}${fmt(p.text)}${figuresHTML(p.figures)}</div>
             <span class="vt-rv-mark"><span>${m ? `<b>${m.awarded}</b>/${p.marks}` : `–/${p.marks}`}</span>${m && m.level ? `<small>Level ${m.level}${m.spagMax ? ` · SPaG ${m.spag}/${m.spagMax}` : ""}</small>` : ""}</span></div>
-          <div class="vt-rv-cols">
+          ${selfMode(d) ? `<div class="vt-rv-cols vt-rv-one"><div class="vt-rv-col vt-rv-ms"><p class="vt-k">Mark scheme</p><div class="vt-ms-body">${schemeHTML(p)}</div></div></div>${m ? "" : `<div class="vt-rv-fb"><p class="vt-muted">You didn’t give this question a mark.</p></div>`}` : `<div class="vt-rv-cols">
             <div class="vt-rv-col"><p class="vt-k">Your answer</p>${answerReviewHTML(p, a)}</div>
             <div class="vt-rv-col vt-rv-ms"><p class="vt-k">Mark scheme</p><div class="vt-ms-body">${schemeHTML(p)}</div></div>
           </div>
-          <div class="vt-rv-fb">${markReviewHTML(m)}</div>
+          <div class="vt-rv-fb">${markReviewHTML(m)}</div>`}
         </section>`;
       }).join("") : `<p class="empty">Full marks on every question. Nothing to review.</p>`}`;
     // Handwritten answers: draw them from the saved strokes
@@ -1380,6 +1408,7 @@
         const wc = partEl.querySelector(".vt-wc"); if (wc) { const n = words(t.value); wc.textContent = `${n} ${n === 1 ? "word" : "words"}`; }
         touched(pid);
       } else if (t.matches("[data-final]")) { answerOf(pid).final = t.value; touched(pid); }
+      else if (t.matches("[data-selfmark]")) setSelfMark(partEl);
       return;
     }
     if (t.id !== "vt-q") return;
