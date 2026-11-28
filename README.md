@@ -13,7 +13,8 @@ The Orchard study planner as a free website with accounts.
    password (you won't need it again), choose a region near you (e.g. London), and
    create it.
 2. When it's ready, open **SQL Editor** → **New query**. Paste in everything from
-   [`supabase-setup.sql`](supabase-setup.sql) and click **Run**. You should see "Success".
+   [`supabase/setup.sql`](supabase/setup.sql) and click **Run**. You should see "Success".
+   That one file sets up everything: saving, Social and the Vault.
 
 ### 2. Connect the site to it
 1. In Supabase, find your **Project URL** and **publishable key** (older projects call it
@@ -22,7 +23,7 @@ The Orchard study planner as a free website with accounts.
 2. On GitHub, open [`config.js`](config.js), click the pencil to edit, paste both values
    between the quotes, and **Commit changes**.
 
-Both values are meant to be public. The rules in `supabase-setup.sql` make sure each
+Both values are meant to be public. The rules in `supabase/setup.sql` make sure each
 person can only see and change their own data. **Never** paste the `service_role` or
 "secret" key anywhere.
 
@@ -49,6 +50,21 @@ This makes the links in confirmation and password-reset emails take people back 
 - **In the app**, Settings (gear icon) → **Account** lets you change your name or
   password, download or restore a backup, sign out, or delete your account.
 
+## Updating the database
+When the site is updated, paste [`supabase/setup.sql`](supabase/setup.sql) into **SQL Editor → New query**
+again and click **Run**. It only adds what's missing, so it's always safe to run, and it never
+deletes anyone's work. Until you do, the site still works, it just saves the older way (see below).
+
+## Saving, offline and on two devices
+- **Offline:** changes are kept on the device and sent as soon as the connection is back, even if the
+  tab was closed in between. A small pill in the corner says **Offline · 3 changes waiting** while
+  that's happening, then **All changes saved**. Signing out while changes are still waiting asks first.
+- **Two devices at once:** every saved item has a version number. If a phone and an iPad change the
+  same thing, the second save sees the first and the two are merged: changes to different parts are
+  both kept, and only if both changed the very same thing does the later one win. A message says
+  when a merge happened.
+- Pages you've opened before also load offline, showing what was last saved.
+
 ## Social (optional)
 
 The **Social** tab lets friends revise together:
@@ -63,15 +79,13 @@ The **Social** tab lets friends revise together:
 **Privacy:** nothing is public. People can only find you by typing your exact handle. Only accepted friends see your notes, stats, badges or online status, and only friends can message you. Shared stats are study time, streak, top subject and flashcard counts, never grades or ratings.
 
 ### Setup
-1. In Supabase, open **SQL Editor → New query**, paste in all of [`supabase-social-setup.sql`](supabase-social-setup.sql) and click **Run**.
-2. Do the same with [`supabase-social-2.sql`](supabase-social-2.sql) for messages and badges.
-3. **Make yourself an admin** (to give badges): run this line in the SQL Editor, with the email you sign in with:
-   ```sql
-   insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;
-   ```
-   Then reload the site. A **Badges** tab appears in Social.
-4. Run [`supabase-social-3.sql`](supabase-social-3.sql) the same way, so everyone sees the **Admin** badge (The Orchard logo) next to admins' names.
-5. Run [`supabase-social-4.sql`](supabase-social-4.sql) for **study rooms**, **announcements** and the **admin overview**.
+Social is set up by [`supabase/setup.sql`](supabase/setup.sql) along with everything else.
+**Make yourself an admin** (to give badges, post announcements and add Vault papers): run this line
+in the SQL Editor, with the email you sign in with:
+```sql
+insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;
+```
+Then reload the site. A **Badges** tab appears in Social.
 
 ### More in Social
 - **Study rooms**: open a room, and friends can see and join it. When you press Start, everyone gets the same countdown, and when it ends the time is logged to each person's Study log.
@@ -80,41 +94,15 @@ The **Social** tab lets friends revise together:
 
 ## The Vault (past papers, marked question by question)
 The **Vault** tab is a library of past papers that students answer on the site, by typing or by writing
-with Apple Pencil, and get marked question by question.
+with Apple Pencil, and mark question by question.
 - **Adding papers:** each paper is one JSON file. See [`vault/README.md`](vault/README.md) for the format,
   then run `python3 tools/vault_build.py`, and open **The Vault → Check papers** to confirm the topic tags.
 - **Exam board papers** are kept privately in Supabase (only signed-in people can read them), not in this
   public repository. Admins upload them on **The Vault → Manage papers**; see
   [`vault/README.md`](vault/README.md#exam-board-papers-kept-private).
 - **Marking:** multiple choice, final numbers and exact answers are marked instantly in the browser.
-  Everything else is marked by Claude through a Supabase Edge Function, so the API key never reaches the
-  browser. Until that is set up, students can mark those questions themselves with the mark scheme.
-
-### Turning on AI marking (one time)
-1. **Database:** in Supabase, open **SQL Editor → New query**, paste everything from
-   [`supabase-vault-setup.sql`](supabase-vault-setup.sql) and click **Run**. It adds a daily allowance of
-   AI markings per student, a table for marks students flag as wrong (**Table Editor → vault_flags**),
-   and the private table for exam board papers (`vault_papers`). Running it again is safe.
-2. **A Claude API key:** sign in at [platform.claude.com](https://platform.claude.com), add billing, and
-   create an API key under **API keys**. Keep it private.
-3. **The function:** in Supabase, open **Edge Functions → Deploy a new function → Via Editor**. Name it
-   `vault-mark`, replace the example code with everything from
-   [`supabase/functions/vault-mark/index.ts`](supabase/functions/vault-mark/index.ts) and click **Deploy**.
-4. **Let it check sign-ins itself:** open the function's **Details** (or **Settings**) and turn **off**
-   "Enforce JWT verification" (sometimes called "Verify JWT"), then save. The function checks that the
-   student is signed in on every request.
-5. **Secrets:** open **Edge Functions → Secrets** and add:
-   - `ANTHROPIC_API_KEY`: the key from step 2
-   - `VAULT_SITE_URL`: your site's address, e.g. `https://<your-username>.github.io/the-orchard/`
-     (the function reads papers and mark schemes from here, never from the student's browser)
-
-   Optional: `VAULT_DAILY_LIMIT` (AI markings per student per day, default 200), `VAULT_MODEL`
-   (default `claude-opus-5-5`), `VAULT_EFFORT` (default `medium`).
-6. Open a paper in the Vault, answer a written question and tap **Mark this question**.
-
-**Cost:** you pay Anthropic for each AI marking. As a rough guide, expect a few pence per question with
-the default model, so a full paper costs well under a pound. Watch real costs under **Usage** on
-platform.claude.com, and lower `VAULT_DAILY_LIMIT` if you want a tighter cap.
+  Everything else the student marks themselves, with the mark scheme shown beside their answer.
+  Nothing is sent to any outside service, and there is no API key to set up or pay for.
 
 ## Install as an app
 The Orchard can be installed on phones and computers. On desktop Chrome or Edge, click the **download icon** in the top bar (or **Install app** in the footer). On iPhone or iPad, tap **Share → Add to Home Screen**. It opens in its own window, and the main pages still load when you're offline.
@@ -146,7 +134,23 @@ On a phone, The Orchard switches to a layout made for it (`phone.js`, `phone.css
 ## Speed
 - The app's code and styles live in their own files (`app.js`, `app.css` and so on) rather than inside `index.html`. Each is linked with a fingerprint, e.g. `app.js?v=1a2b3c4d5e`, so a device keeps it until it actually changes. After an update, people only download the files that changed.
 - Subject pages are drawn when you open them, not all at start-up.
-- **After editing any `.js` or `.css` file, run** `python3 tools/stamp.py` and commit what it changes. If you forget, people may keep the old version of that file.
+- The scripts load with `defer`, so the page appears without waiting for them, and installing the app
+  only saves the files every page needs; the rest (such as the Long Shot prompts) is saved the first
+  time it's used.
+- **After editing any `.js` or `.css` file, run** `python3 tools/stamp.py` and commit what it changes. If you forget, people may keep the old version of that file. To be stopped before committing if you forget, run `git config core.hooksPath tools/hooks` once.
+
+## Checks and tests
+Every push runs [`.github/workflows/checks.yml`](.github/workflows/checks.yml) on GitHub (the **Actions** tab):
+it checks the fingerprints and the Vault catalogue are up to date, that every script parses, and runs
+the smoke tests. To run the tests yourself (needs Node.js):
+```
+npm install
+npx playwright install chromium
+npm test
+```
+The tests ([`tests/smoke.mjs`](tests/smoke.mjs)) open the site in a real browser, signed in to a fake
+Supabase that lives in memory, and check that every tab opens without an error on a computer and a phone,
+that saving works online, offline and across two devices, and that the Vault's self-marking works.
 
 ## Files
 | File | What it is |
@@ -155,16 +159,13 @@ On a phone, The Orchard switches to a layout made for it (`phone.js`, `phone.css
 | `index.html` | The Orchard app's page layout |
 | `app.js`, `app.css` | The Orchard app's code and styles (all subjects, study log, calendar and so on) |
 | `login.html` | Sign in, create account, reset password |
-| `account.js` | Connects the app's saving to Supabase, and adds the Account panel |
+| `account.js` | Connects the app's saving to Supabase (offline queue, merging between devices), and adds the Account panel |
 | `account.css` | Styles for the Account panel |
 | `config.js` | Your Supabase URL and key (**edit this**) |
+| `supabase/setup.sql` | The whole database setup. Run it once, and again after updates |
+| `util.js` | Small helpers every script shares (such as making text safe to show) |
 | `supabase.js` | Supabase's browser library (v2.117.2), kept in the repo so the site has no outside dependencies |
-| `supabase-setup.sql` | Run once in Supabase to create the data table and its access rules |
 | `social.js`, `social.css` | The Social tab and The Neighbourhood |
-| `supabase-social-setup.sql` | Run once for Social: profiles, friends, notes and their privacy rules |
-| `supabase-social-2.sql` | Run once more for Social: messages, admins and badges |
-| `supabase-social-3.sql` | Lets everyone see who the admins are, for the Admin badge |
-| `supabase-social-4.sql` | Study rooms, announcements and admin stats |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png` | Installable app: manifest, offline support and icons |
 | `ui.js`, `ui.css` | The interface layer: header, sidebar, layouts and subject page extras |
 | `glow.js`, `glow.css` | The Glow style (the default look) |
@@ -175,6 +176,7 @@ On a phone, The Orchard switches to a layout made for it (`phone.js`, `phone.css
 | `vault-ink.js` | The Vault's Apple Pencil writing canvas |
 | `vault/` | The Vault's papers (`vault/papers/…`), figures, catalogue and [format guide](vault/README.md) |
 | `tools/vault_build.py` | Checks every Vault paper and rebuilds `vault/index.json` |
-| `supabase/functions/vault-mark/index.ts` | The AI marking function (deploy it in Supabase, see above) |
-| `supabase-vault-setup.sql` | Run once for AI marking: daily allowance and flagged marks |
-| `tools/stamp.py` | Fingerprints the files so browsers can cache them (see Speed below) |
+| `tools/stamp.py` | Fingerprints the files so browsers can cache them (see Speed above); `--check` only checks |
+| `tools/hooks/pre-commit` | Optional git hook that runs the stamp check |
+| `tests/smoke.mjs`, `package.json` | The smoke tests (see Checks and tests) |
+| `.github/workflows/checks.yml` | The checks GitHub runs on every push |

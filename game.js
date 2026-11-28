@@ -34,7 +34,7 @@
   const LOCAL = "orchard-longshot";
 
   /* ---------- helpers ---------- */
-  const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escH = OrchardUtil.esc;
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const today = () => iso(new Date());
   const reduce = () => document.documentElement.classList.contains("reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -137,7 +137,7 @@
     data = merge(data, readLocal()) || data;
     try {
       const me = await window.orchardAuth.me();
-      const db = await window.claude.use("db");
+      const db = await window.orchardStore.use("db");
       docRef = db.doc(`data/users/${me.id}/longshot`);
       const snap = await docRef.get();
       if (snap.exists) data = merge(data, snap.data());

@@ -6,7 +6,7 @@
   "use strict";
   const $ = s => document.querySelector(s);
   const el = (tag, attrs, html) => { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (html != null) e.innerHTML = html; return e; };
-  const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escH = OrchardUtil.esc;
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const tabs = typeof TABS !== "undefined" ? TABS : [];
 
@@ -155,7 +155,7 @@ const O_SUBJECT_COLOURS = {
   const nav = document.getElementById("nav");
   const drawer = document.getElementById("drawer");
   if (!nav || !drawer) return;
-  const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escH = OrchardUtil.esc;
 
   /* Brand: add the course line under the name */
   const title = drawer.querySelector(".drawer-title");
@@ -246,7 +246,7 @@ const O_SUBJECT_COLOURS = {
 (function subjects() {
   "use strict";
   if (typeof SUBJECTS === "undefined" || typeof renderSubject !== "function") return;
-  const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escH = OrchardUtil.esc;
   const RANK = { red: 3, amber: 2, "": 1, green: 0 };
   const LABEL = { red: "Struggled", amber: "Getting there", "": "Not rated", green: "Confident" };
   const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -390,7 +390,7 @@ const O_SUBJECT_COLOURS = {
   "use strict";
   if (typeof renderNow !== "function" || typeof subjectScores !== "function") return;
   const sheet = document.getElementById("now-sheet"); if (!sheet) return;
-  const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escH = OrchardUtil.esc;
   const len = sheet.querySelector(".now-len");
   let mode = "now", hours = 2, plan = null;
   len.insertAdjacentHTML("beforebegin", `<div class="o-now-mode" role="tablist" aria-label="Plan type"><button type="button" role="tab" data-nowmode="now" aria-selected="true">Next session</button><button type="button" role="tab" data-nowmode="day" aria-selected="false">Plan my day</button></div>`);
@@ -476,7 +476,7 @@ const O_SUBJECT_COLOURS = {
   "use strict";
   const home = document.getElementById("view-home");
   if (!home || typeof store === "undefined") return;
-  const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escH = OrchardUtil.esc;
   const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const fmtM = m => (typeof fmtTime === "function" ? fmtTime(m) : `${m}m`);
   const monday = off => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); return d; };
@@ -563,7 +563,7 @@ const O_SUBJECT_COLOURS = {
 })();
 
 /* ==========================================================================
-   Sidebar: hide and show it on wide screens (like Claude's).
+   Sidebar: hide and show it on wide screens.
    A button at the top of the sidebar hides it; a button in the header brings
    it back. ⌘\ or Ctrl+\ toggles it. Remembered on this device.
    ========================================================================== */

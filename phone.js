@@ -31,7 +31,7 @@
   function build() {
     if (!document.querySelector(".topbar") || typeof TABS === "undefined") return;
     const $ = s => document.querySelector(s);
-    const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const escH = OrchardUtil.esc;
     const ICON = typeof NAV_ICONS !== "undefined" ? NAV_ICONS : {};
     const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d || ""}</svg>`;
     const SUBJECT_IDS = TABS.filter(t => t.group === "Subjects").map(t => t.id);

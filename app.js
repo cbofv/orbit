@@ -240,7 +240,7 @@ if (!reduceMotion) {
    device if the account store isn’t available.
    ============================================================ */
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const esc = OrchardUtil.esc;
 const RAG = { red: "Struggled", amber: "Getting there", green: "Confident" };
 
 const store = { sessions: [], mode: "loading" };
@@ -260,9 +260,9 @@ function useLocal() {
 async function initStore() {
   const fallback = setTimeout(() => { useLocal(); useLocalEvents(); useLocalSettings(); useLocalGrades(); useLocalSyllabus(); setTimeout(usePapersLocal); }, 10000);
   try {
-    if (!window.claude || typeof window.claude.use !== "function") throw new Error("no runtime");
-    const db = await window.claude.use("db");
-    const user = db ? await window.claude.use("user") : null;
+    if (!window.orchardStore || typeof window.orchardStore.use !== "function") throw new Error("no runtime");
+    const db = await window.orchardStore.use("db");
+    const user = db ? await window.orchardStore.use("user") : null;
     const uid = user ? await user.id() : null;
     if (!db || !uid) throw new Error("no store");
     sessionsCol = db.collection(`data/users/${uid}/sessions/items`);
@@ -11644,7 +11644,7 @@ renderPapers();
     { title: "Stress", tag: "Keep it in proportion", body: "<p>A bit of pressure helps focus, too much gets in the way. A plan you can see, small daily targets and talking to someone when it piles up all help. If stress or low mood keeps getting worse, speak to a parent, teacher or GP.</p>" }
   ];
 
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const esc = OrchardUtil.esc;
   const drop = (k, title, tag, inner, attrs = "", top = false) => `
     <div class="drop gd-drop" ${attrs}>
       <button type="button" class="drop-head" aria-expanded="false" aria-controls="gdb-${k}">

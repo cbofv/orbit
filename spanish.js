@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (typeof NOTES === "undefined" || !window.SP_VERBS) return;
-  const H = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const H = OrchardUtil.esc;
   const strip = h => String(h || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const rm = () => (typeof reduceMotion !== "undefined" && reduceMotion);
   const shuffleA = a => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };

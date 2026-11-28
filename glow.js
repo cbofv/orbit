@@ -16,7 +16,7 @@
   const moving = () => on() && !calm();
   const depth = () => moving() && root.dataset.depth !== "off";
   const fine = matchMedia("(pointer: fine)").matches;
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = OrchardUtil.esc;
 
   /* ---------- background: just soft light ---------- */
   const bg = document.createElement("div");

@@ -14,3 +14,12 @@
 #acct .acct-err:empty { display: none; }
 #acct .acct-warn { margin: 0; }
 #acct .acct-danger-btn { background: #c0392b !important; color: #fff !important; box-shadow: none !important; }
+
+/* Saving / offline pill (account.js) */
+.sync-pill { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 90; max-width: calc(100vw - 32px); padding: 7px 14px 7px 12px; display: flex; align-items: center; gap: 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font-size: .82rem; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); pointer-events: none; }
+.sync-pill[hidden] { display: none; }
+.sync-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-faint); flex: none; }
+.sync-pill[data-s="offline"]::before { background: #d9a02b; }
+.sync-pill[data-s="saved"]::before { background: #3fb877; }
+:root[data-device="phone"] .sync-pill { bottom: calc(var(--o-tab-h, 56px) + var(--o-safe-b, 0px) + 12px); right: auto; left: 50%; transform: translateX(-50%); }
+:root[data-device="phone"][data-orient="landscape"] .sync-pill { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }

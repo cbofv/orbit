@@ -2,7 +2,7 @@
    Pages under one tab: The Neighbourhood (a 3D plaza where friends gather
    around floating tiles), Messages, Leaderboards, Friends, Your neighbour,
    and Badges (admins only). Data lives in Supabase; the database rules in
-   supabase-social-setup.sql and supabase-social-2.sql make it friends-only. */
+   the rules in supabase/setup.sql make it friends-only. */
 (function () {
   "use strict";
   const root = document.getElementById("view-social");
@@ -11,7 +11,7 @@
   const sb = A.client;
 
   /* ---------- helpers ---------- */
-  const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escH = OrchardUtil.esc;
   const say = m => (typeof window.toast === "function" ? window.toast(m) : alert(m));
   const fmt = m => (typeof fmtTime === "function" ? fmtTime(m) : `${m}m`);
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -185,7 +185,7 @@
   const cardLog = { days: {}, doc: null };
   (async () => {
     try {
-      const me = await A.me(), db = await window.claude.use("db");
+      const me = await A.me(), db = await window.orchardStore.use("db");
       cardLog.doc = db.doc(`data/users/${me.id}/cardlog`);
       cardLog.doc.onSnapshot(s => { const d = s.exists ? s.data() : null; cardLog.days = (d && d.days) || {}; }, () => {});
     } catch (e) {}
@@ -327,7 +327,7 @@
     if (!S.loaded) { root.innerHTML = shell(`<div class="nb-loading">Opening the gate…</div>`); return; }
     if (S.setup) {
       root.innerHTML = shell(`<div class="nb-empty"><h2>Social isn’t switched on yet</h2>
-        <p>To turn it on, run <code>supabase-social-setup.sql</code> and then <code>supabase-social-2.sql</code> in your Supabase project (SQL Editor → New query → paste → Run), then reload this page.</p></div>`);
+        <p>To turn it on, run <code>supabase/setup.sql</code> in your Supabase project (SQL Editor → New query → paste → Run), then reload this page.</p></div>`);
       return;
     }
     if (!S.profile) { renderOnboarding(); return; }
@@ -340,7 +340,7 @@
     if (S.seg === "profile") wireEditor(root.querySelector(".nb-editor"));
     if (S.seg === "messages") afterMessages();
   }
-  const needs2 = what => `<div class="nb-empty"><h2>${what} need one more step</h2><p>Run <code>supabase-social-2.sql</code> in your Supabase project (SQL Editor → New query → paste → Run), then reload.</p></div>`;
+  const needs2 = what => `<div class="nb-empty"><h2>${what} need one more step</h2><p>Run <code>supabase/setup.sql</code> in your Supabase project (SQL Editor → New query → paste → Run), then reload.</p></div>`;
 
   /* ==========================================================================
      THE NEIGHBOURHOOD — a 3D plaza
@@ -721,7 +721,7 @@
     return `<div class="nb-admin">
       <section class="o-card"><h3>Overview</h3>
         ${st ? `<div class="nb-stats">${tile(st.accounts, "Accounts")}${tile(st.profiles, "In Social")}${tile(st.active_week, "Active this week")}${tile(st.online_now, "Online now")}${tile(st.friendships, "Friendships")}${tile(st.messages_week, "Messages this week")}${tile(st.notes_week, "Notes this week")}${tile(st.rooms_week, "Study rooms this week")}</div>`
-          : `<p class="o-dim">Stats need <code>supabase-social-4.sql</code> to be run in Supabase.</p>`}
+          : `<p class="o-dim">Stats need <code>supabase/setup.sql</code> to be run in Supabase.</p>`}
       </section>
       <section class="o-card"><h3>Announcements</h3>
         <p class="o-dim o-small">Shown as a banner at the top of The Orchard for everyone, until it expires or they dismiss it.</p>
@@ -733,7 +733,7 @@
             <button class="primary" type="submit">Post announcement</button>
           </div></form>
           ${S.announcements.length ? `<ul class="nb-list">${S.announcements.map(a => `<li class="nb-row"><span class="nb-ann-dot ${a.tone}"></span><span class="nb-who"><b class="nb-wrap">${escH(a.body)}</b><span>${ago(a.created_at)}${a.expires_at ? ` · until ${new Date(a.expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : " · no end date"}</span></span><span class="nb-row-act"><button class="chip sm" data-act="ann-del" data-id="${a.id}">Remove</button></span></li>`).join("")}</ul>` : ""}`
-          : `<p class="o-dim">Run <code>supabase-social-4.sql</code> in Supabase to turn on announcements.</p>`}
+          : `<p class="o-dim">Run <code>supabase/setup.sql</code> in Supabase to turn on announcements.</p>`}
       </section>
       <section class="o-card nb-give"><h3>Give a badge</h3>
         <form id="nb-award-find" class="nb-find"><span class="nb-at">@</span><input class="input" name="h" placeholder="their handle" autocomplete="off" autocapitalize="none" spellcheck="false" required value="${awardTarget ? escH(awardTarget.handle) : ""}"><button class="chip" type="submit">Find</button></form>
@@ -759,7 +759,7 @@
   const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
   let roomTick = 0, roomPoll = 0, roomBeat = 0, newMins = 25;
   function roomsHTML() {
-    if (!S.setup4) return `<div class="nb-empty"><h2>Study rooms need one more step</h2><p>Run <code>supabase-social-4.sql</code> in your Supabase project (SQL Editor → New query → paste → Run), then reload.</p></div>`;
+    if (!S.setup4) return `<div class="nb-empty"><h2>Study rooms need one more step</h2><p>Run <code>supabase/setup.sql</code> in your Supabase project (SQL Editor → New query → paste → Run), then reload.</p></div>`;
     const mine = S.room && S.rooms.find(r => r.id === S.room);
     if (mine && S.members.some(m => m.room_id === mine.id && m.user_id === S.uid)) return roomViewHTML(mine);
     const list = liveRooms();

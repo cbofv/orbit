@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stops a commit if the file fingerprints are out of date.
+# Turn it on once with:   git config core.hooksPath tools/hooks
+if ! python3 tools/stamp.py --check; then
+  echo ""
+  echo "Run  python3 tools/stamp.py , then add the files it changed and commit again."
+  exit 1
+fi

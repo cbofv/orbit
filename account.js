@@ -1,5 +1,5 @@
 /* The Orchard — account bridge (Supabase).
-   The app saves through window.claude.use("db") / use("user"). This file
+   The app saves through window.orchardStore.use("db") / use("user"). This file
    provides those, backed by Supabase and the signed-in account, and adds
    an Account panel to Settings. */
 (function () {
@@ -29,53 +29,269 @@
     token: async () => { const { data } = await sb.auth.getSession(); if (!data.session) { toLogin(); throw new Error("Signed out"); } return data.session.access_token; },
   };
 
-  /* ---------- talking to the docs table ---------- */
+  /* ---------- talking to the docs table ----------
+     Every saved document has a version number that goes up by one on each save.
+     A save says which version it was based on; if the account holds a newer one
+     (another device saved in between), the two are merged here and saved again.
+     Changes wait in a queue on this device (IndexedDB) until the account has them,
+     so nothing is lost offline or when the tab closes before a save finishes.
+     If the database hasn't been updated with supabase/setup.sql yet ("legacy"),
+     saving falls back to plain overwrites, as before. */
   let uid = null;
+  let legacy = false;
   const prefix = () => `data/users/${uid}/`;
   function rel(path) {
     if (!path.startsWith(prefix())) throw new Error("Bad path");
     return path.slice(prefix().length);
   }
+  /* Errors worth retrying later: no connection, a timeout, the server busy or waking up */
+  const isNet = res => res.status === 0 || res.status === 408 || res.status === 429 || res.status >= 500 ||
+    /failed to fetch|network|load failed|timed? ?out|fetch/i.test((res.error && res.error.message) || "");
+  const isLegacy = err => err && (err.code === "42703" || err.code === "PGRST202" || err.code === "42883" || /could not find the function|column .*version/i.test(err.message || ""));
   async function check(res) {
     if (res.error) {
       if (res.status === 401 || /JWT/i.test(res.error.message || "")) {
         const { data } = await sb.auth.getSession();
         if (!data.session) toLogin();
       }
-      throw new Error(res.error.message || "Couldn’t reach your account.");
+      if (isLegacy(res.error)) { legacy = true; throw Object.assign(new Error("legacy"), { legacy: true }); }
+      throw Object.assign(new Error(res.error.message || "Couldn’t reach your account."), { net: isNet(res) || !navigator.onLine });
     }
     return res.data;
   }
-  async function allRows(likePattern) {
-    const out = [];
-    for (let from = 0; ; from += 1000) {
-      let qy = sb.from("docs").select("path,data").eq("user_id", uid).order("path").range(from, from + 999);
-      if (likePattern) qy = qy.like("path", likePattern);
-      const rows = await check(await qy);
-      out.push(...rows);
-      if (rows.length < 1000) return out;
-    }
+  /* Runs a request, and once more the old way if the database is still on the old setup */
+  async function withLegacy(fn) {
+    try { return await fn(); } catch (e) { if (e.legacy) return fn(); throw e; }
   }
+  const cols = () => (legacy ? "path,data" : "path,data,version");
+  async function allRows(likePattern) {
+    return withLegacy(async () => {
+      const out = [];
+      for (let from = 0; ; from += 1000) {
+        let qy = sb.from("docs").select(cols()).eq("user_id", uid).order("path").range(from, from + 999);
+        if (likePattern) qy = qy.like("path", likePattern);
+        const rows = await check(await qy);
+        out.push(...rows);
+        if (rows.length < 1000) return out;
+      }
+    });
+  }
+  /* What the account held when this device last saw each document: path -> { v, data } */
+  const known = new Map();
   async function fetchCol(path) {
     const r = rel(path);
     const like = r.replace(/[\\%_]/g, c => "\\" + c) + "/%";
-    const rows = await allRows(like);
-    return { docs: rows.filter(x => !x.path.slice(r.length + 1).includes("/")).map(x => ({ id: x.path.slice(r.length + 1), data: x.data })) };
+    const rows = (await allRows(like)).filter(x => !x.path.slice(r.length + 1).includes("/"));
+    rows.forEach(x => known.set(prefix() + x.path, { v: x.version || 0, data: x.data }));
+    return { docs: rows.map(x => ({ id: x.path.slice(r.length + 1), data: x.data })) };
   }
   async function fetchDoc(path) {
-    const row = await check(await sb.from("docs").select("data").eq("user_id", uid).eq("path", rel(path)).maybeSingle());
+    const row = await withLegacy(async () => check(await sb.from("docs").select(cols()).eq("user_id", uid).eq("path", rel(path)).maybeSingle()));
+    if (row) known.set(path, { v: row.version || 0, data: row.data }); else known.set(path, { v: 0, data: undefined });
     return row ? { exists: true, data: row.data } : { exists: false };
   }
-  async function putDoc(path, data) {
-    await check(await sb.from("docs").upsert({ user_id: uid, path: rel(path), data, updated_at: new Date().toISOString() }, { onConflict: "user_id,path" }));
+
+  /* ---------- merging two versions of a document ----------
+     base: what both started from. Where only one side changed a field, that change
+     is kept. Where both changed the same field, objects are merged field by field,
+     and otherwise this device's change wins. */
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  function merge3(base, local, remote) {
+    if (remote === undefined || remote === null) return local;
+    if (!isObj(local) || !isObj(remote)) return same(local, base) ? remote : local;
+    const b = isObj(base) ? base : {}, out = {};
+    new Set([...Object.keys(local), ...Object.keys(remote)]).forEach(k => {
+      const l = local[k], r = remote[k], o = b[k];
+      let v;
+      if (same(l, o)) v = r;
+      else if (same(r, o) || same(l, r)) v = l;
+      else v = isObj(l) && isObj(r) ? merge3(o, l, r) : l;
+      if (v !== undefined) out[k] = v;
+    });
+    return out;
   }
-  async function delDoc(path) {
-    await check(await sb.from("docs").delete().eq("user_id", uid).eq("path", rel(path)));
+
+  /* ---------- the queue of changes waiting to reach the account ---------- */
+  const IDB = (() => {
+    let dbp = null, ok = true;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open("orchard-sync", 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore("ops"); r.result.createObjectStore("snaps"); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    }));
+    const tx = async (store, mode, fn) => {
+      const db = await open();
+      return new Promise((res, rej) => {
+        const t = db.transaction(store, mode), req = fn(t.objectStore(store));
+        t.oncomplete = () => res(req && req.result);
+        t.onerror = t.onabort = () => rej(t.error);
+      });
+    };
+    const safe = p => p.catch(() => { ok = false; return undefined; });
+    return {
+      get ok() { return ok; },
+      put: (store, k, v) => safe(tx(store, "readwrite", s => s.put(v, k))),
+      del: (store, k) => safe(tx(store, "readwrite", s => s.delete(k))),
+      get: (store, k) => safe(tx(store, "readonly", s => s.get(k))),
+      entries: store => safe(tx(store, "readonly", s => s.getAll())).then(v => v || []),
+      clear: store => safe(tx(store, "readwrite", s => s.clear())),
+    };
+  })();
+
+  const ops = new Map(); // full path -> { path, t: "put" | "merge" | "del", data, base, baseData, seq, uid }
+  const waiters = new Map(); // full path -> [{ resolve, reject }]
+  let seq = 0, online = navigator.onLine, epoch = 0, queueReady = null;
+  const opKey = path => `${uid}|${path}`;
+  const store = op => { const { path, t, data, base, baseData, seq: s } = op; IDB.put("ops", opKey(path), { path, t, data, base, baseData, seq: s, uid }); };
+
+  function loadQueue() {
+    return IDB.entries("ops").then(list => {
+      list.filter(op => op && op.uid === uid).forEach(op => { ops.set(op.path, op); seq = Math.max(seq, op.seq || 0); });
+      setStatus();
+      if (ops.size) flush();
+    });
   }
+
+  const applyOp = (state, op) => op.t === "del" ? { exists: false }
+    : op.t === "merge" ? { exists: true, data: { ...(state && state.exists && isObj(state.data) ? state.data : {}), ...op.data } }
+    : { exists: true, data: op.data };
+
+  /* Lays changes that haven't reached the account yet over what it sent back */
+  function overlay(kind, path, state) {
+    if (!ops.size) return state;
+    if (kind === "doc") { const op = ops.get(path); return op ? applyOp(state, op) : state; }
+    const pre = path + "/";
+    let docs = state.docs;
+    ops.forEach((op, p) => {
+      if (!p.startsWith(pre) || p.slice(pre.length).includes("/")) return;
+      const id = p.slice(pre.length), cur = docs.find(d => d.id === id);
+      const next = applyOp(cur ? { exists: true, data: cur.data } : { exists: false }, op);
+      docs = docs.filter(d => d.id !== id);
+      if (next.exists) docs.push({ id, data: next.data });
+    });
+    return { docs };
+  }
+
+  function enqueue(path, next) {
+    const prev = ops.get(path), k = known.get(path);
+    let op;
+    if (prev && next.t === "merge") op = prev.t === "del" ? { ...prev, t: "put", data: next.data } : { ...prev, data: { ...prev.data, ...next.data } };
+    else if (prev) op = { ...prev, t: next.t, data: next.data };
+    else op = { path, t: next.t, data: next.data, base: k ? k.v : null, baseData: k ? k.data : undefined };
+    op.seq = ++seq;
+    ops.set(path, op);
+    store(op);
+    return op;
+  }
+
+  /* Sends one change. Returns the account's new { v, data } for that document. */
+  async function send(op) {
+    const r = rel(op.path);
+    if (op.t === "del") {
+      await check(await sb.from("docs").delete().eq("user_id", uid).eq("path", r));
+      return { v: 0, data: undefined };
+    }
+    if (legacy) {
+      let data = op.data;
+      if (op.t === "merge") { const cur = await fetchDoc(op.path); data = { ...(cur.data || {}), ...op.data }; }
+      await check(await sb.from("docs").upsert({ user_id: uid, path: r, data, updated_at: new Date().toISOString() }, { onConflict: "user_id,path" }));
+      return { v: 0, data };
+    }
+    if (op.t === "merge") {
+      const res = await check(await sb.rpc("doc_merge", { p_path: r, p_patch: op.data }));
+      return { v: res.version, data: res.data };
+    }
+    let data = op.data, base = op.base, merged = false;
+    for (let i = 0; i < 5; i++) {
+      const res = await check(await sb.rpc("doc_put", { p_path: r, p_data: data, p_base: base === undefined ? null : base }));
+      if (res.ok) {
+        if (merged) { applyLocal(op.path, { t: "put", data }); say("Merged with changes from your other device."); }
+        return { v: res.version, data };
+      }
+      // Another device saved first: merge, then try again on top of its version
+      const next = merge3(op.baseData, data, res.data);
+      merged = merged || !same(next, data);
+      data = next; base = res.version;
+    }
+    throw new Error("This changed on another device at the same time. Try again.");
+  }
+
+  let flushing = null, retryTimer = 0, retryWait = 4000;
+  function flush() {
+    if (!uid) return Promise.resolve();
+    if (!flushing) flushing = run().finally(() => { flushing = null; setStatus(); });
+    return flushing;
+  }
+  function settle(path, err) {
+    const w = waiters.get(path) || [];
+    waiters.delete(path);
+    w.forEach(x => (err ? x.reject(err) : x.resolve()));
+  }
+  async function run() {
+    clearTimeout(retryTimer);
+    for (;;) {
+      const op = [...ops.values()].sort((a, b) => a.seq - b.seq)[0];
+      if (!op) { retryWait = 4000; return; }
+      setStatus(true);
+      let res;
+      try { res = await withLegacy(() => send(op)); }
+      catch (e) {
+        if (e.net) {
+          // Offline or the server is unreachable: keep the queue and try again later
+          online = false;
+          waiters.forEach((_, p) => settle(p));
+          retryTimer = setTimeout(flush, retryWait);
+          retryWait = Math.min(retryWait * 2, 60000);
+          return;
+        }
+        // The account refused this change: drop it and show what the account holds
+        ops.delete(op.path); IDB.del("ops", opKey(op.path));
+        settle(op.path, e);
+        subs.forEach(s => refresh(s, true));
+        continue;
+      }
+      online = true; epoch++;
+      known.set(op.path, { v: res.v, data: res.data });
+      const now = ops.get(op.path);
+      if (now === op || (now && now.seq === op.seq)) { ops.delete(op.path); IDB.del("ops", opKey(op.path)); settle(op.path); }
+      else if (now) { now.base = res.v; now.baseData = res.data; store(now); } // a newer change is waiting on top of this one
+    }
+  }
+  addEventListener("online", () => { online = true; retryWait = 4000; flush(); });
+  addEventListener("offline", () => { online = false; setStatus(); });
+
+  /* ---------- the "Saving… / Offline" pill ---------- */
+  let pill = null, pillTimer = 0;
+  function setStatus(sending) {
+    const n = ops.size;
+    const state = !n ? "saved" : !online ? "offline" : "saving";
+    window.dispatchEvent(new CustomEvent("orchard-sync", { detail: { waiting: n, online } }));
+    if (!document.body) return;
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.className = "sync-pill"; pill.setAttribute("role", "status"); pill.setAttribute("aria-live", "polite"); pill.hidden = true;
+      document.body.appendChild(pill);
+    }
+    clearTimeout(pillTimer);
+    if (state === "saved") {
+      if (!pill.hidden && pill.dataset.s !== "saved") { pill.dataset.s = "saved"; pill.textContent = "All changes saved"; pillTimer = setTimeout(() => { pill.hidden = true; }, 1800); }
+      return;
+    }
+    // Only show "Saving…" if it takes a moment, so quick saves don't flash
+    const show = () => {
+      pill.dataset.s = state;
+      pill.textContent = state === "offline" ? `Offline · ${n} ${n === 1 ? "change" : "changes"} waiting` : "Saving…";
+      pill.hidden = false;
+    };
+    if (state === "offline" || !pill.hidden) show(); else pillTimer = setTimeout(() => { if (ops.size) show(); }, sending ? 900 : 1500);
+  }
+  window.orchardSync = { state: () => ({ waiting: ops.size, online }), flush };
+  addEventListener("beforeunload", e => { if (ops.size && !IDB.ok) { e.preventDefault(); e.returnValue = ""; } });
 
   /* ---------- live-ish document store ---------- */
   const subs = new Map(); // key -> { kind, path, cbs:Set, state, sig }
-  let pending = 0;
 
   const snapOf = (kind, path, state) => kind === "col"
     ? { docs: state.docs.map(d => ({ id: d.id, data: () => clone(d.data) })), get size() { return state.docs.length; }, get empty() { return !state.docs.length; } }
@@ -85,15 +301,26 @@
     const snap = snapOf(sub.kind, sub.path, sub.state);
     sub.cbs.forEach(c => { try { c.next(snap); } catch (e) { console.error(e); } });
   }
+  const snapKey = sub => `${uid}|${sub.kind}:${sub.path}`;
   async function refresh(sub, force) {
+    await queueReady;
+    const at = epoch;
     try {
-      const state = sub.kind === "col" ? await fetchCol(sub.path) : await fetchDoc(sub.path);
-      if (pending && !force) return;
+      const fetched = sub.kind === "col" ? await fetchCol(sub.path) : await fetchDoc(sub.path);
+      // A change reached the account while this was loading: load again so nothing jumps back
+      if (at !== epoch && !force) return refresh(sub);
+      const sig0 = JSON.stringify(fetched);
+      if (sub.raw !== sig0) { sub.raw = sig0; IDB.put("snaps", snapKey(sub), fetched); }
+      const state = overlay(sub.kind, sub.path, fetched);
       const sig = JSON.stringify(state);
       if (!force && sig === sub.sig) return;
       sub.state = state; sub.sig = sig; notify(sub);
     } catch (e) {
-      if (!sub.state) sub.cbs.forEach(c => c.error && c.error(e));
+      if (sub.state) return;
+      // Offline at start: show what this device saw last time, plus its waiting changes
+      const saved = await IDB.get("snaps", snapKey(sub));
+      if (saved) { sub.state = overlay(sub.kind, sub.path, saved); sub.sig = JSON.stringify(sub.state); notify(sub); }
+      else sub.cbs.forEach(c => c.error && c.error(e));
     }
   }
   function subscribe(kind, path, next, error) {
@@ -107,34 +334,42 @@
     return () => sub.cbs.delete(entry);
   }
 
-  /* Show a change at once, then save it */
-  function applyLocal(path, data) {
+  /* Show a change at once */
+  function applyLocal(path, op) {
     const doc = subs.get("doc:" + path);
-    if (doc && doc.state) { doc.state = data === null ? { exists: false } : { exists: true, data: clone(data) }; doc.sig = JSON.stringify(doc.state); notify(doc); }
+    if (doc && doc.state) { doc.state = clone(applyOp(doc.state, op)); doc.sig = JSON.stringify(doc.state); notify(doc); }
     const i = path.lastIndexOf("/"), parent = path.slice(0, i), id = path.slice(i + 1);
     const col = subs.get("col:" + parent);
     if (col && col.state) {
+      const cur = col.state.docs.find(d => d.id === id);
+      const next = applyOp(cur ? { exists: true, data: cur.data } : { exists: false }, op);
       const docs = col.state.docs.filter(d => d.id !== id);
-      if (data !== null) docs.push({ id, data: clone(data) });
+      if (next.exists) docs.push({ id, data: clone(next.data) });
       col.state = { docs }; col.sig = JSON.stringify(col.state); notify(col);
     }
   }
-  async function write(path, data) {
-    pending++;
-    applyLocal(path, data);
-    try { if (data === null) await delDoc(path); else await putDoc(path, data); }
-    catch (e) { subs.forEach(s => refresh(s, true)); throw e; }
-    finally { pending--; }
+  /* Show a change at once, then save it. Resolves once the account has it, or once
+     it is safely queued on this device while offline. Rejects if the account refuses it. */
+  async function write(path, t, data) {
+    rel(path);
+    await queueReady;
+    const op = { t, data: data === undefined ? undefined : clone(data) };
+    applyLocal(path, op);
+    enqueue(path, op);
+    const done = new Promise((resolve, reject) => { const w = waiters.get(path) || []; w.push({ resolve, reject }); waiters.set(path, w); });
+    setStatus();
+    flush();
+    return done;
   }
   const newId = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join("");
 
   function docRef(path) {
     return {
       id: path.split("/").pop(), path,
-      set: data => write(path, data),
-      update: async patch => { const r = await fetchDoc(path); return write(path, { ...(r.data || {}), ...patch }); },
-      delete: () => write(path, null),
-      get: async () => snapOf("doc", path, await fetchDoc(path)),
+      set: data => write(path, "put", data),
+      update: patch => write(path, "merge", patch),
+      delete: () => write(path, "del"),
+      get: async () => { await queueReady; return snapOf("doc", path, overlay("doc", path, await fetchDoc(path))); },
       onSnapshot: (next, error) => subscribe("doc", path, next, error),
     };
   }
@@ -143,22 +378,27 @@
       path,
       doc: id => docRef(`${path}/${id || newId()}`),
       add: async data => { const ref = docRef(`${path}/${newId()}`); await ref.set(data); return ref; },
-      get: async () => snapOf("col", path, await fetchCol(path)),
+      get: async () => { await queueReady; return snapOf("col", path, overlay("col", path, await fetchCol(path))); },
       onSnapshot: (next, error) => subscribe("col", path, next, error),
     };
   }
   const dbApi = { collection: colRef, doc: docRef };
 
-  /* Pick up changes made on other devices */
-  function refreshAll() { if (document.visibilityState === "visible" && !pending) subs.forEach(s => refresh(s)); }
+  /* Pick up changes made on other devices, and send anything still waiting */
+  function refreshAll() {
+    if (document.visibilityState !== "visible" || !uid) return;
+    if (ops.size) flush();
+    if (!flushing) subs.forEach(s => refresh(s));
+  }
   setInterval(refreshAll, 30000);
   document.addEventListener("visibilitychange", refreshAll);
   addEventListener("focus", refreshAll);
 
-  window.claude = window.claude || {};
-  window.claude.use = async function (name) {
+  window.orchardStore = window.orchardStore || {};
+  window.orchardStore.use = async function (name) {
     const me = await mePromise;
     uid = me.id;
+    if (!queueReady) queueReady = loadQueue();
     if (name === "db") return dbApi;
     if (name === "user") return { id: async () => me.id, name: async () => me.name, email: async () => me.email };
     return null;
@@ -167,7 +407,7 @@
   /* ---------- account panel ---------- */
   const DATA_KEYS = ["orchard-sessions", "orchard-events", "orchard-grades", "orchard-papers", "orchard-ratings", "orchard-syl-extra", "orchard-goal", "orchard-targets", "orchard-timer", "orchard-last", "orchard-vault-attempts", "orchard-vault-prefs"];
   const clearLocal = () => { try { DATA_KEYS.forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith("orchard-vault-ink:")).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
-  const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escH = OrchardUtil.esc;
   const say = msg => (typeof window.toast === "function" ? window.toast(msg) : alert(msg));
 
   async function verifyPassword(email, password) {
@@ -175,7 +415,12 @@
     if (error) throw new Error(/invalid/i.test(error.message) ? "That password isn’t right." : error.message);
   }
   async function signOut() {
+    if (ops.size) {
+      await flush();
+      if (ops.size && !confirm(`${ops.size} ${ops.size === 1 ? "change hasn’t" : "changes haven’t"} reached your account yet, because you’re offline. Sign out anyway and lose ${ops.size === 1 ? "it" : "them"}?`)) return;
+    }
     clearLocal();
+    await Promise.all([IDB.clear("ops"), IDB.clear("snaps")]);
     try { await sb.auth.signOut(); } catch (e) {}
     location.replace("welcome.html");
   }
@@ -310,7 +555,7 @@
       await verifyPassword(me.email, f.password.value);
       const { error } = await sb.rpc("delete_my_account");
       if (error) throw new Error(error.message);
-      clearLocal();
+      clearLocal(); IDB.clear("ops"); IDB.clear("snaps");
       try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
       toLogin("?deleted=1");
     });

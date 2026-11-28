@@ -17,7 +17,7 @@
   if (!view) return;
 
   /* ---------- small helpers ---------- */
-  const H = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const H = OrchardUtil.esc;
   const say = m => (typeof toast === "function" ? toast(m) : console.log(m));
   const CHEV = '<svg class="vt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   const ICON = {
@@ -146,8 +146,8 @@
   async function initStore() {
     const fallback = setTimeout(useLocal, 10000);
     try {
-      if (!window.claude || typeof window.claude.use !== "function") throw new Error("no runtime");
-      const db = await window.claude.use("db"), user = db ? await window.claude.use("user") : null;
+      if (!window.orchardStore || typeof window.orchardStore.use !== "function") throw new Error("no runtime");
+      const db = await window.orchardStore.use("db"), user = db ? await window.orchardStore.use("user") : null;
       const uid = user ? await user.id() : null;
       if (!db || !uid) throw new Error("no store");
       S.db = db; S.base = `data/users/${uid}/vault`;
@@ -503,17 +503,17 @@
     const pending = SAVE.attempt || SAVE.ink.size;
     const s = SAVE.failed ? "error" : pending ? "saving" : "saved";
     el.dataset.s = s;
-    el.textContent = s === "error" ? "Not saved yet, retrying" : s === "saving" ? "Saving…" : S.mode === "db" ? "Saved" : "Saved on this device";
+    const q = window.orchardSync && window.orchardSync.state();
+    el.textContent = s === "error" ? "Not saved yet, retrying" : s === "saving" ? "Saving…" : S.mode !== "db" ? "Saved on this device" : q && q.waiting && !q.online ? "Saved on this device · syncs when you’re online" : "Saved";
   }
+  addEventListener("orchard-sync", () => setSaveState());
   function answerOf(pid) { const a = A.att.answers; return a[pid] || (a[pid] = {}); }
   function touched(pid) {
     const a = answerOf(pid);
     a.at = Date.now();
-    if (!marking.has(pid)) {
-      const host = view.querySelector(`#vt-p-${CSS.escape(pid)} .vt-result`);
-      // Redraw when a mark goes out of date, or the Mark button should appear or go
-      if (a.mark || a.markError || (host && !!host.querySelector(".vt-markbar") !== isAnswered(a))) renderResult(pid);
-    }
+    const host = view.querySelector(`#vt-p-${CSS.escape(pid)} .vt-result`);
+    // Redraw when a mark goes out of date, or the Mark button should appear or go
+    if (a.mark || a.markError || (host && !!host.querySelector(".vt-markbar") !== isAnswered(a))) renderResult(pid);
     clearTimeout(SAVE.attempt);
     SAVE.attempt = setTimeout(flushAttempt, 700);
     setSaveState(); updateProgress();
@@ -635,7 +635,7 @@
           ${q.parts.map(p => partHTML(p, A.att.answers[p.id])).join("")}
         </section>`;
       }).join("")}</div>
-      <div class="vt-end glass">${locked ? `<p><b>Handed in.</b> Your marks are above each answer. Scroll to the top for your score.</p><a class="chip" href="#vault/paper/${encodeURIComponent(d.id)}">Back to the cover</a>` : (selfMode(d) ? `<p><b>End of paper.</b> Your marks save as you go. Hand in when you’ve marked every question to see your total and grade.</p><button type="button" class="primary" data-act="handin">Hand in</button>` : `<p><b>End of paper.</b> Your answers save as you go. Hand in when you’re ready and every question gets marked.</p><button type="button" class="primary" data-act="handin">Hand in and mark</button>`)}</div>
+      <div class="vt-end glass">${locked ? `<p><b>Handed in.</b> Your marks are above each answer. Scroll to the top for your score.</p><a class="chip" href="#vault/paper/${encodeURIComponent(d.id)}">Back to the cover</a>` : (selfMode(d) ? `<p><b>End of paper.</b> Your marks save as you go. Hand in when you’ve marked every question to see your total and grade.</p><button type="button" class="primary" data-act="handin">Hand in</button>` : `<p><b>End of paper.</b> Your answers save as you go. Hand in when you’re ready. Questions with a fixed answer are marked instantly, and you mark the rest with the mark scheme.</p><button type="button" class="primary" data-act="handin">Hand in and mark</button>`)}</div>
       <aside class="vt-srcpanel glass" id="vt-srcpanel" hidden aria-label="Source"><div class="vt-srcpanel-head"><b></b><button type="button" class="icon-btn" data-vt="source-close" aria-label="Close">${ICON.x}</button></div><div class="vt-srcpanel-body"></div></aside>
     </div>`;
     if (locked) view.querySelectorAll(".vt-ans .vt-ta, .vt-ans [data-final], [data-selfmark]").forEach(x => { x.readOnly = true; });
@@ -694,8 +694,7 @@
 
   /* ---------- marking ----------
      Multiple choice, final numbers and exact forms are marked here, instantly.
-     Everything else goes to the vault-mark function, which asks Claude to mark it
-     against the scheme. If that isn't available, students mark it themselves. */
+     Everything else is marked by the student, with the mark scheme beside it. */
   const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
   const sigOf = a => hashStr(JSON.stringify([a.mode || "", a.text || "", a.final || "", a.choice || [], a.inkRev || 0]));
   const fresh = a => !!(a && a.mark && a.mark.sig === sigOf(a));
@@ -747,42 +746,16 @@
     return null;
   }
 
-  /* Ask the marker. Returns a mark, or throws { message, code } */
-  async function aiMark(p, a, override) {
-    const sb = window.orchardAuth && window.orchardAuth.client;
-    if (S.mode !== "db" || !sb || !sb.functions) throw { message: "Sign in to have this marked. You can mark it yourself with the mark scheme.", code: "offline" };
-    const body = { paperId: p.srcPaper || A.id, partId: p.srcPart || p.id, answer: { mode: a.mode || defaultMode(p), text: a.text || "", final: a.final || "", choice: a.choice || [] } };
-    if (override) { body.answer = { ...body.answer, mode: "type", text: override, corrected: true }; }
-    else if ((a.mode || defaultMode(p)) === "ink" && a.ink > 0) {
-      const api = A.inks.get(p.id);
-      const data = api ? api.data() : await loadInk(A.id, p.id);
-      if (data) body.image = VaultInk.renderPNG(data, 1000);
-    }
-    const { data, error } = await sb.functions.invoke("vault-mark", { body });
-    if (error) {
-      let msg = "Couldn’t reach the marker. Check your connection and try again.", code = "";
-      try { const j = await error.context.json(); if (j && j.error) { msg = j.error; code = j.code || ""; } } catch (e) {}
-      if (error.context && error.context.status === 404) { msg = "Marking isn’t set up yet. You can mark this yourself with the mark scheme."; code = "setup"; }
-      throw { message: msg, code };
-    }
-    return data;
-  }
-
-  const marking = new Set();
-  async function markPart(pid, opts = {}) {
-    if (!A || marking.has(pid)) return;
+  /* Marks a question by its rules, or asks the student to mark it themselves */
+  const SELF_ASK = "Check your answer against the mark scheme, then give yourself a mark.";
+  function markPart(pid) {
+    if (!A) return false;
     const p = A.d.parts.find(x => x.id === pid), a = answerOf(pid);
-    let m = opts.override ? null : ruleMark(p, a);
-    if (!m) {
-      marking.add(pid); renderResult(pid);
-      try { m = await aiMark(p, a, opts.override); if (opts.override) m.read = opts.override; }
-      catch (e) { marking.delete(pid); a.markError = { message: e.message || "Marking went wrong.", code: e.code || "" }; renderResult(pid); if (!opts.quiet && e.code === "limit") say(e.message); return false; }
-      marking.delete(pid);
-    }
-    if (!A || A.att.answers[pid] !== a) return;
+    const m = ruleMark(p, a);
+    if (!m) { a.markError = { message: SELF_ASK, code: "self" }; touched(pid); renderResult(pid); return false; }
+    if (A.att.answers[pid] !== a) return false;
     delete a.markError;
     a.mark = { ...m, sig: sigOf(a), at: Date.now() };
-    if (opts.override) a.mark.corrected = true;
     touched(pid); renderResult(pid);
     return true;
   }
@@ -798,19 +771,6 @@
     }
     touched(pid); renderResult(pid);
   }
-  async function flagMark(pid, reason) {
-    const a = answerOf(pid);
-    if (!a.mark) return;
-    a.mark.flag = { reason: reason.slice(0, 1000), at: Date.now() };
-    touched(pid); renderResult(pid);
-    const sb = window.orchardAuth && window.orchardAuth.client;
-    if (S.mode === "db" && sb) {
-      try { const { error } = await sb.from("vault_flags").insert({ paper_id: A.id, part_id: pid, awarded: a.mark.awarded, max_marks: a.mark.max, reason: reason.slice(0, 1000), answer: { mode: a.mode, text: (a.text || "").slice(0, 4000), final: a.final || "", choice: a.choice || [], read: a.mark.read || "" } }); if (error) throw error; }
-      catch (e) { /* the flag is still saved with the paper */ }
-    }
-    say("Thanks. The mark is flagged for review.");
-  }
-
   /* ---------- showing a mark ---------- */
   function schemeHTML(p) {
     const s = p.scheme, out = [];
@@ -825,33 +785,23 @@
     return out.join("");
   }
   const msHTML = p => `<div class="vt-ms"><div class="vt-ms-head"><p class="vt-k">Mark scheme</p><button type="button" class="vt-link" data-act="ms-toggle" aria-expanded="true">Hide</button></div><div class="vt-ms-body">${schemeHTML(p)}</div></div>`;
-  const BY = { rule: "Marked instantly", ai: "", self: "Marked by you" };
+  const BY = { rule: "Marked instantly", self: "Marked by you" };
   function resultHTML(p, a) {
-    const busy = marking.has(p.id), done = A.att.status === "completed";
-    if (busy) return `<div class="vt-res vt-res-busy" role="status"><span class="vt-spin" aria-hidden="true"></span>Marking…</div>`;
+    const done = A.att.status === "completed";
     const m = a.mark, stale = m && !fresh(a);
-    if (a.markError) {
-      const self = ["offline", "setup"].includes(a.markError.code);
-      return `<div class="vt-res vt-res-err"><p>${H(a.markError.message)}</p>${self ? selfMarkHTML(p) : `<button type="button" class="chip sm" data-act="mark">Try again</button>`}
-        ${msHTML(p)}</div>`;
-    }
+    if (a.markError) return `<div class="vt-res vt-res-err"><p>${H(SELF_ASK)}</p>${selfMarkHTML(p)}${msHTML(p)}</div>`;
     if (!m) return isAnswered(a) && !done ? `<div class="vt-markbar"><button type="button" class="primary sm vt-mark-btn" data-act="mark">Submit</button></div>` : "";
     const pct = m.max ? m.awarded / m.max : 0, tone = pct >= .999 ? "full" : pct > 0 ? "part" : "none";
     const hit = (m.points || []).filter(x => x.hit), miss = (m.points || []).filter(x => !x.hit);
     return `<div class="vt-res" data-tone="${tone}">
       <div class="vt-res-top">
         <span class="vt-score"><b>${m.awarded}</b>/${m.max}</span>
-        <span class="vt-res-meta">${m.level ? `<span class="vt-level">Level ${m.level}</span>` : ""}${m.spagMax ? `<span class="vt-level">SPaG ${m.spag}/${m.spagMax}</span>` : ""}<span>${[BY[m.by], m.corrected ? "From your correction" : "", m.confidence === "low" ? "Not sure" : ""].filter(Boolean).join(" · ")}</span></span>
+        <span class="vt-res-meta">${m.level ? `<span class="vt-level">Level ${m.level}</span>` : ""}${m.spagMax ? `<span class="vt-level">SPaG ${m.spag}/${m.spagMax}</span>` : ""}<span>${BY[m.by] || ""}</span></span>
         ${stale ? `<button type="button" class="chip sm" data-act="mark">Answer changed · mark again</button>` : ""}
       </div>
-      ${m.read && (a.mode || defaultMode(p)) === "ink" ? `<div class="vt-read"><p class="vt-k">What the marker read</p><blockquote>${H(m.read).replace(/\n/g, "<br>")}</blockquote>
-        <div class="vt-read-fix" hidden><textarea class="vt-ta vt-read-ta" rows="3" aria-label="What you wrote">${H(m.read)}</textarea><div class="vt-row-end"><button type="button" class="chip sm" data-act="reread-cancel">Cancel</button><button type="button" class="primary sm" data-act="reread-send">Mark what I wrote</button></div></div>
-        <button type="button" class="vt-link" data-act="reread">That’s not what I wrote</button></div>` : ""}
       ${m.feedback ? `<p class="vt-feedback">${H(m.feedback)}</p>` : ""}
       ${hit.length || miss.length ? `<ul class="vt-pts">${hit.map(x => `<li data-hit="true"><i aria-label="Got this">✓</i><span>${H(x.text)}${x.comment ? ` <em>${H(x.comment)}</em>` : ""}</span></li>`).join("")}${miss.map(x => `<li data-hit="false"><i aria-label="Missed this">✗</i><span>${H(x.text)}${x.comment ? ` <em>${H(x.comment)}</em>` : ""}</span></li>`).join("")}</ul>` : ""}
       ${msHTML(p)}
-      <div class="vt-flag">${m.flag ? `<p class="vt-flagged">Flagged: “${H(m.flag.reason)}”</p>` : `<button type="button" class="vt-link" data-act="flag">Think this mark is wrong?</button>
-        <div class="vt-flag-form" hidden><textarea class="vt-ta" rows="2" maxlength="1000" placeholder="What should it have been, and why?" aria-label="Why the mark is wrong"></textarea><div class="vt-row-end"><button type="button" class="chip sm" data-act="flag-cancel">Cancel</button><button type="button" class="primary sm" data-act="flag-send">Flag this mark</button></div></div>`}</div>
     </div>`;
   }
   const selfMarkHTML = p => `<div class="vt-self"><p class="vt-k">Your mark</p><div class="vt-self-btns" role="group" aria-label="Choose your mark">${Array.from({ length: p.marks + 1 }, (_, i) => `<button type="button" class="chip sm" data-act="self" data-n="${i}">${i}</button>`).join("")}</div></div>`;
@@ -1003,7 +953,7 @@
       return `<ul class="vt-rv-opts">${p.options.filter(o => (a.choice || []).includes(o.key)).map(o => `<li data-ok="${right.includes(o.key)}"><span class="vt-opt-k">${H(o.key)}</span>${inline(o.text)}<i>${right.includes(o.key) ? "✓" : "✗"}</i></li>`).join("")}</ul>`;
     }
     const mode = a.mode || defaultMode(p), out = [];
-    if (mode === "ink" && a.ink > 0) out.push(`<figure class="vt-fig line-art vt-rv-ink" data-ink-part="${H(p.id)}"><div class="vt-skel" aria-hidden="true"><i></i></div></figure>${a.mark && a.mark.read ? `<p class="vt-k">What the marker read</p><blockquote class="vt-rv-read">${H(a.mark.read).replace(/\n/g, "<br>")}</blockquote>` : ""}`);
+    if (mode === "ink" && a.ink > 0) out.push(`<figure class="vt-fig line-art vt-rv-ink" data-ink-part="${H(p.id)}"><div class="vt-skel" aria-hidden="true"><i></i></div></figure>`);
     else if (String(a.text || "").trim()) out.push(`<div class="vt-rv-text">${H(a.text).replace(/\n/g, "<br>")}</div>`);
     if (String(a.final || "").trim()) out.push(`<p class="vt-rv-final"><span>Answer</span> ${H(p.prefix ? p.prefix + " " : "")}<b>${H(a.final)}</b>${p.units ? " " + H(p.units) : ""}</p>`);
     return out.join("") || `<p class="vt-muted">Not answered.</p>`;
@@ -1013,7 +963,7 @@
     const hit = (m.points || []).filter(x => x.hit), miss = (m.points || []).filter(x => !x.hit);
     return `${m.feedback ? `<p class="vt-feedback">${H(m.feedback)}</p>` : ""}
       ${hit.length || miss.length ? `<ul class="vt-pts">${hit.map(x => `<li data-hit="true"><i aria-label="Got this">✓</i><span>${H(x.text)}${x.comment ? ` <em>${H(x.comment)}</em>` : ""}</span></li>`).join("")}${miss.map(x => `<li data-hit="false"><i aria-label="Missed this">✗</i><span>${H(x.text)}${x.comment ? ` <em>${H(x.comment)}</em>` : ""}</span></li>`).join("")}</ul>` : ""}
-      ${m.flag ? `<p class="vt-flagged">Flagged: “${H(m.flag.reason)}”</p>` : ""}`;
+`;
   }
   function renderReview(r) {
     const m = meta(r.id);
@@ -1289,7 +1239,7 @@
     const priv = (V.index || []).filter(m => m.private);
     const staged = ADM.staged;
     view.innerHTML = back + `
-      ${V.privateErr === "setup" ? `<p class="vt-res vt-res-err">The papers table isn’t set up yet. Run <code>supabase-vault-setup.sql</code> in Supabase, then reload.</p>` : ""}
+      ${V.privateErr === "setup" ? `<p class="vt-res vt-res-err">The papers table isn’t set up yet. Run <code>supabase/setup.sql</code> in Supabase, then reload.</p>` : ""}
       <section class="vt-info glass vt-adm">
         <p class="vt-k">Add or update papers</p>
         <p class="vt-note">Choose a <code>.vault.json</code> bundle (from <code>tools/vault_build.py --bundle</code>) or single paper files. A paper with the same id is replaced.</p>
@@ -1318,11 +1268,6 @@
     if (k === "self") return selfMark(pid, +b.dataset.n);
     if (k === "handin") return handIn(b);
     if (k === "retake") return retake(A.id);
-    const box = partEl && partEl.querySelector(k.startsWith("flag") ? ".vt-flag-form" : ".vt-read-fix");
-    if (k === "flag" || k === "reread") { box.hidden = false; b.hidden = true; box.querySelector("textarea").focus(); return; }
-    if (k === "flag-cancel" || k === "reread-cancel") { box.hidden = true; box.previousElementSibling && (partEl.querySelector(k === "flag-cancel" ? '[data-act="flag"]' : '[data-act="reread"]').hidden = false); return; }
-    if (k === "flag-send") { const t = box.querySelector("textarea").value.trim(); if (!t) return box.querySelector("textarea").focus(); return flagMark(pid, t); }
-    if (k === "reread-send") { const t = box.querySelector("textarea").value.trim(); if (!t) return; return markPart(pid, { override: t }); }
   }
   function choose(btn) {
     const partEl = btn.closest(".vt-part"), pid = partEl.dataset.part, p = A.d.parts.find(x => x.id === pid), a = answerOf(pid);

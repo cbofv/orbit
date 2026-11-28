@@ -65,8 +65,8 @@ Use whichever of these fit the part:
 
 - `correct`: multiple choice, e.g. `["B", "C"]`. Marked instantly, 1 mark per correct box.
 - `numeric`: `{ "value": 12.5, "tolerance": 0.05 }`. The value can be a fraction such as
-  `"11/6"`. A matching final answer is marked instantly. Any other answer goes to AI marking,
-  so method marks can still be given.
+  `"11/6"`. A matching final answer is marked instantly. Any other answer is marked by the
+  student with the mark scheme, so method marks can still be given.
 - `exact`: accepted final forms, e.g. `["(x-7)(x+2)", "(x+2)(x-7)"]`. Spaces and the type of minus
   sign don't matter. A match is marked instantly.
 - `answers`: model answers shown to the student.
@@ -108,14 +108,12 @@ uses it `"source": "item-a"`.
 Papers you don't own the rights to shouldn't go in this public repository. Keep them in Supabase
 instead, where only signed-in people can read them:
 
-1. Run [`supabase-vault-setup.sql`](../supabase-vault-setup.sql) once, and make sure you're an admin
-   (the last line of that file shows how).
+1. Run [`supabase/setup.sql`](../supabase/setup.sql) once, and make sure you're an admin
+   (the top of that file shows how).
 2. Write the papers as JSON files somewhere outside the repository, then pack them:
    `python3 tools/vault_build.py --bundle papers.vault.json paper1.json paper2.json …`
 3. On the site, open **The Vault → Manage papers** (shown to admins only), choose the
    `.vault.json` file and upload. Uploading a paper with the same id replaces it.
-
-AI marking reads these papers' mark schemes from Supabase too, so nothing else changes.
 
 ## Copyright
 

@@ -1,0 +1,12 @@
+{
+  "name": "the-orchard",
+  "private": true,
+  "description": "Development tools only. The site itself needs no build step.",
+  "scripts": {
+    "test": "node tests/smoke.mjs",
+    "check": "python3 tools/stamp.py --check"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

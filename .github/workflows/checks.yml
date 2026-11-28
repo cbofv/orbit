@@ -1,0 +1,39 @@
+# Runs on every push and pull request. A red cross means something needs fixing
+# before it reaches the site; open the run to see which step failed and why.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: File fingerprints are up to date (run python3 tools/stamp.py if this fails)
+        run: python3 tools/stamp.py --check
+
+      - name: Vault catalogue is up to date (run python3 tools/vault_build.py if this fails)
+        run: |
+          python3 tools/vault_build.py
+          git diff --exit-code vault/index.json
+
+      - name: Every script parses
+        run: for f in *.js; do node --check "$f"; done
+
+      - name: Install the test browser
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Smoke tests
+        run: npm test
