@@ -797,7 +797,7 @@
     return out.join("");
   }
   const msHTML = p => `<div class="vt-ms"><div class="vt-ms-head"><p class="vt-k">Mark scheme</p><button type="button" class="vt-link" data-act="ms-toggle" aria-expanded="true">Hide</button></div><div class="vt-ms-body">${schemeHTML(p)}</div></div>`;
-  const BY = { rule: "Marked instantly", ai: "Marked by AI", self: "Marked by you" };
+  const BY = { rule: "Marked instantly", ai: "", self: "Marked by you" };
   function resultHTML(p, a) {
     const busy = marking.has(p.id), done = A.att.status === "completed";
     if (busy) return `<div class="vt-res vt-res-busy" role="status"><span class="vt-spin" aria-hidden="true"></span>Marking…</div>`;
@@ -813,7 +813,7 @@
     return `<div class="vt-res" data-tone="${tone}">
       <div class="vt-res-top">
         <span class="vt-score"><b>${m.awarded}</b>/${m.max}</span>
-        <span class="vt-res-meta">${m.level ? `<span class="vt-level">Level ${m.level}</span>` : ""}${m.spagMax ? `<span class="vt-level">SPaG ${m.spag}/${m.spagMax}</span>` : ""}<span>${BY[m.by] || ""}${m.corrected ? " · from your correction" : ""}${m.confidence === "low" ? " · not sure" : ""}</span></span>
+        <span class="vt-res-meta">${m.level ? `<span class="vt-level">Level ${m.level}</span>` : ""}${m.spagMax ? `<span class="vt-level">SPaG ${m.spag}/${m.spagMax}</span>` : ""}<span>${[BY[m.by], m.corrected ? "From your correction" : "", m.confidence === "low" ? "Not sure" : ""].filter(Boolean).join(" · ")}</span></span>
         ${stale ? `<button type="button" class="chip sm" data-act="mark">Answer changed · mark again</button>` : ""}
       </div>
       ${m.read && (a.mode || defaultMode(p)) === "ink" ? `<div class="vt-read"><p class="vt-k">What the marker read</p><blockquote>${H(m.read).replace(/\n/g, "<br>")}</blockquote>
