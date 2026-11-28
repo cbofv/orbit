@@ -1433,14 +1433,20 @@ const allTopics = () => SUBJECTS.flatMap(d => d.papers.flatMap(p => p.topics));
 const topicById = id => allTopics().find(t => t.id === id);
 
 /* Ratings, learned quotes and saved lines (shared by every subject) */
-const syl = { ratings: {}, learned: {}, lines: {}, cards: {}, srs: {}, miss: {}, mode: "loading" };
+const syl = { ratings: {}, learned: {}, lines: {}, cards: {}, srs: {}, miss: {}, myq: {}, qfold: {}, mode: "loading" };
+/* Your own quotes live in syl.myq and join QUOTES, so they show up everywhere quotes do */
+function syncMyQuotes() {
+  for (let i = QUOTES.length - 1; i >= 0; i--) if (QUOTES[i].mine) QUOTES.splice(i, 1);
+  Object.entries(syl.myq || {}).forEach(([id, x]) => { if (x && x.q && topicById(x.t)) QUOTES.push({ ...x, id, tags: x.tags || [], mine: true }); });
+  try { CARD_CACHE = null; SEARCH_IX = null; } catch (e) {}
+}
 let sylDoc = null, sylTimer;
 function useLocalSyllabus() {
   if (syl.mode === "db" || syl.mode === "local") return;
   syl.mode = "local";
   try { syl.ratings = JSON.parse(localStorage.getItem("orchard-ratings") || "{}"); } catch (e) { syl.ratings = {}; }
-  try { const x = JSON.parse(localStorage.getItem("orchard-syl-extra") || "{}"); syl.learned = x.learned || {}; syl.lines = x.lines || {}; syl.cards = x.cards || {}; syl.srs = x.srs || {}; syl.miss = x.miss || {}; } catch (e) {}
-  renderEL(); refreshQuotes();
+  try { const x = JSON.parse(localStorage.getItem("orchard-syl-extra") || "{}"); syl.learned = x.learned || {}; syl.lines = x.lines || {}; syl.cards = x.cards || {}; syl.srs = x.srs || {}; syl.miss = x.miss || {}; syl.myq = x.myq || {}; syl.qfold = x.qfold || {}; } catch (e) {}
+  syncMyQuotes(); renderEL(); refreshQuotes();
 }
 function initSyllabus(db, uid) {
   sylDoc = db.doc(`data/users/${uid}/syllabus`);
@@ -1454,6 +1460,9 @@ function initSyllabus(db, uid) {
     syl.cards = { ...((d && d.cards) || {}), ...(S ? syl.cards : {}) };
     syl.srs = { ...((d && d.srs) || {}), ...(S ? syl.srs : {}) };
     syl.miss = { ...((d && d.miss) || {}), ...(S ? syl.miss : {}) };
+    syl.myq = { ...((d && d.myq) || {}) };
+    syl.qfold = { ...((d && d.qfold) || {}) };
+    syncMyQuotes();
     if (Object.keys(local).length) { saveSyllabus(); try { localStorage.removeItem("orchard-ratings"); } catch (e) {} }
     renderEL(); refreshQuotes();
   }, () => { sylDoc = null; syl.mode = "loading"; useLocalSyllabus(); });
@@ -1462,11 +1471,11 @@ function saveSyllabus() {
   clearTimeout(sylTimer);
   sylTimer = setTimeout(async () => {
     if (syl.mode === "db" && sylDoc) {
-      try { await sylDoc.set({ ratings: syl.ratings, learned: syl.learned, lines: syl.lines, cards: syl.cards, srs: syl.srs, miss: syl.miss }); } catch (e) { toast("Couldn’t save that change."); }
+      try { await sylDoc.set({ ratings: syl.ratings, learned: syl.learned, lines: syl.lines, cards: syl.cards, srs: syl.srs, miss: syl.miss, myq: syl.myq, qfold: syl.qfold }); } catch (e) { toast("Couldn’t save that change."); }
     } else {
       try {
         localStorage.setItem("orchard-ratings", JSON.stringify(syl.ratings));
-        localStorage.setItem("orchard-syl-extra", JSON.stringify({ learned: syl.learned, lines: syl.lines, cards: syl.cards, srs: syl.srs, miss: syl.miss }));
+        localStorage.setItem("orchard-syl-extra", JSON.stringify({ learned: syl.learned, lines: syl.lines, cards: syl.cards, srs: syl.srs, miss: syl.miss, myq: syl.myq, qfold: syl.qfold }));
       } catch (e) {}
     }
   }, 700);
@@ -1488,6 +1497,17 @@ const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7
 const RAG_LABEL = { "": "Not rated", red: "Struggled", amber: "Getting there", green: "Confident" };
 
 /* ---------- Quote cards and notes ---------- */
+/* Theme and character tags come from the topic's own subtopic groups */
+const QX_GROUP_KIND = { 'Themes': 'theme', 'Characters': 'char', 'Poems': 'poem' };
+function qTagKind(q, tag) {
+  const t = topicById(q.t); if (!t) return '';
+  const sub = t.subs.find(x => x.name === tag); if (!sub) return '';
+  if (t.def.id === 'rs') return sub.group === 'Revision' ? '' : 'theme';
+  return QX_GROUP_KIND[sub.group] || '';
+}
+const qTags = (q, kind) => (q.tags || []).filter(tag => qTagKind(q, tag) === kind);
+const qFolders = q => Object.entries(syl.qfold || {}).filter(([, f]) => (f.ids || []).includes(q.id));
+const ICON_FOLDER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>';
 function quoteCard(q, i, showTopic) {
   const open = qOpen.has(q.id), learned = !!syl.learned[q.id], line = syl.lines[q.id];
   const head = q.q ? `<span class="qtext">“${esc(q.q)}”</span>` : `<span class="qtext moment">${esc(q.m)}</span>`;
@@ -1495,14 +1515,21 @@ function quoteCard(q, i, showTopic) {
   const note = q.note || 'Paraphrased, as this text is still in copyright. Add the exact words from your copy to learn them word for word.';
   const lineBlock = q.q ? '' : `<div class="dc-item q-line"><p class="para-note">${note}</p>${line ? `<blockquote class="userline">${esc(line)}</blockquote>` : ''}<div class="line-form" hidden><input class="input" maxlength="300" placeholder="Type the exact wording you have learned" aria-label="Exact wording"><button type="button" class="chip sm" data-saveline="${q.id}">Save</button></div><button type="button" class="chip sm" data-addline="${q.id}">${line ? 'Edit the wording' : '+ Add the exact wording'}</button></div>`;
   const rows = [['What it shows', q.shows], ['Methods', q.methods], ['Context', q.context], ['Use it for', q.use]].filter(r => r[1]);
-  return `<div class="drop qcard${open ? ' open' : ''}${learned ? ' is-learned' : ''}" data-qid="${q.id}" style="--i:${i}">
+  const rich = s => q.mine ? esc(s) : s;
+  const folders = qFolders(q);
+  const tagChips = (kind, label) => { const l = qTags(q, kind); return l.length ? `<div class="qx-tagset"><span class="qa-k">${label}</span>${l.map(t => `<button type="button" class="qx-tag" data-qpick="${kind}" data-qval="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''; };
+  const isRS = (topicById(q.t) || {}).def?.id === 'rs';
+  const tags = tagChips('theme', isRS ? 'Topics' : 'Themes') + tagChips('char', 'Characters') + tagChips('poem', 'Poem');
+  return `<div class="drop qcard${open ? ' open' : ''}${learned ? ' is-learned' : ''}${q.mine ? ' is-mine' : ''}" data-qid="${q.id}" style="--i:${i}">
+    <button type="button" class="q-fold" data-qfold="${q.id}" aria-pressed="${folders.length > 0}" aria-label="${folders.length ? 'In ' + esc(folders.map(([, f]) => f.name).join(', ')) + '. Change folders' : 'Add to a folder'}" title="${folders.length ? 'In ' + esc(folders.map(([, f]) => f.name).join(', ')) : 'Add to a folder'}">${ICON_FOLDER}</button>
     <button type="button" class="q-tick" data-qtick="${q.id}" aria-pressed="${learned}" aria-label="${learned ? 'Learned. Tap to unmark' : 'Mark as learned'}" title="${learned ? 'Learned' : 'Mark as learned'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg></button>
-    <button type="button" class="drop-head qhead" aria-expanded="${open}"><span>${head}<span class="qmeta"><span>${meta}</span>${learned ? '<span class="learned-mark">✓ Learned</span>' : ''}</span></span>${chev}</button>
+    <button type="button" class="drop-head qhead" aria-expanded="${open}"><span>${head}<span class="qmeta"><span>${meta}</span>${q.mine ? '<span class="qx-mine">Yours</span>' : ''}${folders.map(([, f]) => `<span class="qx-infolder">${ICON_FOLDER}${esc(f.name)}</span>`).join('')}${learned ? '<span class="learned-mark">✓ Learned</span>' : ''}</span></span>${chev}</button>
     <div class="drop-body" role="region"><div class="drop-inner"><div class="drop-content"><div class="qa">
       ${lineBlock}
-      ${rows.map((r, k) => `<div class="qa-row dc-item" style="--i:${k + 1}"><span class="qa-k">${r[0]}</span><p>${r[1]}</p></div>`).join('')}
+      ${rows.map((r, k) => `<div class="qa-row dc-item" style="--i:${k + 1}"><span class="qa-k">${r[0]}</span><p>${rich(r[1])}</p></div>`).join('')}
       ${q.g9 ? `<div class="g9 dc-item" style="--i:${rows.length + 1}">${G9}<p>${q.g9}</p></div>` : ''}
-      <div class="q-actions dc-item" style="--i:${rows.length + 2}"><button type="button" class="chip sm learn-btn" data-learn="${q.id}" aria-pressed="${learned}">${learned ? '✓ Learned' : 'Mark as learned'}</button>${q.tags.filter(t => !isPlotTag(t)).slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+      ${tags ? `<div class="qx-tags dc-item" style="--i:${rows.length + 2}">${tags}</div>` : ''}
+      <div class="q-actions dc-item" style="--i:${rows.length + 3}"><button type="button" class="chip sm learn-btn" data-learn="${q.id}" aria-pressed="${learned}">${learned ? '✓ Learned' : 'Mark as learned'}</button><button type="button" class="chip sm" data-qfold="${q.id}">${ICON_FOLDER}${folders.length ? 'Folders' : 'Add to folder'}</button>${q.mine ? `<button type="button" class="chip sm" data-qedit="${q.id}">Edit</button><button type="button" class="chip sm quiet qx-del" data-qdel="${q.id}">Delete</button>` : ''}</div>
     </div></div></div></div>
   </div>`;
 }
@@ -1528,7 +1555,7 @@ function registerSubject(def) {
       t.subs.push(s); def.subs.push(s); ALL_SUBS.push(s);
     }));
   }));
-  def.ui = { open: new Set(), detailKey: null, scroll: 0, seg: 'topics', qf: { text: 'all', tag: '', search: '', show: 'all' }, qx: { on: false } };
+  def.ui = { open: new Set(), detailKey: null, scroll: 0, seg: 'topics', qf: { text: 'all', tag: '', char: '', search: '', show: 'all', folder: '', group: 'text' }, qx: { on: false } };
   SUBJECTS.push(def);
 
   const root = $('view-' + def.view);
@@ -1550,11 +1577,12 @@ function registerSubject(def) {
         <div class="qx-hero glass" data-r="qhero"></div>
         <div class="qx-browse" data-r="qbrowse">
           <div class="qx-texts" data-r="qtexts"></div>
+          <div class="qx-folders" data-r="qfolders"></div>
           <div class="qx-tools">
             <label class="qx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input class="input q-search" type="search" placeholder="${def.searchPh || 'Search'}" aria-label="Search ${(def.quoteTab || 'quotes').toLowerCase()}" autocomplete="off"></label>
             <div class="chips qx-show" data-r="qshow" role="group" aria-label="Show"></div>
           </div>
-          <div class="tag-row" data-r="qtags"></div>
+          <div class="qx-bar" data-r="qbar"></div>
           <p class="q-count" data-r="qcount"></p>
           <div data-r="qlist"></div>
         </div>
@@ -1563,10 +1591,11 @@ function registerSubject(def) {
     </div>
     <div class="s-detail" hidden></div>`;
   const q = sel => root.querySelector(sel);
-  def.el = { root, main: q('.s-main'), detail: q('.s-detail'), sub: q('[data-r="sub"]'), overview: q('[data-r="overview"]'), papers: q('[data-r="papers"]'), topics: q('.s-topics'), quotes: q('.s-quotes'), qtexts: q('[data-r="qtexts"]'), qtags: q('[data-r="qtags"]'), qcount: q('[data-r="qcount"]'), qhero: q('[data-r="qhero"]'), qbrowse: q('[data-r="qbrowse"]'), qshow: q('[data-r="qshow"]'), qtest: q('[data-r="qtest"]'), qlist: q('[data-r="qlist"]'), glow: q('.seg-glow'), search: q('.q-search'), panes: Object.fromEntries([...root.querySelectorAll('.s-pane')].map(x => [x.dataset.pane, x])) };
+  def.el = { root, main: q('.s-main'), detail: q('.s-detail'), sub: q('[data-r="sub"]'), overview: q('[data-r="overview"]'), papers: q('[data-r="papers"]'), topics: q('.s-topics'), quotes: q('.s-quotes'), qtexts: q('[data-r="qtexts"]'), qbar: q('[data-r="qbar"]'), qfolders: q('[data-r="qfolders"]'), qcount: q('[data-r="qcount"]'), qhero: q('[data-r="qhero"]'), qbrowse: q('[data-r="qbrowse"]'), qshow: q('[data-r="qshow"]'), qtest: q('[data-r="qtest"]'), qlist: q('[data-r="qlist"]'), glow: q('.seg-glow'), search: q('.q-search'), panes: Object.fromEntries([...root.querySelectorAll('.s-pane')].map(x => [x.dataset.pane, x])) };
   def.el.search.addEventListener('input', e => { def.ui.qf.search = e.target.value; renderSubjectQuotes(def); });
   root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.line-form')) { e.preventDefault(); e.target.nextElementSibling.click(); } });
   root.addEventListener('click', e => subjectClick(def, e));
+  root.addEventListener('change', e => quoteSelChange(def, e));
   root.addEventListener('keydown', e => {
     if (!def.ui.qx || !def.ui.qx.on || def.el.quotes.hidden || e.target.closest('input, textarea, select')) return;
     const k = e.key.toLowerCase(), x = def.ui.qx;
@@ -1698,63 +1727,112 @@ function qxPool(def) {
   const ids = new Set(topics.map(t => t.id));
   return { topics, all: QUOTES.filter(q => ids.has(q.t)) };
 }
+function qxFolders(def) { return Object.entries(syl.qfold || {}).filter(([, f]) => f && f.subj === def.id).sort((x, y) => (x[1].at || 0) - (y[1].at || 0)); }
+/* RS sources: “Matthew 5:9” → Matthew, “1 John 4:8” → 1 John */
+function qxSource(q) {
+  const m = String(q.who || '').match(/^((?:[1-3] )?[A-Z][A-Za-z]+)\s+\d/);
+  if (m) return m[1];
+  return q.where === 'Buddhism' ? 'Buddhist texts and teachings' : (q.who || 'Other');
+}
+const qxGroupOpts = (def, pool) => def.id === 'rs'
+  ? [['text', 'Topic'], ['theme', 'Theme'], ['source', 'Source']]
+  : [['text', 'Text'], ['theme', 'Theme'], ['char', 'Character'], ...(pool.some(q => qTags(q, 'poem').length) ? [['poem', 'Poem']] : [])];
 function qxFiltered(def) {
-  const qf = def.ui.qf, { topics, all } = qxPool(def);
+  const qf = def.ui.qf, { topics, all } = qxPool(def), folders = qxFolders(def);
   if (qf.text !== 'all' && !topics.some(t => t.id === qf.text)) qf.text = 'all';
-  const pool = all.filter(q => qf.text === 'all' || q.t === qf.text);
+  if (qf.folder && !folders.some(([id]) => id === qf.folder)) qf.folder = '';
+  const fset = qf.folder ? new Set(syl.qfold[qf.folder].ids || []) : null;
+  const pool = all.filter(q => (qf.text === 'all' || q.t === qf.text) && (!fset || fset.has(q.id)));
   const term = qf.search.trim().toLowerCase();
-  const base = pool.filter(q => (!qf.tag || q.tags.includes(qf.tag)) &&
-    (!term || [q.q, q.m, q.who, q.where, q.shows, q.use, syl.lines[q.id], ...q.tags].join(' ').toLowerCase().includes(term)));
+  const base = pool.filter(q => (!qf.tag || q.tags.includes(qf.tag)) && (!qf.char || q.tags.includes(qf.char)) &&
+    (!term || [q.q, q.m, q.who, q.where, q.shows, q.methods, q.use, syl.lines[q.id], ...q.tags].join(' ').toLowerCase().includes(term)));
   const list = base.filter(q => qf.show === 'all' || (qf.show === 'learned') === !!syl.learned[q.id]);
-  return { topics, all, pool, base, list };
+  return { topics, all, pool, base, list, folders };
 }
 const qxRing = (p) => `<svg class="qx-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="qx-ring-bg" cx="60" cy="60" r="50" pathLength="100"/><circle class="qx-ring-fg" cx="60" cy="60" r="50" pathLength="100" style="stroke-dashoffset:${100 - Math.min(100, p)}"/></svg>`;
+const qxAddLabel = def => def.id === 'rs' ? 'Add teaching' : 'Add quote';
 function renderQuoteHero(def) {
   const { all, pool, topics } = qxFiltered(def), qf = def.ui.qf;
-  const scope = qf.text === 'all' ? all : pool, learned = scope.filter(q => syl.learned[q.id]).length;
+  const scope = qf.text === 'all' && !qf.folder ? all : pool, learned = scope.filter(q => syl.learned[q.id]).length;
   const pct = scope.length ? Math.round(learned / scope.length * 100) : 0;
   const t = qf.text !== 'all' ? topics.find(x => x.id === qf.text) : null;
+  const f = qf.folder ? syl.qfold[qf.folder] : null;
   const noun = def.quoteNoun + (scope.length === 1 ? '' : 's');
+  const mine = all.filter(q => q.mine).length;
   def.el.qhero.innerHTML = `<div class="qx-hero-ring">${qxRing(pct)}<b>${pct}<small>%</small></b></div>
     <div class="qx-hero-main">
-      <p class="tc-k">${esc(def.quoteTab)}${t ? ' · ' + esc(t.name) : ''}</p>
+      <p class="tc-k">${f ? 'Folder · ' + esc(f.name) : esc(def.quoteTab) + (t ? ' · ' + esc(t.name) : '')}</p>
       <h2 class="qx-hero-h"><b>${learned}</b> of ${scope.length} ${noun} learned</h2>
-      <p class="qx-hero-sub">${learned === scope.length && scope.length ? 'All learned. Test yourself now and then to keep them fresh.' : `${scope.length - learned} to go. Test yourself, then tick off the ones you know cold.`}</p>
+      <p class="qx-hero-sub">${!scope.length ? 'Nothing here yet.' : learned === scope.length ? 'All learned. Test yourself now and then to keep them fresh.' : `${scope.length - learned} to go. Test yourself, then tick off the ones you know cold.`}${mine ? ` · ${mine} of your own` : ''}</p>
     </div>
     <div class="qx-hero-act">
-      <button type="button" class="primary" data-qx="start"${scope.length ? '' : ' disabled'}>Test me</button>
+      <div class="qx-hero-btns"><button type="button" class="chip qx-add" data-qadd>${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}${qxAddLabel(def)}</button><button type="button" class="primary" data-qx="start"${scope.length ? '' : ' disabled'}>Test me</button></div>
       <span class="qx-hero-hint">10 at a time, unlearned first</span>
     </div>`;
 }
+function qxGroups(def, list, topics) {
+  const qf = def.ui.qf, g = qf.group;
+  if (g === 'text') return topics.map(t => ({ name: t.name, sub: t.kind, qs: list.filter(q => q.t === t.id) })).filter(x => x.qs.length);
+  const m = new Map(), other = [];
+  list.forEach(q => {
+    let keys = g === 'source' ? [qxSource(q)] : qTags(q, g);
+    /* A quote with no character tag still belongs to whoever says it */
+    if (g === 'char' && !keys.length && q.who) { const t = topicById(q.t); if (t && t.subs.some(x => x.name === q.who && x.group === 'Characters')) keys = [q.who]; }
+    if (!keys.length) other.push(q);
+    keys.forEach(k => { if (!m.has(k)) m.set(k, []); m.get(k).push(q); });
+  });
+  const out = [...m].map(([name, qs]) => {
+    const texts = [...new Set(qs.map(q => q.t))].map(id => topicById(id)).filter(Boolean);
+    return { name, sub: qf.text === 'all' && g !== 'source' ? texts.map(qxShort).join(' · ') : '', qs };
+  }).sort((x, y) => y.qs.length - x.qs.length || x.name.localeCompare(y.name));
+  if (other.length) out.push({ name: g === 'theme' ? 'No theme tagged' : g === 'char' ? 'Narrator and other voices' : 'Not from a poem', sub: '', qs: other, other: true });
+  return out;
+}
 function renderQuoteBrowse(def, keepList) {
-  const qf = def.ui.qf, { topics, all, pool, base, list } = qxFiltered(def);
+  const qf = def.ui.qf, { topics, all, pool, base, list, folders } = qxFiltered(def), isRS = def.id === 'rs';
   const tile = (id, name, kind, qs) => {
     const l = qs.filter(q => syl.learned[q.id]).length, p = qs.length ? l / qs.length * 100 : 0;
     return `<button type="button" class="qx-text" data-qtext="${id}" aria-pressed="${qf.text === id}"><span class="qx-text-k">${esc(kind)}</span><b>${esc(name)}</b><span class="qx-text-n">${l}/${qs.length}</span><span class="qx-text-bar"><i style="width:${p}%"></i></span></button>`;
   };
   def.el.qtexts.innerHTML = tile('all', 'Everything', 'All', all) + topics.map(t => tile(t.id, qxShort(t), t.kind, all.filter(q => q.t === t.id))).join('');
-  const freq = {};
-  pool.forEach(q => q.tags.forEach(t => { if (!isPlotTag(t)) freq[t] = (freq[t] || 0) + 1; }));
-  const tags = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
-  if (qf.tag && !tags.includes(qf.tag)) qf.tag = '';
-  def.el.qtags.innerHTML = [`<button type="button" class="chip sm" data-qtag="" aria-pressed="${!qf.tag}">All ${def.quoteTab.toLowerCase().startsWith('key teach') ? 'topics' : 'themes'}</button>`, ...tags.map(t => `<button type="button" class="chip sm" data-qtag="${esc(t)}" aria-pressed="${qf.tag === t}">${esc(t)}</button>`)].join('');
+  /* Folders */
+  const fo = qf.folder ? syl.qfold[qf.folder] : null;
+  def.el.qfolders.innerHTML = `<div class="qx-frow" role="group" aria-label="Folders"><span class="qx-frow-k">Folders</span>
+      <button type="button" class="qx-folder" data-qfolder="" aria-pressed="${!qf.folder}">All ${esc(def.quoteNoun)}s</button>
+      ${folders.map(([id, f]) => `<button type="button" class="qx-folder" data-qfolder="${id}" aria-pressed="${qf.folder === id}">${ICON_FOLDER}<span>${esc(f.name)}</span><span class="qx-n">${(f.ids || []).filter(x => all.some(q => q.id === x)).length}</span></button>`).join('')}
+      <button type="button" class="qx-folder qx-fnew" data-qfnew><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New folder</button></div>
+    ${fo ? `<div class="qx-fbar"><span>${ICON_FOLDER}<b>${esc(fo.name)}</b> · ${pool.length} ${esc(def.quoteNoun)}${pool.length === 1 ? '' : 's'}</span><span class="qx-fbar-act"><button type="button" class="chip sm quiet" data-qfren="${qf.folder}">Rename</button><button type="button" class="chip sm quiet qx-del" data-qfdel="${qf.folder}">Delete folder</button></span></div>` : ''}`;
+  /* Group by, and theme / character filters */
+  const opts = qxGroupOpts(def, pool);
+  if (!opts.some(([k]) => k === qf.group)) qf.group = 'text';
+  const facet = kind => { const f = {}; pool.forEach(q => qTags(q, kind).forEach(t => { f[t] = (f[t] || 0) + 1; })); return Object.keys(f).sort((x, y) => f[y] - f[x] || x.localeCompare(y)); };
+  const themes = facet('theme'), chars = [...new Set([...facet('char'), ...facet('poem')])];
+  if (qf.tag && !themes.includes(qf.tag)) qf.tag = '';
+  if (qf.char && !chars.includes(qf.char)) qf.char = '';
+  const sel = (key, label, any, vals) => vals.length ? `<label class="qx-sel${qf[key] ? ' on' : ''}"><span>${label}</span><select data-qsel="${key}" aria-label="${label}"><option value="">${any}</option>${vals.map(v => `<option value="${esc(v)}"${qf[key] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>` : '';
+  def.el.qbar.innerHTML = `<div class="qx-groupby" role="group" aria-label="Group by"><span>Group by</span>${opts.map(([k, l]) => `<button type="button" class="chip sm" data-qgroup="${k}" aria-pressed="${qf.group === k}">${l}</button>`).join('')}</div>
+    <div class="qx-filters">${sel('tag', 'Theme', 'Any theme', themes)}${isRS ? '' : sel('char', 'Character', 'Anyone', chars)}${qf.tag || qf.char ? `<button type="button" class="chip sm quiet" data-qclear>Clear</button>` : ''}</div>`;
   const nL = base.filter(q => syl.learned[q.id]).length;
   def.el.qshow.innerHTML = [['all', 'All', base.length], ['todo', 'To learn', base.length - nL], ['learned', 'Learned', nL]].map(([k, l, n]) => `<button type="button" class="chip sm" data-qshow="${k}" aria-pressed="${qf.show === k}">${l}<span class="qx-n">${n}</span></button>`).join('');
   const noun = n => n === 1 ? def.quoteNoun : def.quoteNoun + 's';
   if (keepList) return;
-  def.el.qcount.textContent = `${list.length} ${noun(list.length)}${qf.tag ? ` on ${qf.tag}` : ''}. Tap one to see what it shows and how to use it.`;
+  const on = [qf.tag, qf.char].filter(Boolean);
+  def.el.qcount.textContent = `${list.length} ${noun(list.length)}${on.length ? ` on ${on.join(' and ')}` : ''}. Tap one to see what it shows and how to use it.`;
   if (!list.length) {
-    def.el.qlist.innerHTML = `<p class="empty">${qf.show === 'learned' && !qf.search && !qf.tag ? `Nothing ticked off yet. Use <b>Test me</b>, or tap the tick on a ${def.quoteNoun} once you know it by heart.` : qf.show === 'todo' && !qf.search && !qf.tag ? 'Everything here is learned. Nice work.' : 'Nothing matches that. Try another word or clear the filters.'}</p>`;
+    def.el.qlist.innerHTML = fo && !pool.length
+      ? `<div class="qx-empty"><b>This folder is empty.</b><p>Tap the folder icon on any ${esc(def.quoteNoun)} to add it here, or add one of your own.</p><button type="button" class="chip" data-qfolder="">Browse all ${esc(def.quoteNoun)}s</button></div>`
+      : `<p class="empty">${qf.show === 'learned' && !qf.search && !on.length ? `Nothing ticked off yet. Use <b>Test me</b>, or tap the tick on a ${def.quoteNoun} once you know it by heart.` : qf.show === 'todo' && !qf.search && !on.length ? 'Everything here is learned. Nice work.' : 'Nothing matches that. Try another word or clear the filters.'}</p>`;
+    def.ui.qgroups = [];
     return;
   }
   let i = 0;
-  if (qf.text === 'all') {
-    def.el.qlist.innerHTML = topics.map(t => {
-      const qs = list.filter(q => q.t === t.id); if (!qs.length) return '';
-      const l = all.filter(q => q.t === t.id), ln = l.filter(q => syl.learned[q.id]).length;
-      return `<section class="qx-group"><div class="qx-group-head"><h3>${esc(t.name)}</h3><span data-qgn="${t.id}">${ln} of ${l.length} learned</span></div><div class="qlist">${qs.map(q => quoteCard(q, i++, false)).join('')}</div></section>`;
-    }).join('');
-  } else def.el.qlist.innerHTML = `<div class="qlist">${list.map(q => quoteCard(q, i++, false)).join('')}</div>`;
+  if (qf.group === 'text' && qf.text !== 'all') { def.ui.qgroups = []; def.el.qlist.innerHTML = `<div class="qlist">${list.map(q => quoteCard(q, i++, false)).join('')}</div>`; return; }
+  const groups = qxGroups(def, list, topics);
+  def.ui.qgroups = groups.map(g => g.qs.map(q => q.id));
+  def.el.qlist.innerHTML = groups.map((g, gi) => {
+    const ln = g.qs.filter(q => syl.learned[q.id]).length;
+    return `<section class="qx-group${g.other ? ' is-other' : ''}"><div class="qx-group-head"><div><h3>${esc(g.name)}</h3>${g.sub ? `<p>${esc(g.sub)}</p>` : ''}</div><span class="qx-group-n" data-qgn="${gi}">${ln} of ${g.qs.length} learned</span><button type="button" class="chip sm quiet" data-qgtest="${gi}">Test these</button></div><div class="qlist">${g.qs.map(q => quoteCard(q, i++, qf.group !== 'text' && qf.text === 'all')).join('')}</div></section>`;
+  }).join('');
 }
 const qxHint = txt => String(txt).split(/\s+/).map(w => w.replace(/^([^\p{L}\p{N}]*)([\p{L}\p{N}])[\p{L}\p{N}’'\-]*/u, '$1$2')).join(' ');
 function renderQuoteTest(def) {
@@ -1815,7 +1893,8 @@ function quoteTestClick(def, e) {
     if (on && !reduceMotion) { tk.classList.remove('pop'); void tk.offsetWidth; tk.classList.add('pop'); }
     renderQuoteHero(def);
     renderQuoteBrowse(def, true);
-    def.el.qlist.querySelectorAll('[data-qgn]').forEach(sp => { const l = QUOTES.filter(q => q.t === sp.dataset.qgn); sp.textContent = `${l.filter(q => syl.learned[q.id]).length} of ${l.length} learned`; });
+    def.el.qlist.querySelectorAll('[data-qgn]').forEach(sp => { const l = (def.ui.qgroups || [])[+sp.dataset.qgn] || []; sp.textContent = `${l.filter(id => syl.learned[id]).length} of ${l.length} learned`; });
+    def.el.qlist.querySelectorAll(`.qcard[data-qid="${id}"]`).forEach(c => { if (c === card) return; c.classList.toggle('is-learned', on); const t2 = c.querySelector('.q-tick'); t2.setAttribute('aria-pressed', String(on)); });
     return true;
   }
   const sh = e.target.closest('[data-qshow]');
@@ -1846,6 +1925,217 @@ function renderSubjectQuotes(def) {
   renderQuoteHero(def);
   if (on) renderQuoteTest(def); else renderQuoteBrowse(def);
 }
+
+/* ---------- Quotes: filters, folders and your own quotes ---------- */
+function quoteToolsClick(def, e) {
+  const qf = def.ui.qf, t = e.target;
+  const pick = (sel) => t.closest(sel);
+  let b;
+  if ((b = pick('[data-qtext]'))) { qf.text = b.dataset.qtext; qf.tag = ''; qf.char = ''; renderSubjectQuotes(def); return true; }
+  if ((b = pick('[data-qgroup]'))) { qf.group = b.dataset.qgroup; renderSubjectQuotes(def); return true; }
+  if (pick('[data-qclear]')) { qf.tag = ''; qf.char = ''; renderSubjectQuotes(def); return true; }
+  if ((b = pick('[data-qfolder]'))) { qf.folder = b.dataset.qfolder; renderSubjectQuotes(def); return true; }
+  if (pick('[data-qfnew]')) { openFolderName(def, null); return true; }
+  if ((b = pick('[data-qfren]'))) { openFolderName(def, b.dataset.qfren); return true; }
+  if ((b = pick('[data-qfdel]'))) {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Delete folder'; } }, 3500); return true; }
+    const name = (syl.qfold[b.dataset.qfdel] || {}).name;
+    delete syl.qfold[b.dataset.qfdel]; qf.folder = ''; saveSyllabus(); refreshQuotes(); renderSubjectQuotes(def);
+    toast(`Deleted the folder “${name}”. The ${def.quoteNoun}s in it are still here.`); return true;
+  }
+  if ((b = pick('[data-qfold]'))) { openFolderPicker(def, b.dataset.qfold); return true; }
+  if (pick('[data-qadd]')) { openQuoteEditor(def, null); return true; }
+  if ((b = pick('[data-qedit]'))) { openQuoteEditor(def, b.dataset.qedit); return true; }
+  if ((b = pick('[data-qdel]'))) {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Delete'; } }, 3500); return true; }
+    deleteMyQuote(b.dataset.qdel); toast(`Deleted your ${def.quoteNoun}.`); return true;
+  }
+  if ((b = pick('[data-qgtest]'))) { const ids = (def.ui.qgroups || [])[+b.dataset.qgtest]; if (ids && ids.length) startQuoteTest(def, [...ids].sort(() => Math.random() - .5)); return true; }
+  if ((b = pick('[data-qpick]'))) {
+    const k = b.dataset.qpick === 'theme' ? 'tag' : 'char';
+    Object.assign(qf, { tag: '', char: '', search: '', show: 'all', folder: '' }); qf[k] = b.dataset.qval;
+    qf.group = b.dataset.qpick === 'theme' ? (def.id === 'rs' ? 'text' : 'char') : 'theme';
+    def.el.search.value = '';
+    if (!def.el.detail.hidden) closeSubjectDetail(def);
+    if (def.ui.seg !== 'quotes') setSeg(def, 'quotes'); else renderSubjectQuotes(def);
+    def.el.qbar.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    return true;
+  }
+  return false;
+}
+function quoteSelChange(def, e) {
+  const s = e.target.closest('[data-qsel]'); if (!s) return;
+  def.ui.qf[s.dataset.qsel] = s.value; renderSubjectQuotes(def);
+}
+function deleteMyQuote(id) {
+  delete syl.myq[id]; delete syl.learned[id]; delete syl.lines[id]; qOpen.delete(id);
+  Object.values(syl.qfold).forEach(f => { f.ids = (f.ids || []).filter(x => x !== id); });
+  syncMyQuotes(); saveSyllabus(); renderEL(); refreshQuotes();
+}
+function newFolder(def, name) {
+  const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  syl.qfold[id] = { name: name.slice(0, 40), subj: def.id, ids: [], at: Date.now() };
+  return id;
+}
+
+document.body.insertAdjacentHTML('beforeend', ['qa', 'qfp', 'qn'].map(k => `<div class="sheet-wrap qx-sheet" id="${k}-sheet" hidden>
+  <div class="sheet-scrim" data-qsclose></div>
+  <div class="sheet glass ${k}-sheet" role="dialog" aria-modal="true" aria-labelledby="${k}-title">
+    <div class="sheet-grab"></div>
+    <div class="prefs-head"><div><p class="eyebrow" data-r="eyebrow"></p><h2 id="${k}-title"></h2></div>
+      <button type="button" class="icon-btn" data-qsclose aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div data-r="body"></div>
+  </div>
+</div>`).join(''));
+const QXS = { def: null, id: null, ret: null, open: null };
+function openQxSheet(k, eyebrow, title, html) {
+  const el = $(k + '-sheet');
+  el.querySelector('[data-r="eyebrow"]').textContent = eyebrow;
+  $(k + '-title').textContent = title;
+  el.querySelector('[data-r="body"]').innerHTML = html;
+  if (!QXS.open) QXS.ret = document.activeElement;
+  document.querySelectorAll('.qx-sheet').forEach(x => { x.hidden = x !== el; });
+  el.hidden = false; QXS.open = k;
+}
+function closeQxSheet() {
+  if (!QXS.open) return;
+  $(QXS.open + '-sheet').hidden = true; QXS.open = null;
+  if (QXS.def) renderSubjectQuotes(QXS.def);
+  refreshDetail();
+  QXS.ret?.isConnected && QXS.ret.focus({ preventScroll: true });
+}
+
+/* Add or edit your own quote */
+function qaTopics(def) { return def.papers.flatMap(p => p.topics).filter(t => def.id === 'rs' || t.subs.some(x => QX_GROUP_KIND[x.group])); }
+function qaTagOptions(t) {
+  const isRS = t.def.id === 'rs';
+  const themes = t.subs.filter(x => isRS ? x.group !== 'Revision' : x.group === 'Themes').map(x => x.name);
+  const chars = isRS ? [] : t.subs.filter(x => x.group === 'Characters' || x.group === 'Poems').map(x => x.name);
+  return { themes, chars, charLabel: t.subs.some(x => x.group === 'Poems') ? 'Poem' : 'Characters' };
+}
+function qaChips(t, picked) {
+  const o = qaTagOptions(t);
+  const row = (label, vals) => vals.length ? `<div class="qa-field"><span class="qa-lab">${label} <em>tap any that fit</em></span><div class="qa-chips">${vals.map(v => `<button type="button" class="chip sm" data-qatag="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(v)}</button>`).join('')}</div></div>` : '';
+  return row(t.def.id === 'rs' ? 'Topics' : 'Themes', o.themes) + row(o.charLabel, o.chars);
+}
+function openQuoteEditor(def, id) {
+  QXS.def = def; QXS.id = id;
+  const x = id ? syl.myq[id] : null, isRS = def.id === 'rs', topics = qaTopics(def);
+  const qf = def.ui.qf;
+  const tid = x ? x.t : (topics.some(t => t.id === qf.text) ? qf.text : topics[0].id);
+  const t = topicById(tid);
+  const presets = x ? x.tags || [] : [qf.tag, qf.char].filter(v => v && t.subs.some(s2 => s2.name === v));
+  const folders = qxFolders(def);
+  const who = isRS ? '' : [...new Set(QUOTES.filter(q => q.t === tid && q.who).map(q => q.who))];
+  openQxSheet('qa', def.title, id ? `Edit your ${def.quoteNoun}` : (isRS ? 'Add a teaching' : 'Add a quote'), `<form class="qa-form" data-qaform novalidate>
+    <label class="qa-field"><span class="qa-lab">${isRS ? 'Topic' : 'Text'}</span><select class="input" name="t">${topics.map(o => `<option value="${o.id}"${o.id === tid ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select></label>
+    <label class="qa-field"><span class="qa-lab">${isRS ? 'The teaching' : 'The quote'}</span><textarea class="input" name="q" rows="3" maxlength="400" placeholder="${isRS ? 'e.g. Blessed are the peacemakers' : 'Type it exactly as it appears in the text'}">${esc(x ? x.q : '')}</textarea></label>
+    <div class="qa-two">
+      <label class="qa-field"><span class="qa-lab">${isRS ? 'Source' : 'Who says it'}</span><input class="input" name="who" maxlength="80" list="qa-who" placeholder="${isRS ? 'e.g. Matthew 5:9' : 'e.g. Lady Macbeth'}" value="${esc(x ? x.who || '' : '')}"></label>
+      ${isRS ? '' : `<label class="qa-field"><span class="qa-lab">Where <em>optional</em></span><input class="input" name="where" maxlength="60" placeholder="e.g. Act 1 Scene 5" value="${esc(x ? x.where || '' : '')}"></label>`}
+    </div>
+    <datalist id="qa-who">${(who || []).map(w => `<option value="${esc(w)}">`).join('')}</datalist>
+    <div data-r="tags">${qaChips(t, presets)}</div>
+    <label class="qa-field"><span class="qa-lab">What it shows <em>optional</em></span><textarea class="input" name="shows" rows="2" maxlength="400" placeholder="${isRS ? 'What it teaches and how believers apply it' : 'What it reveals about the character or theme'}">${esc(x ? x.shows || '' : '')}</textarea></label>
+    ${isRS ? '' : `<label class="qa-field"><span class="qa-lab">Methods <em>optional</em></span><textarea class="input" name="methods" rows="2" maxlength="300" placeholder="Language, structure or form worth naming">${esc(x ? x.methods || '' : '')}</textarea></label>`}
+    ${!id && folders.length ? `<label class="qa-field"><span class="qa-lab">Folder <em>optional</em></span><select class="input" name="folder"><option value="">None</option>${folders.map(([fid, f]) => `<option value="${fid}"${qf.folder === fid ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>` : ''}
+    <p class="qa-err" role="alert" hidden></p>
+    <div class="qa-btns"><button type="button" class="chip" data-qsclose>Cancel</button><button type="submit" class="primary">${id ? 'Save changes' : isRS ? 'Add teaching' : 'Add quote'}</button></div>
+  </form>`);
+  setTimeout(() => $('qa-sheet').querySelector('textarea[name="q"]')?.focus({ preventScroll: true }), 60);
+}
+function saveQuoteEditor(form) {
+  const def = QXS.def, f = new FormData(form), get = k => String(f.get(k) || '').trim();
+  const q = get('q').replace(/^[“"‘']+|[”"’']+$/g, '').trim();
+  const err = form.querySelector('.qa-err');
+  if (!q) { err.textContent = `Type the ${def.id === 'rs' ? 'teaching' : 'quote'} first.`; err.hidden = false; form.querySelector('[name="q"]').focus(); return; }
+  const tags = [...form.querySelectorAll('[data-qatag][aria-pressed="true"]')].map(b => b.dataset.qatag);
+  const id = QXS.id || 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const prev = syl.myq[id] || {};
+  const rec = { subj: def.id, t: get('t'), q, tags, at: prev.at || Date.now() };
+  ['who', 'where', 'shows', 'methods'].forEach(k => { const v = get(k); if (v) rec[k] = v; });
+  if (def.id === 'rs') rec.where = 'Your teaching';
+  syl.myq[id] = rec;
+  const fid = get('folder');
+  if (fid && syl.qfold[fid] && !syl.qfold[fid].ids.includes(id)) syl.qfold[fid].ids.push(id);
+  syncMyQuotes(); saveSyllabus(); renderEL();
+  if (!QXS.id) {
+    /* Show the new quote: make sure the filters let it through */
+    const qf = def.ui.qf;
+    if (qf.text !== 'all' && qf.text !== rec.t) qf.text = rec.t;
+    if (qf.folder && qf.folder !== fid) qf.folder = fid || '';
+    if (qf.tag && !tags.includes(qf.tag)) qf.tag = '';
+    if (qf.char && !tags.includes(qf.char)) qf.char = '';
+    qf.search = ''; def.el.search.value = ''; qf.show = 'all';
+  }
+  closeQxSheet();
+  toast(QXS.id ? 'Saved your changes.' : `Added. It’s in your ${def.quoteTab.toLowerCase()}, flashcards and the matching notes.`);
+  if (!QXS.id && def.ui.seg === 'quotes') requestAnimationFrame(() => { const c = def.el.qlist.querySelector(`.qcard[data-qid="${id}"]`); if (c) { c.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); c.classList.add('qx-new'); } });
+}
+
+/* Put a quote in folders */
+function renderFolderPicker() {
+  const def = QXS.def, id = QXS.id, q = QUOTES.find(z => z.id === id), folders = qxFolders(def);
+  const text = q ? (q.q ? '“' + q.q + '”' : q.m) : '';
+  openQxSheet('qfp', 'Folders', `Add to folders`, `<blockquote class="qfp-quote">${esc(text)}</blockquote>
+    ${folders.length ? `<div class="qfp-list">${folders.map(([fid, f]) => { const on = (f.ids || []).includes(id); return `<button type="button" class="qfp-row" data-qfpt="${fid}" aria-pressed="${on}"><span class="qfp-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg></span><span class="qfp-name">${esc(f.name)}</span><span class="qfp-n">${(f.ids || []).length}</span></button>`; }).join('')}</div>` : `<p class="qfp-none">No folders yet. Make one for an essay, a mock or anything you want to group together.</p>`}
+    <form class="qfp-new" data-qfpnew><input class="input" name="name" maxlength="40" placeholder="New folder, e.g. Power essay" aria-label="New folder name" autocomplete="off"><button type="submit" class="chip">Create and add</button></form>
+    <div class="qa-btns"><button type="button" class="primary" data-qsclose>Done</button></div>`);
+}
+function openFolderPicker(def, id) { QXS.def = def; QXS.id = id; renderFolderPicker(); }
+
+/* Name a new folder, or rename one */
+function openFolderName(def, fid) {
+  QXS.def = def; QXS.id = fid;
+  const f = fid ? syl.qfold[fid] : null;
+  openQxSheet('qn', def.title, f ? 'Rename folder' : 'New folder', `<form class="qa-form" data-qnform>
+    <label class="qa-field"><span class="qa-lab">Name</span><input class="input" name="name" maxlength="40" placeholder="e.g. Ambition essay, Mock revision" value="${esc(f ? f.name : '')}" autocomplete="off"></label>
+    <div class="qa-btns"><button type="button" class="chip" data-qsclose>Cancel</button><button type="submit" class="primary">${f ? 'Rename' : 'Create folder'}</button></div></form>`);
+  setTimeout(() => $('qn-sheet').querySelector('input')?.focus(), 60);
+}
+
+document.querySelectorAll('.qx-sheet').forEach(el => {
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-qsclose]')) { closeQxSheet(); return; }
+    const tg = e.target.closest('[data-qatag]');
+    if (tg) { tg.setAttribute('aria-pressed', String(tg.getAttribute('aria-pressed') !== 'true')); return; }
+    const row = e.target.closest('[data-qfpt]');
+    if (row) {
+      const f = syl.qfold[row.dataset.qfpt]; if (!f) return;
+      const on = !f.ids.includes(QXS.id);
+      f.ids = on ? [...f.ids, QXS.id] : f.ids.filter(x => x !== QXS.id);
+      saveSyllabus(); row.setAttribute('aria-pressed', String(on));
+      row.querySelector('.qfp-n').textContent = f.ids.length;
+    }
+  });
+  el.addEventListener('change', e => {
+    if (e.target.name === 't' && e.target.closest('[data-qaform]')) {
+      const form = e.target.closest('form'), t = topicById(e.target.value);
+      const keep = [...form.querySelectorAll('[data-qatag][aria-pressed="true"]')].map(b => b.dataset.qatag);
+      form.querySelector('[data-r="tags"]').innerHTML = qaChips(t, keep);
+      $('qa-who').innerHTML = [...new Set(QUOTES.filter(q => q.t === t.id && q.who).map(q => q.who))].map(w => `<option value="${esc(w)}">`).join('');
+    }
+  });
+  el.addEventListener('submit', e => {
+    e.preventDefault();
+    const form = e.target;
+    if (form.matches('[data-qaform]')) { saveQuoteEditor(form); return; }
+    const name = String(new FormData(form).get('name') || '').trim();
+    if (form.matches('[data-qfpnew]')) {
+      if (!name) { form.querySelector('input').focus(); return; }
+      const fid = newFolder(QXS.def, name); syl.qfold[fid].ids.push(QXS.id); saveSyllabus(); renderFolderPicker();
+      return;
+    }
+    if (form.matches('[data-qnform]')) {
+      if (!name) { form.querySelector('input').focus(); return; }
+      if (QXS.id && syl.qfold[QXS.id]) syl.qfold[QXS.id].name = name.slice(0, 40);
+      else { const fid = newFolder(QXS.def, name); QXS.def.ui.qf.folder = fid; }
+      saveSyllabus(); closeQxSheet();
+      toast(QXS.id ? 'Folder renamed.' : `Made “${name.slice(0, 40)}”. Tap the folder icon on any ${QXS.def.quoteNoun} to add it.`);
+    }
+  });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && QXS.open) { e.stopPropagation(); closeQxSheet(); } }, true);
 
 function positionSeg(def) {
   if (!def || !def.el) return;
@@ -1890,10 +2180,7 @@ function subjectClick(def, e) {
     } else qOpen.delete(id);
     return;
   }
-  const qt = e.target.closest("[data-qtext]");
-  if (qt) { def.ui.qf.text = qt.dataset.qtext; def.ui.qf.tag = ""; renderSubjectQuotes(def); return; }
-  const qg = e.target.closest("[data-qtag]");
-  if (qg) { def.ui.qf.tag = qg.dataset.qtag; renderSubjectQuotes(def); return; }
+  if (quoteToolsClick(def, e)) return;
   const lb = e.target.closest("[data-learn]");
   if (lb) { const id = lb.dataset.learn; if (syl.learned[id]) delete syl.learned[id]; else syl.learned[id] = true; saveSyllabus(); refreshQuotes(); return; }
   const al = e.target.closest("[data-addline]");
