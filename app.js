@@ -1561,8 +1561,9 @@ function registerSubject(def) {
   const root = $('view-' + def.view);
   root.classList.add('subject-view');
   const segs = (def.segs || [['topics', 'Topics'], ...(def.quoteTab ? [['quotes', def.quoteTab]] : [])]).slice();
-  if (!def.noCards) segs.splice(1, 0, ['cards', 'Flashcards'], ['mistakes', 'Mistakes']);
-  segs.splice(def.noCards ? 1 : 3, 0, ['blurt', 'Blurt']);
+  const cardsAt = def.cardsAt || 1;
+  if (!def.noCards) segs.splice(cardsAt, 0, ['cards', 'Flashcards'], ['mistakes', 'Mistakes']);
+  if (!def.noBlurt) segs.splice(def.noCards ? 1 : cardsAt + 2, 0, ['blurt', 'Blurt']);
   if (ESSAY_TABS[def.subject]) segs.push(['essays', ESSAY_TABS[def.subject]]);
   root.innerHTML = `<div class="s-main">
       <div class="page-head"><p class="eyebrow">${def.eyebrow}</p><h1 class="page-title">${def.title}</h1><p class="page-sub" data-r="sub"></p></div>
@@ -2157,6 +2158,9 @@ function setSeg(def, name) {
   if (name === 'blurt') renderBlurt(def);
   if (name === 'mistakes') renderMistakes(def);
   if (name === 'practicals') renderPracticals(def);
+  /* Subject-specific tabs (e.g. Spanish) register a renderer in window.orchardPanes */
+  const custom = window.orchardPanes && window.orchardPanes[def.id] && window.orchardPanes[def.id][name];
+  if (custom && def.el.panes[name]) custom(def.el.panes[name], def);
   if (name === 'essays') renderEssays(def);
   if (def.onSeg) def.onSeg(name);
   positionSeg(def);
@@ -3651,6 +3655,8 @@ const SP_DEF = {
   id: 'sp', subject: 'Spanish', view: 'spanish', title: 'Spanish',
   eyebrow: 'AQA GCSE · 8692 · Higher tier', quoteTab: '', quoteNoun: 'phrase', allQuotesSub: '',
   searchPh: 'Search words or topics', partNoun: 'parts', minAns: 2, noSummaryCards: true,
+  segs: [['topics', 'Topics'], ['vocab', 'Vocab'], ['tenses', 'Tenses'], ['verbs', 'Verbs'], ['structures', 'Structures'], ['connectives', 'Connectives'], ['phrases', 'Phrases'], ['speaking', 'Speaking']],
+  cardsAt: 8, noBlurt: true,
   reverse: ['spcore', 'sp1', 'sp2', 'sp3'],
   papers: [
     {
