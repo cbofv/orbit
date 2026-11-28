@@ -706,3 +706,10 @@
 .side-large #o .nav-label, .side-large #o .nav-label.o-group { margin: 22px 10px 8px; font-size: .82rem; }
 .side-large #o .drawer-title { font-size: 1.06rem; }
 .side-large #o .drawer .o-meta { font-size: .82rem; }
+
+/* No sideways page movement on iPad: page-entry effects and wide cards are clipped
+   to the screen. Horizontal scrollers inside the page (chips, tables) still scroll. */
+html, body { overscroll-behavior-x: none; }
+html { overflow-x: hidden; }
+body { overflow-x: clip; }
+#o main > .view { overflow-x: clip; }
