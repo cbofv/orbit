@@ -223,7 +223,7 @@ def summary(d, path):
         "calculator": d.get("calculator"), "totalMarks": d["totalMarks"], "hasBoundaries": bool(d.get("boundaries")),
         "parts": [
             {"id": p["id"], "label": p["label"], "marks": p["marks"], "type": p["type"], "topics": p["topics"],
-             "text": short((q.get("stem", "") + " " if i == 0 else "") + p["text"]), **({"alt": p["alt"]} if p.get("alt") else {})}
+             "text": short((q.get("stem", "") + " " if i == 0 else "") + p.get("text", "")), **({"alt": p["alt"]} if p.get("alt") else {})}
             for q in d["questions"] for i, p in enumerate(q["parts"])
         ],
     }
