@@ -596,3 +596,39 @@ const O_SUBJECT_COLOURS = {
   const hidden = root.classList.contains("side-hidden");
   hideBtn.setAttribute("aria-expanded", String(!hidden)); showBtn.setAttribute("aria-expanded", String(!hidden));
 })();
+
+/* ==========================================================================
+   Notes full screen: on a subtopic's notes, a button (like the sidebar's)
+   hides the sidebar and the topic list so the notes fill the page. Esc or the
+   button again brings them back. Remembered on this device. The layout only
+   applies while notes are open, so leaving them restores everything.
+   ========================================================================== */
+(function notesFull() {
+  "use strict";
+  const KEY = "orchard-notes-full", root = document.documentElement;
+  try { if (localStorage.getItem(KEY) === "1") root.classList.add("notes-full"); } catch (e) {}
+  const on = () => root.classList.contains("notes-full");
+  const ICON_IN = '<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>';
+  const ICON_OUT = '<path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/>';
+  const label = () => on() ? "Exit full screen" : "Full screen";
+  window.notesFullButton = () => `<button type="button" class="chip notes-full-btn" data-notesfull aria-pressed="${on()}" title="${label()} (Esc to exit)"><svg viewBox="0 0 24 24" aria-hidden="true">${on() ? ICON_OUT : ICON_IN}</svg><span>${label()}</span></button>`;
+  function set(v) {
+    root.classList.add("side-anim");
+    root.classList.toggle("notes-full", v);
+    try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {}
+    document.querySelectorAll("[data-notesfull]").forEach(b => { b.outerHTML = window.notesFullButton(); });
+    clearTimeout(set.t); set.t = setTimeout(() => { root.classList.remove("side-anim"); dispatchEvent(new Event("resize")); }, 320);
+  }
+  const notesOpen = () => !!document.querySelector(".subject-view:not([hidden]) .s-detail:not([hidden]) .sub-detail");
+  document.addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest("[data-notesfull]")) return;
+    set(!on());
+    requestAnimationFrame(() => document.querySelector("[data-notesfull]")?.focus({ preventScroll: true }));
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !on() || !notesOpen()) return;
+    if (document.body.classList.contains("menu-open") || !document.getElementById("prefs")?.hidden || document.querySelector(".o-keys:not([hidden]), .sumsheet:not([hidden])")) return;
+    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    set(false);
+  });
+})();

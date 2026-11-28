@@ -1638,7 +1638,7 @@ function renderSubjectDetail(def, animate) {
   const matches = subjSessions(def).filter(x => (x.topic || "").toLowerCase().includes(s.name.toLowerCase()))
     .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   def.el.detail.innerHTML = `<div class="sub-detail${animate && !reduceMotion ? " enter" : ""}">
-    <button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button>
+    <div class="sd-bar"><button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button>${window.notesFullButton ? window.notesFullButton() : ""}</div>
     <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
     <h1 class="page-title">${esc(s.name)}</h1>
     <div class="field"><span>How confident are you?</span>
