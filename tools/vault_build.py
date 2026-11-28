@@ -45,7 +45,10 @@ def check_figures(figs, where, errs):
         t = f.get("type")
         if t == "image":
             src = f.get("src", "")
-            if not src or not (ROOT / src).is_file():
+            # Papers kept privately carry their images inside the file
+            if re.match(r"^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$", src or ""):
+                pass
+            elif not src or not (ROOT / src).is_file():
                 errs.append(f"{w}: image file not found: {src!r}")
             if not f.get("alt"):
                 errs.append(f"{w}: images need alt text (describe what the figure shows)")
@@ -69,7 +72,7 @@ def check_part(p, where, errs):
         errs.append(f"{w}: id must be lower-case letters, numbers and hyphens, e.g. \"01-2\" or \"3-b-ii\"")
     if not p.get("label"):
         errs.append(f"{w}: missing label (how the number is printed, e.g. \"01.2\")")
-    if not p.get("text"):
+    if not p.get("text") and not p.get("figures"):
         errs.append(f"{w}: missing question text")
     m = p.get("marks")
     if not isinstance(m, int) or m < 1:
@@ -137,8 +140,9 @@ def check_part(p, where, errs):
                 errs.append(f"{w}: level {l.get('level')} has no descriptor")
     else:
         pts = s.get("points") or []
-        if not pts and "numeric" not in s and not s.get("exact"):
-            errs.append(f"{w}: the scheme needs marking points, levels, a numeric answer or exact answers")
+        check_figures(s.get("figures"), w + " mark scheme", errs)
+        if not pts and "numeric" not in s and not s.get("exact") and not s.get("figures"):
+            errs.append(f"{w}: the scheme needs marking points, levels, a numeric answer, exact answers or the mark scheme as figures")
         total = sum(int(x.get("marks", 1)) for x in pts)
         cap = s.get("max", total)
         if pts and min(total, cap) != m:

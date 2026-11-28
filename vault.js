@@ -781,6 +781,7 @@
     if (s.levels) out.push(`<p class="vt-k">Levels</p><ul class="vt-ms-levels">${[...s.levels].sort((x, y) => y.level - x.level).map(l => `<li><b>Level ${l.level}</b> <span>${l.min}–${l.max} marks</span><p>${inline(l.descriptor)}</p></li>`).join("")}</ul>`);
     if (s.indicative) out.push(`<p class="vt-k">Indicative content</p><ul class="vt-ms-points">${s.indicative.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`);
     if (s.guidance) out.push(`<p class="vt-ms-guide"><b>Examiner guidance:</b> ${inline(s.guidance)}</p>`);
+    if (s.figures && s.figures.length) out.push(figuresHTML(s.figures));
     if (s.spag) out.push(`<p class="vt-k">Spelling, punctuation and grammar · ${s.spag.marks} marks</p><ul class="vt-ms-levels">${[...s.spag.bands].sort((x, y) => y.min - x.min).map(b => `<li><b>${H(b.name)}</b> <span>${b.min === b.max ? b.min : `${b.min}–${b.max}`} ${b.max === 1 ? "mark" : "marks"}</span><p>${inline(b.descriptor)}</p></li>`).join("")}</ul>`);
     return out.join("");
   }
