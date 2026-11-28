@@ -185,7 +185,7 @@
     }
     swipeToClose(sheet, closeSubjects);
     const prefs = $("#prefs"), focus = $("#focus");
-    if (prefs) swipeToClose(prefs, () => prefs.querySelector("[data-pclose]")?.click());
+    if (prefs && !prefs.classList.contains("prefs-page")) swipeToClose(prefs, () => prefs.querySelector("[data-pclose]")?.click());
     if (focus) swipeToClose(focus, () => focus.querySelector("[data-fclose]")?.click());
 
     // Keep the bar honest when the sidebar order or subjects change

@@ -162,7 +162,14 @@
       const go = e.target.closest("[data-pp-go]");
       if (go) {
         const id = go.dataset.ppGo, el = id === "acct" ? document.getElementById("acct") : document.getElementById("pp-sec-" + id);
-        if (el) { const scroller = sheet; scroller.scrollTo({ top: el.offsetTop - (sheet.querySelector(".pp-tabs")?.offsetHeight || 0) - 18, behavior: root.classList.contains("reduce-motion") ? "auto" : "smooth" }); }
+        if (el) {
+          const behavior = root.classList.contains("reduce-motion") ? "auto" : "smooth", tabs = sheet.querySelector(".pp-tabs")?.offsetHeight || 0;
+          if (sheet.closest(".prefs-page")) {
+            // Settings page: the page scrolls, under the fixed header
+            const head = document.querySelector(".topbar")?.offsetHeight || 0;
+            window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - head - tabs - 18, behavior });
+          } else sheet.scrollTo({ top: el.offsetTop - tabs - 18, behavior });
+        }
         return;
       }
       if (e.target.closest("[data-pp-reset]")) {

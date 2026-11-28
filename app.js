@@ -8,9 +8,10 @@ const TABS = [
   { id: "past-papers", label: "Past papers" },
   { id: "vault", label: "The Vault" },
   { id: "study-log", label: "Study log" },
-  { id: "quests", label: "Quests", group: "Tools" },
-  { id: "guide", label: "The Guide", group: "Tools" },
-  { id: "social", label: "Social", group: "Community" },
+  { id: "quests", label: "Quests" },
+  { id: "guide", label: "The Guide" },
+  { id: "social", label: "Social" },
+  { id: "settings", label: "Settings" },
   { id: "longshot", label: "Long Shot", group: "Play" },
   { id: "english-lit", label: "English Literature", group: "Subjects" },
   { id: "religious-studies", label: "Religious Studies", group: "Subjects" },
@@ -32,6 +33,7 @@ const NAV_ICONS = {
   grades: '<path d="M5 20v-7M12 20V5M19 20v-10"/><path d="M3 20h18"/>',
   "past-papers": '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="m9.5 14.5 2 2 4-4.5"/>',
   "study-log": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   vault: '<rect x="3.5" y="4.5" width="17" height="14.5" rx="2.5"/><circle cx="12" cy="11.75" r="3.4"/><path d="M12 8.35v1.2M12 13.95v1.2M8.6 11.75h1.2M14.2 11.75h1.2M7 19v1.5M17 19v1.5"/>',
   quests: '<path d="M6 21V4"/><path d="M6 4.5c4-2.5 7 2.5 12 0v8.5c-5 2.5-8-2.5-12 0"/>',
   guide: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
@@ -8230,14 +8232,28 @@ function applyPrefs() {
 function savePrefs() {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); localStorage.removeItem("orchard-theme"); } catch (e) {}
 }
-let prefsReturn = null;
-function openPrefs() {
-  if (!document.getElementById("font-extra")) document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" id="font-extra" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap">');
-  prefsReturn = document.activeElement;
-  prefsEl.hidden = false;
-  setTimeout(() => prefsEl.querySelector('[aria-pressed="true"]')?.focus(), 30);
+/* Settings is a page (#settings). The settings panel lives inside it and is
+   shown while the page is open; anything that used to open the sheet now goes there. */
+const settingsView = $("view-settings");
+if (settingsView) {
+  settingsView.appendChild(prefsEl);
+  prefsEl.classList.add("prefs-page");
+  const sheetEl = prefsEl.querySelector(".prefs-sheet");
+  if (sheetEl) { sheetEl.setAttribute("role", "region"); sheetEl.removeAttribute("aria-modal"); sheetEl.setAttribute("aria-label", "Settings"); }
 }
-function closePrefs() { prefsEl.hidden = true; prefsReturn?.focus?.({ preventScroll: true }); }
+const onSettings = () => (location.hash || "").slice(1).split("/")[0] === "settings";
+function syncSettingsPage() {
+  const show = onSettings();
+  if (show && !document.getElementById("font-extra")) loadPrefFonts();
+  if (prefsEl.hidden === show) prefsEl.hidden = !show;
+}
+addEventListener("hashchange", syncSettingsPage);
+let prefsReturn = null;
+function openPrefs() { if (!onSettings()) location.hash = "#settings"; }
+function loadPrefFonts() {
+  if (!document.getElementById("font-extra")) document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" id="font-extra" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap">');
+}
+function closePrefs() { if (onSettings()) { if (history.length > 1) history.back(); else location.hash = "#home"; } }
 $("prefs-btn").addEventListener("click", openPrefs);
 prefsEl.addEventListener("click", e => {
   if (e.target.closest("[data-pclose]")) { closePrefs(); return; }
@@ -8246,7 +8262,7 @@ prefsEl.addEventListener("click", e => {
   prefs[b.dataset.pref] = b.dataset.val;
   savePrefs(); applyPrefs();
 });
-prefsEl.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); closePrefs(); } });
+syncSettingsPage();
 sysReduce.addEventListener?.("change", () => { if (prefs.motion === "auto") applyPrefs(); });
 applyPrefs();
 
