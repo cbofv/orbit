@@ -660,6 +660,7 @@
    own rules in phone.css.
    ========================================================================== */
 :root { --o-safe-top: env(safe-area-inset-top, 0px); }
+:root.no-ipad-mode { --o-safe-top: 0px; } /* Settings → iPad mode: Off */
 :root:not([data-device="phone"]) #o .topbar { height: calc(var(--o-head) + var(--o-safe-top)); padding-top: var(--o-safe-top); }
 :root:not([data-device="phone"]) #o .drawer { padding-top: calc(14px + var(--o-safe-top)); }
 /* A solid strip under the status bar, above the frosted header and sidebar,
