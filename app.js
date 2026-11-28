@@ -7731,7 +7731,7 @@ const boxOf = c => syl.cards[c.id] || 0;
 const ICON_CARDS = '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg>';
 const ICON_QUIZ = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg>';
 
-/* Flashcards are facts only: no essay arguments, opinions or writing tips */
+/* Essay sections (arguments, interpretations, tips) get their section named on the card */
 const OPINION_HEADS = ['12-mark angles', 'Ways to argue', 'Interpretations', 'Common mistakes', 'Revision tips', 'Paragraph structure', 'Paragraph plan', 'A quick checklist', 'Useful connectives', 'How to write about them', 'Using context well', 'Applying it', 'Using it', 'Evaluation'];
 const OPINION_LABEL = /^(for|against|conclusion idea|important|not necessary|helpful|unhelpful)\b|matters (most|more)$|(is|are) (essential|better|fair|unfair)$/i;
 function buildCards() {
@@ -7746,20 +7746,54 @@ function buildCards() {
     const t = s.topic, n = (NOTES[t.id] || {})[s.name];
     if (!n || t.def.noCards) return;
     const base = { subKeys: [s.key], topicId: t.id, defId: t.def.id, ctx: t.name };
-    const before = cards.length;
-    const bullets = [...n.p, ...(n.more || []).filter(([h]) => !MODEL_HEADS.includes(h) && !OPINION_HEADS.includes(h)).flatMap(([, pts]) => pts)];
-    bullets.forEach(b => String(b).split('<b>').slice(1).forEach(piece => {
-      const m = piece.match(/^([^<]+?):<\/b>\s*([\s\S]*)$/);
-      if (!m) return;
-      const label = stripTags(m[1]), ans = stripTags(m[2]).replace(/^[,;:\s]+/, '');
-      if (ans.length < (t.def.minAns || 4) || label.length > 70 || OPINION_LABEL.test(label)) return;
-      add({ ...base, kind: 'label', label, prompt: s.name, front: label, back: ans });
-      /* Language vocab is also tested the other way round: English → Spanish */
-      if (t.def.reverse && t.def.reverse.includes(t.id)) add({ ...base, kind: 'reverse', label: ans, prompt: 'Say it in Spanish', front: ans, back: label });
-    }));
-    /* Only fall back to the summary when a subtopic has no fact cards of its own */
-    if (cards.length === before && n.s && !t.def.noSummaryCards && s.name !== t.def.allQuotesSub) add({ ...base, kind: 'summary', prompt: 'Key fact', front: s.name, back: stripTags(n.s) });
+    /* Everything in the notes becomes a card: the summary, every point in every
+       section, and the Grade 9 insight */
+    if (n.s && s.name !== t.def.allQuotesSub) add({ ...base, kind: 'summary', prompt: 'Sum it up', front: s.name, back: stripTags(n.s) });
+    const sections = [['', n.p], ...(n.more || [])];
+    sections.forEach(([head, pts]) => {
+      const where = head ? `${s.name} · ${head}` : s.name;
+      if (MODEL_HEADS.includes(head) && t.def.reverse) {
+        /* Spanish model answers come as a pair: the Spanish, then “In English: …” */
+        for (let i = 0; i < pts.length; i++) {
+          const en = stripTags(pts[i + 1] || '');
+          if (/^In English:/i.test(en)) { add({ ...base, kind: 'model', prompt: 'Say it in Spanish', front: en.replace(/^In English:\s*/i, ''), back: stripTags(pts[i]), noQuiz: true }); i++; }
+          else pointCard(base, where, pts[i]);
+        }
+        return;
+      }
+      pts.forEach(b => {
+        const parts = String(b).split('<b>');
+        if (parts.length === 1) { pointCard(base, where, b); return; }
+        if (stripTags(parts[0]).split(' ').length >= 4) pointCard(base, where, parts[0]);
+        parts.slice(1).forEach(piece => {
+          const m = piece.match(/^([^<]+?):<\/b>\s*([\s\S]*)$/);
+          if (!m) { pointCard(base, where, '<b>' + piece); return; }
+          const label = stripTags(m[1]), ans = stripTags(m[2]).replace(/^[,;:\s]+/, '');
+          if (!ans) return;
+          if (label.length > 70) { pointCard(base, where, '<b>' + piece); return; }
+          /* Labels like “For” or “Against” only make sense with their section named */
+          const vague = OPINION_LABEL.test(label) || OPINION_HEADS.includes(head);
+          add({ ...base, kind: 'label', label, prompt: vague ? where : s.name, front: label, back: ans });
+          /* Language vocab is also tested the other way round: English → Spanish */
+          if (t.def.reverse && t.def.reverse.includes(t.id)) add({ ...base, kind: 'reverse', label: ans, prompt: 'Say it in Spanish', front: ans, back: label });
+        });
+      });
+    });
+    if (n.g9) add({ ...base, kind: 'g9', prompt: 'Grade 9 insight', front: s.name, back: stripTags(n.g9) });
   });
+  /* A point with no label: the start is the cue, the rest is the answer */
+  function pointCard(base, where, html) {
+    const text = stripTags(html); if (!text) return;
+    const w = text.split(' ');
+    if (w.length < 4) { add({ ...base, kind: 'point', prompt: 'Recall the point', front: where, back: text, noQuiz: true }); return; }
+    let k = Math.max(2, Math.min(6, Math.round(w.length * 0.35)));
+    /* End the cue at a natural break if there's one early on */
+    const brk = w.findIndex((x, i) => i >= 1 && i < Math.ceil(w.length / 2) && /[:,;]$/.test(x));
+    if (brk >= 1) k = brk + 1;
+    /* Don't cut a quotation in half */
+    while (k < w.length - 1 && (w.slice(0, k).join(' ').match(/“/g) || []).length > (w.slice(0, k).join(' ').match(/”/g) || []).length) k++;
+    add({ ...base, kind: 'point', prompt: where, front: w.slice(0, k).join(' ').replace(/[:,;]$/, '') + ' …', back: '… ' + w.slice(k).join(' ') });
+  }
   QUOTES.forEach(q => {
     const t = topicById(q.t); if (!t || t.def.id === 'rs') return;
     const subKeys = t.subs.filter(s => s.name === t.def.allQuotesSub || q.tags.includes(s.name)).map(s => s.key);
@@ -7956,7 +7990,7 @@ function renderCard(enter) {
       ${left > 2 ? '<div class="ghost g2"></div>' : ''}${left > 1 ? '<div class="ghost g1"></div>' : ''}
       <div class="tilt${enter && !reduceMotion ? ' in' : ''}" id="tilt" aria-label="Flashcard. Press space to flip.">
         <div class="card3d" id="card3d">
-          <div class="face front">${boxDots(b)}<span class="face-kicker">${esc(c.prompt)}</span><div class="face-main${c.quote ? ' is-quote' : ''}">${esc(c.front)}</div><span class="face-ctx">${esc(c.ctx)}</span><span class="face-tap">${isTouch() ? 'Tap to flip' : 'Space to flip'}</span></div>
+          <div class="face front">${boxDots(b)}<span class="face-kicker">${esc(c.prompt)}</span><div class="face-main${c.quote ? ' is-quote' : ''}${c.front.length > 140 ? ' is-long' : ''}">${esc(c.front)}</div><span class="face-ctx">${esc(c.ctx)}</span><span class="face-tap">${isTouch() ? 'Tap to flip' : 'Space to flip'}</span></div>
           <div class="face back">${boxDots(b)}<span class="face-kicker">${c.quote ? 'Answer' : esc(c.front)}</span><div class="face-ans">${esc(c.back)}</div><span class="face-ctx">${esc(c.quote ? c.ctx : c.prompt + ' · ' + c.ctx)}</span></div>
         </div>
       </div>
@@ -8037,11 +8071,11 @@ function renderQ(enter) {
   if (!q) { endQuiz(); return; }
   S.answered = false;
   const c = q.card;
-  const prompt = c.kind === 'summary' ? 'Which summary fits?' : c.kind === 'label' ? `${c.prompt}: which is right?` : c.prompt;
+  const prompt = c.kind === 'summary' ? 'Which summary fits?' : c.kind === 'g9' ? 'Which Grade 9 insight fits?' : c.kind === 'point' ? `${c.prompt}: how does it go on?` : c.kind === 'label' ? `${c.prompt}: which is right?` : c.prompt;
   $('st-count').textContent = `${S.i + 1}/${S.qs.length}`;
   $('st-bar').style.width = (S.i / S.qs.length * 100) + '%';
   $('st-body').innerHTML = `<div class="quiz-wrap">
-      <div class="q3d${enter && !reduceMotion ? ' in' : ''}" id="qcard"><span class="face-kicker">${esc(prompt)}</span><div class="face-main${c.quote ? ' is-quote' : ''}">${esc(c.front)}</div><span class="face-ctx">${esc(c.ctx)}</span></div>
+      <div class="q3d${enter && !reduceMotion ? ' in' : ''}" id="qcard"><span class="face-kicker">${esc(prompt)}</span><div class="face-main${c.quote ? ' is-quote' : ''}${c.front.length > 140 ? ' is-long' : ''}">${esc(c.front)}</div><span class="face-ctx">${esc(c.ctx)}</span></div>
       <div class="opts">${q.options.map((o, i) => `<button type="button" class="opt" data-opt="${i}" style="--i:${i}"><kbd>${i + 1}</kbd><span>${esc(o)}</span><i class="opt-mark" aria-hidden="true"></i></button>`).join('')}</div>
       <div class="quiz-foot"><span class="streak" id="streak">${streakHTML()}</span><button type="button" class="primary next-btn" data-act="next" hidden>${S.i + 1 < S.qs.length ? 'Next' : 'See results'} <kbd>Enter</kbd></button></div>
     </div>`;
