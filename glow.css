@@ -60,7 +60,7 @@
 .gx-o2 { top: 35vh; left: -22vw; width: 760px; height: 760px; background: radial-gradient(circle, var(--gx-orb-soft), transparent 62%); animation-delay: -8s; }
 .gx-o3 { bottom: -35vh; right: -12vw; width: 880px; height: 880px; background: radial-gradient(circle, var(--gx-orb-soft), transparent 62%); animation-delay: -14s; }
 @keyframes gx-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(70px, -50px) scale(1.12); } }
-.gx-prog { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 61; transform-origin: left; transform: scaleX(0); pointer-events: none;
+.gx-prog { position: fixed; top: var(--o-safe-top, 0px); left: 0; right: 0; height: 2px; z-index: 61; transform-origin: left; transform: scaleX(0); pointer-events: none;
   background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 55%, transparent), var(--acc)); display: none; }
 :root[data-style="glow"] .gx-prog { display: block; }
 :root[data-style="glow"][data-bg] 

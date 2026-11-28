@@ -361,7 +361,7 @@
 @media (min-width: 1200px) {
   #o #view-study-log:not([hidden]) { display: grid; grid-template-columns: minmax(380px, 460px) minmax(0, 1fr); column-gap: 32px; align-items: start; }
   #o #view-study-log > * { grid-column: 1 / -1; min-width: 0; }
-  #o #view-study-log > .log-card { grid-column: 1; grid-row: 3 / span 6; position: sticky; top: calc(var(--o-head) + 20px); }
+  #o #view-study-log > .log-card { grid-column: 1; grid-row: 3 / span 6; position: sticky; top: calc(var(--o-head) + var(--o-safe-top) + 20px); }
   #o #view-study-log > .log-card .field-row { grid-template-columns: 1fr 1fr; }
   #o #view-study-log > :is(#log-summary, #log-topics, #log-list, #sync-note) { grid-column: 2; }
   #o #view-study-log > #log-summary { margin-top: 0; }
@@ -376,7 +376,7 @@
   #o #view-calendar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 32px; align-items: start; }
   #o #view-calendar > * { grid-column: 1; min-width: 0; }
   #o #view-calendar > .page-head { grid-column: 1 / -1; }
-  #o #view-calendar > .cal-lower { grid-column: 2; grid-row: 2 / span 4; display: flex; flex-direction: column; gap: 24px; margin: 0; position: sticky; top: calc(var(--o-head) + 20px); }
+  #o #view-calendar > .cal-lower { grid-column: 2; grid-row: 2 / span 4; display: flex; flex-direction: column; gap: 24px; margin: 0; position: sticky; top: calc(var(--o-safe-top) + var(--o-head) + 20px); }
   #o #view-calendar > .cal-lower > * { width: 100%; max-width: none; }
   #o #view-calendar > .o-foot { grid-column: 1 / -1; }
 }
@@ -534,7 +534,7 @@
   #o .subject-view:not(.split) .o-stopics > * { grid-column: 1; min-width: 0; }
   /* The topic list must disappear when another tab (Flashcards, Mistakes…) is open */
   #o .subject-view .o-stopics[hidden] { display: none; }
-  #o .subject-view:not(.split) .o-srail { display: flex; flex-direction: column; gap: 14px; grid-column: 2; grid-row: 1 / span 4; position: sticky; top: calc(var(--o-head) + 20px); }
+  #o .subject-view:not(.split) .o-srail { display: flex; flex-direction: column; gap: 14px; grid-column: 2; grid-row: 1 / span 4; position: sticky; top: calc(var(--o-safe-top) + var(--o-head) + 20px); }
 }
 #o .o-card { padding: 16px 18px; background: var(--o-surface); border: 1px solid var(--o-border); border-radius: var(--o-r-lg); box-shadow: var(--o-shadow-sm); }
 #o .o-card h3 { margin: 0 0 12px; font: 600 .88rem var(--display); letter-spacing: -.005em; }
@@ -567,7 +567,7 @@
 #o .o-focus button > span { display: grid; min-width: 0; font-size: .8rem; color: var(--ink-faint); }
 #o .o-focus button b { font-size: .86rem; font-weight: 550; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (min-width: 1120px) {
-  #o .subject-view.split .s-main { top: var(--o-head); height: calc(100vh - var(--o-head)); }
+  #o .subject-view.split .s-main { top: calc(var(--o-head) + var(--o-safe-top)); height: calc(100vh - var(--o-head) - var(--o-safe-top)); }
 }
 
 /* ---------- Plan my day ---------- */
@@ -651,3 +651,14 @@
   .side-anim #o main { transition: margin-left .3s cubic-bezier(.2,.8,.2,1); }
   .reduce-motion.side-anim #o :is(.drawer, .topbar, main) { transition: none; }
 }
+
+/* ==========================================================================
+   Status bar (time, battery) on iPad and Mac home-screen web apps.
+   iOS doesn't let web apps hide it, and with a translucent status bar the page
+   runs underneath it. The page is already moved down by the root's padding;
+   this keeps the fixed header and sidebar clear of it too. Phones have their
+   own rules in phone.css.
+   ========================================================================== */
+:root { --o-safe-top: env(safe-area-inset-top, 0px); }
+:root:not([data-device="phone"]) #o .topbar { height: calc(var(--o-head) + var(--o-safe-top)); padding-top: var(--o-safe-top); }
+:root:not([data-device="phone"]) #o .drawer { padding-top: calc(14px + var(--o-safe-top)); }
