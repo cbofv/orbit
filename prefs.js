@@ -175,7 +175,7 @@
       if (e.target.closest("[data-pp-reset]")) {
         if (!confirm("Reset all settings to default?")) return;
         Object.keys(prefs).forEach(k => delete prefs[k]);
-        Object.assign(prefs, { theme: "olive-noir", size: "m", motion: "auto", fx3d: "off", font: "default", ipad: "on" }, DEFAULTS);
+        Object.assign(prefs, { theme: "olive-noir", size: "m", motion: "auto", fx3d: "off", font: "default", ipad: "on", sidebar: "standard" }, DEFAULTS);
         try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (err) {}
         applyPrefs();
         if (typeof toast === "function") toast("Settings reset.");

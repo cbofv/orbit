@@ -695,3 +695,14 @@
 #o #prefs.prefs-page > .sheet { width: auto; max-width: 760px; max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; transform: none; }
 #o #prefs.prefs-page .pp-tabs { top: calc(var(--o-head) + var(--o-safe-top)); margin: 0 0 12px; padding: 10px 0; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 #o #prefs.prefs-page .pref-group { padding-left: 0; padding-right: 0; }
+
+/* ---------- Large sidebar (Settings → General → Sidebar → Size) ---------- */
+.side-large #o .drawer nav { gap: 3px; }
+/* Rows keep their full size (Standard lets them shrink to fit); the list scrolls instead */
+.side-large #o .drawer nav a { height: 48px; flex-shrink: 0; padding: 0 12px; gap: 13px; font-size: 1.04rem; }
+.side-large #o .drawer nav .nav-label { flex-shrink: 0; }
+.side-large #o .drawer nav a svg { width: 21px; height: 21px; }
+.side-large #o .drawer nav a.o-subj::before { width: 13px; height: 13px; margin: 0 4px; border-radius: 4px; }
+.side-large #o .nav-label, .side-large #o .nav-label.o-group { margin: 22px 10px 8px; font-size: .82rem; }
+.side-large #o .drawer-title { font-size: 1.06rem; }
+.side-large #o .drawer .o-meta { font-size: .82rem; }

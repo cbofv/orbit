@@ -8194,7 +8194,7 @@ initStore();
    SETTINGS — theme, text size and motion (remembered on this device)
    ============================================================ */
 const PREFS_KEY = "orchard-prefs";
-const prefs = { theme: "olive-noir", size: "m", motion: "auto", fx3d: "off", font: "default", ipad: "on" };
+const prefs = { theme: "olive-noir", size: "m", motion: "auto", fx3d: "off", font: "default", ipad: "on", sidebar: "standard" };
 const THEME_TONES = { "olive-white": "daylight", "olive-noir": "tinted", "champagne": "tinted", "ivory-navy": "daylight", "daylight": "daylight", "rouge-noir": "tinted", "blue-coral": "tinted", "cognac": "tinted", "anthracite": "tinted", "white-sand": "daylight", "sage": "daylight", "rose": "daylight", "lavender": "daylight", "apricot": "daylight", "sky": "daylight", "paper": "daylight", "oak": "tinted", "midnight": "tinted", "forest": "tinted", "plum": "tinted", "ember": "tinted", "slate": "tinted" };
 const THEME_META = { "olive-white": "#f6f5ef", "olive-noir": "#070806", champagne: "#0a0907", "ivory-navy": "#f7f5f0", "black-glass": "#000000", daylight: "#f4f4f2", "rouge-noir": "#0a0405", "blue-coral": "#020b0a", cognac: "#0b0705", anthracite: "#111114", "white-sand": "#e9e5df" , "sage": "#eef1ea", "rose": "#f8eff0", "lavender": "#f2f0f8", "apricot": "#faf2e9", "sky": "#eef4f9", "paper": "#ffffff", "oak": "#000000", "midnight": "#060a14", "forest": "#050b07", "plum": "#0d0710", "ember": "#0b0604", "slate": "#0e1217" };
 try {
@@ -8221,6 +8221,7 @@ function applyPrefs() {
   const rm = prefs.motion === "reduce" || (prefs.motion !== "full" && sysReduce.matches);
   d.classList.toggle("reduce-motion", rm);
   d.classList.toggle("no-ipad-mode", prefs.ipad === "off");
+  d.classList.toggle("side-large", prefs.sidebar === "large");
   reduceMotion = rm;
   if (rm) document.querySelectorAll(".section").forEach(s => s.classList.add("in"));
   const meta = document.querySelector('meta[name="theme-color"]');

@@ -29,6 +29,7 @@
   if (p.motion === "reduce" || (p.motion !== "full" && sys)) d.classList.add("reduce-motion");
   if (p.fx3d === "on") d.classList.add("fx3d");
   if (p.ipad === "off") d.classList.add("no-ipad-mode");
+  if (p.sidebar === "large") d.classList.add("side-large");
   try { if (localStorage.getItem("orchard-side-hidden") === "1") d.classList.add("side-hidden"); } catch (e) {}
 })();
 </script>
@@ -45,13 +46,13 @@
 <script src="supabase.js?v=59d39487c3"></script>
 <script src="account.js?v=e84d34b7d7"></script>
 <link rel="stylesheet" href="app.css?v=f82133b5eb">
-<link rel="stylesheet" href="ui.css?v=6d91a19f9f">
+<link rel="stylesheet" href="ui.css?v=f60414f60f">
 <link rel="stylesheet" href="game.css?v=ccb8bfb87d">
 <link rel="stylesheet" href="prefs.css?v=60b5149983">
 <link rel="stylesheet" href="glow.css?v=2fe63d86a4">
 <link rel="stylesheet" href="vault.css?v=f7a49051b5">
 <link rel="stylesheet" href="phone.css?v=f690546a58">
-<script src="prefs.js?v=6133a71836"></script>
+<script src="prefs.js?v=9e51438cf1"></script>
 <script src="phone.js?v=c34348fff0"></script>
 </head>
 <body id="o">
@@ -615,6 +616,8 @@
     </div>
     <div class="pref-group">
       <h3>Sidebar</h3>
+      <div class="pp-sub" style="margin:0 0 14px"><h4>Size</h4><div class="chips"><button type="button" class="chip" data-pref="sidebar" data-val="standard" aria-pressed="false">Standard</button><button type="button" class="chip" data-pref="sidebar" data-val="large" aria-pressed="false">Large</button></div>
+      <p class="pref-hint">Large makes every option in the sidebar bigger and easier to tap. The sidebar scrolls to fit them all.</p></div>
       <p class="pref-hint" style="margin:0 0 12px">Drag any item in the sidebar up or down to reorder it. On an iPad, press and hold first. With a keyboard, use Alt and the arrow keys.</p>
       <button type="button" class="chip" id="nav-reset">Reset to the original order</button>
     </div>
@@ -623,7 +626,7 @@
 
 <div class="toast glass" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="toast-action" hidden>Undo</button></div>
 
-<script src="app.js?v=428b61daa0"></script>
+<script src="app.js?v=e8a8fde414"></script>
 
 <script>
 /* Full screen: toggles the whole Orchard. Uses the standard API, with the
