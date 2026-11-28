@@ -83,6 +83,9 @@ The **Vault** tab is a library of past papers that students answer on the site, 
 with Apple Pencil, and get marked question by question.
 - **Adding papers:** each paper is one JSON file. See [`vault/README.md`](vault/README.md) for the format,
   then run `python3 tools/vault_build.py`, and open **The Vault → Check papers** to confirm the topic tags.
+- **Exam board papers** are kept privately in Supabase (only signed-in people can read them), not in this
+  public repository. Admins upload them on **The Vault → Manage papers**; see
+  [`vault/README.md`](vault/README.md#exam-board-papers-kept-private).
 - **Marking:** multiple choice, final numbers and exact answers are marked instantly in the browser.
   Everything else is marked by Claude through a Supabase Edge Function, so the API key never reaches the
   browser. Until that is set up, students can mark those questions themselves with the mark scheme.
@@ -90,7 +93,8 @@ with Apple Pencil, and get marked question by question.
 ### Turning on AI marking (one time)
 1. **Database:** in Supabase, open **SQL Editor → New query**, paste everything from
    [`supabase-vault-setup.sql`](supabase-vault-setup.sql) and click **Run**. It adds a daily allowance of
-   AI markings per student and a table for marks students flag as wrong (**Table Editor → vault_flags**).
+   AI markings per student, a table for marks students flag as wrong (**Table Editor → vault_flags**),
+   and the private table for exam board papers (`vault_papers`). Running it again is safe.
 2. **A Claude API key:** sign in at [platform.claude.com](https://platform.claude.com), add billing, and
    create an API key under **API keys**. Keep it private.
 3. **The function:** in Supabase, open **Edge Functions → Deploy a new function → Via Editor**. Name it

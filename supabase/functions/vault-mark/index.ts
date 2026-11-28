@@ -15,7 +15,7 @@
 // SUPABASE_URL and SUPABASE_ANON_KEY are provided by Supabase automatically.
 
 import Anthropic from "npm:@anthropic-ai/sdk@^1.14.0";
-import { createClient } from "npm:@supabase/supabase-js@^2.119.2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@^2.119.2";
 
 const SITE = (Deno.env.get("VAULT_SITE_URL") || "").replace(/\/*$/, "/");
 const MODEL = Deno.env.get("VAULT_MODEL") || "claude-opus-5-5";
@@ -43,6 +43,7 @@ type Scheme = {
   correct?: string[]; numeric?: { value: number | string; tolerance?: number; form?: string }; exact?: string[];
   answers?: string[]; points?: { text: string; marks?: number }[]; max?: number;
   levels?: { level: number; min: number; max: number; descriptor: string }[]; indicative?: string[]; guidance?: string;
+  spag?: { marks: number; bands: { name: string; min: number; max: number; descriptor: string }[] };
 };
 type Figure = { type: string; caption?: string; alt?: string; head?: string[]; rows?: string[][]; body?: string };
 type Part = { id: string; label: string; text: string; marks: number; type: string; options?: { key: string; text: string }[]; pick?: number; units?: string; prefix?: string; figures?: Figure[]; scheme: Scheme };
@@ -59,11 +60,24 @@ async function getJSON<T>(url: string): Promise<T> {
   cache.set(url, { at: Date.now(), value });
   return value as T;
 }
-async function loadPart(paperId: string, partId: string) {
+// Sample papers are published with the site; exam board papers are kept privately in the
+// vault_papers table (readable by anyone signed in), so they're read with the student's sign-in.
+async function loadPart(paperId: string, partId: string, sb: SupabaseClient) {
+  let paper: Paper | null = null;
   const index = await getJSON<{ papers: { id: string; file: string }[] }>(SITE + "vault/index.json");
   const entry = index.papers.find((p) => p.id === paperId);
-  if (!entry || !/^vault\/papers\/[\w-]+\/[\w-]+\.json$/.test(entry.file)) return null;
-  const paper = await getJSON<Paper>(SITE + entry.file);
+  if (entry && /^vault\/papers\/[\w-]+\/[\w-]+\.json$/.test(entry.file)) paper = await getJSON<Paper>(SITE + entry.file);
+  else {
+    const hit = cache.get("db:" + paperId);
+    if (hit && Date.now() - hit.at < 600_000) paper = hit.value as Paper;
+    else {
+      const { data, error } = await sb.from("vault_papers").select("data").eq("id", paperId).maybeSingle();
+      if (error) throw new Error(error.message);
+      paper = data ? (data as { data: Paper }).data : null;
+      if (paper) cache.set("db:" + paperId, { at: Date.now(), value: paper });
+    }
+  }
+  if (!paper) return null;
   for (const q of paper.questions) for (const p of q.parts) if (p.id === partId) return { paper, q, p };
   return null;
 }
@@ -90,7 +104,7 @@ Feedback: one or two short sentences to the student, in UK English, saying speci
 const OUTPUT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["transcription", "points", "level", "marks_awarded", "feedback", "confidence"],
+  required: ["transcription", "points", "level", "marks_awarded", "spag_marks", "feedback", "confidence"],
   properties: {
     transcription: { type: "string", description: "Exactly what the student wrote, for a handwritten answer (diagrams described in words). An empty string for a typed answer." },
     points: {
@@ -102,7 +116,8 @@ const OUTPUT_SCHEMA = {
       },
     },
     level: { type: "integer", description: "The level reached for a level-marked question; 0 if it isn't level-marked or nothing is creditworthy." },
-    marks_awarded: { type: "integer" },
+    marks_awarded: { type: "integer", description: "The mark for the answer itself, not counting spelling, punctuation and grammar." },
+    spag_marks: { type: "integer", description: "The spelling, punctuation and grammar (AO4) mark if the scheme has one; otherwise 0." },
     feedback: { type: "string" },
     confidence: { type: "string", enum: ["high", "medium", "low"], description: "How sure you are of this mark, e.g. low if the handwriting was hard to read." },
   },
@@ -118,6 +133,7 @@ function schemeText(p: Part) {
   if (s.levels?.length) out.push(`Levels:\n${[...s.levels].sort((a, b) => b.level - a.level).map((l) => `Level ${l.level} (${l.min}–${l.max} marks): ${l.descriptor}`).join("\n")}`);
   if (s.indicative?.length) out.push(`Indicative content:\n${s.indicative.map((x) => `- ${x}`).join("\n")}`);
   if (s.guidance) out.push(`Examiner guidance: ${s.guidance}`);
+  if (s.spag) out.push(`Spelling, punctuation and grammar (AO4), marked separately out of ${s.spag.marks} on the same answer:\n${[...s.spag.bands].sort((a, b) => b.min - a.min).map((b) => `${b.name} (${b.min === b.max ? b.min : `${b.min}–${b.max}`} ${b.max === 1 ? "mark" : "marks"}): ${b.descriptor}`).join("\n")}\n0 marks: nothing written, or below the lowest band.`);
   return out.join("\n\n");
 }
 
@@ -152,18 +168,18 @@ ${schemeText(p)}
 ${typed || (ink ? "(see the attached image)" : "(no answer)")}
 </student_answer>
 
-Mark this answer out of ${p.marks}.`;
+${p.scheme.spag ? `Mark this answer out of ${p.marks - p.scheme.spag.marks}, and separately give a spelling, punctuation and grammar mark out of ${p.scheme.spag.marks}.` : `Mark this answer out of ${p.marks}.`}`;
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (image) content.push({ type: "image", source: { type: "base64", media_type: "image/png", data: image } });
   content.push({ type: "text", text });
   return [{ role: "user", content }];
 }
 
-type Marked = { transcription: string; points: { point: string; awarded: boolean; comment: string }[]; level: number; marks_awarded: number; feedback: string; confidence: string };
+type Marked = { transcription: string; points: { point: string; awarded: boolean; comment: string }[]; level: number; marks_awarded: number; spag_marks?: number; feedback: string; confidence: string };
 export function tidy(p: Part, m: Marked) {
-  const levels = p.scheme.levels || [];
+  const levels = p.scheme.levels || [], spagMax = p.scheme.spag ? p.scheme.spag.marks : 0;
   let level = levels.length ? Math.max(0, Math.min(Math.max(...levels.map((l) => l.level)), Math.round(m.level || 0))) : null;
-  let awarded = Math.max(0, Math.min(p.marks, Math.round(m.marks_awarded || 0)));
+  let awarded = Math.max(0, Math.min(p.marks - spagMax, Math.round(m.marks_awarded || 0)));
   // Keep the mark inside its level's range when the scheme has levels
   if (level !== null) {
     const L = levels.find((l) => l.level === level);
@@ -171,8 +187,9 @@ export function tidy(p: Part, m: Marked) {
     else if (L) awarded = Math.max(L.min, Math.min(L.max, awarded));
     else level = levels.find((l) => awarded >= l.min && awarded <= l.max)?.level ?? level;
   }
+  const spag = spagMax ? (awarded ? Math.max(0, Math.min(spagMax, Math.round(m.spag_marks || 0))) : 0) : null;
   return {
-    awarded, max: p.marks, level,
+    awarded: awarded + (spag || 0), max: p.marks, level, ...(spag !== null ? { spag, spagMax } : {}),
     points: (m.points || []).slice(0, 30).map((x) => ({ text: String(x.point || ""), hit: !!x.awarded, comment: String(x.comment || "") })),
     feedback: String(m.feedback || ""), read: String(m.transcription || ""), confidence: ["high", "medium", "low"].includes(m.confidence) ? m.confidence : "medium",
   };
@@ -207,7 +224,7 @@ export async function handle(req: Request): Promise<Response> {
     image = m[1];
   }
   let found;
-  try { found = await loadPart(paperId, partId); } catch { return json(req, 502, { error: "Couldn't load the mark scheme. Try again in a moment." }); }
+  try { found = await loadPart(paperId, partId, sb); } catch { return json(req, 502, { error: "Couldn't load the mark scheme. Try again in a moment." }); }
   if (!found) return json(req, 404, { error: "Unknown question." });
   const { paper, q, p } = found;
   if (!image && !String(answer.text || "").trim() && !String(answer.final || "").trim() && !(answer.choice || []).length) {

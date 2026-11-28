@@ -52,6 +52,7 @@ markable bit is a part, so a question with no sub-parts still has one part.
 | `lines` | `6` | Optional starting size of the answer space. |
 | `background` | `"grid"` | Optional canvas paper: `lined`, `grid` or `blank`. |
 | `figures` | | Optional, as for questions. |
+| `alt` | `"aic"` | Optional. Parts that share an `alt` group are alternatives ("answer either 01 or 02"): the student answers one, and it counts once. They must be worth the same marks. |
 | `scheme` | see below | |
 
 **Topic keys** are `subject/topic/group/subtopic`, built from the names on each subject page,
@@ -75,6 +76,9 @@ Use whichever of these fit the part:
   `[{ "level": 3, "min": 5, "max": 6, "descriptor": "…" }]`, running on with no gaps.
 - `indicative`: indicative content for level-marked answers.
 - `guidance`: examiner guidance, such as what not to accept.
+- `spag`: a separate spelling, punctuation and grammar mark on a level-marked answer, e.g.
+  `{ "marks": 4, "bands": [{ "name": "High performance", "min": 4, "max": 4, "descriptor": "…" }, …] }`.
+  The part's `marks` include it (30 + 4 = 34), and the levels run up to the rest (30).
 
 ## Text
 
@@ -98,6 +102,20 @@ HTML isn't allowed. It's shown as typed.
 Extracts or items used by several questions go in the paper's `sources`:
 `{ "id": "item-a", "title": "Item A", "body": "…", "figures": [] }`. Then give each question that
 uses it `"source": "item-a"`.
+
+## Exam board papers (kept private)
+
+Papers you don't own the rights to shouldn't go in this public repository. Keep them in Supabase
+instead, where only signed-in people can read them:
+
+1. Run [`supabase-vault-setup.sql`](../supabase-vault-setup.sql) once, and make sure you're an admin
+   (the last line of that file shows how).
+2. Write the papers as JSON files somewhere outside the repository, then pack them:
+   `python3 tools/vault_build.py --bundle papers.vault.json paper1.json paper2.json …`
+3. On the site, open **The Vault → Manage papers** (shown to admins only), choose the
+   `.vault.json` file and upload. Uploading a paper with the same id replaces it.
+
+AI marking reads these papers' mark schemes from Supabase too, so nothing else changes.
 
 ## Copyright
 

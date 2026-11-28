@@ -61,27 +61,69 @@
 
   /* ---------- papers ---------- */
   const V = { index: null, indexErr: null, papers: new Map(), loading: new Map(), virtual: new Map() };
+  /* The list of papers: the samples published with the site, plus exam board papers kept
+     privately in Supabase (vault_papers), which only signed-in people can read. */
+  const sbc = () => window.orchardAuth && window.orchardAuth.client;
+  const sortKey = m => [m.subject, m.board, m.tier || "", String(9999 - (m.year || 0)), m.series, String(m.paperNum || 0).padStart(3, "0"), m.id].join("\u0001");
+  async function loadPrivateList() {
+    const sb = sbc();
+    if (!sb || !window.orchardAuth.me) return [];
+    await Promise.race([window.orchardAuth.me(), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
+    const { data, error } = await sb.from("vault_papers").select("id, summary");
+    if (error) { V.privateErr = /does not exist|schema cache/i.test(error.message || "") ? "setup" : "error"; return []; }
+    V.privateErr = null;
+    return (data || []).map(r => ({ ...r.summary, id: r.id, private: true, file: "" }));
+  }
   function loadIndex() {
     if (V.index || V.indexLoading) return V.indexLoading || Promise.resolve(V.index);
     V.indexLoading = fetch("vault/index.json", { cache: "no-cache" })
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(j => { V.index = j.papers || []; V.indexErr = null; return V.index; })
+      .then(async j => {
+        let priv = [];
+        try { priv = await loadPrivateList(); } catch (e) { V.privateErr = "error"; }
+        const ids = new Set(priv.map(m => m.id));
+        V.index = [...(j.papers || []).filter(m => !ids.has(m.id)), ...priv].sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1);
+        V.indexErr = null; V.indexLoading = null;
+        return V.index;
+      })
       .catch(() => { V.indexErr = "Couldn’t load the list of papers. Check your connection and try again."; V.indexLoading = null; return null; });
     return V.indexLoading;
   }
+  function reloadIndex() { V.index = null; V.indexLoading = null; V.papers.forEach((d, id) => { if (!isTopicId(id)) V.papers.delete(id); }); V.virtual.clear(); return loadIndex(); }
   const meta = id => (V.index || []).find(p => p.id === id) || V.virtual.get(id);
   function loadPaper(id) {
     if (V.papers.has(id)) return Promise.resolve(V.papers.get(id));
     if (V.loading.has(id)) return V.loading.get(id);
     const m = meta(id);
     if (!m) return Promise.resolve(null);
-    const p = fetch(m.file, { cache: "no-cache" })
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    const p = (m.private
+      ? sbc().from("vault_papers").select("data").eq("id", id).maybeSingle().then(({ data, error }) => { if (error || !data) throw new Error("not found"); return data.data; })
+      : fetch(m.file, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))
       .then(d => { prepare(d); V.papers.set(id, d); V.loading.delete(id); return d; })
       .catch(e => { V.loading.delete(id); throw e; });
     V.loading.set(id, p);
     return p;
   }
+  /* Alternatives ("answer either 01 or 02") share an alt group and count once.
+     A slot is one part, or a group of alternatives. */
+  function slotsOf(parts) {
+    const out = [], groups = new Map();
+    parts.forEach(p => {
+      if (!p.alt) return out.push([p]);
+      if (!groups.has(p.alt)) { const g = []; groups.set(p.alt, g); out.push(g); }
+      groups.get(p.alt).push(p);
+    });
+    return out;
+  }
+  /* The parts that count: from each group, the best-marked answer, else the one answered, else the first */
+  function chosenParts(parts, answers) {
+    return slotsOf(parts).map(g => {
+      if (g.length === 1) return g[0];
+      const marked = g.filter(p => (answers[p.id] || {}).mark).sort((a, b) => answers[b.id].mark.awarded - answers[a.id].mark.awarded);
+      return marked[0] || g.find(p => isAnswered(answers[p.id])) || g[0];
+    });
+  }
+  const slotAnswered = (g, answers) => g.some(p => isAnswered(answers[p.id]));
   /* Flat list of markable parts, each knowing its question */
   function prepare(d) {
     d.parts = [];
@@ -115,6 +157,7 @@
       S.col.onSnapshot(snap => {
         clearTimeout(fallback);
         const first = S.mode !== "db";
+        if (first && V.privateErr === "error") reloadIndex().then(() => { if (!A) render(); });
         S.mode = "db";
         S.attempts = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
         /* While a paper is open for answering, its working copy wins and the page isn't redrawn */
@@ -156,8 +199,8 @@
       const score = a.score ?? 0, total = a.total ?? m.totalMarks;
       return { key: "done", label: `${score}/${total}`, pct: total ? Math.round(score / total * 100) : 0, score, total };
     }
-    const answered = Object.values(a.answers || {}).filter(isAnswered).length;
-    return { key: "going", label: `${answered}/${m.parts.length} answered`, pct: Math.round(answered / m.parts.length * 100) };
+    const slots = slotsOf(m.parts), answered = slots.filter(g => slotAnswered(g, a.answers || {})).length;
+    return { key: "going", label: `${answered}/${slots.length} answered`, pct: Math.round(answered / slots.length * 100) };
   }
   const statusPill = st => `<span class="vt-status" data-s="${st.key}"><i aria-hidden="true"></i>${st.key === "done" ? `Completed · <b>${H(st.label)}</b>` : H(st.key === "going" ? `In progress · ${st.label}` : st.label)}</span>`;
 
@@ -172,6 +215,7 @@
     if (parts[0] !== "vault") return null;
     if (parts[1] === "paper" && parts[2]) return { page: parts[3] === "answer" ? "answer" : parts[3] === "review" ? "review" : "paper", id: decodeURIComponent(parts[2]), part: parts[4] ? decodeURIComponent(parts[4]) : null };
     if (parts[1] === "check") return { page: "check" };
+    if (parts[1] === "admin") return { page: "admin" };
     if (parts[1] === "topic" && parts[2]) { const key = decodeURIComponent(parts[2]); return { page: "answer", id: topicId(key), part: null, topic: key }; }
     return { page: "home" };
   }
@@ -203,6 +247,7 @@
     if (r.page === "review") return renderReview(r);
     if (r.page === "paper") return renderPaper(r, fresh);
     if (r.page === "check") return renderCheck(r);
+    if (r.page === "admin") return renderAdmin(r);
     renderHome(r, fresh);
   }
   const head = () => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>`;
@@ -275,7 +320,8 @@
       </div>
       <div id="vt-list" aria-live="polite">${listHTML(found)}</div>
       ${practiseHTML()}
-      <p class="vt-foot">Every paper is marked against its mark scheme. Orchard practice papers follow the exam board’s format but aren’t official papers. <a href="#vault/check">Check papers</a></p>`;
+      <p class="vt-foot">Every paper is marked against its mark scheme. Orchard practice papers follow the exam board’s format but aren’t official papers. <a href="#vault/check">Check papers</a><span class="vt-adm-link" hidden> · <a href="#vault/admin">Manage papers</a></span></p>`;
+    checkAdmin().then(ok => { const l = view.querySelector(".vt-adm-link"); if (l) l.hidden = !ok; });
     crumbs(r);
   }
 
@@ -495,11 +541,11 @@
   }
   function updateProgress() {
     if (!A) return;
-    const n = A.d.parts.filter(p => isAnswered(A.att.answers[p.id])).length;
+    const slots = slotsOf(A.d.parts), n = slots.filter(g => slotAnswered(g, A.att.answers)).length;
     const el = document.getElementById("vt-progress");
-    if (el) el.textContent = `${n} of ${A.d.parts.length} answered`;
+    if (el) el.textContent = `${n} of ${slots.length} answered`;
     const bar = document.getElementById("vt-progress-bar");
-    if (bar) bar.style.width = Math.round(n / A.d.parts.length * 100) + "%";
+    if (bar) bar.style.width = Math.round(n / slots.length * 100) + "%";
     view.querySelectorAll(".vt-jump [data-jump]").forEach(b => b.dataset.on = String(isAnswered(A.att.answers[b.dataset.jump])));
   }
   /* Late layout (fonts, figures, canvases) can move the question after the jump,
@@ -509,13 +555,14 @@
     const el = document.getElementById("vt-p-" + pid);
     if (!el) return;
     el.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
-    if (smooth) return;
-    const run = ++settle, until = performance.now() + 1500, margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    // After a smooth scroll, the settling starts once it has had time to finish
+    const run = ++settle, until = performance.now() + (smooth ? 2600 : 1500), from = performance.now() + (smooth ? 900 : 0), margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
     const stop = () => { settle++; ["wheel", "touchstart", "keydown", "pointerdown"].forEach(t => removeEventListener(t, stop, true)); };
     ["wheel", "touchstart", "keydown", "pointerdown"].forEach(t => addEventListener(t, stop, { capture: true, passive: true }));
     (function check() {
       if (run !== settle || !el.isConnected) return;
       if (performance.now() > until) return stop();
+      if (performance.now() < from) return requestAnimationFrame(check);
       const top = el.getBoundingClientRect().top;
       if (Math.abs(top - margin) > 4 && scrollY + innerHeight < document.documentElement.scrollHeight - 2 || top - margin < -4) scrollTo(0, scrollY + top - margin);
       requestAnimationFrame(check);
@@ -554,7 +601,8 @@
       <div class="vt-questions">${d.questions.map(q => {
         let s = "";
         if (q.source && src.has(q.source) && !shown.has(q.source)) { shown.add(q.source); s = sourceHTML(src.get(q.source)); }
-        return `${s}<section class="vt-q glass" aria-label="Question ${H(q.n)}">
+        const alt = q.parts[0] && q.parts[0].alt, altLabels = alt ? d.parts.filter(x => x.alt === alt).map(x => x.label) : [];
+        return `${s}${alt ? `<p class="vt-alt-note"><b>Choose one.</b> Answer ${altLabels.length === 2 ? `either ${H(altLabels[0])} or ${H(altLabels[1])}` : `one of ${altLabels.map(H).join(", ")}`}. Only one counts.</p>` : ""}<section class="vt-q glass" aria-label="Question ${H(q.n)}">
           ${q.stem || (q.figures && q.figures.length) ? `<div class="vt-stem"><span class="vt-qn">${H(q.n)}</span><div>${fmt(q.stem)}${figuresHTML(q.figures)}</div></div>` : ""}
           ${q.parts.map(p => partHTML(p, A.att.answers[p.id])).join("")}
         </section>`;
@@ -606,8 +654,8 @@
               errs.push(`${p.label}: unknown topic tag <code>${H(k)}</code>${near.length ? ` (did you mean ${near.map(n => `<code>${H(n)}</code>`).join(" or ")}?)` : ""}`);
             } else if (def && !k.startsWith(def.id + "/")) errs.push(`${p.label}: <code>${H(k)}</code> is a ${H(T.get(k).subject)} topic, not ${H(d.subject)}.`);
           }));
-          const total = d.parts.reduce((a, p) => a + p.marks, 0);
-          if (total !== m.totalMarks) errs.push("The catalogue is out of date. Run <code>python3 tools/vault_build.py</code>.");
+          const total = slotsOf(d.parts).reduce((a, g) => a + g[0].marks, 0);
+          if (total !== m.totalMarks) errs.push(m.private ? "This paper’s summary is out of date. Upload it again on Manage papers." : "The catalogue is out of date. Run <code>python3 tools/vault_build.py</code>.");
         }
         return `<div class="vt-check-row glass" data-ok="${!errs.length}"><b>${H(`${m.subject} ${m.paper}`)}</b><span>${H(m.series)} · <code>${H(m.file)}</code></span>${errs.length ? `<ul>${errs.map(e => `<li>${e}</li>`).join("")}</ul>` : `<p>All ${d.parts.length} questions are tagged with real subtopics.</p>`}</div>`;
       });
@@ -745,6 +793,7 @@
     if (s.levels) out.push(`<p class="vt-k">Levels</p><ul class="vt-ms-levels">${[...s.levels].sort((x, y) => y.level - x.level).map(l => `<li><b>Level ${l.level}</b> <span>${l.min}–${l.max} marks</span><p>${inline(l.descriptor)}</p></li>`).join("")}</ul>`);
     if (s.indicative) out.push(`<p class="vt-k">Indicative content</p><ul class="vt-ms-points">${s.indicative.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`);
     if (s.guidance) out.push(`<p class="vt-ms-guide"><b>Examiner guidance:</b> ${inline(s.guidance)}</p>`);
+    if (s.spag) out.push(`<p class="vt-k">Spelling, punctuation and grammar · ${s.spag.marks} marks</p><ul class="vt-ms-levels">${[...s.spag.bands].sort((x, y) => y.min - x.min).map(b => `<li><b>${H(b.name)}</b> <span>${b.min === b.max ? b.min : `${b.min}–${b.max}`} ${b.max === 1 ? "mark" : "marks"}</span><p>${inline(b.descriptor)}</p></li>`).join("")}</ul>`);
     return out.join("");
   }
   const msHTML = p => `<div class="vt-ms"><div class="vt-ms-head"><p class="vt-k">Mark scheme</p><button type="button" class="vt-link" data-act="ms-toggle" aria-expanded="true">Hide</button></div><div class="vt-ms-body">${schemeHTML(p)}</div></div>`;
@@ -764,7 +813,7 @@
     return `<div class="vt-res" data-tone="${tone}">
       <div class="vt-res-top">
         <span class="vt-score"><b>${m.awarded}</b>/${m.max}</span>
-        <span class="vt-res-meta">${m.level ? `<span class="vt-level">Level ${m.level}</span>` : ""}<span>${BY[m.by] || ""}${m.corrected ? " · from your correction" : ""}${m.confidence === "low" ? " · not sure" : ""}</span></span>
+        <span class="vt-res-meta">${m.level ? `<span class="vt-level">Level ${m.level}</span>` : ""}${m.spagMax ? `<span class="vt-level">SPaG ${m.spag}/${m.spagMax}</span>` : ""}<span>${BY[m.by] || ""}${m.corrected ? " · from your correction" : ""}${m.confidence === "low" ? " · not sure" : ""}</span></span>
         ${stale ? `<button type="button" class="chip sm" data-act="mark">Answer changed · mark again</button>` : ""}
       </div>
       ${m.read && (a.mode || defaultMode(p)) === "ink" ? `<div class="vt-read"><p class="vt-k">What the marker read</p><blockquote>${H(m.read).replace(/\n/g, "<br>")}</blockquote>
@@ -787,22 +836,23 @@
   /* ---------- handing in ---------- */
   function score() {
     let got = 0, max = 0, marked = 0;
-    A.d.parts.forEach(p => { const a = A.att.answers[p.id]; max += p.marks; if (a && a.mark) { got += a.mark.awarded; marked++; } });
-    return { got, max, marked };
+    const parts = chosenParts(A.d.parts, A.att.answers);
+    parts.forEach(p => { const a = A.att.answers[p.id]; max += p.marks; if (a && a.mark) { got += a.mark.awarded; marked++; } });
+    return { got, max, marked, count: parts.length };
   }
   function summaryHTML() {
-    const done = A.att.status === "completed", { got, max, marked } = score();
+    const done = A.att.status === "completed", { got, max, marked, count } = score();
     if (!done) return "";
-    const pct = Math.round(got / max * 100), waiting = A.d.parts.length - marked, g = A.d.virtual ? null : gradeFor(A.d, got);
+    const pct = Math.round(got / max * 100), waiting = count - marked, g = A.d.virtual ? null : gradeFor(A.d, got);
     return `<div class="vt-summary glass" id="vt-summary"><div><p class="vt-k">Handed in</p><p class="vt-sum-score"><b>${got}</b>/${max} <span>${pct}%</span>${g !== null ? `<span class="vt-grade">Grade ${gradeText(g)}</span>` : ""}</p>${waiting ? `<p class="vt-note">${waiting} ${waiting === 1 ? "question still needs" : "questions still need"} a mark. Scroll down to mark ${waiting === 1 ? "it" : "them"}.</p>` : ""}</div><div class="vt-sum-acts"><a class="primary" href="#vault/paper/${encodeURIComponent(A.id)}/review">See the review</a><button type="button" class="chip" data-act="retake">Try this paper again</button></div></div>`;
   }
   async function handIn(btn) {
-    const parts = A.d.parts, open = parts.filter(p => !isAnswered(A.att.answers[p.id])).length;
+    const open = slotsOf(A.d.parts).filter(g => !slotAnswered(g, A.att.answers)).length;
     if (open && !btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = `${open} unanswered · hand in anyway`; return; }
     await flushAll();
     const end = view.querySelector(".vt-end");
     btn.disabled = true;
-    await markMany(parts.filter(p => !fresh(A.att.answers[p.id])), (n, of) => { if (end) end.querySelector("p").innerHTML = `<b>Marking…</b> ${n} of ${of} done`; });
+    await markMany(chosenParts(A.d.parts, A.att.answers).filter(p => !fresh(A.att.answers[p.id])), (n, of) => { if (end) end.querySelector("p").innerHTML = `<b>Marking…</b> ${n} of ${of} done`; });
     if (!A) return;
     stopTimer(true);
     const { got, max } = score();
@@ -946,7 +996,7 @@
     const d = V.papers.get(r.id), att = S.attempts[r.id], back = `#vault/paper/${encodeURIComponent(d.id)}`;
     if (!att || att.status !== "completed") { view.innerHTML = `<a class="vt-back" href="${back}">${ICON.back}${H(d.subject)} ${H(d.paper)}</a><p class="empty">Hand the paper in to see the review. <a class="chip sm" href="${back}/answer">Open the paper</a></p>`; return; }
     const ans = att.answers || {};
-    const rows = d.parts.map(p => ({ p, a: ans[p.id] || {}, m: (ans[p.id] || {}).mark }));
+    const rows = chosenParts(d.parts, ans).map(p => ({ p, a: ans[p.id] || {}, m: (ans[p.id] || {}).mark }));
     const got = rows.reduce((t, x) => t + (x.m ? x.m.awarded : 0), 0), max = d.totalMarks, pct = Math.round(got / max * 100);
     const full = rows.filter(x => x.m && x.m.awarded === x.p.marks).length, some = rows.filter(x => x.m && x.m.awarded > 0 && x.m.awarded < x.p.marks).length, none = rows.length - full - some;
     const shown = reviewLost ? rows.filter(x => !x.m || x.m.awarded < x.p.marks) : rows;
@@ -968,7 +1018,7 @@
         const lead = p.first && p.q.stem && !/^(This question|Read )/.test(p.q.stem) ? `<div class="vt-rv-stem">${fmt(p.q.stem)}${figuresHTML(p.q.figures)}</div>` : "";
         return `<section class="vt-rv glass" data-tone="${tone}" aria-label="Question ${H(p.label)}">
           <div class="vt-rv-top"><span class="vt-label">${H(p.label)}</span><div class="vt-text">${lead}${fmt(p.text)}${figuresHTML(p.figures)}</div>
-            <span class="vt-rv-mark"><span>${m ? `<b>${m.awarded}</b>/${p.marks}` : `–/${p.marks}`}</span>${m && m.level ? `<small>Level ${m.level}</small>` : ""}</span></div>
+            <span class="vt-rv-mark"><span>${m ? `<b>${m.awarded}</b>/${p.marks}` : `–/${p.marks}`}</span>${m && m.level ? `<small>Level ${m.level}${m.spagMax ? ` · SPaG ${m.spag}/${m.spagMax}` : ""}</small>` : ""}</span></div>
           <div class="vt-rv-cols">
             <div class="vt-rv-col"><p class="vt-k">Your answer</p>${answerReviewHTML(p, a)}</div>
             <div class="vt-rv-col vt-rv-ms"><p class="vt-k">Mark scheme</p><div class="vt-ms-body">${schemeHTML(p)}</div></div>
@@ -1002,7 +1052,7 @@
   /* Marks got and available for each subtopic (a question tagged with two subtopics counts for both) */
   function breakdown(d, answers) {
     const T = topics(), subs = new Map();
-    d.parts.forEach(p => {
+    chosenParts(d.parts, answers).forEach(p => {
       const m = (answers[p.id] || {}).mark;
       p.topics.forEach(k => {
         if (!subs.has(k)) subs.set(k, { key: k, t: T.get(k), got: 0, max: 0, marked: 0, n: 0, ans: 0 });
@@ -1017,7 +1067,7 @@
   }
   function resultOf(d, att) {
     const answers = att.answers || {};
-    const got = d.parts.reduce((t, p) => t + (((answers[p.id] || {}).mark || {}).awarded || 0), 0);
+    const got = chosenParts(d.parts, answers).reduce((t, p) => t + (((answers[p.id] || {}).mark || {}).awarded || 0), 0);
     const total = d.totalMarks, pct = Math.round(got / total * 100);
     return { got, total, pct, grade: d.virtual ? null : gradeFor(d, got) };
   }
@@ -1102,7 +1152,7 @@
       const p = src.parts.find(x => x.id === lite.id); if (!p) return;
       const q = p.q, from = `*${src.subject} ${src.paper}, ${src.series}, question ${p.label}*`;
       if (q.source && !sources.some(s => s.id === `${m.id}--${q.source}`)) { const s = (src.sources || []).find(x => x.id === q.source); if (s) sources.push({ ...s, id: `${m.id}--${s.id}`, title: `${s.title} (${src.paper}, ${src.series})` }); }
-      const { q: _q, first: _f, ...rest } = p;
+      const { q: _q, first: _f, alt: _a, ...rest } = p;
       questions.push({ n: String(questions.length + 1), stem: [from, q.stem].filter(Boolean).join("\n\n"), figures: q.figures, source: q.source ? `${m.id}--${q.source}` : undefined,
         parts: [{ ...rest, id: `${m.id}--${p.id}`, srcPaper: m.id, srcPart: p.id }] });
     });
@@ -1133,6 +1183,94 @@
         <button type="button" class="vt-pr-head" data-vt="tp-toggle" data-sub="${H(sub)}" aria-expanded="${tpOpen.has(sub)}"><i class="vt-dot" aria-hidden="true"></i><b>${H(sub)}</b><span>${[...g.values()].reduce((t, xs) => t + xs.length, 0)} subtopics</span>${CHEV}</button>
         <div class="vt-pr-body"${tpOpen.has(sub) ? "" : " hidden"}>${[...g.entries()].map(([topic, xs]) => `<p class="vt-k">${H(topic)}</p><div class="vt-pr-chips">${xs.map(x => `<a class="chip sm" href="#vault/topic/${encodeURIComponent(x.k)}">${H(x.t.name)}<span>${x.n}</span></a>`).join("")}</div>`).join("")}</div>
       </div>`).join("")}</section>`;
+  }
+
+  /* ---------- managing private papers (admins) ----------
+     Exam board papers are uploaded here into the vault_papers table rather than the
+     public repository. Files come from tools/vault_build.py --bundle (or single papers). */
+  const ADM = { checked: false, admin: false, staged: [], busy: false };
+  async function checkAdmin() {
+    if (ADM.checked) return ADM.admin;
+    ADM.checked = true;
+    const sb = sbc();
+    if (!sb || S.mode !== "db") return false;
+    try { const { data } = await sb.rpc("is_admin"); ADM.admin = data === true; } catch (e) { ADM.admin = false; }
+    return ADM.admin;
+  }
+  /* The same summary tools/vault_build.py writes for the catalogue */
+  function summaryOf(d) {
+    const short = t => String(t || "").replace(/\*\*|[\^_]\{|\}/g, "").replace(/\n/g, " ").slice(0, 160);
+    return { id: d.id, file: "", private: true, official: !!d.official, subject: d.subject, qualification: d.qualification || "GCSE", board: d.board, spec: d.spec || null, tier: d.tier || null,
+      year: d.year || null, series: d.series, paper: d.paper, paperNum: d.paperNum || null, title: d.title, minutes: d.minutes, calculator: d.calculator ?? null, totalMarks: d.totalMarks, hasBoundaries: !!d.boundaries,
+      parts: d.questions.flatMap(q => q.parts.map((p, i) => ({ id: p.id, label: p.label, marks: p.marks, type: p.type, topics: p.topics, text: short((i === 0 && q.stem ? q.stem + " " : "") + p.text), ...(p.alt ? { alt: p.alt } : {}) }))) };
+  }
+  /* A quick check in the browser; tools/vault_build.py does the full one */
+  function quickCheck(d) {
+    const errs = [], T = topics();
+    if (!d || typeof d !== "object") return ["Not a paper."];
+    if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(d.id || "")) errs.push("The id must be lower-case letters, numbers and hyphens.");
+    if (!subjectDef(d.subject)) errs.push(`“${d.subject}” isn’t a subject on the site.`);
+    if (!Array.isArray(d.questions) || !d.questions.length) errs.push("It has no questions.");
+    let total = 0; const alts = new Set(), ids = new Set();
+    (d.questions || []).forEach(q => (q.parts || []).forEach(p => {
+      if (ids.has(p.id)) errs.push(`Part ${p.id} appears twice.`); ids.add(p.id);
+      if (!p.alt || !alts.has(p.alt)) total += p.marks || 0; if (p.alt) alts.add(p.alt);
+      (p.topics || []).forEach(k => { if (!T.has(k)) errs.push(`${p.label}: unknown topic tag ${k}`); });
+      if (!p.scheme) errs.push(`${p.label}: no mark scheme.`);
+    }));
+    if (total !== d.totalMarks) errs.push(`totalMarks is ${d.totalMarks} but the questions add up to ${total}.`);
+    return errs;
+  }
+  async function stageFiles(files) {
+    const out = [];
+    for (const f of files) {
+      let j;
+      try { j = JSON.parse(await f.text()); } catch (e) { out.push({ name: f.name, errs: ["This file isn’t valid JSON."] }); continue; }
+      const list = j && j.vaultBundle ? (j.papers || []).map(x => x.data) : [j];
+      list.forEach(d => out.push({ name: f.name, d, errs: quickCheck(d) }));
+    }
+    ADM.staged = out;
+    render();
+  }
+  async function uploadStaged() {
+    const sb = sbc(), ok = ADM.staged.filter(x => x.d && !x.errs.length);
+    if (!ok.length || ADM.busy) return;
+    ADM.busy = true; render();
+    let done = 0, failed = [];
+    for (const x of ok) {
+      const { error } = await sb.from("vault_papers").upsert({ id: x.d.id, summary: summaryOf(x.d), data: x.d, updated_at: new Date().toISOString() }, { onConflict: "id" });
+      if (error) failed.push(`${x.d.id}: ${error.message}`); else done++;
+    }
+    ADM.busy = false; ADM.staged = failed.length ? ADM.staged.filter(x => failed.some(f => f.startsWith(x.d && x.d.id + ":"))) : [];
+    await reloadIndex();
+    say(failed.length ? `Uploaded ${done}. ${failed.length} failed: ${failed[0]}` : `Uploaded ${done} ${done === 1 ? "paper" : "papers"}.`);
+    render();
+  }
+  async function deletePaper(id, btn) {
+    if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = "Delete for everyone?"; return; }
+    const { error } = await sbc().from("vault_papers").delete().eq("id", id);
+    if (error) return say("Couldn’t delete it: " + error.message);
+    await reloadIndex(); say("Deleted."); render();
+  }
+  async function renderAdmin(r) {
+    crumbs(r, "Manage papers");
+    const back = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><div class="page-head"><h1 class="page-title">Manage papers</h1><p class="page-sub">Exam board papers are kept here, readable only by people who are signed in.</p></div>`;
+    if (S.mode === "loading") { view.innerHTML = back + `<div class="vt-skel" aria-hidden="true"><i></i></div>`; return; }
+    if (!(await checkAdmin())) { view.innerHTML = back + `<p class="empty">Only admins can manage papers.${S.mode !== "db" ? " Sign in first." : ""}</p>`; return; }
+    if (parse()?.page !== "admin") return;
+    const priv = (V.index || []).filter(m => m.private);
+    const staged = ADM.staged;
+    view.innerHTML = back + `
+      ${V.privateErr === "setup" ? `<p class="vt-res vt-res-err">The papers table isn’t set up yet. Run <code>supabase-vault-setup.sql</code> in Supabase, then reload.</p>` : ""}
+      <section class="vt-info glass vt-adm">
+        <p class="vt-k">Add or update papers</p>
+        <p class="vt-note">Choose a <code>.vault.json</code> bundle (from <code>tools/vault_build.py --bundle</code>) or single paper files. A paper with the same id is replaced.</p>
+        <label class="primary vt-file"><input type="file" accept=".json,application/json" multiple data-adm="files" hidden>Choose files</label>
+        ${staged.length ? `<ul class="vt-adm-list">${staged.map(x => `<li data-ok="${!!x.d && !x.errs.length}"><b>${H(x.d ? `${x.d.subject} ${x.d.paper}, ${x.d.series}` : x.name)}</b><span>${x.d ? `${H(x.d.id)} · ${x.d.totalMarks} marks${priv.some(m => m.id === x.d.id) ? " · replaces the current copy" : ""}` : ""}</span>${x.errs.length ? `<ul>${x.errs.slice(0, 6).map(e => `<li>${H(e)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>
+          <button type="button" class="primary" data-vt="adm-upload"${ADM.busy || !staged.some(x => x.d && !x.errs.length) ? " disabled" : ""}>${ADM.busy ? "Uploading…" : `Upload ${staged.filter(x => x.d && !x.errs.length).length} ${staged.filter(x => x.d && !x.errs.length).length === 1 ? "paper" : "papers"}`}</button>` : ""}
+      </section>
+      <p class="block-label" style="margin-top:24px">Private papers (${priv.length})</p>
+      ${priv.length ? `<div class="vt-adm-have">${priv.map(m => `<div class="vt-check-row glass"><b>${H(m.subject)} ${H(m.paper)} · ${H(m.series)}</b><span>${H(m.id)} · ${m.totalMarks} marks · ${slotsOf(m.parts).length} questions</span><div class="vt-row-end"><a class="chip sm" href="#vault/paper/${encodeURIComponent(m.id)}">Open</a><button type="button" class="chip sm" data-vt="adm-delete" data-id="${H(m.id)}">Delete</button></div></div>`).join("")}</div>` : `<p class="empty">None yet.</p>`}`;
   }
 
   /* ---------- events ---------- */
@@ -1210,6 +1348,8 @@
       if (act === "timer") { const t = document.getElementById("vt-timerpanel"); t.hidden = !t.hidden; b.setAttribute("aria-expanded", String(!t.hidden)); renderTimer(); const n = document.getElementById("vt-jump"); if (n && !t.hidden) { n.hidden = true; view.querySelector('[data-vt="jump"]')?.setAttribute("aria-expanded", "false"); } }
       if (act === "rv-filter") { reviewLost = b.dataset.v === "lost"; render(); }
       if (act === "rv-retake") retake(parse().id);
+      if (act === "adm-upload") uploadStaged();
+      if (act === "adm-delete") deletePaper(b.dataset.id, b);
       if (act === "rate" && typeof setRating === "function") { setRating(b.dataset.key, b.dataset.r); say(`Rated “${RAG_NAME[b.dataset.r]}”.`); render(); }
       if (act === "rate-all" && typeof setRating === "function") {
         const id = parse().id, d = V.papers.get(id), att = S.attempts[id];
@@ -1224,6 +1364,7 @@
     }
   });
   view.addEventListener("change", e => {
+    if (e.target.matches && e.target.matches('[data-adm="files"]')) { stageFiles([...e.target.files]); return; }
     const s = e.target.closest("select[data-f]");
     if (s) { ui[s.dataset.f] = s.value; saveUI(); render(); }
   });

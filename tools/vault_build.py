@@ -5,6 +5,11 @@ Run this after adding or changing a paper:
 
     python3 tools/vault_build.py
 
+Papers kept privately in Supabase (not in this public repository) are checked
+and packed into one file for the Vault's admin upload page with:
+
+    python3 tools/vault_build.py --bundle out.vault.json paper1.json paper2.json ...
+
 Each paper is one JSON file in vault/papers/<subject>/. The format is described
 in vault/README.md. This script checks the structure (ids, marks, mark schemes,
 figure files). Topic tags are checked against the site's real topic list on the
@@ -107,12 +112,23 @@ def check_part(p, where, errs):
         except Exception:
             errs.append(f"{w}: numeric.value must be a number or a fraction like \"11/6\"")
     levels = s.get("levels")
+    spag = s.get("spag")
+    spag_marks = 0
+    if spag:
+        spag_marks = spag.get("marks", 0)
+        bands = sorted(spag.get("bands") or [], key=lambda b: b.get("min", 0))
+        if not isinstance(spag_marks, int) or spag_marks < 1 or not bands:
+            errs.append(f"{w}: spag needs whole-number marks and its bands")
+        elif bands[0].get("min") != 1 or bands[-1].get("max") != spag_marks or any(b.get("min") != a.get("max", 0) + 1 for a, b in zip(bands, bands[1:])):
+            errs.append(f"{w}: spag bands should run from 1 to {spag_marks} with no gaps")
+        if not levels:
+            errs.append(f"{w}: spag only goes with level-marked answers")
     if t == "extended" and not levels:
         errs.append(f"{w}: extended answers need level descriptors")
     if levels:
         top = sorted(levels, key=lambda l: l.get("min", 0))
-        if top and top[-1].get("max") != m:
-            errs.append(f"{w}: the top level should end at {m} marks")
+        if top and top[-1].get("max") != m - spag_marks:
+            errs.append(f"{w}: the top level should end at {m - spag_marks} marks" + (f" (the part's {m} marks less {spag_marks} for SPaG)" if spag_marks else ""))
         for a, b in zip(top, top[1:]):
             if b.get("min") != a.get("max", 0) + 1:
                 errs.append(f"{w}: levels should run on with no gaps (level {a.get('level')} ends at {a.get('max')}, level {b.get('level')} starts at {b.get('min')})")
@@ -155,7 +171,7 @@ def check_paper(path):
         if not SAFE_ID.match(str(s.get("id", ""))):
             errs.append(f"source {s.get('id')!r}: id must be lower-case letters, numbers and hyphens")
         check_figures(s.get("figures"), f"source {s.get('id')}", errs)
-    seen, total = set(), 0
+    seen, total, alts = set(), 0, {}
     for q in d.get("questions") or []:
         where = f"question {q.get('n')}"
         if q.get("source") and q["source"] not in sources:
@@ -168,9 +184,18 @@ def check_paper(path):
             if p.get("id") in seen:
                 errs.append(f"{where}: part id {p.get('id')!r} is used twice")
             seen.add(p.get("id"))
-            total += p.get("marks") if isinstance(p.get("marks"), int) else 0
+            mk = p.get("marks") if isinstance(p.get("marks"), int) else 0
+            if p.get("alt"):
+                # Alternatives: answer one of the parts that share an "alt" group; it counts once
+                if p["alt"] in alts and alts[p["alt"]] != mk:
+                    errs.append(f"{where}: alternatives in group {p['alt']!r} must be worth the same marks")
+                if p["alt"] not in alts:
+                    total += mk
+                alts.setdefault(p["alt"], mk)
+            else:
+                total += mk
     if total != d.get("totalMarks"):
-        errs.append(f"totalMarks is {d.get('totalMarks')} but the parts add up to {total}")
+        errs.append(f"totalMarks is {d.get('totalMarks')} but the parts add up to {total}" + (" (alternatives count once)" if alts else ""))
     b = d.get("boundaries")
     if b:
         g = b.get("grades") or {}
@@ -187,20 +212,46 @@ def summary(d, path):
         t = re.sub(r"\*\*|[\^_]\{|\}", "", t or "").replace("\n", " ")
         return t[:160]
     return {
-        "id": d["id"], "file": path.relative_to(ROOT).as_posix(), "official": bool(d.get("official")),
+        "id": d["id"], "file": path.relative_to(ROOT).as_posix() if path.resolve().is_relative_to(ROOT) else "", "official": bool(d.get("official")),
         "subject": d["subject"], "qualification": d.get("qualification", "GCSE"), "board": d["board"],
         "spec": d.get("spec"), "tier": d.get("tier"), "year": d.get("year"), "series": d["series"],
         "paper": d["paper"], "paperNum": d.get("paperNum"), "title": d["title"], "minutes": d["minutes"],
         "calculator": d.get("calculator"), "totalMarks": d["totalMarks"], "hasBoundaries": bool(d.get("boundaries")),
         "parts": [
             {"id": p["id"], "label": p["label"], "marks": p["marks"], "type": p["type"], "topics": p["topics"],
-             "text": short((q.get("stem", "") + " " if i == 0 else "") + p["text"])}
+             "text": short((q.get("stem", "") + " " if i == 0 else "") + p["text"]), **({"alt": p["alt"]} if p.get("alt") else {})}
             for q in d["questions"] for i, p in enumerate(q["parts"])
         ],
     }
 
 
+def bundle(out, files):
+    """Check papers that are kept privately and pack them for the admin upload page."""
+    packed, bad = [], 0
+    for f in files:
+        f = pathlib.Path(f)
+        d, errs = check_paper(f)
+        if errs:
+            bad += 1
+            print(f"✗ {f}")
+            for e in errs:
+                print(f"    - {e}")
+            continue
+        sm = summary(d, f)
+        sm["file"] = ""
+        sm["private"] = True
+        packed.append({"id": d["id"], "data": d, "summary": sm})
+        print(f"✓ {f.name}  ({d['totalMarks']} marks)")
+    if bad:
+        print(f"\n{bad} paper(s) have problems. Nothing was written.")
+        sys.exit(1)
+    pathlib.Path(out).write_text(json.dumps({"vaultBundle": 1, "papers": packed}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"\nWrote {out} with {len(packed)} paper(s). Upload it on The Vault → Manage papers.")
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--bundle":
+        return bundle(sys.argv[2], sys.argv[3:])
     files = sorted(PAPERS.glob("*/*.json"))
     out, bad, ids = [], 0, set()
     for f in files:

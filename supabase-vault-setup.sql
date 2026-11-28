@@ -59,3 +59,42 @@ create policy "Add own flags"  on public.vault_flags for insert to authenticated
 create policy "Read own flags" on public.vault_flags for select to authenticated using ((select auth.uid()) = user_id);
 revoke all on public.vault_flags from anon;
 grant select, insert on public.vault_flags to authenticated;
+
+-- 3. Papers kept privately: exam board papers live here rather than in the public
+--    repository. Anyone signed in can read them; only admins can add or change them
+--    (on The Vault → Manage papers). Uses the admins list from the Social setup.
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users (id) on delete cascade
+);
+alter table public.admins enable row level security;
+drop policy if exists "See whether you are an admin" on public.admins;
+create policy "See whether you are an admin" on public.admins for select to authenticated using (user_id = (select auth.uid()));
+grant select on public.admins to authenticated;
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
+create table if not exists public.vault_papers (
+  id         text primary key check (id ~ '^[a-z0-9][a-z0-9-]{0,79}$'),
+  summary    jsonb not null,
+  data       jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.vault_papers enable row level security;
+drop policy if exists "Signed-in people read papers" on public.vault_papers;
+drop policy if exists "Admins add papers" on public.vault_papers;
+drop policy if exists "Admins change papers" on public.vault_papers;
+drop policy if exists "Admins remove papers" on public.vault_papers;
+create policy "Signed-in people read papers" on public.vault_papers for select to authenticated using (true);
+create policy "Admins add papers"    on public.vault_papers for insert to authenticated with check (public.is_admin());
+create policy "Admins change papers" on public.vault_papers for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "Admins remove papers" on public.vault_papers for delete to authenticated using (public.is_admin());
+revoke all on public.vault_papers from anon;
+grant select, insert, update, delete on public.vault_papers to authenticated;
+
+-- To make yourself an admin (if you haven't already for Social), put the email
+-- you sign in with below and run just this line:
+-- insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;
