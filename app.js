@@ -8170,13 +8170,14 @@ document.body.insertAdjacentHTML('beforeend', `
   </div>
 </div>
 <div class="study" id="study" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Study session">
-  <div class="study-bg" aria-hidden="true"><div class="halo"></div><div class="orbit o1"></div><div class="orbit o2"></div><div class="grid-floor"></div></div>
+  <div class="study-bg" aria-hidden="true"><div class="sb-aura a1"></div><div class="sb-aura a2"></div><div class="sb-aura a3"></div><div class="sb-dots"></div><div class="sb-vignette"></div></div>
   <div class="study-top">
-    <button type="button" class="icon-btn" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="study-title"><span id="st-mode"></span><b id="st-title"></b></div>
+    <button type="button" class="st-close" data-act="close" aria-label="End session"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="study-title"><span class="st-mode" id="st-mode"></span><b id="st-title"></b><small id="st-sub"></small></div>
     <div class="study-count" id="st-count" aria-live="polite"></div>
   </div>
   <div class="study-progress"><i id="st-bar"></i></div>
+  <div class="st-tally" id="st-tally" aria-live="polite"></div>
   <div class="study-body" id="st-body"></div>
   <div class="study-hint" id="st-hint"></div>
 </div>`);
@@ -8251,8 +8252,9 @@ function openStudy() {
     st.hidden = false; document.body.classList.add('studying');
     if (!reduceMotion) { st.classList.remove('opening'); void st.offsetWidth; st.classList.add('opening'); }
   }
-  $('st-title').textContent = deckTitle(S.key)[0];
-  $('st-mode').textContent = S.mode === 'quiz' ? 'Quiz' : 'Flashcards';
+  const [dt, ds] = deckTitle(S.key);
+  $('st-title').textContent = dt; $('st-sub').textContent = ds || '';
+  $('st-mode').innerHTML = (S.mode === 'quiz' ? ICON_QUIZ : ICON_CARDS) + `<span>${S.mode === 'quiz' ? 'Quiz' : 'Flashcards'}</span>`;
   S.mode === 'quiz' ? renderQ(true) : renderCard(true);
   st.focus({ preventScroll: true });
 }
@@ -8262,8 +8264,26 @@ function closeStudy() {
   renderEL(); refreshDetail();
   if (studyReturn && document.contains(studyReturn)) studyReturn.focus({ preventScroll: true });
 }
-const boxDots = b => `<span class="face-box" title="Mastery ${b} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= b ? 'on' : ''}"></i>`).join('')}</span>`;
+const boxDots = b => `<span class="face-box" title="Mastery ${b} of 5" aria-label="Mastery ${b} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= b ? 'on' : ''}"></i>`).join('')}</span>`;
+const ST_ICO = {
+  again: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>',
+  got: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  flip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>',
+  cross: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>',
+  fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.5 3.2 4.5 5.2 4.5 9.6A4.5 4.5 0 0 1 12 17a4.5 4.5 0 0 1-4.5-4.4c0-1.8.9-3.1 1.9-4 .2 1.5 1 2.4 1.9 2.7C11.2 9.2 11 6 12 3Z"/><path d="M12 21a7 7 0 0 1-7-7"/></svg>'
+};
+function renderTally() {
+  const t = $('st-tally'); if (!t || !S) return;
+  if (S.mode === 'cards') {
+    const again = S.missed.size, left = S.queue.length;
+    t.innerHTML = `<span class="t-got">${ST_ICO.got}<b>${S.done}</b> got it</span><span class="t-bad">${ST_ICO.again}<b>${again}</b> again</span><span class="t-left"><b>${left}</b> to go</span>`;
+  } else {
+    const wrong = S.wrong.length;
+    t.innerHTML = `<span class="t-got">${ST_ICO.got}<b>${S.score}</b> right</span><span class="t-bad">${ST_ICO.cross}<b>${wrong}</b> wrong</span><span class="t-fire${S.streak >= 2 ? ' on' : ''}">${ST_ICO.fire}<b>${S.streak}</b> streak</span>`;
+  }
+}
 
+const stColor = v => getComputedStyle($('study')).getPropertyValue(v).trim() || '#5fe3a1';
 function burst(x, y, color) {
   if (reduceMotion) return;
   for (let i = 0; i < 18; i++) {
@@ -8283,17 +8303,34 @@ function renderCard(enter) {
   const b = boxOf(c), left = S.queue.length;
   $('st-count').textContent = `${S.done}/${S.total}`;
   $('st-bar').style.width = (S.done / S.total * 100) + '%';
+  const stamps = `<span class="face-stamp good" aria-hidden="true">${ST_ICO.got}Got it</span><span class="face-stamp bad" aria-hidden="true">${ST_ICO.again}Again</span>`;
   $('st-body').innerHTML = `<div class="stage" id="stage">
       ${left > 2 ? '<div class="ghost g2"></div>' : ''}${left > 1 ? '<div class="ghost g1"></div>' : ''}
       <div class="tilt${enter && !reduceMotion ? ' in' : ''}" id="tilt" aria-label="Flashcard. Press space to flip.">
         <div class="card3d" id="card3d">
-          <div class="face front">${boxDots(b)}<span class="face-kicker">${esc(c.prompt)}</span><div class="face-main${c.quote ? ' is-quote' : ''}${c.front.length > 140 ? ' is-long' : ''}">${esc(c.front)}</div><span class="face-ctx">${esc(c.ctx)}</span><span class="face-tap">${isTouch() ? 'Tap to flip' : 'Space to flip'}</span></div>
-          <div class="face back">${boxDots(b)}<span class="face-kicker">${c.quote ? 'Answer' : esc(c.front)}</span><div class="face-ans">${esc(c.back)}</div><span class="face-ctx">${esc(c.quote ? c.ctx : c.prompt + ' · ' + c.ctx)}</span></div>
+          <div class="face front">
+            <div class="face-head"><span class="face-kicker"><i></i>${esc(c.prompt)}</span>${boxDots(b)}</div>
+            <div class="face-main${c.quote ? ' is-quote' : ''}${c.front.length > 140 ? ' is-long' : ''}">${esc(c.front)}</div>
+            <div class="face-foot"><span class="face-ctx">${esc(c.ctx)}</span><span class="face-tap">${ST_ICO.flip}${isTouch() ? 'Tap to reveal' : 'Space to reveal'}</span></div>
+            ${stamps}
+          </div>
+          <div class="face back">
+            <div class="face-head"><span class="face-kicker is-ans"><i></i>Answer</span>${boxDots(b)}</div>
+            <p class="face-q">${esc(c.front)}</p>
+            <div class="face-ans">${esc(c.back)}</div>
+            <div class="face-foot"><span class="face-ctx">${esc(c.quote ? c.ctx : c.prompt + ' · ' + c.ctx)}</span></div>
+            ${stamps}
+          </div>
         </div>
       </div>
     </div>
-    <div class="fc-controls pre" id="fc-controls"><button type="button" class="fc-btn again" data-act="again"><kbd>1</kbd>Again</button><button type="button" class="fc-btn flip" data-act="flip"><kbd>Space</kbd>Flip</button><button type="button" class="fc-btn got" data-act="got"><kbd>2</kbd>Got it</button></div>`;
-  $('st-hint').textContent = isTouch() ? 'Tap to flip, then swipe right if you knew it or left to see it again.' : 'Space to flip · 1 or ← again · 2 or → got it · Esc to close';
+    <div class="fc-controls pre" id="fc-controls">
+      <button type="button" class="fc-btn again" data-act="again"><span class="fc-ico">${ST_ICO.again}</span><span class="fc-lab">Again</span><kbd>1</kbd></button>
+      <button type="button" class="fc-btn flip" data-act="flip"><span class="fc-ico">${ST_ICO.flip}</span><span class="fc-lab" id="fc-flip-lab">Reveal answer</span><kbd>Space</kbd></button>
+      <button type="button" class="fc-btn got" data-act="got"><span class="fc-ico">${ST_ICO.got}</span><span class="fc-lab">Got it</span><kbd>2</kbd></button>
+    </div>`;
+  renderTally();
+  $('st-hint').innerHTML = isTouch() ? 'Tap the card to reveal · swipe <b>right</b> if you knew it, <b>left</b> to see it again' : '<kbd>Space</kbd> reveal <kbd>1</kbd> again <kbd>2</kbd> got it <kbd>Esc</kbd> end';
   bindCard();
 }
 function bindCard() {
@@ -8336,6 +8373,7 @@ function flip() {
   S.flipped = !S.flipped;
   $('card3d').classList.toggle('flipped', S.flipped);
   $('fc-controls').classList.toggle('pre', !S.flipped);
+  const l = $('fc-flip-lab'); if (l) l.textContent = S.flipped ? 'Show question' : 'Reveal answer';
 }
 function rate(got) {
   if (!S || S.mode !== 'cards' || S.busy || !S.queue.length) return;
@@ -8346,7 +8384,7 @@ function rate(got) {
   if (got) { S.done++; if (!S.missed.has(c.id)) S.firstTry++; S.queue.shift(); }
   else { S.missed.add(c.id); S.queue.push(S.queue.shift()); }
   const tilt = $('tilt');
-  if (got) { const r = tilt.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, '#5fe3a1'); }
+  if (got) { const r = tilt.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, stColor('--st-ok')); }
   tilt.classList.remove('in'); tilt.style.setProperty('--dx', '0');
   tilt.classList.add(got ? 'out-right' : 'out-left');
   setTimeout(() => { if (!S) return; S.busy = false; renderCard(true); }, reduceMotion ? 0 : 380);
@@ -8357,7 +8395,7 @@ function endCards() {
   const pct = Math.round(S.firstTry / S.total * 100);
   $('st-count').textContent = `${S.total}/${S.total}`; $('st-bar').style.width = '100%';
   $('st-body').innerHTML = resultHTML({ pct, label: 'first time', title: pct === 100 ? 'Flawless.' : pct >= 70 ? 'Strong session.' : 'Good work. Keep going.', stats: [[S.total, 'Cards'], [S.missed.size, 'Needed again'], [`${mastered}/${deck.length}`, 'Deck mastered']], actions: [['again-deck', 'Go again'], ['quiz-deck', 'Quiz this deck'], ['close', 'Done']] });
-  $('st-hint').textContent = 'Enter to go again · Esc to close';
+  $('st-hint').innerHTML = '<kbd>Enter</kbd> go again <kbd>Esc</kbd> close';
   animateResult(pct);
 }
 
@@ -8372,11 +8410,12 @@ function renderQ(enter) {
   $('st-count').textContent = `${S.i + 1}/${S.qs.length}`;
   $('st-bar').style.width = (S.i / S.qs.length * 100) + '%';
   $('st-body').innerHTML = `<div class="quiz-wrap">
-      <div class="q3d${enter && !reduceMotion ? ' in' : ''}" id="qcard"><span class="face-kicker">${esc(prompt)}</span><div class="face-main${c.quote ? ' is-quote' : ''}${c.front.length > 140 ? ' is-long' : ''}">${esc(c.front)}</div><span class="face-ctx">${esc(c.ctx)}</span></div>
-      <div class="opts">${q.options.map((o, i) => `<button type="button" class="opt" data-opt="${i}" style="--i:${i}"><kbd>${i + 1}</kbd><span>${esc(o)}</span><i class="opt-mark" aria-hidden="true"></i></button>`).join('')}</div>
-      <div class="quiz-foot"><span class="streak" id="streak">${streakHTML()}</span><button type="button" class="primary next-btn" data-act="next" hidden>${S.i + 1 < S.qs.length ? 'Next' : 'See results'} <kbd>Enter</kbd></button></div>
+      <div class="q3d${enter && !reduceMotion ? ' in' : ''}" id="qcard"><div class="face-head"><span class="face-kicker"><i></i>${esc(prompt)}</span><span class="q-num">Q${S.i + 1}</span></div><div class="face-main${c.quote ? ' is-quote' : ''}${c.front.length > 140 ? ' is-long' : ''}">${esc(c.front)}</div><span class="face-ctx">${esc(c.ctx)}</span></div>
+      <div class="opts">${q.options.map((o, i) => `<button type="button" class="opt" data-opt="${i}" style="--i:${i}"><span class="opt-key">${'ABCD'[i]}</span><span class="opt-text">${esc(o)}</span><i class="opt-mark" aria-hidden="true"></i></button>`).join('')}</div>
+      <div class="quiz-foot"><span class="streak" id="streak" hidden></span><button type="button" class="primary next-btn" data-act="next" hidden>${S.i + 1 < S.qs.length ? 'Next question' : 'See results'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button></div>
     </div>`;
-  $('st-hint').textContent = isTouch() ? 'Tap an answer.' : 'Press 1–4 to answer · Enter for the next question · Esc to close';
+  renderTally();
+  $('st-hint').innerHTML = isTouch() ? 'Tap an answer' : '<kbd>1</kbd>–<kbd>4</kbd> answer <kbd>Enter</kbd> next <kbd>Esc</kbd> end';
 }
 function answer(i) {
   if (!S || S.mode !== 'quiz' || S.answered || S.ended) return;
@@ -8388,11 +8427,13 @@ function answer(i) {
   setBox(q.card, right);
   if (right) {
     S.score++; S.streak++; S.best = Math.max(S.best, S.streak);
-    const r = btns[i].getBoundingClientRect(); burst(r.left + 34, r.top + r.height / 2, '#5fe3a1');
+    const r = btns[i].getBoundingClientRect(); burst(r.left + 34, r.top + r.height / 2, stColor('--st-ok'));
   } else { S.streak = 0; S.wrong.push(q); }
-  const st = $('streak'); st.innerHTML = streakHTML(); st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump');
+  renderTally();
+  const tb = $('st-tally').querySelector(right ? (S.streak >= 2 ? '.t-fire' : '.t-got') : '.t-bad'); if (tb && !reduceMotion) { tb.classList.remove('bump'); void tb.offsetWidth; tb.classList.add('bump'); }
   const qc = $('qcard'); qc.classList.remove('in'); qc.classList.add(right ? 'good' : 'bad');
   const nb = document.querySelector('#st-body .next-btn'); nb.hidden = false; nb.focus({ preventScroll: true });
+  requestAnimationFrame(() => nb.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }));
 }
 function nextQ() { if (!S || S.mode !== 'quiz' || !S.answered || S.ended) return; S.i++; renderQ(true); }
 function endQuiz() {
@@ -8400,15 +8441,17 @@ function endQuiz() {
   const n = S.qs.length, pct = Math.round(S.score / n * 100);
   $('st-count').textContent = `${n}/${n}`; $('st-bar').style.width = '100%';
   $('st-body').innerHTML = resultHTML({ pct, label: 'correct', title: pct === 100 ? 'Perfect score.' : pct >= 80 ? 'Excellent.' : pct >= 60 ? 'Solid. Review the misses.' : 'Keep practising.', stats: [[`${S.score}/${n}`, 'Score'], [S.best, 'Best streak'], [S.wrong.length, 'To review']], misses: S.wrong, actions: [S.wrong.length ? ['retry', 'Retry mistakes'] : null, ['new-quiz', 'New quiz'], ['cards-deck', 'Flashcards'], ['close', 'Done']].filter(Boolean) });
-  $('st-hint').textContent = 'Enter for the highlighted option · Esc to close';
+  $('st-hint').innerHTML = '<kbd>Enter</kbd> first option <kbd>Esc</kbd> close';
   animateResult(pct);
 }
 function resultHTML({ pct, label, title, stats, misses, actions }) {
+  $('st-tally').innerHTML = '';
   return `<div class="result">
-    <div class="result-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52" pathLength="100"/><circle class="ring-fg" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - pct}"/></svg><div class="rr-label"><b id="rr-num">${reduceMotion ? pct : 0}%</b><span>${label}</span></div></div>
+    <div class="result-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rr-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="rr-s1"/><stop offset="1" class="rr-s2"/></linearGradient></defs><circle class="ring-bg" cx="60" cy="60" r="52" pathLength="100"/><circle class="ring-fg" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - pct}"/></svg><div class="rr-label"><b id="rr-num">${reduceMotion ? pct : 0}%</b><span>${label}</span></div></div>
+    <p class="result-k">Session complete</p>
     <h2>${title}</h2>
     <div class="stats three">${stats.map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join('')}</div>
-    ${misses && misses.length ? `<p class="block-label" style="text-align:left">Review</p><div class="miss-list">${misses.map(q => `<div class="miss"><b>${esc(q.card.front)}</b><span>${esc(q.card.back)}</span></div>`).join('')}</div>` : ''}
+    ${misses && misses.length ? `<p class="result-sub">Go over these</p><div class="miss-list">${misses.map(q => `<div class="miss"><b>${esc(q.card.front)}</b><span>${esc(q.card.back)}</span></div>`).join('')}</div>` : ''}
     <div class="result-actions">${actions.map(([a, t], i) => `<button type="button" class="${i === 0 ? 'primary' : 'chip'}" data-act="${a}">${t}</button>`).join('')}</div>
   </div>`;
 }
@@ -8418,7 +8461,7 @@ function animateResult(pct) {
     const st = performance.now();
     const tick = now => { const p = Math.min(1, (now - st) / 1300), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(pct * e) + '%'; if (p < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
-    if (pct >= 90) setTimeout(() => { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, '#fff'); burst(r.left + r.width / 2, r.top, '#5fe3a1'); }, 1100);
+    if (pct >= 90) setTimeout(() => { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, stColor('--acc')); burst(r.left + r.width / 2, r.top, stColor('--st-ok')); }, 1100);
   }
   const p = document.querySelector('#st-body .result-actions .primary');
   if (p) p.focus({ preventScroll: true });
