@@ -8113,6 +8113,8 @@ function deckFilter(key) {
     return c => c.subKeys.some(k => keys.has(k));
   }
   if (type === 'sub') return c => c.subKeys.includes(rest);
+  /* A hand-picked set of subtopics: subs:key1,key2,… */
+  if (type === 'subs') { const ks = new Set(rest.split(',')); return c => c.subKeys.some(k => ks.has(k)); }
   return () => false;
 }
 const deckCards = key => buildCards().filter(deckFilter(key));
@@ -8125,6 +8127,14 @@ function deckTitle(key) {
   if (type === 'paper') { const [d, p] = rest.split('/'); const def = SUBJECTS.find(x => x.id === d), pp = def.papers.find(x => x.id === p); return [pp.title, `${def.title} · ${pp.num}`]; }
   if (type === 'topic') { const t = topicById(rest); return [t.name, t.def.title]; }
   if (type === 'group') { const [tid, g] = rest.split('|'); return [g, topicById(tid).name]; }
+  if (type === 'subs') {
+    const subs = rest.split(',').map(k => ALL_SUBS.find(x => x.key === k)).filter(Boolean);
+    if (subs.length === 1) return [subs[0].name, subs[0].topic.name];
+    const tps = [...new Set(subs.map(x => x.topic.name))];
+    const ts = [...new Set(subs.map(x => x.topic))];
+    if (ts.length === 1 && subs.length === ts[0].subs.filter(x => deckCount('sub:' + x.key)).length) return [ts[0].name, ts[0].def.title];
+    return [`${subs.length} subtopics`, tps.length > 2 ? `${tps.slice(0, 2).join(' · ')} +${tps.length - 2} more` : tps.join(' · ')];
+  }
   const s = ALL_SUBS.find(x => x.key === rest);
   return [s.name, s.topic.name];
 }
@@ -10754,24 +10764,29 @@ document.addEventListener("keydown", e => {
 /* ============================================================
    FLASHCARDS TAB (each subject)
    ============================================================ */
-const bar3 = s => `<span class="ragbar fc-mbar"><span class="green" style="flex-grow:${s.mastered}"></span><span class="amber" style="flex-grow:${s.learning}"></span><span style="flex-grow:${s.fresh}"></span></span>`;
+const bar3 = s => `<span class="ragbar fc-mbar"><span class="green" style="flex-grow:${s.mastered}"></span><span class="amber" style="flex-grow:${s.learning}"></span><span class="fresh" style="flex-grow:${s.fresh}"></span></span>`;
+/* Hand-picked subtopics, remembered on this device per subject */
+function fcSel(def) {
+  if (!def.ui.fcSel) {
+    let a = []; try { a = JSON.parse(localStorage.getItem('orchard-fc-sel-' + def.id) || '[]'); } catch (e) {}
+    def.ui.fcSel = new Set(a.filter(k => def.subs.some(x => x.key === k)));
+  }
+  return def.ui.fcSel;
+}
+const saveFcSel = def => { try { localStorage.setItem('orchard-fc-sel-' + def.id, JSON.stringify([...def.ui.fcSel])); } catch (e) {} };
+function fcIndex(def) {
+  const m = new Map();
+  buildCards().forEach(c => { if (c.defId === def.id) c.subKeys.forEach(k => { if (!m.has(k)) m.set(k, []); m.get(k).push(c); }); });
+  return m;
+}
+const FC_CHECK = state => `<span class="fc-check" data-state="${state}" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="t" d="m6.5 12.5 3.8 3.8 7.2-8"/><path class="d" d="M7.5 12h9"/></svg></span>`;
 function renderCardsPane(def) {
   const el = def.el && def.el.panes && def.el.panes.cards;
   if (!el || el.hidden || !STUDY_READY) return;
   const key = `subject:${def.id}`, all = deckCards(key), st = srsStats(all);
   if (!all.length) { el.innerHTML = '<p class="empty">No flashcards for this subject yet.</p>'; return; }
   const ready = Math.min(st.due + Math.min(st.fresh, NEW_PER_SESSION), all.length);
-  const topicRow = t => {
-    const k = `topic:${t.id}`, cs = deckCards(k); if (!cs.length) return "";
-    const s = srsStats(cs);
-    return `<div class="fc-row">
-      <div class="fc-row-main"><b>${esc(t.name)}</b><span>${cs.length} cards · ${s.mastered} mastered${s.due ? ` · <em>${s.due} due</em>` : ""}</span>${bar3(s)}</div>
-      <div class="fc-row-act">
-        <button type="button" class="chip sm" data-deck="${esc(k)}" data-review="1" aria-label="Review ${esc(t.name)}">${ICON_CARDS}Review</button>
-        <button type="button" class="chip sm" data-deck="${esc(k)}" data-mode="quiz" aria-label="Quiz on ${esc(t.name)}">${ICON_QUIZ}Quiz</button>
-        <button type="button" class="chip sm quiet" data-deck="${esc(k)}" aria-label="More options for ${esc(t.name)}">More</button>
-      </div></div>`;
-  };
+  const pct = all.length ? Math.round(st.mastered / all.length * 100) : 0;
   el.innerHTML = `<div class="fc-hero glass">
       <div class="fc-hero-main">
         <p class="tc-k">Today’s review</p>
@@ -10783,18 +10798,112 @@ function renderCardsPane(def) {
         </div>
         <p class="fc-next">${st.tomorrow ? `${st.tomorrow} due tomorrow · ` : ""}${st.week} due in the next 7 days</p>
       </div>
-      <div class="fc-hero-stats">
-        <div><b>${st.fresh}</b><span>New</span></div>
-        <div><b>${st.learning}</b><span>Learning</span></div>
-        <div><b>${st.mastered}</b><span>Mastered</span></div>
+      <div class="fc-hero-side">
+        <div class="fc-hero-top"><span class="fc-hero-total"><b>${all.length.toLocaleString()}</b> cards</span><span class="fc-hero-pct">${pct}% mastered</span></div>
         ${bar3(st)}
+        <div class="fc-hero-stats">
+          <div><i class="fc-dot fresh"></i><b>${st.fresh.toLocaleString()}</b><span>New</span></div>
+          <div><i class="fc-dot amber"></i><b>${st.learning.toLocaleString()}</b><span>Learning</span></div>
+          <div><i class="fc-dot green"></i><b>${st.mastered.toLocaleString()}</b><span>Mastered</span></div>
+        </div>
       </div>
     </div>
     <div class="fc-how"><span><b>1</b> Review what’s due every day</span><span><b>2</b> Got it pushes a card further away: 1, 3, 7, 14, then 30 days</span><span><b>3</b> Again brings it back today</span></div>
-    ${def.papers.map(p => {
-      const rows = p.topics.map(topicRow).join("");
-      return rows ? `<div class="fc-paper"><div class="fc-paper-head"><span class="paper-num">${esc(p.num)}</span><h3>${esc(p.title)}</h3></div>${rows}</div>` : "";
-    }).join("")}`;
+    <section class="fc-build">
+      <div class="fc-build-head">
+        <div><h2>Choose what to study</h2><p>Tick whole topics, sections or single subtopics, then run flashcards or a quiz on just those.</p></div>
+        <label class="qx-search fc-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input class="input" type="search" placeholder="Find a topic or subtopic" aria-label="Find a topic or subtopic" autocomplete="off" value="${esc(def.ui.fcFind || '')}"></label>
+      </div>
+      <div data-r="fctree"></div>
+    </section>
+    <div class="fc-selbar" data-r="fcsel" hidden></div>`;
+  el.querySelector('.fc-find input').addEventListener('input', e => { def.ui.fcFind = e.target.value; renderFcTree(def); });
+  renderFcTree(def);
+}
+function renderFcTree(def) {
+  const el = def.el.panes.cards, tree = el.querySelector('[data-r="fctree"]'); if (!tree) return;
+  const ix = fcIndex(def), sel = fcSel(def), open = def.ui.fcOpen || (def.ui.fcOpen = new Set());
+  const term = (def.ui.fcFind || '').trim().toLowerCase();
+  const stateOf = keys => { const n = keys.filter(k => sel.has(k)).length; return !n ? 'off' : n === keys.length ? 'on' : 'some'; };
+  const uniq = keys => { const u = new Set(); keys.forEach(k => (ix.get(k) || []).forEach(c => u.add(c))); return [...u]; };
+  const mini = cs => { const s = srsStats(cs); return `<span class="fc-mini" aria-hidden="true"><i class="g" style="flex-grow:${s.mastered}"></i><i class="a" style="flex-grow:${s.learning}"></i><i style="flex-grow:${s.fresh}"></i></span>`; };
+  let shown = 0;
+  const html = def.papers.map(p => {
+    const rows = p.topics.map(t => {
+      const subs = t.subs.filter(x => ix.has(x.key)); if (!subs.length) return '';
+      const hitT = term && t.name.toLowerCase().includes(term);
+      const vis = term && !hitT ? subs.filter(x => x.name.toLowerCase().includes(term) || x.group.toLowerCase().includes(term)) : subs;
+      if (!vis.length) return '';
+      shown++;
+      const keys = subs.map(x => x.key), cs = uniq(keys), s = srsStats(cs), isOpen = open.has(t.id) || !!term;
+      const nSel = keys.filter(k => sel.has(k)).length;
+      const groups = t.groups.map(([g]) => {
+        const gs = vis.filter(x => x.group === g); if (!gs.length) return '';
+        const gk = subs.filter(x => x.group === g).map(x => x.key);
+        return `<div class="fc-group">
+          <button type="button" class="fc-ghead" data-fcpick="g:${esc(t.id)}|${esc(g)}" aria-pressed="${stateOf(gk) === 'on'}">${FC_CHECK(stateOf(gk))}<span>${esc(g)}</span><em>${uniq(gk).length} cards</em></button>
+          <div class="fc-sublist">${gs.map(x => { const c = ix.get(x.key); const due = c.filter(x2 => isDueCard(x2)).length; return `<button type="button" class="fc-sub" data-fcpick="s:${esc(x.key)}" aria-pressed="${sel.has(x.key)}">${FC_CHECK(sel.has(x.key) ? 'on' : 'off')}<span class="fc-sub-name">${esc(x.name)}</span><span class="fc-sub-meta">${due ? `<em>${due} due</em>` : ''}${c.length}</span>${mini(c)}</button>`; }).join('')}</div>
+        </div>`;
+      }).join('');
+      return `<div class="fc-topic${isOpen ? ' open' : ''}${nSel ? ' has-sel' : ''}">
+        <div class="fc-row">
+          <button type="button" class="fc-tick" data-fcpick="t:${esc(t.id)}" aria-pressed="${stateOf(keys) === 'on'}" aria-label="Choose all of ${esc(t.name)}">${FC_CHECK(stateOf(keys))}</button>
+          <button type="button" class="fc-row-main" data-fcopen="${esc(t.id)}" aria-expanded="${isOpen}"><b>${esc(t.name)}</b><span>${cs.length} cards · ${s.mastered} mastered${s.due ? ` · <em>${s.due} due</em>` : ""}${nSel ? ` · <strong>${nSel} of ${keys.length} chosen</strong>` : ""}</span>${bar3(s)}</button>
+          <div class="fc-row-act">
+            <button type="button" class="chip sm" data-deck="topic:${esc(t.id)}" data-review="1" aria-label="Review ${esc(t.name)}">${ICON_CARDS}Review</button>
+            <button type="button" class="chip sm" data-deck="topic:${esc(t.id)}" data-mode="quiz" aria-label="Quiz on ${esc(t.name)}">${ICON_QUIZ}Quiz</button>
+            <button type="button" class="fc-exp" data-fcopen="${esc(t.id)}" aria-expanded="${isOpen}" aria-label="${isOpen ? 'Hide' : 'Show'} subtopics in ${esc(t.name)}">${chev}</button>
+          </div>
+        </div>
+        <div class="fc-subs"${isOpen ? '' : ' hidden'}>${groups}</div>
+      </div>`;
+    }).join('');
+    return rows ? `<div class="fc-paper"><div class="fc-paper-head"><span class="paper-num">${esc(p.num)}</span><h3>${esc(p.title)}</h3></div>${rows}</div>` : '';
+  }).join('');
+  tree.innerHTML = shown ? html : `<p class="empty fc-none">Nothing matches “${esc(term)}”.</p>`;
+  /* Selection bar */
+  const bar = el.querySelector('[data-r="fcsel"]');
+  const keys = [...sel], cs = uniq(keys);
+  bar.hidden = !keys.length;
+  if (keys.length) {
+    const quizable = cs.filter(c => !c.noQuiz).length;
+    bar.innerHTML = `<div class="fc-selbar-in">
+      <div class="fc-sel-main"><b>${keys.length} subtopic${keys.length === 1 ? '' : 's'} chosen</b><span>${cs.length} cards · ${srsStats(cs).mastered} mastered</span></div>
+      <div class="fc-sel-act">
+        <button type="button" class="chip sm quiet" data-fcclear>Clear</button>
+        <button type="button" class="chip" data-fcgo="opts">Options</button>
+        <button type="button" class="chip" data-fcgo="quiz"${quizable >= 4 ? '' : ' disabled title="Choose a few more subtopics to make a quiz"'}>${ICON_QUIZ}Quiz</button>
+        <button type="button" class="primary" data-fcgo="cards">${ICON_CARDS}Flashcards</button>
+      </div></div>`;
+  }
+}
+function fcClick(def, e) {
+  const sel = fcSel(def), t = e.target;
+  const pk = t.closest('[data-fcpick]');
+  if (pk) {
+    const v = pk.dataset.fcpick, kind = v[0], rest = v.slice(2);
+    let keys;
+    if (kind === 's') keys = [rest];
+    else if (kind === 't') keys = topicById(rest).subs.map(x => x.key);
+    else { const [tid, g] = rest.split('|'); keys = topicById(tid).subs.filter(x => x.group === g).map(x => x.key); }
+    const ix = fcIndex(def); keys = keys.filter(k => ix.has(k));
+    const allOn = keys.every(k => sel.has(k));
+    keys.forEach(k => allOn ? sel.delete(k) : sel.add(k));
+    if (kind === 't' && !allOn) def.ui.fcOpen.add(rest);
+    saveFcSel(def); renderFcTree(def); return true;
+  }
+  const op = t.closest('[data-fcopen]');
+  if (op) { const id = op.dataset.fcopen, o = def.ui.fcOpen; o.has(id) ? o.delete(id) : o.add(id); renderFcTree(def); return true; }
+  if (t.closest('[data-fcclear]')) { sel.clear(); saveFcSel(def); renderFcTree(def); return true; }
+  const go = t.closest('[data-fcgo]');
+  if (go && sel.size) {
+    const key = 'subs:' + [...sel].join(',');
+    if (go.dataset.fcgo === 'cards') startStudy(key, 'cards', 'all');
+    else if (go.dataset.fcgo === 'quiz') startStudy(key, 'quiz');
+    else openLauncher(key);
+    return true;
+  }
+  return false;
 }
 
 /* ============================================================
@@ -10887,6 +10996,7 @@ function extraSubjectClick(def, e) {
   if (rpClick(def, e)) return true;
   if (essayClick(def, e)) return true;
   if (mistakesClick(def, e)) return true;
+  if (fcClick(def, e)) return true;
   const sm = e.target.closest("[data-summary]");
   if (sm) { openSummary(sm.dataset.summary); return true; }
   const rv = e.target.closest("[data-review]");
