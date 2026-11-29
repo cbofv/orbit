@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-0928749c";
+const CACHE = "orchard-dbc16790";
 const SHELL = [
   "./",
   "index.html",
@@ -30,8 +30,8 @@ const SHELL = [
   "glow.js?v=2b4423c270",
   "phone.css?v=f690546a58",
   "phone.js?v=bf8b5c1341",
-  "plan.css?v=a8021c0f19",
-  "plan.js?v=1253e3a30b",
+  "plan.css?v=7c5410b498",
+  "plan.js?v=02c0b30a97",
   "prefs.css?v=44e348c179",
   "prefs.js?v=cc05a7db2d",
   "quotes.css?v=042b8513ce",
@@ -102,17 +102,6 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   e.respondWith(url.searchParams.has("v") ? fingerprinted(req, url) : fromNetwork(req));
-});
-
-/* Study reminders, sent by supabase/functions/send-reminders */
-self.addEventListener("push", e => {
-  let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Time to revise", {
-    body: d.body || "Your revision plan has sessions today.",
-    icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "orchard-plan",
-    data: { url: d.url || "./#plan" }
-  }));
 });
 
 self.addEventListener("notificationclick", e => {

@@ -144,7 +144,6 @@ A timetable from today to your last exam, rebuilt from today every time you open
   a quick check. Saturdays with enough time get a timed past paper from the Vault, rotating subjects.
 - **Start** runs the focus timer for that session; when the timer logs it, the session ticks itself.
 - **Phone calendar** downloads a `.ics` file (exams only, the next 7 days, or the whole plan) with reminders built in.
-- **Reminders** sends a notification at a time you choose on days with sessions planned (set-up below).
 
 ### Equation drill, Exam mixer
 - **Equation drill**: Physics (every equation on AQA’s Physics Equations Sheet), Chemistry and Maths. Rounds mix recall,
@@ -158,20 +157,6 @@ A timetable from today to your last exam, rebuilt from today every time you open
 - **Revision sheet** (on each topic): that part, or the whole topic, laid out to print or save as a PDF.
 - **Mind maps** tab: build maps from scratch or start from one of your topics. Drag to move, double-tap to rename, Tab to add.
 - Physics has an **Equation sheet** tab, with a cover-up mode for testing yourself.
-
-### Study reminders (set-up, once)
-Reminders already work while The Orchard is open in a tab. To have them arrive when the site is closed (including on a phone
-with The Orchard added to the Home Screen), the site needs a push key pair and a small sender on Supabase:
-1. Make a key pair. On any computer with Node: `npx web-push generate-vapid-keys`. Keep the private key secret.
-2. Paste the **public** key into `config.js` as `vapidPublicKey`, then commit.
-3. In Supabase → **Edge Functions**, create a function called `send-reminders` and paste in
-   `supabase/functions/send-reminders/index.ts` (or run `supabase functions deploy send-reminders --no-verify-jwt`).
-   If you use the dashboard, turn **Verify JWT** off for this function.
-4. In Supabase → Edge Functions → **Secrets**, add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
-   (`mailto:` and your email) and `CRON_SECRET` (any long random string).
-5. In Supabase → **SQL Editor**, open `supabase/reminders.sql`, put in your project ref and the same `CRON_SECRET`, and run it.
-   This calls the sender every 15 minutes; it sends each student one reminder a day, within the hour after the time they chose.
-6. On the Revision plan, open **Reminders**, turn it on and allow notifications. **Send a test** checks it.
 
 ## Play
 - **Games**: Match-up, Crossword (made fresh from your notes), Conjugation sprint (60 seconds of Spanish verbs), Who said it?
@@ -248,10 +233,9 @@ that saving works online, offline and across two devices, and that the Vault's s
 | `glow.js`, `glow.css` | The Glow style (the default look) |
 | `prefs.js`, `prefs.css` | Extra themes, fonts and settings |
 | `game.js`, `game.css`, `game-prompts.js` | The Long Shot game and its prompts |
-| `plan.js`, `plan.css` | The Revision plan, its calendar file and reminders |
+| `plan.js`, `plan.css` | The Revision plan and its calendar file |
 | `revision.js`, `revision.css`, `revision-data.js` | Equation drill, Exam mixer, Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
 | `fun.js`, `fun.css` | Games, My Orchard and focus sounds |
-| `supabase/functions/send-reminders/`, `supabase/reminders.sql` | The study reminder sender and its schedule (optional, see Study reminders) |
 | `phone.js`, `phone.css` | Phone mode (see above) |
 | `vault.js`, `vault.css` | The Vault: browsing, answering, marking |
 | `vault-ink.js` | The Vault's Apple Pencil writing canvas |

@@ -8,7 +8,7 @@
    - Each session suggests a way to revise it that suits its rating.
    - The day before an exam goes to that subject; exam days are light.
    - Each Saturday with enough time has a timed past paper from the Vault, rotating subjects.
-   - Sessions have start times, can go to your phone's calendar (.ics) and can remind you.
+   - Sessions have start times and can go to your phone's calendar (.ics).
    - A session ticks itself when the focus timer logs that topic today.
    Settings and ticks sync with your account. */
 (function () {
@@ -31,18 +31,18 @@
   const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
   /* ---------- settings, synced with your account ---------- */
-  const DEFAULT = { hours: [1.5, 1.5, 1.5, 1.5, 1, 3, 3], start: ["17:00", "17:00", "17:00", "17:00", "17:00", "10:00", "10:00"], len: 45, off: [], done: {}, boost: {}, remind: { on: false, time: "16:30" }, setUp: false };
+  const DEFAULT = { hours: [1.5, 1.5, 1.5, 1.5, 1, 3, 3], start: ["17:00", "17:00", "17:00", "17:00", "17:00", "10:00", "10:00"], len: 45, off: [], done: {}, boost: {}, setUp: false };
   const fresh = () => JSON.parse(JSON.stringify(DEFAULT));
   let P = fresh(), doc = null, weekAt = 0, editing = false, panel = null;
   const LS = "orchard-revplan";
-  const merge = d => { const x = { ...fresh(), ...d }; if (!Array.isArray(x.start) || x.start.length !== 7) x.start = fresh().start; x.remind = { ...DEFAULT.remind, ...(d && d.remind) }; x.boost = x.boost || {}; return x; };
+  const merge = d => { const x = { ...fresh(), ...d }; if (!Array.isArray(x.start) || x.start.length !== 7) x.start = fresh().start; x.boost = x.boost || {}; return x; };
   try { P = merge(JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
   (async () => {
     try {
       if (!window.orchardStore) throw new Error("local");
       const db = await window.orchardStore.use("db"), user = await window.orchardStore.use("user");
       doc = db.doc(`data/users/${await user.id()}/revplan`);
-      doc.onSnapshot(s => { if (s.exists) P = merge(s.data()); if (shown()) render(); armReminder(); }, () => {});
+      doc.onSnapshot(s => { if (s.exists) P = merge(s.data()); if (shown()) render(); }, () => {});
     } catch (e) {}
   })();
   function save() {
@@ -211,13 +211,12 @@
         <p class="page-sub">${weeks} week${weeks === 1 ? "" : "s"} until ${H(first.subject)} ${H(first.paper)}. ${all.length} sessions planned, about ${Math.round(mins / 60)} hours. It re-plans every day, so missed sessions roll forward, and it follows your topic ratings.</p></div>
         <div class="rp-head-acts">
           <button type="button" class="chip" data-panel="cal" aria-expanded="${panel === "cal"}">Phone calendar</button>
-          <button type="button" class="chip" data-panel="remind" aria-expanded="${panel === "remind"}">Reminders${P.remind.on ? ` · ${H(P.remind.time)}` : ""}</button>
           <button type="button" class="chip" data-edit aria-expanded="${editing || !P.setUp}">Your week</button>
         </div>
       </div>
       <div class="rp-count" aria-label="Next exam in each subject">${nextBy.map(x => { const d = Math.round((atDay(x.date) - t0) / DAY); const def = SUBJECTS.find(s => s.subject === x.subject) || {}; return `<span style="--c:${colour(def.view)}"><b>${d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d + " days"}</b>${H(def.title || x.subject)}</span>`; }).join("")}</div>
       ${editing || !P.setUp ? settingsHTML() : ""}
-      ${panel === "cal" ? calHTML() : panel === "remind" ? remindHTML() : ""}
+      ${panel === "cal" ? calHTML() : ""}
       <section class="rp-today glass">
         <div class="rp-today-head"><div><p class="eyebrow">Today</p><h2>${H(longDay(t0))}</h2></div>
           ${today && today.sessions.length ? `<div class="rp-ring" style="--p:${doneToday / today.sessions.length}" aria-label="${doneToday} of ${today.sessions.length} done"><b>${doneToday}/${today.sessions.length}</b></div>` : ""}</div>
@@ -319,90 +318,6 @@
     say(`Calendar file ready with ${n} event${n === 1 ? "" : "s"}. Open it to add them.`);
   }
 
-  /* ---------- reminders ---------- */
-  const cfg = window.ORCHARD_CONFIG || {};
-  const pushReady = () => !!(cfg.vapidPublicKey && "serviceWorker" in navigator && "PushManager" in window);
-  const perm = () => ("Notification" in window ? Notification.permission : "unsupported");
-  function remindHTML() {
-    const p = perm(), ios = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
-    return `<section class="rp-panel glass" aria-label="Study reminders">
-      <div class="rp-panel-h"><p class="block-label">Study reminders</p><button type="button" class="icon-btn" data-panel="" aria-label="Close">${X}</button></div>
-      <p class="muted">A notification on each day you have sessions planned, saying what’s on. ${pushReady() ? "It arrives even when The Orchard is closed." : "Until push notifications are set up for the site, it only arrives while The Orchard is open in a tab."}</p>
-      <div class="rp-rem">
-        <label class="dr-ht"><input type="checkbox" data-remon ${P.remind.on ? "checked" : ""}> Remind me at</label>
-        <input type="time" class="input rp-time" data-remtime value="${H(P.remind.time)}" step="300" aria-label="Reminder time">
-        <button type="button" class="chip sm" data-remtest>Send a test</button>
-      </div>
-      ${p === "denied" ? '<p class="rp-warn">Notifications are blocked for this site. Allow them in your browser’s site settings, then try again.</p>' : ""}
-      ${p === "unsupported" ? '<p class="rp-warn">This browser can’t show notifications.</p>' : ""}
-      ${ios ? '<p class="rp-warn">On an iPhone, add The Orchard to your Home Screen first (Share, then Add to Home Screen) and open it from there. Apple only allows notifications that way.</p>' : ""}
-    </section>`;
-  }
-  const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
-  function summary(d) {
-    if (!d || !d.sessions.length) return null;
-    const subs = [...new Set(d.sessions.map(s => s.title))];
-    return `${d.sessions.length} session${d.sessions.length === 1 ? "" : "s"} today: ${subs.slice(0, 3).join(", ")}${subs.length > 3 ? " and more" : ""}. First up at ${hhmm(d.sessions[0].at)}: ${d.sessions[0].topic}.`;
-  }
-  /* Push: keep the subscription and the next fortnight's summaries in your account, for the reminder sender
-     (supabase/functions/send-reminders). It reads data/users/<you>/push. */
-  let pushDoc = null;
-  async function pushSync(subscribe) {
-    if (!pushReady() || !window.orchardStore) return false;
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub && subscribe) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(cfg.vapidPublicKey) });
-      if (!pushDoc) { const db = await window.orchardStore.use("db"), user = await window.orchardStore.use("user"); pushDoc = db.doc(`data/users/${await user.id()}/push`); }
-      const cur = await pushDoc.get().then(x => (x.exists ? x.data() : {})).catch(() => ({}));
-      if (!P.remind.on) {
-        const left = sub ? (cur.subs || []).filter(x => x.endpoint !== sub.endpoint) : (cur.subs || []);
-        if (sub && subscribe === false) await sub.unsubscribe().catch(() => {});
-        await pushDoc.set({ ...cur, on: left.length > 0 && cur.on, subs: left });
-        return true;
-      }
-      if (!sub) return false;
-      const days = {};
-      (plan || build()).days.slice(0, 14).forEach(d => { const t = summary(d); if (t) days[d.key] = t; });
-      const s = sub.toJSON();
-      const subs = [...(cur.subs || []).filter(x => x.endpoint !== s.endpoint), { endpoint: s.endpoint, keys: s.keys }].slice(-5);
-      await pushDoc.set({ on: true, time: P.remind.time, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, days, subs, sent: cur.sent || "" });
-      return true;
-    } catch (e) { return false; }
-  }
-  /* Without push: a notification at the time while the site is open */
-  let remTimer = null;
-  function armReminder() {
-    clearTimeout(remTimer);
-    if (!P.remind.on || perm() !== "granted" || pushReady()) return;
-    const now = new Date(), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, toMin(P.remind.time));
-    if (at <= now) at.setDate(at.getDate() + 1);
-    remTimer = setTimeout(() => {
-      const k = dayStr(new Date()), key = "orchard-reminded";
-      let done = ""; try { done = localStorage.getItem(key) || ""; } catch (e) {}
-      const t = summary(build().days.find(x => x.key === k));
-      if (t && done !== k) { notify("Time to revise", t); try { localStorage.setItem(key, k); } catch (e) {} }
-      armReminder();
-    }, Math.min(at - now, 2 ** 31 - 1));
-  }
-  async function notify(title, body) {
-    try {
-      const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
-      const o = { body, icon: "icon-192.png", badge: "icon-192.png", tag: "orchard-plan", data: { url: "./#plan" } };
-      if (reg) await reg.showNotification(title, o); else new Notification(title, o);
-    } catch (e) { say(body); }
-  }
-  async function setRemind(on) {
-    if (on) {
-      if (perm() === "unsupported") { say("This browser can’t show notifications."); render(); return; }
-      if (perm() !== "granted") { const r = await Notification.requestPermission(); if (r !== "granted") { P.remind.on = false; save(); render(); say("Notifications weren’t allowed, so reminders are off."); return; } }
-    }
-    P.remind.on = on; save();
-    const pushed = await pushSync(on);
-    armReminder(); render();
-    if (on) say(pushed ? `Reminders on. You’ll get one at ${P.remind.time} on days with sessions.` : `Reminders on for ${P.remind.time}. They show while The Orchard is open.`);
-  }
-
   /* ---------- doing things ---------- */
   const find = id => plan && plan.days.flatMap(d => d.sessions).find(s => s.id === id);
   root.addEventListener("click", e => {
@@ -410,21 +325,16 @@
     if (!b) return;
     if (b.dataset.panel !== undefined) { panel = panel === b.dataset.panel || !b.dataset.panel ? null : b.dataset.panel; render(); return; }
     if (b.dataset.ics) { downloadICS(b.dataset.ics); return; }
-    if (b.dataset.remtest !== undefined) {
-      const go = () => notify("The Orchard", summary(plan && plan.days[0]) || "Reminders work. Nothing is planned today.");
-      if (perm() === "granted") go(); else if (perm() !== "unsupported") Notification.requestPermission().then(r => { if (r === "granted") go(); render(); }); else say("This browser can’t show notifications.");
-      return;
-    }
     if (b.dataset.edit !== undefined) { editing = !editing || !P.setUp; render(); return; }
     if (b.dataset.hr !== undefined) { const i = +b.dataset.hr; P.hours[i] = Math.max(0, Math.min(10, (+P.hours[i] || 0) + +b.dataset.by)); save(); render(); return; }
     if (b.dataset.len) { P.len = +b.dataset.len; save(); render(); return; }
     if (b.dataset.boost) { const v = +b.dataset.bv; if (v === 1) delete P.boost[b.dataset.boost]; else P.boost[b.dataset.boost] = v; save(); render(); return; }
-    if (b.dataset.saveset !== undefined) { P.setUp = true; editing = false; save(); render(); if (P.remind.on) pushSync(); say("Your plan is ready."); return; }
+    if (b.dataset.saveset !== undefined) { P.setUp = true; editing = false; save(); render(); say("Your plan is ready."); return; }
     if (b.dataset.week) { weekAt = Math.max(0, weekAt + +b.dataset.week); render(); return; }
     if (b.dataset.off) {
       const k = b.dataset.off, was = P.off.includes(k);
       P.off = (was ? P.off.filter(x => x !== k) : [...P.off, k]).filter(x => x >= dayStr(today0()));
-      save(); render(); if (P.remind.on) pushSync();
+      save(); render();
       if (!was && k === dayStr(today0())) say("Today’s off. Its topics move on to the next days.");
       return;
     }
@@ -463,14 +373,10 @@
   root.addEventListener("change", e => {
     const t = e.target;
     if (t.dataset.st !== undefined) { if (/^\d\d:\d\d$/.test(t.value)) { P.start[+t.dataset.st] = t.value; save(); render(); } return; }
-    if (t.matches("[data-remon]")) { setRemind(t.checked); return; }
-    if (t.matches("[data-remtime]") && /^\d\d:\d\d$/.test(t.value)) { P.remind.time = t.value; save(); if (P.remind.on) pushSync(); armReminder(); render(); }
   });
   addEventListener("hashchange", () => { if (shown()) { weekAt = 0; render(); } });
   document.addEventListener("orchard-data", () => { if (shown()) render(); });
   if (shown()) setTimeout(render, 0);
-  // Refresh the reminder summaries each time the site opens
-  setTimeout(() => { if (P.remind.on) pushSync(); armReminder(); }, 4000);
   window.orchardPlanRefresh = () => { if (shown()) render(); };
   window.orchardPlanICS = scope => icsText(scope || "all").text; // for tests
 })();
