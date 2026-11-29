@@ -1,0 +1,89 @@
+/* The Orchard: Revision plan (plan.js) */
+#view-plan .rp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+#view-plan .rp-head .page-sub { max-width: 62ch; }
+#view-plan section { margin: 0 0 22px; }
+#view-plan .glass { padding: 20px 22px; border-radius: 22px; border: 1px solid var(--glass-edge); }
+
+/* Your week */
+.rp-set .block-label { margin: 0 0 10px; }
+.rp-hours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; }
+.rp-h { display: grid; gap: 6px; justify-items: center; padding: 10px 4px; border-radius: 14px; border: 1px solid var(--line); }
+.rp-h > span { font-size: .78rem; color: var(--ink-faint); font-weight: 500; }
+.rp-step { display: flex; align-items: center; gap: 4px; }
+.rp-step b { min-width: 3ch; text-align: center; font: 500 1rem var(--display); }
+.rp-step .icon-btn { width: 28px; height: 28px; font-size: 1rem; line-height: 1; }
+.rp-set-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+.rp-set-foot .muted { margin: 0; font-size: .85rem; max-width: 52ch; }
+
+/* Today */
+.rp-today-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.rp-today-head h2 { margin: 2px 0 0; font: 500 1.35rem var(--display); letter-spacing: -.02em; }
+.rp-prog { font-size: .85rem; color: var(--ink-soft); }
+.rp-exam { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--acc-soft); color: var(--ink); }
+.rp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rp-s { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); border-left: 3px solid var(--c); background: var(--glass); }
+.rp-s.done { opacity: .6; }
+.rp-s.done b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.rp-s.paper { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 12%, transparent), var(--glass)); }
+.rp-tick { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--glass-edge); background: none; color: transparent; cursor: pointer; }
+.rp-tick svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rp-tick[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.rp-tick:hover { border-color: var(--acc); color: var(--ink-faint); }
+.rp-s-main { display: grid; gap: 2px; min-width: 0; }
+.rp-s-sub { display: flex; align-items: center; gap: 7px; font-size: .78rem; color: var(--ink-soft); }
+.rp-s-sub i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.rp-s-sub em { font-style: normal; color: var(--ink-faint); }
+.rp-s-sub em::before { content: "·"; margin-right: 7px; }
+.rp-s-main b { font: 500 1rem var(--display); overflow-wrap: anywhere; }
+.rp-s-main small { color: var(--ink-faint); font-size: .8rem; }
+.rp-s-acts { display: flex; gap: 6px; align-items: center; }
+.rp-s-acts .primary.sm { display: inline-flex; align-items: center; gap: 6px; }
+.rp-s-acts svg { width: 12px; height: 12px; fill: currentColor; }
+
+/* The week */
+.rp-week-head { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
+.rp-week-head h2 { margin: 0 6px; font: 500 1.15rem var(--display); min-width: 9ch; text-align: center; }
+.rp-week-head .icon-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.rp-week-head .icon-btn:disabled { opacity: .35; cursor: default; }
+.rp-week-head [data-addweek] { margin-left: auto; }
+.rp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.rp-day { min-width: 0; padding: 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass); display: grid; align-content: start; gap: 8px; }
+.rp-day.today { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc) inset; }
+.rp-day.past { opacity: .45; }
+.rp-day.off { background: none; border-style: dashed; }
+.rp-day-h { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.rp-day-h b { font: 600 .9rem var(--display); }
+.rp-day-h span { font-size: .75rem; color: var(--ink-faint); }
+.rp-off { margin-left: auto; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-faint); font: 500 .68rem var(--body); cursor: pointer; }
+.rp-off[aria-pressed="true"] { color: var(--ink); border-color: var(--acc); }
+.rp-ex { margin: 0; padding: 5px 8px; border-radius: 8px; background: color-mix(in srgb, var(--c) 22%, transparent); font-size: .74rem; font-weight: 600; }
+.rp-mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rp-mini li { display: grid; grid-template-columns: 3px 1fr; gap: 7px; font-size: .76rem; line-height: 1.3; color: var(--ink-soft); }
+.rp-mini li i { border-radius: 3px; background: var(--c); }
+.rp-mini li b { display: block; color: var(--ink); font-weight: 500; font-size: .7rem; opacity: .8; }
+.rp-mini li span { min-width: 0; overflow-wrap: anywhere; }
+.rp-mini li.done span { text-decoration: line-through; opacity: .6; }
+.rp-mini li.paper span { font-weight: 600; color: var(--ink); }
+.rp-none { margin: 0; font-size: .76rem; color: var(--ink-faint); }
+
+/* Where the time goes */
+.rp-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; margin: 0 0 14px; }
+.rp-bar i { background: var(--c); min-width: 3px; }
+.rp-legend { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 18px; }
+.rp-legend li { display: flex; align-items: center; gap: 8px; font-size: .86rem; }
+.rp-legend li i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.rp-legend li span { margin-left: auto; color: var(--ink-faint); font-size: .8rem; }
+.rp-share .muted { margin: 0; font-size: .85rem; }
+
+/* Narrow screens: the week as a list of days */
+@media (max-width: 900px) {
+  .rp-days { grid-template-columns: 1fr; }
+  .rp-day { grid-template-columns: 1fr; }
+  .rp-hours { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #view-plan .glass { padding: 16px; }
+  .rp-s { grid-template-columns: 30px 1fr; }
+  .rp-s-acts { grid-column: 2; }
+  .rp-week-head [data-addweek] { margin-left: 0; width: 100%; }
+}

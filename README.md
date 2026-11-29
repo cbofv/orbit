@@ -129,6 +129,20 @@ with Apple Pencil, and mark question by question.
 ## Install as an app
 The Orchard can be installed on phones and computers. On desktop Chrome or Edge, click the **download icon** in the top bar (or **Install app** in the footer). On iPhone or iPad, tap **Share → Add to Home Screen**. It opens in its own window, and the main pages still load when you're offline.
 
+## Revision plan
+**Revision plan** (in the menu, after Calendar) is a week-by-week timetable from today to your last exam.
+- Set how many hours you have each day of the week and how long sessions are; tap **Take off** on any day to keep it free.
+- Time goes to subjects by how weak they are (your red, amber and green ratings) and how close their next exam is.
+  Each subject drops out after its last exam, and the day before an exam goes to that subject.
+- Within a subject, struggled topics come first, then unrated, then the rest, and each topic comes back a few days later.
+- Saturdays with enough time get a timed past paper from the Vault, rotating subjects.
+- It re-plans from today every time you open it, so missed sessions roll forward. Tick sessions off, start the focus timer,
+  open the topic, or add the next seven days to your calendar.
+
+## Read aloud and Spanish pronunciation
+Every set of notes has a **Read aloud** button, and Spanish words, phrases and flashcards have a speaker button that says them
+in a Spanish voice. Both use the voices built into your device, so nothing is sent anywhere.
+
 ## Planning and recap
 - **What should I do now? → Plan my day**: choose 1 to 4 hours and get a set of focused sessions across subjects, chosen by exam dates and weak topics, with breaks. **Start** runs the focus timer (which logs the session), and **Add to calendar** saves the plan.
 - **Weekly recap**: shown on Home from Monday to Wednesday (or from **Weekly recap** next to Insights). It covers time studied versus the week before, days studied, flashcards reviewed, where your time went, your rank among friends and what's coming up.
