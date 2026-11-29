@@ -27,7 +27,7 @@ SUBJECTS = {"English Literature", "Religious Studies", "Psychology", "Spanish", 
 TYPES = {"mcq", "short", "calc", "extended", "diagram"}
 BACKGROUNDS = {"lined", "grid", "blank"}
 SAFE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
-KEY = re.compile(r"^[a-z]+/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+$")
+KEY = re.compile(r"^[a-z]+/[a-zA-Z0-9-]+/[a-z0-9-]+/[a-z0-9-]+$")
 
 
 def number(v):
