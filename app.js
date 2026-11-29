@@ -17,7 +17,7 @@ const TABS = [
   { id: "mixer", label: "Exam mixer", group: "Revision" },
   { id: "longshot", label: "Long Shot", group: "Play" },
   { id: "games", label: "Games", group: "Play" },
-  { id: "orchard", label: "My Orchard", group: "Play" },
+  { id: "orchard", label: "My Empire", group: "Play" },
   { id: "english-lit", label: "English Literature", group: "Subjects" },
   { id: "religious-studies", label: "Religious Studies", group: "Subjects" },
   { id: "psychology", label: "Psychology", group: "Subjects" },

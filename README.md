@@ -134,8 +134,9 @@ The **Revision** group in the menu holds the tools that work across all your sub
 
 ### Revision plan
 A timetable from today to your last exam, rebuilt from today every time you open it, so missed sessions roll forward.
-- **Your week**: hours for each day, the time you usually start, session length (25, 45 or 60 minutes) and a priority for each
-  subject (Pause, Less, Normal, More). Tap **Take off** on any day to keep it free, or **Can’t today? Move it on**.
+- **Change my timetable** walks through three steps: when you can revise (presets, then each day’s hours and start time),
+  session length (25, 45 or 60 minutes), and any subjects that need more or less time. Tap **Take day off** on any day, or
+  **Can’t do today? Move it on**.
 - Time goes to subjects by how weak they are (your red, amber and green ratings), how close their next exam is, and the priority
   you set. Each subject drops out after its last exam, and the day before an exam goes to that subject.
 - Within a subject, struggled topics come first, then unrated, amber and green. Each topic comes back after a gap (4 days if red,
@@ -159,10 +160,14 @@ A timetable from today to your last exam, rebuilt from today every time you open
 - Physics has an **Equation sheet** tab, with a cover-up mode for testing yourself.
 
 ## Play
-- **Games**: Match-up, Crossword (made fresh from your notes), Conjugation sprint (60 seconds of Spanish verbs), Who said it?
-  (quotes from your texts) and Higher or lower.
-- **My Orchard**: a tree for each subject. Study time grows it, Confident topics become fruit, and a streak brings out the sun.
-  A strip of it is on Home.
+- **Games** open full screen, each with a start screen, the game and a results screen, and pay cash into My Empire:
+  Match-up (three rounds of terms and meanings, each round from one topic), Crossword (a new one from a subject’s key terms),
+  Conjugation sprint (60 seconds of Spanish verbs, tenses you choose), Who said it? (quotes from your texts, three lives) and
+  Higher or lower (real science numbers such as densities, pH and atomic numbers, three lives).
+- **My Empire**: studying makes money. $100 a minute of logged study, daily bonuses for an hour or two, $2,500 per Confident topic,
+  plus cash from drills, ticked plan sessions, Teach it back, the Exam mixer and games. Spend it on 44 things across the city,
+  the garage, the armoury, air and sea, and bling. Businesses pay out every day you study 30 minutes or more. Ranks run from
+  Nobody to Legend; owning everything takes over $80M. A summary is on Home.
 - **Focus sounds**: rain, waves or brown noise in the focus timer, made on your device, playing only while you focus.
 
 ## Read aloud and Spanish pronunciation
@@ -235,7 +240,7 @@ that saving works online, offline and across two devices, and that the Vault's s
 | `game.js`, `game.css`, `game-prompts.js` | The Long Shot game and its prompts |
 | `plan.js`, `plan.css` | The Revision plan and its calendar file |
 | `revision.js`, `revision.css`, `revision-data.js` | Equation drill, Exam mixer, Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
-| `fun.js`, `fun.css` | Games, My Orchard and focus sounds |
+| `fun.js`, `fun.css` | Games, My Empire and focus sounds |
 | `phone.js`, `phone.css` | Phone mode (see above) |
 | `vault.js`, `vault.css` | The Vault: browsing, answering, marking |
 | `vault-ink.js` | The Vault's Apple Pencil writing canvas |
