@@ -68,6 +68,15 @@
   --grad: linear-gradient(135deg, #f2f2f2 0%, #bdbdbd 100%);
   --acc-glow: rgba(242,242,242,0.4); --acc-soft: rgba(242,242,242,0.12);
 }
+:root[data-tone="navy"] {
+  color-scheme: dark;
+  --bg: #192243; --ink: #ffffff; --ink-soft: rgba(255,255,255,0.78); --ink-faint: rgba(255,255,255,0.52);
+  --line: rgba(255,255,255,0.14); --glass: rgba(255,255,255,0.05); --glass-edge: rgba(255,255,255,0.2); --glass-highlight: rgba(255,255,255,0.22);
+  --glow: rgba(255,255,255,0.4); --orb: rgba(255,255,255,0.12); --scrim: rgba(8,12,28,.66);
+  --acc: #ffffff; --acc2: #d9deed; --acc-ink: #192243;
+  --grad: linear-gradient(135deg, #ffffff 0%, #d9deed 100%);
+  --acc-glow: rgba(255,255,255,0.35); --acc-soft: rgba(255,255,255,0.12);
+}
 :root[data-tone="midnight"] {
   color-scheme: dark;
   --bg: #060a14; --ink: #e8eefb; --ink-soft: rgba(232,238,251,0.74); --ink-faint: rgba(232,238,251,0.46);
@@ -127,6 +136,7 @@
 .sw-forest { background: radial-gradient(120% 90% at 85% 0%, rgba(95,191,122,0.4), transparent 60%), #050b07; } .sw-forest::before { background: rgba(232,242,234,0.85); } .sw-forest::after { background: linear-gradient(135deg, #a3dcb1, #5fbf7a); box-shadow: 0 0 12px rgba(95,191,122,0.5); }
 .sw-plum { background: radial-gradient(120% 90% at 85% 0%, rgba(199,125,219,0.4), transparent 60%), #0d0710; } .sw-plum::before { background: rgba(243,234,246,0.85); } .sw-plum::after { background: linear-gradient(135deg, #e3b6ee, #c77ddb); box-shadow: 0 0 12px rgba(199,125,219,0.5); }
 .sw-ember { background: radial-gradient(120% 90% at 85% 0%, rgba(255,122,61,0.4), transparent 60%), #0b0604; } .sw-ember::before { background: rgba(248,236,228,0.85); } .sw-ember::after { background: linear-gradient(135deg, #ffb38a, #ff7a3d); box-shadow: 0 0 12px rgba(255,122,61,0.5); }
+.sw-navy { background: radial-gradient(120% 90% at 85% 0%, rgba(255,255,255,0.22), transparent 60%), #192243; } .sw-navy::before { background: rgba(255,255,255,0.9); } .sw-navy::after { background: linear-gradient(135deg, #d9deed, #ffffff); box-shadow: 0 0 12px rgba(255,255,255,0.45); }
 .sw-slate { background: radial-gradient(120% 90% at 85% 0%, rgba(143,179,201,0.4), transparent 60%), #0e1217; } .sw-slate::before { background: rgba(230,235,240,0.85); } .sw-slate::after { background: linear-gradient(135deg, #c3d7e4, #8fb3c9); box-shadow: 0 0 12px rgba(143,179,201,0.5); }
 /* ---------- Accent colour (overrides the theme's own) ---------- */
 :root[data-accent="blue"] { --acc: #6ea8ff; --acc2: #6ea8ff; --acc-ink: #0b0b0d; --grad: #6ea8ff; --glow: rgba(110,168,255,0.4); --acc-glow: rgba(110,168,255,0.4); --acc-soft: rgba(110,168,255,0.12); }

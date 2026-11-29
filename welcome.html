@@ -17,7 +17,7 @@
     t = localStorage.getItem("orchard-landing-theme");
     if (!t) {
       var p = JSON.parse(localStorage.getItem("orchard-prefs") || "{}") || {}, a = p.theme || "olive-noir";
-      t = /^(midnight|plum|blue-coral|slate)$/.test(a) ? "midnight" : /^(black-glass|oak|anthracite)$/.test(a) ? "mono"
+      t = /^(midnight|plum|blue-coral|slate|navy)$/.test(a) ? "midnight" : /^(black-glass|oak|anthracite)$/.test(a) ? "mono"
         : /^(olive-white|ivory-navy|daylight|white-sand|sage|rose|lavender|apricot|sky|paper)$/.test(a) ? "day" : "olive";
     }
   } catch (e) {}

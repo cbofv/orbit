@@ -85,6 +85,7 @@
     ["oak", "Oak", "Pure black and white"], ["midnight", "Midnight", "Deep navy with sky blue"],
     ["forest", "Forest", "Dark pine with fern"], ["plum", "Plum", "Dark purple with orchid"],
     ["ember", "Ember", "Charcoal with glowing orange"], ["slate", "Slate", "Blue-grey and steel"],
+    ["navy", "Navy", "Deep navy and white"],
   ];
   const ACCENTS = [["theme", "Theme", ""], ["blue", "Blue", "#4f8cff"], ["teal", "Teal", "#22a99a"], ["green", "Green", "#3fae62"], ["lime", "Lime", "#97c03a"], ["amber", "Amber", "#e3a21c"], ["orange", "Orange", "#f07a3a"], ["red", "Red", "#e2504f"], ["pink", "Pink", "#e8559a"], ["purple", "Purple", "#8f63e8"], ["indigo", "Indigo", "#5b66e6"], ["mono", "Mono", "#8a8a8a"]];
   const PAGES = [["home", "Home"], ["last", "Where I left off"], ["study-log", "Study log"], ["calendar", "Calendar"], ["exams", "Exams"], ["longshot", "Long Shot"], ["social", "Social"]];
