@@ -21,8 +21,14 @@
 .vt-selects { display: flex; flex-wrap: wrap; gap: 6px; }
 .vt-select select.input { padding: 7px 30px 7px 12px; font-size: .84rem; min-height: 0; width: auto; border-radius: 999px; }
 
-.vt-subj { margin: 0 0 34px; }
-.vt-subj-head { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+.vt-subj { margin: 0 0 14px; }
+.vt-subj-head { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; width: 100%; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vt-subj-head:disabled { cursor: default; border-bottom: 0; padding-bottom: 6px; }
+.vt-subj-head .vt-chev { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .2s; color: var(--ink-faint); }
+.vt-subj-head[aria-expanded="true"] .vt-chev { transform: rotate(90deg); }
+.vt-subj-head:not(:disabled):hover h2 { color: var(--c, var(--ink)); }
+.vt-subj-body { padding-top: 6px; }
+.vt-subj-body[hidden] { display: none; }
 .vt-subj-head h2 { margin: 0; font-family: var(--display); font-weight: 500; font-size: 1.35rem; letter-spacing: -.02em; }
 .vt-subj-head span { margin-left: auto; color: var(--ink-faint); font-size: .85rem; }
 .vt-board-h { margin: 0 0 12px 19px; font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
@@ -469,3 +475,39 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 @media (max-width: 760px) { .vt-sit .vt-part > .vt-ms, .vt-selfmark { margin-left: 0; } }
 
 .vt-audio audio { width: 100%; }
+
+/* Scans of exam papers: full width, and in dark themes the inverted page blends into the background */
+.vt-fig img[src^="data:"] { max-width: 100%; cursor: zoom-in; }
+.vt-fig img { cursor: zoom-in; }
+[data-theme="tinted"] .vt-fig.line-art img, [data-theme="black-glass"] .vt-fig.line-art img { mix-blend-mode: screen; }
+.vt-ms-body .vt-fig { margin-top: 8px; }
+
+/* Full-screen figure */
+.vt-zoom { position: fixed; inset: 0; z-index: 120; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); overflow: auto; -webkit-overflow-scrolling: touch; cursor: zoom-out; }
+.vt-zoom[hidden] { display: none; }
+.vt-zoom-body { min-height: 100%; display: grid; place-items: center; padding: calc(56px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.vt-zoom img { width: min(100%, 1100px); height: auto; cursor: default; touch-action: pinch-zoom; }
+[data-theme="tinted"] .vt-zoom.line-art img, [data-theme="black-glass"] .vt-zoom.line-art img { filter: invert(1) brightness(.92); mix-blend-mode: screen; }
+.vt-zoom-x { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 1; }
+.vt-zoomed, .vt-zoomed body { overflow: hidden; }
+
+/* Pick up where you left off */
+.vt-continue { margin: 0 0 22px; }
+.vt-cont-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.vt-cont { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; color: inherit; text-decoration: none; border: 1px solid var(--line); }
+.vt-cont:hover { border-color: var(--c, var(--line)); }
+.vt-cont-sub { display: flex; align-items: center; gap: 8px; font-size: .78rem; color: var(--ink-faint); }
+.vt-cont b { font-family: var(--display); font-weight: 500; }
+.vt-cont small { color: var(--ink-soft); font-size: .8rem; }
+.vt-cont .vt-meter { margin: 6px 0 2px; }
+
+/* Your progress */
+.vt-mine { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; margin: 28px 0 10px; padding: 18px 20px; border-radius: 18px; border: 1px solid var(--line); }
+.vt-mine-text { flex: 1 1 320px; min-width: 0; }
+.vt-mine-text p { margin: 0 0 8px; color: var(--ink-soft); font-size: .9rem; }
+.vt-mine-text .vt-k { margin-bottom: 4px; color: var(--ink); }
+.vt-mine-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.vt-checkline { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--ink-soft); cursor: pointer; }
+.vt-checkline input { width: 16px; height: 16px; accent-color: var(--acc, currentColor); }
+.chip.vt-danger { color: #fff !important; background: #c0392b !important; border-color: #c0392b !important; }
+.vt-cover-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }

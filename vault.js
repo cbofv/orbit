@@ -189,6 +189,39 @@
     if (S.mode === "db" && S.db) await S.db.doc(`${S.base}/ink/${inkPath(id, part)}`).set(data);
     else { try { localStorage.setItem("orchard-vault-ink:" + inkPath(id, part), JSON.stringify(data)); } catch (e) { throw new Error("This device is out of space for drawings."); } }
   }
+  /* Clearing progress: "going" (in progress), "done" (completed) or "all".
+     Removes the attempts and their handwriting; results already added to Grades
+     and Past papers stay unless unlog is true. Returns how many were cleared. */
+  const clearFilter = which => (id, a) => a && (which === "all" || which === id || (which === "done" && a.status === "completed") || (which === "going" && a.status !== "completed"));
+  async function clearAttempts(which, unlog) {
+    const keep = clearFilter(which);
+    const ids = Object.keys(S.attempts).filter(id => keep(id, S.attempts[id]));
+    if (!ids.length) return 0;
+    // Drop an open copy without saving it, so it can't write the attempt back
+    if (A && ids.includes(A.id)) { clearTimeout(SAVE.attempt); SAVE.ink.forEach(t => clearTimeout(t)); SAVE.ink.clear(); A.inks.forEach(x => x.destroy()); A = null; }
+    let inks = [];
+    if (S.mode === "db" && S.db) { try { inks = (await S.db.collection(`${S.base}/ink`).get()).docs.map(d => d.id); } catch (e) {} }
+    else { try { inks = Object.keys(localStorage).filter(k => k.startsWith("orchard-vault-ink:")).map(k => k.slice(18)); } catch (e) {} }
+    await Promise.all(ids.map(async id => {
+      if (unlog && S.attempts[id].logged && !S.attempts[id].logged.removed) await unlogResult(id);
+      const mine = inks.filter(k => k.startsWith(id + "--"));
+      if (S.mode === "db" && S.col) {
+        await S.col.doc(id).delete();
+        await Promise.all(mine.map(k => S.db.doc(`${S.base}/ink/${k}`).delete().catch(() => {})));
+      } else mine.forEach(k => { try { localStorage.removeItem("orchard-vault-ink:" + k); } catch (e) {} });
+      delete S.attempts[id];
+    }));
+    if (S.mode !== "db") writeLS(LS_ATT, S.attempts);
+    return ids.length;
+  }
+  /* Two taps for anything that deletes: the first asks, the second does it */
+  function sure(btn, question) {
+    if (btn.dataset.sure) return true;
+    btn.dataset.sure = "1"; btn.dataset.was = btn.textContent; btn.textContent = question; btn.classList.add("vt-danger");
+    setTimeout(() => { if (btn.isConnected && btn.dataset.sure) { delete btn.dataset.sure; btn.textContent = btn.dataset.was; btn.classList.remove("vt-danger"); } }, 5000);
+    return false;
+  }
+
   /* Self-marked papers: no answer boxes, just the questions, the mark scheme and "Your mark".
      A paper can ask for it with "selfMark": true; these subjects always use it. */
   const SELF_MARK_SUBJECTS = new Set(["English Literature"]);
@@ -322,13 +355,40 @@
           <div class="vt-selects">${sel("year", "All years", years.map(y => [String(y), String(y)]))}${sel("board", "All exam boards", boards.map(b => [b, b]))}${sel("tier", "Both tiers", tiers.map(t => [t, t + " tier"]))}</div>
         </div>
       </div>
+      ${continueHTML()}
       <div id="vt-list" aria-live="polite">${listHTML(found)}</div>
       ${practiseHTML()}
+      ${progressHTML(done.length, going)}
       <p class="vt-foot">Every paper is marked against its mark scheme. Orchard practice papers follow the exam board’s format but aren’t official papers. <a href="#vault/check">Check papers</a><span class="vt-adm-link" hidden> · <a href="#vault/admin">Manage papers</a></span></p>`;
     checkAdmin().then(ok => { const l = view.querySelector(".vt-adm-link"); if (l) l.hidden = !ok; });
     crumbs(r);
   }
 
+  /* Papers you're partway through, most recent first */
+  function continueHTML() {
+    if (ui.q || ui.status !== "all") return "";
+    const going = V.index.filter(m => statusOf(m).key === "going" && (ui.subject === "all" || m.subject === ui.subject))
+      .sort((a, b) => (S.attempts[b.id].updatedAt || 0) - (S.attempts[a.id].updatedAt || 0)).slice(0, 3);
+    if (!going.length) return "";
+    return `<section class="vt-continue"><p class="block-label">Pick up where you left off</p><div class="vt-cont-row">${going.map(m => {
+      const st = statusOf(m);
+      return `<a class="vt-cont glass" href="#vault/paper/${encodeURIComponent(m.id)}/answer" style="--c:${subjectColour(m.subject)}"><span class="vt-cont-sub"><i class="vt-dot" aria-hidden="true"></i>${H(m.subject)}</span><b>${H(m.paper)}</b><small>${H(m.series)}</small><span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span><small>${H(st.label)}</small></a>`;
+    }).join("")}</div></section>`;
+  }
+  /* Starting again: clear in-progress papers, completed papers or everything */
+  function progressHTML(nDone, nGoing) {
+    if (!nDone && !nGoing) return "";
+    return `<section class="vt-mine glass" aria-label="Your progress">
+      <div class="vt-mine-text"><p class="vt-k">Your progress</p><p>${nGoing} in progress · ${nDone} completed. Clearing removes your answers, drawings and marks for those papers, so you can start them fresh.</p>
+        <label class="vt-checkline"><input type="checkbox" id="vt-unlog"> Also remove their results from Grades and Past papers</label></div>
+      <div class="vt-mine-acts">
+        <button type="button" class="chip sm" data-vt="clear-going"${nGoing ? "" : " disabled"}>Clear in-progress papers</button>
+        <button type="button" class="chip sm" data-vt="clear-done"${nDone ? "" : " disabled"}>Clear completed papers</button>
+        <button type="button" class="chip sm" data-vt="clear-all">Start everything fresh</button>
+      </div>
+    </section>`;
+  }
+  const openSubs = new Set(readLS("orchard-vault-open", []));
   function listHTML(found) {
     if (!found.length) {
       const any = ui.q || ui.subject !== "all" || ui.status !== "all" || ui.year !== "all" || ui.board !== "all" || ui.tier !== "all";
@@ -340,9 +400,12 @@
     return [...bySub.entries()].sort((a, b) => subjectOrder(a[0]) - subjectOrder(b[0])).map(([sub, fs]) => {
       const groups = new Map();
       fs.forEach(f => { const k = [f.m.board, f.m.spec, f.m.tier].join("|"); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); });
-      const nDone = fs.filter(f => statusOf(f.m).key === "done").length;
+      const nDone = fs.filter(f => statusOf(f.m).key === "done").length, nGoing = fs.filter(f => statusOf(f.m).key === "going").length;
+      // With every subject showing, subjects start folded (unless searching); one subject is always open
+      const open = bySub.size === 1 || !!ui.q || openSubs.has(sub);
       return `<section class="vt-subj" style="--c:${subjectColour(sub)}">
-        <header class="vt-subj-head"><i class="vt-dot" aria-hidden="true"></i><h2>${H(sub)}</h2><span>${fs.length} ${fs.length === 1 ? "paper" : "papers"}${nDone ? ` · ${nDone} completed` : ""}</span></header>
+        <button type="button" class="vt-subj-head" data-vt="subj" data-sub="${H(sub)}" aria-expanded="${open}"${bySub.size === 1 || ui.q ? " disabled" : ""}><i class="vt-dot" aria-hidden="true"></i><h2>${H(sub)}</h2><span>${fs.length} ${fs.length === 1 ? "paper" : "papers"}${nGoing ? ` · ${nGoing} in progress` : ""}${nDone ? ` · ${nDone} completed` : ""}</span>${bySub.size === 1 || ui.q ? "" : CHEV}</button>
+        <div class="vt-subj-body"${open ? "" : " hidden"}>
         ${[...groups.values()].map(g => {
           const m0 = g[0].m;
           const series = new Map();
@@ -355,6 +418,7 @@
             </div>`).join("")}
           </div>`;
         }).join("")}
+        </div>
       </section>`;
     }).join("");
   }
@@ -469,7 +533,7 @@
         <h1 class="vt-title"><i class="vt-dot" aria-hidden="true"></i>${H(d.subject)} ${H(d.paper)}</h1>
         <p class="vt-subtitle">${H(d.title)}</p>
         <div class="paper-meta">${facts.map(f => `<span class="tag">${H(f)}</span>`).join("")}<span class="tag">${H(d.series)}${d.year && !d.series.includes(String(d.year)) ? " " + d.year : ""}</span>${d.official ? "" : `<span class="tag">Practice paper</span>`}</div>
-        <div class="vt-cover-foot">${statusPill(st)}<button type="button" class="primary" data-vt="start">${action}</button></div>
+        <div class="vt-cover-foot">${statusPill(st)}<span class="vt-cover-acts">${st.key !== "new" ? `<button type="button" class="chip" data-vt="clear-one">Clear my answers</button>` : ""}<button type="button" class="primary" data-vt="start">${action}</button></span></div>
       </header>
       <div class="vt-cols">
         <div class="vt-info glass">
@@ -485,7 +549,7 @@
       <p class="block-label vt-qhead">Questions</p>
       <ol class="vt-qlist glass">${d.parts.map(p => {
         const t = T.get(p.topics[0]), done = isAnswered(ans[p.id]);
-        return `<li><a href="${go(p)}"><span class="vt-label">${H(p.label)}</span><span class="vt-ql-t"><span>${H(plain((p.first && p.q.stem && !/^(This question|Read )/.test(p.q.stem) ? p.q.stem + " " : "") + p.text))}</span>${t ? `<small>${H(t.name)}</small>` : ""}</span><span class="vt-ql-m">${p.marks}</span><i class="vt-ql-dot" data-on="${done}" aria-label="${done ? "Answered" : "Not answered"}"></i></a></li>`;
+        return `<li><a href="${go(p)}"><span class="vt-label">${H(p.label)}</span><span class="vt-ql-t"><span>${H(plain((p.first && p.q.stem && !/^(This question|Read )/.test(p.q.stem) ? p.q.stem + " " : "") + p.text) || `Question ${p.label} · ${p.marks} ${p.marks === 1 ? "mark" : "marks"}`)}</span>${t ? `<small>${H(t.name)}</small>` : ""}</span><span class="vt-ql-m">${p.marks}</span><i class="vt-ql-dot" data-on="${done}" aria-label="${done ? "Answered" : "Not answered"}"></i></a></li>`;
       }).join("")}</ol>`;
   }
   function waitForPaper(r, then) {
@@ -824,7 +888,7 @@
     const done = A.att.status === "completed", { got, max, marked, count } = score();
     if (!done) return "";
     const pct = Math.round(got / max * 100), waiting = count - marked, g = A.d.virtual ? null : gradeFor(A.d, got);
-    return `<div class="vt-summary glass" id="vt-summary"><div><p class="vt-k">Handed in</p><p class="vt-sum-score"><b>${got}</b>/${max} <span>${pct}%</span>${g !== null ? `<span class="vt-grade">Grade ${gradeText(g)}</span>` : ""}</p>${waiting ? `<p class="vt-note">${waiting} ${waiting === 1 ? "question still needs" : "questions still need"} a mark. Scroll down to mark ${waiting === 1 ? "it" : "them"}.</p>` : ""}</div><div class="vt-sum-acts"><a class="primary" href="#vault/paper/${encodeURIComponent(A.id)}/review">See the review</a><button type="button" class="chip" data-act="retake">Try this paper again</button></div></div>`;
+    return `<div class="vt-summary glass" id="vt-summary"><div><p class="vt-k">Handed in</p><p class="vt-sum-score"><b>${got}</b>/${max} <span>${pct}%</span>${g !== null ? `<span class="vt-grade">Grade ${gradeText(g)}</span>` : ""}</p>${waiting ? `<p class="vt-note">${waiting} ${waiting === 1 ? "question still needs" : "questions still need"} a mark. <button type="button" class="chip sm" data-vt="next-mark">Mark the next one</button></p>` : ""}</div><div class="vt-sum-acts"><a class="primary" href="#vault/paper/${encodeURIComponent(A.id)}/review">See the review</a><button type="button" class="chip" data-act="retake">Try this paper again</button></div></div>`;
   }
   async function handIn(btn) {
     const open = slotsOf(A.d.parts).filter(g => !slotAnswered(g, A.att.answers)).length;
@@ -1335,9 +1399,49 @@
       if (act === "unlog") unlogResult(parse().id).then(() => { say("Removed from Grades and Past papers."); render(); });
       if (act === "tp-toggle") { const sub = b.dataset.sub, on = !tpOpen.has(sub); on ? tpOpen.add(sub) : tpOpen.delete(sub); b.setAttribute("aria-expanded", String(on)); b.nextElementSibling.hidden = !on; }
       if (act === "source") openSource(b.dataset.src, b);
+      if (act === "next-mark" && A) { const p = chosenParts(A.d.parts, A.att.answers).find(x => { const an = A.att.answers[x.id]; return !(an && an.mark); }); if (p) scrollToPart(p.id, true); }
+      if (act === "subj") { const sub = b.dataset.sub, on = b.getAttribute("aria-expanded") !== "true"; on ? openSubs.add(sub) : openSubs.delete(sub); writeLS("orchard-vault-open", [...openSubs]); b.setAttribute("aria-expanded", String(on)); b.nextElementSibling.hidden = !on; }
+      if (act === "clear-going" || act === "clear-done" || act === "clear-all") {
+        const which = act.slice(6), keep = clearFilter(which), n = Object.keys(S.attempts).filter(id => keep(id, S.attempts[id])).length;
+        if (!n || !sure(b, `Clear ${n} ${n === 1 ? "paper" : "papers"}? Tap again`)) return;
+        b.disabled = true; b.textContent = "Clearing…";
+        clearAttempts(which, !!document.getElementById("vt-unlog")?.checked)
+          .then(c => { say(c ? `Cleared ${c} ${c === 1 ? "paper" : "papers"}. They’re ready to start fresh.` : "Nothing to clear."); render(); })
+          .catch(() => { say("Couldn’t clear everything. Check your connection and try again."); render(); });
+      }
+      if (act === "clear-one") {
+        if (!sure(b, "Clear your answers and marks? Tap again")) return;
+        const id = parse().id;
+        if (!S.attempts[id] || id === "all" || id === "done" || id === "going") return;
+        b.disabled = true;
+        clearAttempts(id, false)
+          .then(() => { say("Cleared. This paper is ready to start fresh."); render(); })
+          .catch(() => { say("Couldn’t clear it. Check your connection and try again."); render(); });
+      }
       if (act === "source-close") openSource(document.getElementById("vt-srcpanel").dataset.src, null);
     }
   });
+  /* Tap a figure to see it full screen */
+  let zoomEl = null;
+  function zoom(img) {
+    if (!zoomEl) {
+      zoomEl = document.createElement("div");
+      zoomEl.className = "vt-zoom"; zoomEl.setAttribute("role", "dialog"); zoomEl.setAttribute("aria-label", "Figure, full screen");
+      zoomEl.innerHTML = `<button type="button" class="icon-btn vt-zoom-x" aria-label="Close">${ICON.x}</button><div class="vt-zoom-body"><img alt=""></div>`;
+      zoomEl.addEventListener("click", e => { if (!e.target.closest("img") || e.target.closest(".vt-zoom-x")) closeZoom(); });
+      document.body.appendChild(zoomEl);
+    }
+    const im = zoomEl.querySelector("img");
+    im.src = img.src; im.alt = img.alt;
+    zoomEl.classList.toggle("line-art", !!img.closest(".line-art"));
+    zoomEl.hidden = false; document.documentElement.classList.add("vt-zoomed");
+    zoomEl.querySelector(".vt-zoom-x").focus();
+  }
+  function closeZoom() { if (zoomEl && !zoomEl.hidden) { zoomEl.hidden = true; document.documentElement.classList.remove("vt-zoomed"); } }
+  addEventListener("keydown", e => { if (e.key === "Escape") closeZoom(); });
+  view.addEventListener("click", e => { const img = e.target.closest(".vt-fig img"); if (img && !e.target.closest("a")) zoom(img); });
+  addEventListener("hashchange", closeZoom);
+
   view.addEventListener("change", e => {
     if (e.target.matches && e.target.matches('[data-adm="files"]')) { stageFiles([...e.target.files]); return; }
     const s = e.target.closest("select[data-f]");
