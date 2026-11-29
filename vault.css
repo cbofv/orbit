@@ -467,3 +467,5 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 .vt-sm-level:not(:empty) { padding: 3px 10px; border-radius: 999px; background: var(--acc-soft); color: var(--ink); }
 .vt-rv-one { grid-template-columns: 1fr; }
 @media (max-width: 760px) { .vt-sit .vt-part > .vt-ms, .vt-selfmark { margin-left: 0; } }
+
+.vt-audio audio { width: 100%; }

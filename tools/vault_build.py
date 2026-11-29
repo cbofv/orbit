@@ -52,6 +52,10 @@ def check_figures(figs, where, errs):
                 errs.append(f"{w}: image file not found: {src!r}")
             if not f.get("alt"):
                 errs.append(f"{w}: images need alt text (describe what the figure shows)")
+        elif t == "audio":
+            # Papers kept privately carry their recording inside the file
+            if not re.match(r"^data:audio/(mp4|mpeg|aac);base64,[A-Za-z0-9+/=]+$", f.get("src", "")):
+                errs.append(f"{w}: audio must be an embedded data:audio/mp4 or data:audio/mpeg recording")
         elif t == "table":
             head, rows = f.get("head") or [], f.get("rows") or []
             if not rows:
@@ -63,7 +67,7 @@ def check_figures(figs, where, errs):
             if not f.get("body"):
                 errs.append(f"{w}: text figure has no body")
         else:
-            errs.append(f"{w}: unknown figure type {t!r} (use image, table or text)")
+            errs.append(f"{w}: unknown figure type {t!r} (use image, table, text or audio)")
 
 
 def check_part(p, where, errs):

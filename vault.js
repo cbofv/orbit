@@ -381,6 +381,7 @@
   function figuresHTML(figs) {
     return (figs || []).map(f => {
       if (f.type === "image") return `<figure class="vt-fig${f.lineArt ? " line-art" : ""}"><img src="${H(f.src)}" alt="${H(f.alt)}" loading="lazy" decoding="async">${f.caption ? `<figcaption>${H(f.caption)}</figcaption>` : ""}</figure>`;
+      if (f.type === "audio") return `<figure class="vt-fig vt-audio"><audio controls preload="metadata" src="${H(f.src)}" aria-label="${H(f.alt || "Recording")}"></audio>${f.caption ? `<figcaption>${H(f.caption)}</figcaption>` : ""}</figure>`;
       if (f.type === "table") return `<figure class="vt-fig">${f.caption ? `<figcaption>${H(f.caption)}</figcaption>` : ""}<div class="vt-table-wrap"><table class="vt-table">${f.head ? `<thead><tr>${f.head.map(c => `<th scope="col">${inline(c)}</th>`).join("")}</tr></thead>` : ""}<tbody>${f.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></figure>`;
       if (f.type === "text") return `<figure class="vt-fig vt-extract">${f.caption ? `<figcaption>${H(f.caption)}</figcaption>` : ""}<div class="vt-extract-body">${fmt(f.body)}</div></figure>`;
       return "";
