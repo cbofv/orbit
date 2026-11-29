@@ -8310,18 +8310,21 @@ function renderCard(enter) {
   $('st-count').textContent = `${S.done}/${S.total}`;
   $('st-bar').style.width = (S.done / S.total * 100) + '%';
   const stamps = `<span class="face-stamp good" aria-hidden="true">${ST_ICO.got}Got it</span><span class="face-stamp bad" aria-hidden="true">${ST_ICO.again}Again</span>`;
+  /* Spanish cards: a speaker on the side that shows the Spanish */
+  const esSide = c.defId === 'sp' ? (c.prompt === 'Say it in Spanish' ? 'back' : 'front') : '';
+  const say = side => esSide === side ? `<button type="button" class="say" data-lang="es-ES" data-say="${esc(side === 'front' ? c.front : c.back)}" aria-label="Hear it in Spanish" title="Hear it in Spanish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>` : '';
   $('st-body').innerHTML = `<div class="stage" id="stage">
       ${left > 2 ? '<div class="ghost g2"></div>' : ''}${left > 1 ? '<div class="ghost g1"></div>' : ''}
       <div class="tilt${enter && !reduceMotion ? ' in' : ''}" id="tilt" aria-label="Flashcard. Press space to flip.">
         <div class="card3d" id="card3d">
           <div class="face front">
-            <div class="face-head"><span class="face-kicker"><i></i>${esc(c.prompt)}</span>${boxDots(b)}</div>
+            <div class="face-head"><span class="face-kicker"><i></i>${esc(c.prompt)}</span>${say('front')}${boxDots(b)}</div>
             <div class="face-main${c.quote ? ' is-quote' : ''}${c.front.length > 140 ? ' is-long' : ''}">${esc(c.front)}</div>
             <div class="face-foot"><span class="face-ctx">${esc(c.ctx)}</span><span class="face-tap">${ST_ICO.flip}${isTouch() ? 'Tap to reveal' : 'Space to reveal'}</span></div>
             ${stamps}
           </div>
           <div class="face back">
-            <div class="face-head"><span class="face-kicker is-ans"><i></i>Answer</span>${boxDots(b)}</div>
+            <div class="face-head"><span class="face-kicker is-ans"><i></i>Answer</span>${say('back')}${boxDots(b)}</div>
             <p class="face-q">${esc(c.front)}</p>
             <div class="face-ans">${esc(c.back)}</div>
             <div class="face-foot"><span class="face-ctx">${esc(c.quote ? c.ctx : c.prompt + ' · ' + c.ctx)}</span></div>
@@ -8352,7 +8355,7 @@ function bindCard() {
   });
   stage.addEventListener('pointerleave', () => { tilt.style.setProperty('--rx', '0deg'); tilt.style.setProperty('--ry', '0deg'); });
   tilt.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || S.busy) return;
+    if (e.button !== 0 || S.busy || e.target.closest('.say')) return;
     dragging = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0;
     tilt.setPointerCapture(e.pointerId); tilt.classList.add('dragging');
   });

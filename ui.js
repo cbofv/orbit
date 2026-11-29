@@ -659,3 +659,84 @@ const O_SUBJECT_COLOURS = {
   document.addEventListener("click", e => { const s = e.target.closest && e.target.closest(".seg button"); if (s) { s.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); setTimeout(all, 300); } });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(all, 300)); else setTimeout(all, 300);
 })();
+
+/* Read aloud and Spanish pronunciation, using the device's own voices (nothing is sent anywhere).
+   - Spanish: a speaker button next to short Spanish text on the Spanish pages and on Spanish flashcards.
+   - Notes: a "Read aloud" button at the top of every set of notes.
+   Any <button class="say" data-say="text" data-lang="es-ES"> works the same way. */
+(function () {
+  "use strict";
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+  const synth = window.speechSynthesis;
+  const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  let cur = null;
+  const pick = lang => {
+    const vs = synth.getVoices(), l = lang.toLowerCase();
+    return vs.find(v => v.lang.toLowerCase() === l && /google|siri|natural|premium|enhanced/i.test(v.name))
+      || vs.find(v => v.lang.toLowerCase() === l) || vs.find(v => v.lang.toLowerCase().startsWith(l.slice(0, 2))) || null;
+  };
+  synth.getVoices(); // starts loading the list on some browsers
+  function stop() {
+    synth.cancel();
+    if (cur) { cur.classList.remove("saying"); cur.setAttribute("aria-pressed", "false"); cur = null; }
+  }
+  /* Long text is read a sentence or two at a time: some browsers stop long utterances part way */
+  function chunks(text) {
+    const out = []; let buf = "";
+    text.replace(/\s+/g, " ").trim().split(/(?<=[.!?;:])\s+/).forEach(s => {
+      if ((buf + " " + s).length > 220 && buf) { out.push(buf); buf = s; } else buf = buf ? buf + " " + s : s;
+    });
+    if (buf) out.push(buf);
+    return out;
+  }
+  function speak(text, lang, btn) {
+    const again = cur === btn;
+    stop();
+    if (again || !text) return;
+    cur = btn; btn.classList.add("saying"); btn.setAttribute("aria-pressed", "true");
+    const voice = pick(lang), parts = chunks(text);
+    parts.forEach((t, i) => {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = lang; if (voice) u.voice = voice;
+      u.rate = lang.startsWith("es") ? 0.88 : 1;
+      if (i === parts.length - 1) u.onend = u.onerror = () => { if (cur === btn) stop(); };
+      synth.speak(u);
+    });
+  }
+  const textOf = el => {
+    const c = el.cloneNode(true);
+    c.querySelectorAll(".say, button, .sp-box").forEach(x => x.remove());
+    return c.textContent.trim();
+  };
+
+  /* What a set of notes says, as it reads on screen: each line ends a sentence */
+  const notesText = n => n.innerText.replace(/^\s*Read aloud\s*/, "").replace(/([^.!?:;])\s*\n+/g, "$1. ").replace(/\n+/g, " ");
+  // Taps on a speaker never reach the card or row underneath (no flipping or revealing)
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".say");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (b.dataset.sayNotes !== undefined) speak(notesText(b.closest(".notes")), "en-GB", b);
+    else speak(b.dataset.say || textOf(b.closest("[lang]") || b.parentNode), b.dataset.lang || "es-ES", b);
+  }, true);
+  addEventListener("hashchange", stop);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+
+  const sayBtn = (label, extra) => `<button type="button" class="say${extra || ""}" aria-label="${label}" aria-pressed="false" title="${label}">${ICON}</button>`;
+  function decorate() {
+    document.querySelectorAll("#view-spanish [lang='es']:not([data-say-on])").forEach(el => {
+      el.dataset.sayOn = "1";
+      const t = el.textContent.trim();
+      if (!t || t.length > 180 || el.closest("input, textarea, .say")) return;
+      el.insertAdjacentHTML("beforeend", sayBtn("Hear it in Spanish"));
+    });
+    document.querySelectorAll(".notes:not([data-ra])").forEach(n => {
+      n.dataset.ra = "1";
+      if (n.textContent.trim().length < 40) return;
+      n.insertAdjacentHTML("afterbegin", `<div class="say-bar">${sayBtn("Read these notes aloud", " say-notes").replace("<button", "<button data-say-notes")}<span>Read aloud</span></div>`);
+    });
+  }
+  let t = 0;
+  new MutationObserver(() => { clearTimeout(t); t = setTimeout(decorate, 120); }).observe(document.body, { childList: true, subtree: true });
+  setTimeout(decorate, 400);
+})();
