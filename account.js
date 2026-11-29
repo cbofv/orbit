@@ -11,7 +11,17 @@
 
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
   const clone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
-  const toMe = u => ({ id: u.id, email: u.email, name: (u.user_metadata && u.user_metadata.name) || u.email.split("@")[0] });
+  const toMe = u => {
+    const providers = (u.app_metadata && u.app_metadata.providers) || [u.app_metadata && u.app_metadata.provider].filter(Boolean);
+    const meta = u.user_metadata || {};
+    return {
+      id: u.id, email: u.email, name: meta.name || meta.full_name || u.email.split("@")[0],
+      created: u.created_at, lastIn: u.last_sign_in_at, pendingEmail: u.new_email || "",
+      google: providers.includes("google"),
+      // Accounts made with Google have no password until they choose one
+      hasPassword: providers.includes("email") || !providers.length,
+    };
+  };
 
   const toHome = () => location.replace("welcome.html");
   const mePromise = sb.auth.getSession().then(({ data }) => {
@@ -444,8 +454,14 @@
     return rows.length;
   }
 
+  const longDate = iso => { try { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } };
+  function syncText() {
+    const st = window.orchardSync ? window.orchardSync.state() : { waiting: 0, online: true };
+    return st.waiting ? `${st.waiting} ${st.waiting === 1 ? "change" : "changes"} waiting to sync${st.online ? "…" : " (offline)"}` : "Everything is saved to your account";
+  }
   function panelHTML(me) {
     const initial = (me.name.trim()[0] || "?").toUpperCase();
+    const how = me.google && me.hasPassword ? "Google or email" : me.google ? "Google" : "email and password";
     return `
       <h3>Account</h3>
       <div class="acct-card">
@@ -453,28 +469,46 @@
         <div class="acct-who"><b id="acct-name">${escH(me.name)}</b><span>${escH(me.email)}</span></div>
         <button type="button" class="chip" id="acct-signout">Sign out</button>
       </div>
-      <p class="pref-hint">Everything you log is saved to this account, so it follows you to any device you sign in on.</p>
+      <dl class="acct-facts">
+        ${me.created ? `<div><dt>Member since</dt><dd>${escH(longDate(me.created))}</dd></div>` : ""}
+        <div><dt>Signs in with</dt><dd>${escH(how)}</dd></div>
+        <div><dt>Sync</dt><dd id="acct-sync">${escH(syncText())}</dd></div>
+      </dl>
+      ${me.pendingEmail ? `<p class="pref-hint acct-pending">Waiting for you to confirm your new email, ${escH(me.pendingEmail)}. Check both inboxes for the links.</p>` : ""}
+      <p class="pref-hint">Everything you log is saved to this account, so it follows you to any device you sign in on. Your picture and name come from your profile in <a href="#social">Social</a>.</p>
       <div class="chips acct-actions">
         <button type="button" class="chip" data-acct="name" aria-expanded="false">Change name</button>
-        <button type="button" class="chip" data-acct="password" aria-expanded="false">Change password</button>
+        <button type="button" class="chip" data-acct="email" aria-expanded="false">Change email</button>
+        <button type="button" class="chip" data-acct="password" aria-expanded="false">${me.hasPassword ? "Change password" : "Add a password"}</button>
         <button type="button" class="chip" id="acct-export">Download my data</button>
         <button type="button" class="chip" data-acct="import" aria-expanded="false">Restore a backup</button>
+        <button type="button" class="chip" id="acct-everywhere">Sign out everywhere</button>
         <button type="button" class="chip acct-danger" data-acct="delete" aria-expanded="false">Delete account</button>
       </div>
 
       <form class="acct-form" data-form="name" hidden>
-        <label class="field"><span>Your name</span><input class="input" name="name" autocomplete="name" maxlength="60" required value="${escH(me.name)}"></label>
+        <label class="field"><span>Your name</span><input class="input" name="name" autocomplete="name" maxlength="40" required value="${escH(me.name)}"></label>
+        <p class="pref-hint">Your friends in Social see this name too.</p>
         <p class="acct-err" role="alert"></p>
         <div class="acct-row"><button class="primary" type="submit">Save name</button><button class="chip" type="button" data-cancel>Cancel</button></div>
       </form>
 
+      <form class="acct-form" data-form="email" hidden>
+        <label class="field"><span>New email</span><input class="input" type="email" name="email" autocomplete="email" required></label>
+        ${me.hasPassword ? `<input type="email" name="username" autocomplete="username" value="${escH(me.email)}" hidden><label class="field"><span>Your password</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>` : ""}
+        <p class="pref-hint">We’ll email a confirmation link to both your old and new address. The change happens once you’ve opened them.</p>
+        <p class="acct-err" role="alert"></p>
+        <div class="acct-row"><button class="primary" type="submit">Change email</button><button class="chip" type="button" data-cancel>Cancel</button></div>
+      </form>
+
       <form class="acct-form" data-form="password" hidden>
         <input type="email" name="username" autocomplete="username" value="${escH(me.email)}" hidden>
-        <label class="field"><span>Current password</span><input class="input" type="password" name="current" autocomplete="current-password" required></label>
+        ${me.hasPassword ? `<label class="field"><span>Current password</span><input class="input" type="password" name="current" autocomplete="current-password" required></label>` : `<p class="pref-hint">You sign in with Google. Adding a password lets you sign in with your email too.</p>`}
         <label class="field"><span>New password</span><input class="input" type="password" name="next" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+        <p class="acct-strength" aria-live="polite"></p>
         <p class="acct-err" role="alert"></p>
-        <div class="acct-row"><button class="primary" type="submit">Update password</button><button class="chip" type="button" data-cancel>Cancel</button></div>
-        <p class="pref-hint">Your other devices will be signed out.</p>
+        <div class="acct-row"><button class="primary" type="submit">${me.hasPassword ? "Update password" : "Add password"}</button><button class="chip" type="button" data-cancel>Cancel</button></div>
+        ${me.hasPassword ? `<p class="pref-hint">Your other devices will be signed out.</p>` : ""}
       </form>
 
       <form class="acct-form" data-form="import" hidden>
@@ -485,12 +519,27 @@
       </form>
 
       <form class="acct-form" data-form="delete" hidden>
-        <p class="pref-hint acct-warn">This permanently deletes your account and everything in it: study sessions, grades, exams, past papers and revision progress. It can’t be undone. You might want to download your data first.</p>
-        <label class="field"><span>Type your password to confirm</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>
+        <p class="pref-hint acct-warn">This permanently deletes your account and everything in it: study sessions, grades, exams, past papers, Vault answers, revision progress and your Social profile. It can’t be undone. You might want to download your data first.</p>
+        ${me.hasPassword ? `<label class="field"><span>Type your password to confirm</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>`
+          : `<label class="field"><span>Type DELETE to confirm</span><input class="input" name="word" autocomplete="off" required></label>`}
         <p class="acct-err" role="alert"></p>
         <div class="acct-row"><button class="primary acct-danger-btn" type="submit">Delete my account</button><button class="chip" type="button" data-cancel>Cancel</button></div>
       </form>`;
   }
+
+  /* A rough guide to how hard a password is to guess */
+  function strength(pw) {
+    if (!pw) return "";
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (pw.length >= 12) score++;
+    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    if (/^(.)\1+$|password|qwerty|123456|orchard/i.test(pw)) score = 0;
+    return pw.length < 8 ? "Too short: use at least 8 characters." : ["Weak: easy to guess.", "Weak: easy to guess.", "OK.", "Good.", "Strong.", "Very strong."][score];
+  }
+  window.orchardStrength = strength;
 
   function mountPanel(me) {
     const head = document.querySelector("#prefs .prefs-head");
@@ -513,6 +562,28 @@
     toggles.forEach(t => t.addEventListener("click", () => show(t.dataset.acct)));
     g.querySelectorAll("[data-cancel]").forEach(b => b.addEventListener("click", () => show(null)));
     g.querySelector("#acct-signout").addEventListener("click", signOut);
+    const everywhere = g.querySelector("#acct-everywhere");
+    everywhere.addEventListener("click", async () => {
+      if (!everywhere.dataset.sure) { everywhere.dataset.sure = "1"; everywhere.textContent = "Sign out on every device? Tap again"; everywhere.classList.add("acct-danger"); return; }
+      everywhere.disabled = true;
+      if (ops.size) await flush();
+      try { await sb.auth.signOut({ scope: "global" }); } catch (e) {}
+      clearLocal(); await Promise.all([IDB.clear("ops"), IDB.clear("snaps")]);
+      location.replace("welcome.html");
+    });
+    const syncEl = g.querySelector("#acct-sync");
+    addEventListener("orchard-sync", () => { if (syncEl.isConnected) syncEl.textContent = syncText(); });
+    const pw = g.querySelector('[data-form="password"] [name="next"]'), pwHint = g.querySelector(".acct-strength");
+    pw.addEventListener("input", () => { pwHint.textContent = strength(pw.value); });
+    /* Your Social picture in the account card */
+    const showPic = p => {
+      if (!p || !window.orchardSocial || !window.orchardSocial.avatar) return;
+      const av = g.querySelector(".acct-avatar");
+      av.innerHTML = window.orchardSocial.avatar(p); av.classList.add("has-pic");
+      if (p.display_name && p.display_name !== me.name) { me.name = p.display_name; g.querySelector("#acct-name").textContent = me.name; greet(me); }
+    };
+    addEventListener("orchard-profile", e => showPic(e.detail));
+    if (window.orchardProfile) showPic(window.orchardProfile);
     g.querySelector("#acct-export").addEventListener("click", () => exportData().catch(e => say(e.message)));
 
     const handle = (name, fn) => {
@@ -525,22 +596,38 @@
       });
     };
     handle("name", async f => {
-      const name = f.name.value.trim().replace(/\s+/g, " ").slice(0, 60);
+      const name = f.name.value.trim().replace(/\s+/g, " ").slice(0, 40);
       if (!name) throw new Error("Please enter your name.");
       const { error } = await sb.auth.updateUser({ data: { name } });
       if (error) throw new Error(error.message);
+      // One name everywhere: your Social profile uses it too
+      if (window.orchardProfile) {
+        const r = await sb.from("profiles").update({ display_name: name }).eq("id", me.id);
+        if (!r.error) window.dispatchEvent(new CustomEvent("orchard-profile", { detail: (window.orchardProfile = { ...window.orchardProfile, display_name: name }) }));
+      }
       me.name = name;
       g.querySelector("#acct-name").textContent = me.name;
-      g.querySelector(".acct-avatar").textContent = (me.name[0] || "?").toUpperCase();
+      if (!g.querySelector(".acct-avatar.has-pic")) g.querySelector(".acct-avatar").textContent = (me.name[0] || "?").toUpperCase();
       greet(me); show(null); say("Name updated.");
+    });
+    handle("email", async f => {
+      const email = f.email.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Please enter a valid email address.");
+      if (email === me.email.toLowerCase()) throw new Error("That’s already your email.");
+      if (me.hasPassword) await verifyPassword(me.email, f.password.value).catch(() => { throw new Error("That password isn’t right."); });
+      const { error } = await sb.auth.updateUser({ email }, { emailRedirectTo: new URL("login.html", location.href).href });
+      if (error) throw new Error(/rate limit/i.test(error.message) ? "Too many emails have been sent recently. Please try again in an hour." : /already/i.test(error.message) ? "There’s already an account with that email." : error.message);
+      f.reset(); show(null); say(`Check ${email} and ${me.email} for confirmation links.`);
     });
     handle("password", async f => {
       if (f.next.value.length < 8) throw new Error("Your new password needs at least 8 characters.");
-      await verifyPassword(me.email, f.current.value).catch(() => { throw new Error("Your current password isn’t right."); });
+      if (me.hasPassword) await verifyPassword(me.email, f.current.value).catch(() => { throw new Error("Your current password isn’t right."); });
       const { error } = await sb.auth.updateUser({ password: f.next.value });
-      if (error) throw new Error(error.message);
-      try { await sb.auth.signOut({ scope: "others" }); } catch (e) {}
-      f.reset(); show(null); say("Password updated.");
+      if (error) throw new Error(/same/i.test(error.message) ? "That’s the password you already have." : error.message);
+      if (me.hasPassword) { try { await sb.auth.signOut({ scope: "others" }); } catch (e) {} }
+      const added = !me.hasPassword;
+      me.hasPassword = true;
+      f.reset(); pwHint.textContent = ""; show(null); say(added ? "Password added. You can now sign in with your email too." : "Password updated.");
     });
     handle("import", async f => {
       const file = f.file.files[0];
@@ -552,7 +639,8 @@
       setTimeout(() => location.reload(), 900);
     });
     handle("delete", async f => {
-      await verifyPassword(me.email, f.password.value);
+      if (me.hasPassword) await verifyPassword(me.email, f.password.value);
+      else if (f.word.value.trim().toUpperCase() !== "DELETE") throw new Error("Type DELETE to confirm.");
       const { error } = await sb.rpc("delete_my_account");
       if (error) throw new Error(error.message);
       clearLocal(); IDB.clear("ops"); IDB.clear("snaps");

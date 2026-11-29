@@ -6,5 +6,7 @@
    ============================================================ */
 window.ORCHARD_CONFIG = {
   supabaseUrl: "https://jxxbadgsundbrkdfvpwp.supabase.co",
-  supabaseKey: "sb_publishable_04P31SSfUIRKNHRQf7HlIg_NqDyTUmo"
+  supabaseKey: "sb_publishable_04P31SSfUIRKNHRQf7HlIg_NqDyTUmo",
+  // Change to true once Google sign-in is set up in Supabase (see the README)
+  googleSignIn: false
 };

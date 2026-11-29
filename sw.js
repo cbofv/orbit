@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-0e64a22a";
+const CACHE = "orchard-c285c3da";
 const SHELL = [
   "./",
   "index.html",
@@ -17,8 +17,8 @@ const SHELL = [
   "icon-192.png",
   "icon-512.png",
   "manifest.webmanifest",
-  "account.css?v=8bd8e06e8f",
-  "account.js?v=65b28bdd27",
+  "account.css?v=f863a7c262",
+  "account.js?v=9a7b03b549",
   "app.css?v=4d268506be",
   "app.js?v=9e38582991",
   "fc.css?v=95b139438d",
@@ -32,15 +32,15 @@ const SHELL = [
   "prefs.js?v=cc05a7db2d",
   "quotes.css?v=042b8513ce",
   "social.css?v=961a45bd54",
-  "social.js?v=2248e59b4d",
+  "social.js?v=82b833558a",
   "spanish-data.js?v=f879f8bda6",
   "spanish-verbs.js?v=733a52669e",
   "spanish.css?v=55ab4688ed",
   "spanish.js?v=66271018b9",
   "study.css?v=e2a62e53da",
   "supabase.js?v=59d39487c3",
-  "ui.css?v=55c1d9ee7f",
-  "ui.js?v=c9b07a4fdf",
+  "ui.css?v=73ee6dec82",
+  "ui.js?v=4f49f19a7a",
   "util.js?v=71da016054",
   "vault-ink.js?v=f08718b298",
   "vault.css?v=8ffae3be68",

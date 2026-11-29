@@ -713,3 +713,6 @@ html, body { overscroll-behavior-x: none; }
 html { overflow-x: hidden; }
 body { overflow-x: clip; }
 #o main > .view { overflow-x: clip; }
+/* Your Social profile picture in the header, sidebar and Settings */
+#o .o-avatar.has-pic { padding: 0; overflow: hidden; background: none; border-color: transparent; }
+#o .o-avatar.has-pic .nb-avt { width: 100%; height: 100%; }

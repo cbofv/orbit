@@ -55,11 +55,21 @@
   function showMe(me) {
     if (!me) return;
     const initials = me.name.trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "?";
-    document.querySelectorAll(".o-avatar").forEach(a => (a.textContent = initials));
+    if (!window.orchardProfile) document.querySelectorAll(".o-avatar").forEach(a => (a.textContent = initials));
     avatar.title = `${me.name} · ${me.email}`;
     foot.querySelector(".o-acct-who").innerHTML = `<b>${escH(me.name)}</b><span>${escH(me.email)}</span>`;
   }
   if (window.orchardAuth) window.orchardAuth.me().then(showMe).catch(() => {});
+  /* With a Social profile, show its picture and name instead of initials */
+  function showProfile(p) {
+    if (!p || !window.orchardSocial || !window.orchardSocial.avatar) return;
+    const pic = window.orchardSocial.avatar(p);
+    document.querySelectorAll(".o-avatar").forEach(a => { a.innerHTML = pic; a.classList.add("has-pic"); });
+    const who = foot.querySelector(".o-acct-who b");
+    if (who) who.textContent = p.display_name;
+  }
+  addEventListener("orchard-profile", e => showProfile(e.detail));
+  if (window.orchardProfile) showProfile(window.orchardProfile);
   // Keep in step when the name changes in Settings
   new MutationObserver(() => {
     const n = document.getElementById("acct-name");

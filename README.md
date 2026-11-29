@@ -50,6 +50,28 @@ This makes the links in confirmation and password-reset emails take people back 
 - **In the app**, Settings (gear icon) → **Account** lets you change your name or
   password, download or restore a backup, sign out, or delete your account.
 
+## Accounts
+- **Settings → Account** shows when you joined, how you sign in and whether everything has synced. You can
+  change your name, email (confirmed by links sent to both addresses) or password, sign out of every device
+  at once, download or restore a backup, or delete your account.
+- **One profile:** your Social profile picture and name show in the header, sidebar and Settings. Changing your
+  name in either place changes both.
+- **The sign-in page** uses the theme you chose in the app, can show or hide your password, rates new
+  passwords as you type, and can resend the confirmation email.
+
+### Turning on "Continue with Google" (optional)
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project, then go to
+   **APIs & Services → OAuth consent screen**, choose **External**, and fill in the app name and your email.
+2. Go to **Credentials → Create credentials → OAuth client ID**, choose **Web application**, and under
+   **Authorised redirect URIs** add `https://<your-project>.supabase.co/auth/v1/callback`
+   (your Supabase Project URL followed by `/auth/v1/callback`). Create it and copy the client ID and secret.
+3. In Supabase, open **Authentication → Sign In / Providers → Google**, turn it on, and paste in the client ID
+   and secret. Save.
+4. In [`config.js`](config.js), change `googleSignIn: false` to `googleSignIn: true` and commit.
+
+The sign-in page then shows **Continue with Google**. Someone who already has an account with the same email
+signs in to that same account. People who sign up with Google can add a password later in Settings → Account.
+
 ## Updating the database
 When the site is updated, paste [`supabase/setup.sql`](supabase/setup.sql) into **SQL Editor → New query**
 again and click **Run**. It only adds what's missing, so it's always safe to run, and it never

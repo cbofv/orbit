@@ -242,6 +242,7 @@
       loadAnnouncements();
       S.people = new Map(pr.data.map(p => [p.id, p]));
       S.profile = S.people.get(S.uid) || null;
+      emitProfile(S.profile);
       if (S.profile) {
         const since = new Date(Date.now() - 12 * 3600e3).toISOString();
         const [rq, out, nt, ms, aw, adm, rm, mm] = await Promise.all([
@@ -1063,6 +1064,8 @@
       btn.disabled = false;
       if (r.error) { err.textContent = /duplicate|unique/i.test(r.error.message) ? `@${handle} is taken. Try another.` : r.error.message; return; }
       say(first ? "Welcome to The Neighbourhood." : "Saved.");
+      // One name everywhere: the account uses the profile's name too
+      sb.auth.updateUser({ data: { name } }).catch(() => {});
       if (first) S.seg = "hood";
       S.sig = ""; await load();
     });
@@ -1275,6 +1278,19 @@
   setInterval(() => { if (location.hash !== "#social" && document.visibilityState === "visible" && S.profile) load(true); }, 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.profile && !S.loading) load(true); });
   setInterval(() => { if (location.hash !== "#social" && document.visibilityState === "visible" && S.profile) refreshMessages(); }, 45000);
+
+  /* One profile everywhere: the header, sidebar and Settings show this profile's picture and name */
+  let lastProfile = "";
+  function emitProfile(p) {
+    const sig = JSON.stringify(p ? [p.display_name, p.avatar, p.handle] : null);
+    if (sig === lastProfile) return;
+    lastProfile = sig;
+    window.orchardProfile = p ? { id: p.id, display_name: p.display_name, handle: p.handle, avatar: p.avatar } : null;
+    window.dispatchEvent(new CustomEvent("orchard-profile", { detail: window.orchardProfile }));
+  }
+  // Fetch just your own profile at start-up, without loading the rest of Social
+  A.me().then(me => sb.from("profiles").select("id,display_name,handle,avatar").eq("id", me.id).maybeSingle())
+    .then(r => { if (r && !r.error && r.data && !S.profile) emitProfile(r.data); }).catch(() => {});
 
   window.orchardSocial = {
     badge: () => { if (!S.profile) return ""; const n = incoming().length + unreadFrom(); return n ? String(n) : ""; },
