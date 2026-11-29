@@ -3051,3 +3051,20 @@ a:focus-visible, button:focus-visible, .input:focus-visible { outline: 2px solid
 #fs-btn .fs-off, body.is-fs #fs-btn .fs-on { display: none; }
 body.is-fs #fs-btn .fs-off { display: inline; }
 #fs-btn:hover svg { transform: scale(1.08); }
+
+/* Exams countdown: the four boxes share the width, so seconds never fall off a phone screen */
+.ex-count .ex-cell { flex: 1 1 0; min-width: 0; }
+@media (max-width: 560px) {
+  .ex-count { gap: 6px; }
+  .ex-count .ex-cell { padding: 10px 4px 8px; border-radius: 14px; }
+  .ex-count .ex-cell b { font-size: clamp(1.5rem, 8.5vw, 2.2rem); }
+  .ex-count .ex-cell span { letter-spacing: .08em; }
+}
+/* Grades summary on a phone: an even 2 × 2 grid, not one wide card and a stray */
+@media (max-width: 760px) {
+  .g-hero .stat.main { grid-column: auto; }
+}
+/* A tab row with more tabs off to one side fades on that side */
+.seg.seg-fade-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+.seg.seg-fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px); mask-image: linear-gradient(to right, transparent, #000 44px); }
+.seg.seg-fade-l.seg-fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }

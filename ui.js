@@ -632,3 +632,20 @@ const O_SUBJECT_COLOURS = {
     set(false);
   });
 })();
+
+/* Tab rows that scroll sideways (subject sections on a phone) fade at the edge
+   that has more tabs hidden, so it's clear there's more to see. */
+(function () {
+  "use strict";
+  const upd = el => {
+    const more = el.scrollWidth - el.clientWidth > 4;
+    el.classList.toggle("seg-fade-r", more && el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    el.classList.toggle("seg-fade-l", more && el.scrollLeft > 4);
+  };
+  const all = () => document.querySelectorAll(".seg").forEach(upd);
+  document.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("seg")) upd(e.target); }, true);
+  addEventListener("resize", all);
+  addEventListener("hashchange", () => setTimeout(all, 60));
+  document.addEventListener("click", e => { const s = e.target.closest && e.target.closest(".seg button"); if (s) { s.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); setTimeout(all, 300); } });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(all, 300)); else setTimeout(all, 300);
+})();
