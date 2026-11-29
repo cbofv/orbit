@@ -7,11 +7,11 @@
 /* Your week */
 .rp-set .block-label { margin: 0 0 10px; }
 .rp-hours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; }
-.rp-h { display: grid; gap: 6px; justify-items: center; padding: 10px 4px; border-radius: 14px; border: 1px solid var(--line); }
+.rp-h { display: grid; gap: 6px; justify-items: center; min-width: 0; padding: 10px 4px; border-radius: 14px; border: 1px solid var(--line); }
 .rp-h > span { font-size: .78rem; color: var(--ink-faint); font-weight: 500; }
-.rp-step { display: flex; align-items: center; gap: 4px; }
-.rp-step b { min-width: 3ch; text-align: center; font: 500 1rem var(--display); }
-.rp-step .icon-btn { width: 28px; height: 28px; font-size: 1rem; line-height: 1; }
+.rp-stepper { display: flex; align-items: center; gap: 4px; }
+.rp-stepper b { min-width: 3ch; text-align: center; font: 500 1rem var(--display); }
+.rp-stepper .icon-btn { width: 28px; height: 28px; font-size: 1rem; line-height: 1; }
 .rp-set-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
 .rp-set-foot .muted { margin: 0; font-size: .85rem; max-width: 52ch; }
 
@@ -87,3 +87,51 @@
   .rp-s-acts { grid-column: 2; }
   .rp-week-head [data-addweek] { margin-left: 0; width: 100%; }
 }
+
+/* Header actions and the exam countdown */
+.rp-head-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.rp-count { display: flex; gap: 8px; overflow-x: auto; margin: -4px 0 18px; padding-bottom: 4px; scrollbar-width: none; }
+.rp-count::-webkit-scrollbar { display: none; }
+.rp-count span { flex: none; display: grid; gap: 1px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--line); border-top: 3px solid var(--c); font-size: .75rem; color: var(--ink-soft); background: var(--glass); }
+.rp-count b { font: 600 .95rem var(--display); color: var(--ink); }
+
+/* Today: progress ring, method tag, footer */
+.rp-ring { --p: 0; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--acc) calc(var(--p) * 360deg), var(--line) 0); position: relative; flex: none; }
+.rp-ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--bg); }
+.rp-ring b { position: relative; font: 600 .85rem var(--display); }
+.rp-meth { justify-self: start; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 600; background: var(--acc-soft); color: var(--ink); }
+.rp-meth[data-r="red"] { background: color-mix(in srgb, #ff6b6b 22%, transparent); }
+.rp-meth[data-r="amber"] { background: color-mix(in srgb, #ffbe55 24%, transparent); }
+.rp-meth[data-r="green"] { background: color-mix(in srgb, #3fa66b 22%, transparent); }
+.rp-today-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: .84rem; color: var(--ink-soft); }
+.rp-legend li em { font-style: normal; font-size: .7rem; padding: 1px 6px; border-radius: 999px; background: var(--acc-soft); }
+
+/* Your week: start times and priorities */
+.rp-time { width: 100%; max-width: 110px; min-width: 0; padding: 4px 4px; font-size: .78rem; text-align: center; }
+.rp-pri-label { margin-top: 18px !important; }
+.rp-pri { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px 22px; }
+.rp-pri-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rp-pri-row > span { display: flex; align-items: center; gap: 8px; font-size: .88rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-pri-row > span i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.rp-pri-opts { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
+.rp-pri-opts button { padding: 4px 9px; border: 0; background: none; color: var(--ink-soft); font: 500 .74rem var(--body); cursor: pointer; }
+.rp-pri-opts button + button { border-left: 1px solid var(--line); }
+.rp-pri-opts button[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
+
+/* Calendar and reminder panels */
+.rp-panel-h { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+.rp-panel-h .block-label { margin: 0; }
+.rp-panel .muted { font-size: .88rem; margin: 0 0 12px; max-width: 70ch; }
+.rp-cal-opts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0 0 10px; }
+.rp-small { font-size: .78rem !important; margin: 0 !important; }
+.rp-rem { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rp-rem .dr-ht { margin: 0; }
+.rp-rem .rp-time { max-width: 120px; font-size: .95rem; }
+.rp-warn { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #ffbe55 18%, transparent); font-size: .86rem; }
+
+/* What each session asks */
+.rp-key ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.rp-key li { display: grid; grid-template-columns: 170px 1fr; gap: 10px; align-items: start; font-size: .86rem; color: var(--ink-soft); }
+.rp-key li .rp-meth { margin: 0; }
+.rp-key .muted { margin: 0; font-size: .85rem; }
+@media (max-width: 560px) { .rp-key li { grid-template-columns: 1fr; gap: 4px; } .rp-head-acts { width: 100%; } }

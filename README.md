@@ -129,15 +129,56 @@ with Apple Pencil, and mark question by question.
 ## Install as an app
 The Orchard can be installed on phones and computers. On desktop Chrome or Edge, click the **download icon** in the top bar (or **Install app** in the footer). On iPhone or iPad, tap **Share → Add to Home Screen**. It opens in its own window, and the main pages still load when you're offline.
 
-## Revision plan
-**Revision plan** (in the menu, after Calendar) is a week-by-week timetable from today to your last exam.
-- Set how many hours you have each day of the week and how long sessions are; tap **Take off** on any day to keep it free.
-- Time goes to subjects by how weak they are (your red, amber and green ratings) and how close their next exam is.
-  Each subject drops out after its last exam, and the day before an exam goes to that subject.
-- Within a subject, struggled topics come first, then unrated, then the rest, and each topic comes back a few days later.
-- Saturdays with enough time get a timed past paper from the Vault, rotating subjects.
-- It re-plans from today every time you open it, so missed sessions roll forward. Tick sessions off, start the focus timer,
-  open the topic, or add the next seven days to your calendar.
+## Revision
+The **Revision** group in the menu holds the tools that work across all your subjects.
+
+### Revision plan
+A timetable from today to your last exam, rebuilt from today every time you open it, so missed sessions roll forward.
+- **Your week**: hours for each day, the time you usually start, session length (25, 45 or 60 minutes) and a priority for each
+  subject (Pause, Less, Normal, More). Tap **Take off** on any day to keep it free, or **Can’t today? Move it on**.
+- Time goes to subjects by how weak they are (your red, amber and green ratings), how close their next exam is, and the priority
+  you set. Each subject drops out after its last exam, and the day before an exam goes to that subject.
+- Within a subject, struggled topics come first, then unrated, amber and green. Each topic comes back after a gap (4 days if red,
+  6 unrated, 7 amber, 14 green), counted from the day you last ticked it.
+- Each session says how to revise it: red is notes then flashcards, unrated is learn then blurt, amber is Teach it back, green is
+  a quick check. Saturdays with enough time get a timed past paper from the Vault, rotating subjects.
+- **Start** runs the focus timer for that session; when the timer logs it, the session ticks itself.
+- **Phone calendar** downloads a `.ics` file (exams only, the next 7 days, or the whole plan) with reminders built in.
+- **Reminders** sends a notification at a time you choose on days with sessions planned (set-up below).
+
+### Equation drill, Exam mixer
+- **Equation drill**: Physics (every equation on AQA’s Physics Equations Sheet), Chemistry and Maths. Rounds mix recall,
+  rearranging, calculating and units; ones you miss come back the next day, ones you know drift out to a month.
+- **Exam mixer**: a mixed set of questions from the subjects you choose, weak topics first, optionally timed. Wrong answers go into
+  each subject’s Mistakes tab.
+
+### In every subject
+- **Teach it back** (on each topic): explain it in your own words (typed or spoken), then tick off the points from the notes you
+  covered and rate the topic.
+- **Revision sheet** (on each topic): that part, or the whole topic, laid out to print or save as a PDF.
+- **Mind maps** tab: build maps from scratch or start from one of your topics. Drag to move, double-tap to rename, Tab to add.
+- Physics has an **Equation sheet** tab, with a cover-up mode for testing yourself.
+
+### Study reminders (set-up, once)
+Reminders already work while The Orchard is open in a tab. To have them arrive when the site is closed (including on a phone
+with The Orchard added to the Home Screen), the site needs a push key pair and a small sender on Supabase:
+1. Make a key pair. On any computer with Node: `npx web-push generate-vapid-keys`. Keep the private key secret.
+2. Paste the **public** key into `config.js` as `vapidPublicKey`, then commit.
+3. In Supabase → **Edge Functions**, create a function called `send-reminders` and paste in
+   `supabase/functions/send-reminders/index.ts` (or run `supabase functions deploy send-reminders --no-verify-jwt`).
+   If you use the dashboard, turn **Verify JWT** off for this function.
+4. In Supabase → Edge Functions → **Secrets**, add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+   (`mailto:` and your email) and `CRON_SECRET` (any long random string).
+5. In Supabase → **SQL Editor**, open `supabase/reminders.sql`, put in your project ref and the same `CRON_SECRET`, and run it.
+   This calls the sender every 15 minutes; it sends each student one reminder a day, within the hour after the time they chose.
+6. On the Revision plan, open **Reminders**, turn it on and allow notifications. **Send a test** checks it.
+
+## Play
+- **Games**: Match-up, Crossword (made fresh from your notes), Conjugation sprint (60 seconds of Spanish verbs), Who said it?
+  (quotes from your texts) and Higher or lower.
+- **My Orchard**: a tree for each subject. Study time grows it, Confident topics become fruit, and a streak brings out the sun.
+  A strip of it is on Home.
+- **Focus sounds**: rain, waves or brown noise in the focus timer, made on your device, playing only while you focus.
 
 ## Read aloud and Spanish pronunciation
 Every set of notes has a **Read aloud** button, and Spanish words, phrases and flashcards have a speaker button that says them
@@ -207,6 +248,10 @@ that saving works online, offline and across two devices, and that the Vault's s
 | `glow.js`, `glow.css` | The Glow style (the default look) |
 | `prefs.js`, `prefs.css` | Extra themes, fonts and settings |
 | `game.js`, `game.css`, `game-prompts.js` | The Long Shot game and its prompts |
+| `plan.js`, `plan.css` | The Revision plan, its calendar file and reminders |
+| `revision.js`, `revision.css`, `revision-data.js` | Equation drill, Exam mixer, Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
+| `fun.js`, `fun.css` | Games, My Orchard and focus sounds |
+| `supabase/functions/send-reminders/`, `supabase/reminders.sql` | The study reminder sender and its schedule (optional, see Study reminders) |
 | `phone.js`, `phone.css` | Phone mode (see above) |
 | `vault.js`, `vault.css` | The Vault: browsing, answering, marking |
 | `vault-ink.js` | The Vault's Apple Pencil writing canvas |

@@ -3,7 +3,6 @@
 const TABS = [
   { id: "home",     label: "Home" },
   { id: "calendar", label: "Calendar" },
-  { id: "plan", label: "Revision plan" },
   { id: "exams", label: "Exams" },
   { id: "grades",   label: "Grades" },
   { id: "past-papers", label: "Past papers" },
@@ -13,7 +12,12 @@ const TABS = [
   { id: "guide", label: "The Guide" },
   { id: "social", label: "Social" },
   { id: "settings", label: "Settings" },
+  { id: "plan", label: "Revision plan", group: "Revision" },
+  { id: "drill", label: "Equation drill", group: "Revision" },
+  { id: "mixer", label: "Exam mixer", group: "Revision" },
   { id: "longshot", label: "Long Shot", group: "Play" },
+  { id: "games", label: "Games", group: "Play" },
+  { id: "orchard", label: "My Orchard", group: "Play" },
   { id: "english-lit", label: "English Literature", group: "Subjects" },
   { id: "religious-studies", label: "Religious Studies", group: "Subjects" },
   { id: "psychology", label: "Psychology", group: "Subjects" },
@@ -37,6 +41,10 @@ const NAV_ICONS = {
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   vault: '<rect x="3.5" y="4.5" width="17" height="14.5" rx="2.5"/><circle cx="12" cy="11.75" r="3.4"/><path d="M12 8.35v1.2M12 13.95v1.2M8.6 11.75h1.2M14.2 11.75h1.2M7 19v1.5M17 19v1.5"/>',
   plan: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h4M7.5 17h7"/>',
+  drill: '<path d="M4 7h7M7.5 3.5v7M14 5.5l6 6M20 5.5l-6 6M4 17h7M14 15.5h6M14 19h6"/>',
+  mixer: '<path d="M4 7h3l4 5-4 5H4M20 7h-3l-4 5 4 5h3"/><path d="M17 4l3 3-3 3M17 14l3 3-3 3"/>',
+  games: '<rect x="3" y="7" width="18" height="11" rx="5"/><path d="M7.5 12.5h3M9 11v3M15.5 11.5h.01M17.5 13.5h.01"/>',
+  orchard: '<path d="M12 21v-6"/><circle cx="12" cy="9.5" r="5.5"/><circle cx="10" cy="9" r=".9"/><circle cx="14" cy="11" r=".9"/><path d="M8 21h8"/>',
   quests: '<path d="M6 21V4"/><path d="M6 4.5c4-2.5 7 2.5 12 0v8.5c-5 2.5-8-2.5-12 0"/>',
   guide: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   longshot: '<path d="M12 8.2c-1.6-1.2-5.6-1.2-6.2 3-.5 3.6 2.3 7.6 4.3 7.6.9 0 1.2-.5 1.9-.5s1 .5 1.9.5c2 0 4.8-4 4.3-7.6-.6-4.2-4.6-4.2-6.2-3z"/><path d="M12 8V5.5c0-1 .6-2 1.6-2.3"/><path d="M19 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>',
@@ -515,6 +523,7 @@ function onData() {
   renderStats(); renderWeekChart();
   renderLog(); updateTopicList();
   renderCalendar(); renderDayPanel(); renderHomeCal(); renderMore(); renderEL(); renderToday();
+  document.dispatchEvent(new Event("orchard-data"));
   $("sync-note").textContent = store.mode === "db" ? "Saved privately to your account" : "Saved on this device";
 }
 
@@ -1567,6 +1576,9 @@ function registerSubject(def) {
   if (!def.noCards) segs.splice(cardsAt, 0, ['cards', 'Flashcards'], ['mistakes', 'Mistakes']);
   if (!def.noBlurt) segs.splice(def.noCards ? 1 : cardsAt + 2, 0, ['blurt', 'Blurt']);
   if (ESSAY_TABS[def.subject]) segs.push(['essays', ESSAY_TABS[def.subject]]);
+  /* Tabs drawn by revision.js through window.orchardPanes */
+  if (def.id === 'phys') segs.push(['eqsheet', 'Equation sheet']);
+  segs.push(['maps', 'Mind maps']);
   root.innerHTML = `<div class="s-main">
       <div class="page-head"><p class="eyebrow">${def.eyebrow}</p><h1 class="page-title">${def.title}</h1><p class="page-sub" data-r="sub"></p></div>
       <div class="seg" role="tablist" aria-label="${def.title} sections"><span class="seg-glow"></span>${segs.map(([id, l], i) => `<button type="button" role="tab" data-seg="${id}" aria-selected="${i === 0}">${l}</button>`).join('')}</div>
@@ -1662,6 +1674,8 @@ function detailTools(def, s) {
   return `<div class="res-grid three">
     ${n ? tile(`data-deck="sub:${esc(s.key)}" data-review="1"`, ICON_CARDS, "Flashcards", `${n} cards`, 0) : ""}
     ${n ? tile(`data-deck="sub:${esc(s.key)}" data-mode="quiz"`, ICON_QUIZ, "Quiz", "Multiple choice", 1) : ""}
+    ${tile(`data-teach="${esc(s.key)}"`, '<svg viewBox="0 0 24 24"><path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8.5z"/><path d="M8 9h8M8 12.5h5"/></svg>', "Teach it back", "Explain it, then check", 3)}
+    ${tile(`data-sheet="${esc(s.key)}"`, '<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></svg>', "Revision sheet", "Print or save as PDF", 4)}
     ${tile(`data-blurtdetail="${esc(s.key)}" aria-pressed="${bl}"`, '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>', bl ? "Show notes" : "Blurt it", bl ? "Back to the full notes" : "Hide the notes and test yourself", 2)}
   </div>`;
 }
@@ -5811,6 +5825,8 @@ function genItem(key, d, seed, o) {
   return null;
 }
 const ratingOf = key => { const s = subOfKey(key); return s ? syl.ratings[s.key] || '' : ''; };
+/* For the Exam mixer and other tools outside this block */
+(window.orchardGen = window.orchardGen || {})['ma'] = { keys: () => ALL_KEYS, make: (key, d, seed) => genItem(key, d, seed), subOf: key => subOfKey(key) };
 
 /* ---------- Question card ---------- */
 const dots = d => `<span class="mx-lv" title="Level ${d}: ${LV[d]}">${[1, 2, 3, 4, 5].map(i => `<i${i <= d ? ' class="on"' : ''}></i>`).join('')}<b>${LV[d]}</b></span>`;
@@ -7012,6 +7028,8 @@ function genItem(key, d, seed, o) {
   return null;
 }
 const ratingOf = key => { const s = subOfKey(key); return s ? syl.ratings[s.key] || '' : ''; };
+/* For the Exam mixer and other tools outside this block */
+(window.orchardGen = window.orchardGen || {})['fm'] = { keys: () => ALL_KEYS, make: (key, d, seed) => genItem(key, d, seed), subOf: key => subOfKey(key) };
 
 /* ---------- Question card ---------- */
 const dots = d => `<span class="mx-lv" title="Level ${d}: ${LV[d]}">${[1, 2, 3, 4, 5].map(i => `<i${i <= d ? ' class="on"' : ''}></i>`).join('')}<b>${LV[d]}</b></span>`;
