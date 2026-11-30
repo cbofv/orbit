@@ -1074,89 +1074,89 @@ Studied on the site: Christianity and Buddhism (Component 1); Themes A, B, D and
 - [x] Christianity · working for reconciliation
 - [x] Christianity · how Christian churches respond to persecution
 - [x] Christianity · the work of one of the following: Catholic Agency For Overseas Development (CAFOD), Christian Aid, Tearfund.
-- [ ] Theme A · Contraception.
-- [ ] Theme A · Sexual relationships before marriage.
-- [ ] Theme A · Same sex relationships.
-- [ ] Theme A · Human sexuality including: heterosexual and same sex relationships.
-- [ ] Theme A · Sexual relationships before and outside of marriage.
-- [ ] Theme A · Contraception and family planning.
-- [ ] Theme A · The nature and purpose of marriage.
-- [ ] Theme A · Same-sex marriage and cohabitation.
-- [ ] Theme A · Divorce, including reasons for divorce, and remarrying.
-- [ ] Theme A · Ethical arguments related to divorce, including those based on the sanctity of marriage vows and compassion.
-- [ ] Theme A · The nature of families, including:
-- [ ] Theme A · the role of parents and children
-- [ ] Theme A · extended families and the nuclear family.
-- [ ] Theme A · The purpose of families, including:
-- [ ] Theme A · procreation
-- [ ] Theme A · stability and the protection of children
-- [ ] Theme A · educating children in a faith.
-- [ ] Theme A · Contemporary family issues including:
-- [ ] Theme A · same-sex parents
-- [ ] Theme A · polygamy.
-- [ ] Theme A · The roles of men and women.
-- [ ] Theme A · Gender equality.
-- [ ] Theme A · Gender prejudice and discrimination, including examples.
-- [ ] Theme B · Abortion.
-- [ ] Theme B · Euthanasia.
-- [ ] Theme B · Animal experimentation.
-- [ ] Theme B · The origins of the universe, including:
-- [ ] Theme B · religious teachings about the origins of the universe, and different interpretations of these
-- [ ] Theme B · the relationship between scientific views, such as the Big Bang theory, and religious views.
-- [ ] Theme B · The value of the world and the duty of human beings to protect it, including religious teaching about stewardship, dominion, responsibility, awe and wonder.
-- [ ] Theme B · The use and abuse of the environment, including the use of natural resources, pollution.
-- [ ] Theme B · The use and abuse of animals, including:
-- [ ] Theme B · animal experimentation
-- [ ] Theme B · the use of animals for food.
-- [ ] Theme B · The origins of life, including:
-- [ ] Theme B · religious teachings about the origins of human life, and different interpretations of these
-- [ ] Theme B · the relationship between scientific views, such as evolution, and religious views.
-- [ ] Theme B · The concepts of sanctity of life and the quality of life.
-- [ ] Theme B · Abortion, including situations when the mother's life is at risk.
-- [ ] Theme B · Ethical arguments related to abortion, including those based on the sanctity of life and quality of life.
-- [ ] Theme B · Euthanasia.
-- [ ] Theme B · Beliefs about death and an afterlife, and their impact on beliefs about the value of human life.
-- [ ] Theme D · Violence.
-- [ ] Theme D · Weapons of mass destruction.
-- [ ] Theme D · Pacifism.
-- [ ] Theme D · The meaning and significance of:
-- [ ] Theme D · peace
-- [ ] Theme D · justice
-- [ ] Theme D · forgiveness
-- [ ] Theme D · reconciliation.
-- [ ] Theme D · Violence, including violent protest.
-- [ ] Theme D · Terrorism.
-- [ ] Theme D · Reasons for war, including greed, self-defence and retaliation.
-- [ ] Theme D · The just war theory, including the criteria for a just war.
-- [ ] Theme D · Holy war.
-- [ ] Theme D · Pacifism.
-- [ ] Theme D · Religion and belief as a cause of war and violence in the contemporary world.
-- [ ] Theme D · Nuclear weapons, including nuclear deterrence.
-- [ ] Theme D · The use of weapons of mass destruction.
-- [ ] Theme D · Religion and peace-making in the contemporary world including the work of individuals influenced by religious teaching.
-- [ ] Theme D · Religious responses to the victims of war including the work of one present day religious organisation.
-- [ ] Theme E · Corporal punishment.
-- [ ] Theme E · Death penalty.
-- [ ] Theme E · Forgiveness.
-- [ ] Theme E · Good and evil intentions and actions, including whether it can ever be good to cause suffering.
-- [ ] Theme E · Reasons for crime, including:
-- [ ] Theme E · poverty and upbringing
-- [ ] Theme E · mental health problems and addiction
-- [ ] Theme E · greed and hate
-- [ ] Theme E · opposition to an unjust law.
-- [ ] Theme E · Views about people who break the law for these reasons.
-- [ ] Theme E · Views about different types of crime, including hate crimes, theft and murder.
-- [ ] Theme E · The aims of punishment, including:
-- [ ] Theme E · retribution
-- [ ] Theme E · deterrence
-- [ ] Theme E · reformation.
-- [ ] Theme E · The treatment of criminals, including:
-- [ ] Theme E · prison
-- [ ] Theme E · corporal punishment
-- [ ] Theme E · community service.
-- [ ] Theme E · Forgiveness.
-- [ ] Theme E · The death penalty.
-- [ ] Theme E · Ethical arguments related to the death penalty, including those based on the principle of
+- [x] Theme A · Contraception.
+- [x] Theme A · Sexual relationships before marriage.
+- [x] Theme A · Same sex relationships.
+- [x] Theme A · Human sexuality including: heterosexual and same sex relationships.
+- [x] Theme A · Sexual relationships before and outside of marriage.
+- [x] Theme A · Contraception and family planning.
+- [x] Theme A · The nature and purpose of marriage.
+- [x] Theme A · Same-sex marriage and cohabitation.
+- [x] Theme A · Divorce, including reasons for divorce, and remarrying.
+- [x] Theme A · Ethical arguments related to divorce, including those based on the sanctity of marriage vows and compassion.
+- [x] Theme A · The nature of families, including:
+- [x] Theme A · the role of parents and children
+- [x] Theme A · extended families and the nuclear family.
+- [x] Theme A · The purpose of families, including:
+- [x] Theme A · procreation
+- [x] Theme A · stability and the protection of children
+- [x] Theme A · educating children in a faith.
+- [x] Theme A · Contemporary family issues including:
+- [x] Theme A · same-sex parents
+- [x] Theme A · polygamy.
+- [x] Theme A · The roles of men and women.
+- [x] Theme A · Gender equality.
+- [x] Theme A · Gender prejudice and discrimination, including examples.
+- [x] Theme B · Abortion.
+- [x] Theme B · Euthanasia.
+- [x] Theme B · Animal experimentation.
+- [x] Theme B · The origins of the universe, including:
+- [x] Theme B · religious teachings about the origins of the universe, and different interpretations of these
+- [x] Theme B · the relationship between scientific views, such as the Big Bang theory, and religious views.
+- [x] Theme B · The value of the world and the duty of human beings to protect it, including religious teaching about stewardship, dominion, responsibility, awe and wonder.
+- [x] Theme B · The use and abuse of the environment, including the use of natural resources, pollution.
+- [x] Theme B · The use and abuse of animals, including:
+- [x] Theme B · animal experimentation
+- [x] Theme B · the use of animals for food.
+- [x] Theme B · The origins of life, including:
+- [x] Theme B · religious teachings about the origins of human life, and different interpretations of these
+- [x] Theme B · the relationship between scientific views, such as evolution, and religious views.
+- [x] Theme B · The concepts of sanctity of life and the quality of life.
+- [x] Theme B · Abortion, including situations when the mother's life is at risk.
+- [x] Theme B · Ethical arguments related to abortion, including those based on the sanctity of life and quality of life.
+- [x] Theme B · Euthanasia.
+- [x] Theme B · Beliefs about death and an afterlife, and their impact on beliefs about the value of human life.
+- [x] Theme D · Violence.
+- [x] Theme D · Weapons of mass destruction.
+- [x] Theme D · Pacifism.
+- [x] Theme D · The meaning and significance of:
+- [x] Theme D · peace
+- [x] Theme D · justice
+- [x] Theme D · forgiveness
+- [x] Theme D · reconciliation.
+- [x] Theme D · Violence, including violent protest.
+- [x] Theme D · Terrorism.
+- [x] Theme D · Reasons for war, including greed, self-defence and retaliation.
+- [x] Theme D · The just war theory, including the criteria for a just war.
+- [x] Theme D · Holy war.
+- [x] Theme D · Pacifism.
+- [x] Theme D · Religion and belief as a cause of war and violence in the contemporary world.
+- [x] Theme D · Nuclear weapons, including nuclear deterrence.
+- [x] Theme D · The use of weapons of mass destruction.
+- [x] Theme D · Religion and peace-making in the contemporary world including the work of individuals influenced by religious teaching.
+- [x] Theme D · Religious responses to the victims of war including the work of one present day religious organisation.
+- [x] Theme E · Corporal punishment.
+- [x] Theme E · Death penalty.
+- [x] Theme E · Forgiveness.
+- [x] Theme E · Good and evil intentions and actions, including whether it can ever be good to cause suffering.
+- [x] Theme E · Reasons for crime, including:
+- [x] Theme E · poverty and upbringing
+- [x] Theme E · mental health problems and addiction
+- [x] Theme E · greed and hate
+- [x] Theme E · opposition to an unjust law.
+- [x] Theme E · Views about people who break the law for these reasons.
+- [x] Theme E · Views about different types of crime, including hate crimes, theft and murder.
+- [x] Theme E · The aims of punishment, including:
+- [x] Theme E · retribution
+- [x] Theme E · deterrence
+- [x] Theme E · reformation.
+- [x] Theme E · The treatment of criminals, including:
+- [x] Theme E · prison
+- [x] Theme E · corporal punishment
+- [x] Theme E · community service.
+- [x] Theme E · Forgiveness.
+- [x] Theme E · The death penalty.
+- [x] Theme E · Ethical arguments related to the death penalty, including those based on the principle of
 
 ## English Literature (AQA 8702)
 

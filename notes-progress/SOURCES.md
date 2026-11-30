@@ -40,3 +40,9 @@ Vault in November 2026). Other sites were only used to check facts; all wording 
 - AQA GCSE Psychology specification 8182 (subject content pages, aqa.org.uk)
 - AQA examiner reports, Papers 1 and 2, June 2022 – June 2025
 - Checked against: Simply Psychology; Save My Exams AQA GCSE Psychology; BBC Bitesize; original papers where available (e.g. Wiles et al. 2013, Yuki et al. 2007)
+
+## Religious Studies (8062)
+- AQA GCSE Religious Studies A specification 8062 (PDF, 2025 version)
+- AQA examiner reports, Paper 1 (Christianity, Buddhism) and Paper 2A, 2022–2025
+- Bible references checked against the NIV; Buddhist sources (Dhammapada, Jataka 075) as named in the specification
+- Checked against: BBC Bitesize AQA RS; RE:ONLINE
