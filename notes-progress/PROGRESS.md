@@ -26,7 +26,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 
 | Subject | Site topic ids | Status |
 |---|---|---|
-| Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | in progress: 4.1–4.6 done |
+| Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | done |
 | Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | not started |
 | Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | not started |
 | Maths (8300) | mnum … mexam (method notes in MXN) | not started |
@@ -45,6 +45,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Biology 4.3 Infection and response (binf) and 4.4 Bioenergetics (bbio): pathogens and named diseases, defences, immune system, vaccination, drugs and trials, monoclonal antibodies, plant disease; photosynthesis and respiration with equations, limiting factors, the light practical, inverse square law (HT), oxygen debt (HT), metabolism. Added tests/notes-check.mjs (quick check that notes match subtopics).
 - Biology 4.5 Homeostasis and response (bhom): control systems, nervous system and reflexes, brain, eye and focusing, temperature control, hormones, blood glucose and diabetes, water balance, kidney and dialysis, adrenaline/thyroxine (HT), reproductive hormones, menstrual cycle (HT detail), contraception, IVF (HT), plant hormones.
 - Biology 4.6 Inheritance, variation and evolution (binh): reproduction, meiosis, DNA and protein synthesis, mutations, genetic terms, Punnett squares with worked example, inherited disorders, variation, natural selection, selective breeding, genetic engineering (HT steps), cloning, history of evolution and genetics, speciation, fossils, extinction, resistance, classification.
+- Biology 4.7 Ecology (beco), required practicals (brp) and exam skills (bsk) done. Biology complete: all 97 spec points ticked; full smoke tests pass; checked a notes page in the browser (tests/notes-shot.mjs). Sources in notes-progress/SOURCES.md.
 
 ## Decisions to review
 

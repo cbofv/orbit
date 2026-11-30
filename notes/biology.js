@@ -548,4 +548,137 @@
       ],
     },
   });
+  /* ============ 4.7 Ecology ============ */
+  add('beco', {
+    'Communities': {
+      more: [
+        ['Key terms', ['<b>Habitat:</b> the place where an organism lives.', '<b>Population:</b> all the organisms of one species living in a habitat.', '<b>Community:</b> the populations of different species living in a habitat.', '<b>Ecosystem:</b> the interaction of a community of living organisms (biotic) with the non-living (abiotic) parts of their environment.', '<b>Interdependence:</b> species depend on each other for food, shelter, pollination, seed dispersal and so on; removing one species can affect the whole community.', '<b>Stable community:</b> one where all the species and environmental factors are in balance, so population sizes stay fairly constant.']],
+        ['In more depth', ['To survive and reproduce, organisms need resources: plants compete for light, space, water and mineral ions; animals compete for food, mates and territory.']],
+      ],
+    },
+    'Abiotic factors': {
+      more: [
+        ['In more depth', ['Abiotic (non-living) factors that affect communities: light intensity, temperature, moisture levels, soil pH and mineral content, wind intensity and direction, carbon dioxide levels for plants, and oxygen levels for aquatic animals.', 'A change in an abiotic factor can change the distribution and size of populations, for example fewer plants where light is low.']],
+      ],
+    },
+    'Biotic factors': {
+      more: [
+        ['In more depth', ['Biotic (living) factors: availability of food, new predators arriving, new pathogens, and one species outcompeting another so the numbers are no longer sufficient to breed.', 'Predator–prey cycles: as prey numbers rise, predators have more food and increase; more predators eat more prey, so prey fall; then predators fall. The predator peak lags behind the prey peak.']],
+      ],
+    },
+    'Adaptations': {
+      more: [
+        ['In more depth', ['Organisms have features (adaptations) that let them survive in the conditions where they normally live.', 'Structural: body shape and features (for example a camel’s large feet, thick fur in cold climates, small surface area to volume ratio).', 'Behavioural: the way an organism behaves (for example migration, hibernation, being active at night in deserts).', 'Functional: processes such as reproduction and metabolism (for example producing concentrated urine to save water).', 'Extremophiles live in extreme environments: high temperature, pressure or salt concentration (for example bacteria in deep-sea vents).']],
+      ],
+    },
+    'Food chains': {
+      more: [
+        ['In more depth', ['Feeding relationships are represented by food chains; all chains begin with a producer that synthesises molecules, usually a green plant or alga making glucose by photosynthesis.', 'Producers are eaten by primary consumers, which may be eaten by secondary consumers, then tertiary consumers. Consumers that kill and eat other animals are predators; those eaten are prey.', 'Arrows show the direction of energy (biomass) transfer: “is eaten by”.']],
+      ],
+    },
+    'Sampling organisms': {
+      more: [
+        ['In more depth', ['Quadrats estimate the population size of a species: place quadrats randomly (using random coordinates), count the organisms in each, find the mean per quadrat, and scale up to the area.', 'Transects show how distribution changes along a line, for example from the edge of a field into woodland: place quadrats at regular intervals along a tape and record organisms and abiotic factors.', 'Required practical: measure the population size of a common species in a habitat, and use a transect to investigate the effect of a factor on distribution.']],
+        ['Worked example', ['10 quadrats of 0.25 m² contain 3, 5, 2, 4, 6, 3, 2, 5, 4, 6 daisies. Mean = 40 ÷ 10 = 4 per 0.25 m² = 16 per m².', 'A field of 1200 m² has about 16 × 1200 = 19 200 daisies.']],
+        ['Common mistakes', ['Placing quadrats where there are lots of plants: they must be random to avoid bias.']],
+      ],
+    },
+    'The carbon cycle': {
+      more: [
+        ['In more depth', ['Many different materials cycle through the abiotic and biotic components of an ecosystem.', 'Carbon dioxide is removed from the air by photosynthesis in green plants and algae; carbon becomes part of carbohydrates, fats and proteins.', 'Feeding passes carbon through food chains.', 'Respiration by plants, animals and decomposers returns carbon dioxide to the air.', 'Decomposers (bacteria and fungi) break down dead organisms and waste, releasing carbon dioxide and returning mineral ions to the soil.', 'Combustion of fossil fuels and wood releases carbon dioxide; fossil fuels formed from organisms that didn’t decay.']],
+      ],
+    },
+    'The water cycle': {
+      more: [
+        ['In more depth', ['Water evaporates from the sea and land and transpires from plants; it condenses into clouds and falls as precipitation, providing fresh water for plants and animals on land before draining into the sea.', 'Animals take in water by drinking and eating, and return it by breathing out, sweating and excreting.']],
+      ],
+    },
+    'Decomposition': {
+      more: [
+        ['In more depth (separate biology)', ['Temperature, water and availability of oxygen affect the rate of decay of biological material.', 'Gardeners and farmers try to provide optimum conditions for rapid decay of waste biological material; compost is used as a natural fertiliser.', 'Anaerobic decay produces methane gas; biogas generators can be used to produce methane as a fuel.', 'Required practical: investigate the effect of temperature on the rate of decay of fresh milk by measuring pH change (lipase breaks fats into fatty acids, lowering pH).']],
+        ['Worked example', ['The pH of milk falls from 8.0 to 6.0 in 4 hours. Rate = change in pH ÷ time = 2.0 ÷ 4 = 0.5 pH units per hour.']],
+      ],
+    },
+    'Biodiversity': {
+      more: [
+        ['In more depth', ['Biodiversity is the variety of all the different species of organisms on Earth, or within an ecosystem.', 'A great biodiversity ensures the stability of ecosystems by reducing the dependence of one species on another for food, shelter and maintaining the physical environment.', 'The future of the human species on Earth relies on us maintaining a good level of biodiversity; many human activities are reducing it and only recently have measures been taken to try to stop this.']],
+      ],
+    },
+    'Waste management and pollution': {
+      more: [
+        ['In more depth', ['Rapid growth in the human population and an increase in the standard of living mean more resources are used and more waste is produced.', 'Unless waste and chemical materials are properly handled, more pollution will be caused.', 'Water: sewage, fertiliser or toxic chemicals. Air: smoke and acidic gases (acid rain). Land: landfill and toxic chemicals.', 'Pollution kills plants and animals, reducing biodiversity.']],
+      ],
+    },
+    'Land use and deforestation': {
+      more: [
+        ['In more depth', ['Humans reduce the land available for other animals and plants by building, quarrying, farming and dumping waste.', 'Peat bogs are destroyed to produce garden compost; this reduces the area of this habitat and the variety of species, and decay or burning of the peat releases carbon dioxide.', 'Large-scale deforestation in tropical areas provides land for cattle and rice fields, and for growing crops for biofuels; it reduces biodiversity and the removal of carbon dioxide by photosynthesis.']],
+      ],
+    },
+    'Global warming': {
+      more: [
+        ['In more depth', ['Levels of carbon dioxide and methane in the atmosphere are increasing, contributing to global warming.', 'Biological consequences: loss of habitat when low-lying areas flood; changes in the distribution of species as temperature or rainfall change; changes to migration patterns.', 'Scientists use peer-reviewed evidence; uncertainties exist, but the overall conclusion is strongly supported.']],
+      ],
+    },
+    'Maintaining biodiversity': {
+      more: [
+        ['In more depth', ['Breeding programmes for endangered species.', 'Protection and regeneration of rare habitats.', 'Reintroduction of field margins and hedgerows in agricultural areas where farmers grow only one type of crop.', 'Reducing deforestation and carbon dioxide emissions by some governments.', 'Recycling resources rather than dumping waste in landfill.', 'These measures can conflict with the interests of farmers, landowners or economies, so evaluating them means weighing up benefits and costs.']],
+      ],
+    },
+    'Trophic levels': {
+      more: [
+        ['In more depth (separate biology)', ['Trophic levels are numbered by the number of steps from the start of the food chain.', 'Level 1: producers (plants and algae make their own food by photosynthesis). Level 2: herbivores (primary consumers). Level 3: carnivores that eat herbivores (secondary consumers). Level 4: carnivores that eat other carnivores (tertiary consumers). Apex predators have no predators.', 'Decomposers break down dead plant and animal matter by secreting enzymes into the environment; small soluble food molecules then diffuse into the microorganism.']],
+      ],
+    },
+    'Pyramids of biomass': {
+      more: [
+        ['In more depth (separate biology)', ['Pyramids of biomass show the relative amount of biomass in each trophic level; they are almost always pyramid shaped.', 'Draw bars to scale with producers at the bottom.']],
+      ],
+    },
+    'Transfer of biomass': {
+      more: [
+        ['In more depth (separate biology)', ['Producers transfer about 1% of the incident light energy for photosynthesis.', 'Only about 10% of the biomass from each trophic level is transferred to the level above it.', 'Losses: not all ingested material is absorbed, some is egested as faeces; some absorbed material is lost as waste (carbon dioxide and water from respiration, water and urea in urine); large amounts of glucose are used in respiration.']],
+        ['Worked example (separate biology)', ['Efficiency = biomass transferred to the next level ÷ biomass available at the previous level × 100.', 'Grass 10 000 kg → rabbits 950 kg: 950 ÷ 10 000 × 100 = 9.5%.']],
+      ],
+    },
+    'Food security': {
+      more: [
+        ['In more depth (separate biology)', ['Food security is having enough food to feed a population.', 'Threats: increasing birth rate; changing diets in developed countries mean scarce food resources are transported around the world; new pests and pathogens; environmental changes such as famine from droughts; the cost of agricultural inputs; conflicts in parts of the world affecting the availability of water or food.']],
+      ],
+    },
+    'Farming techniques': {
+      more: [
+        ['In more depth (separate biology)', ['The efficiency of food production can be improved by restricting energy transfer from food animals to the environment: limiting their movement and controlling the temperature of their surroundings.', 'Some animals are fed high-protein foods to increase growth.', 'Some people have ethical objections to these intensive methods (animal welfare, disease spread, antibiotic overuse).']],
+      ],
+    },
+    'Sustainable fisheries': {
+      more: [
+        ['In more depth (separate biology)', ['Fish stocks in the oceans are declining; it is important to maintain them at a level where breeding continues, or certain species may disappear altogether in some areas.', 'Control of net size (so young fish escape and can breed) and the introduction of fishing quotas play important roles in conservation of fish stocks.']],
+      ],
+    },
+    'Biotechnology and food': {
+      more: [
+        ['In more depth (separate biology)', ['Modern biotechnology techniques enable large quantities of microorganisms to be cultured for food.', 'The fungus Fusarium is used to produce mycoprotein, a protein-rich food suitable for vegetarians. It is grown on glucose syrup in aerobic conditions in large vessels (fermenters), and the biomass is harvested and purified.', 'Genetically modified bacteria produce human insulin; once purified it is used to treat people with diabetes.', 'GM crops could provide more food or food with an improved nutritional value, such as golden rice (with extra vitamin A).']],
+      ],
+    },
+  });
+
+  /* ============ Required practicals and exam skills ============ */
+  add('brp', {
+    'Microscopy': { more: [['Method and tips', ['Place the slide on the stage; start with the lowest-power objective; focus with the coarse knob, then switch to higher power and use the fine focus.', 'Stain (for example iodine for onion cells, methylene blue for cheek cells) makes structures visible.', 'Draw with a sharp pencil, clear unbroken lines, no shading, label lines with a ruler, and include the magnification.', 'Calculate real size using a scale bar or eyepiece graticule.']]] },
+    'Microbiology: antibiotics': { more: [['Method and tips', ['Spread bacteria evenly on agar using aseptic technique; place discs soaked in different antibiotics (or antiseptics) and a control disc; incubate at 25 °C; measure the clear zone diameter and calculate area with πr².', 'Control variables: same volume of bacteria, same size discs, same incubation time and temperature.']]] },
+    'Osmosis': { more: [['Method and tips', ['Cut potato cylinders of equal length with a cork borer; blot dry and weigh; place in sugar or salt solutions of different concentrations for the same time (e.g. 24 hours); blot and reweigh; calculate % change in mass.', 'Plot % change against concentration; the x-intercept estimates the concentration of the potato cells.', 'Errors: not blotting consistently; uneven drying; inaccurate cutting.']]] },
+    'Food tests practical': { more: [['Method and tips', ['Grind food with water and filter. Benedict’s (heated in a water bath, brick red = reducing sugar); iodine (blue-black = starch); biuret (purple = protein); ethanol emulsion or Sudan III (lipids).', 'Safety: eye protection; ethanol is flammable; Benedict’s is an irritant.']]] },
+    'Enzymes: effect of pH': { more: [['Method and tips', ['Put drops of iodine on a spotting tile; mix amylase, buffer solution and starch in a water bath at a constant temperature; every 30 seconds put a drop of the mixture onto iodine; record the time when iodine stays orange-brown.', 'Repeat at different pH values; calculate rate = 1000 ÷ time.', 'Controls: same concentrations and volumes, same temperature.']]] },
+    'Photosynthesis: light intensity': { more: [['Method and tips', ['Pondweed in a test tube of sodium hydrogencarbonate solution; lamp at set distances; count bubbles or collect gas in a measuring cylinder or gas syringe in a set time.', 'Control temperature with a heat shield or water bath, and use the same pondweed. Remember light intensity ∝ 1/d² (HT).']]] },
+    'Reaction time': { more: [['Method and tips', ['Ruler drop test: one person drops a ruler, the other catches it; the distance fallen gives the reaction time from a conversion table. Repeat with the same hand; investigate caffeine, practice or distraction.', 'Controls: same hand, same starting position, same person dropping; repeat and calculate a mean.']]] },
+    'Plant responses': { more: [['Method and tips', ['Germinate cress or bean seedlings; place under light from one side (or in the dark, or with a clinostat for gravity); measure the angle or length of growth over several days.', 'Controls: same number of seeds, same water, same temperature.']]] },
+    'Field investigations': { more: [['Method and tips', ['Random quadrats to estimate population size; a transect to see how distribution changes with an abiotic factor (light meter, soil pH, moisture).', 'Use enough quadrats for a reliable mean.']]] },
+    'Decay': { more: [['Method and tips', ['Milk, lipase and sodium carbonate solution with phenolphthalein indicator (pink in alkali) in water baths at different temperatures; time how long it takes for the pink to disappear as fatty acids lower the pH.', 'Or use a pH probe; calculate the rate as 1000 ÷ time.']]] },
+  });
+  add('bsk', {
+    'Command words': { more: [['Common mistakes', ['“Describe” needs what happens (including data trends with numbers); “explain” needs why (use “because”).', '“Evaluate” needs points for and against, then a judgement; “compare” needs both similarities and differences in the same sentence.']]] },
+    'Six-mark answers': { more: [['How to score well', ['Plan the logical sequence; use precise key terms; link each point to the next.', 'For “evaluate” questions give both sides and a conclusion; for practical method questions include equipment, steps, controls and how to make results valid and repeatable.']]] },
+    'Maths skills': { more: [['Key skills', ['Percentages and percentage change; ratios such as SA:V; means; standard form; magnification; πr²; rate = change ÷ time; tangents to curves to find a rate at an instant; significant figures.']]] },
+    'Working scientifically': { more: [['Key terms', ['<b>Independent variable:</b> the one you change. <b>Dependent variable:</b> the one you measure. <b>Control variables:</b> kept the same.', '<b>Repeatable:</b> the same person gets similar results using the same method. <b>Reproducible:</b> others get similar results using a different method or equipment.', '<b>Valid:</b> the investigation answers the question, with only the IV affecting the DV.', '<b>Accuracy:</b> close to the true value. <b>Precision:</b> results close together.', '<b>Anomaly:</b> a result that doesn’t fit the pattern; exclude it from the mean and suggest why it happened.']]] },
+  });
 })();

@@ -83,27 +83,27 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.6.3.6 Extinction
 - [x] 4.6.3.7 Resistant bacteria
 - [x] 4.6.4 Classification of living organisms
-- [ ] 4.7.1.1 Communities
-- [ ] 4.7.1.2 Abiotic factors
-- [ ] 4.7.1.3 Biotic factors
-- [ ] 4.7.1.4 Adaptations
-- [ ] 4.7.2.1 Levels of organisation
-- [ ] 4.7.2.2 How materials are cycled
-- [ ] 4.7.2.3 Decomposition (biology only)
-- [ ] 4.7.2.4 Impact of environmental change (biology only) (HT only)
-- [ ] 4.7.3.1 Biodiversity
-- [ ] 4.7.3.2 Waste management
-- [ ] 4.7.3.3 Land use
-- [ ] 4.7.3.4 Deforestation
-- [ ] 4.7.3.5 Global warming
-- [ ] 4.7.3.6 Maintaining biodiversity
-- [ ] 4.7.4.1 Trophic levels
-- [ ] 4.7.4.2 Pyramids of biomass
-- [ ] 4.7.4.3 Transfer of biomass
-- [ ] 4.7.5.1 Factors affecting food security
-- [ ] 4.7.5.2 Farming techniques
-- [ ] 4.7.5.3 Sustainable fisheries
-- [ ] 4.7.5.4 Role of biotechnology
+- [x] 4.7.1.1 Communities
+- [x] 4.7.1.2 Abiotic factors
+- [x] 4.7.1.3 Biotic factors
+- [x] 4.7.1.4 Adaptations
+- [x] 4.7.2.1 Levels of organisation
+- [x] 4.7.2.2 How materials are cycled
+- [x] 4.7.2.3 Decomposition (biology only)
+- [x] 4.7.2.4 Impact of environmental change (biology only) (HT only)
+- [x] 4.7.3.1 Biodiversity
+- [x] 4.7.3.2 Waste management
+- [x] 4.7.3.3 Land use
+- [x] 4.7.3.4 Deforestation
+- [x] 4.7.3.5 Global warming
+- [x] 4.7.3.6 Maintaining biodiversity
+- [x] 4.7.4.1 Trophic levels
+- [x] 4.7.4.2 Pyramids of biomass
+- [x] 4.7.4.3 Transfer of biomass
+- [x] 4.7.5.1 Factors affecting food security
+- [x] 4.7.5.2 Farming techniques
+- [x] 4.7.5.3 Sustainable fisheries
+- [x] 4.7.5.4 Role of biotechnology
 
 ## Chemistry (AQA 8462, Higher)
 

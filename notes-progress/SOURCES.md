@@ -1,0 +1,10 @@
+# Sources used for the notes
+
+Main sources are AQA's own: the specification, mark schemes and examiner reports (the reports were collected for the
+Vault in November 2026). Other sites were only used to check facts; all wording is our own.
+
+## Biology (8461)
+- AQA GCSE Biology specification 8461 (subject content pages, aqa.org.uk)
+- AQA examiner reports, Biology Higher Papers 1 and 2, June 2018 – June 2025 (common mistakes)
+- AQA Biology required practicals handbook (methods)
+- Checked against: BBC Bitesize AQA Biology; Save My Exams AQA GCSE Biology
