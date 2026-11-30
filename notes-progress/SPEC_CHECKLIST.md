@@ -107,52 +107,52 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 
 ## Chemistry (AQA 8462, Higher)
 
-- [ ] 4.1.1.1 Atoms, elements and compounds
-- [ ] 4.1.1.2 Mixtures
-- [ ] 4.1.1.3 The development of the model of the atom (common content with physics)
-- [ ] 4.1.1.4 Relative electrical charges of subatomic particles
-- [ ] 4.1.1.5 Size and mass of atoms
-- [ ] 4.1.1.6 Relative atomic mass
-- [ ] 4.1.1.7 Electronic structure
-- [ ] 4.1.2.1 The periodic table
-- [ ] 4.1.2.2 Development of the periodic table
-- [ ] 4.1.2.3 Metals and non-metals
-- [ ] 4.1.2.4 Group 0
-- [ ] 4.1.2.5 Group 1
-- [ ] 4.1.2.6 Group 7
-- [ ] 4.1.3.1 Comparison with Group 1 elements
-- [ ] 4.1.3.2 Typical properties
-- [ ] 4.2.1.1 Chemical bonds
-- [ ] 4.2.1.2 Ionic bonding
-- [ ] 4.2.1.3 Ionic compounds
-- [ ] 4.2.1.4 Covalent bonding
-- [ ] 4.2.1.5 Metallic bonding
-- [ ] 4.2.2.1 The three states of matter
-- [ ] 4.2.2.2 State symbols
-- [ ] 4.2.2.3 Properties of ionic compounds
-- [ ] 4.2.2.4 Properties of small molecules
-- [ ] 4.2.2.5 Polymers
-- [ ] 4.2.2.6 Giant covalent structures
-- [ ] 4.2.2.7 Properties of metals and alloys
-- [ ] 4.2.2.8 Metals as conductors
-- [ ] 4.2.3.1 Diamond
-- [ ] 4.2.3.2 Graphite
-- [ ] 4.2.3.3 Graphene and fullerenes
-- [ ] 4.2.4.1 Sizes of particles and their properties
-- [ ] 4.2.4.2 Uses of nanoparticles
-- [ ] 4.3.1.1 Conservation of mass and balanced chemical equations
-- [ ] 4.3.1.2 Relative formula mass
-- [ ] 4.3.1.3 Mass changes when a reactant or product is a gas
-- [ ] 4.3.1.4 Chemical measurements
-- [ ] 4.3.2.1 Moles (HT only)
-- [ ] 4.3.2.2 Amounts of substances in equations (HT only)
-- [ ] 4.3.2.3 Using moles to balance equations (HT only)
-- [ ] 4.3.2.4 Limiting reactants (HT only)
-- [ ] 4.3.2.5 Concentration of solutions
-- [ ] 4.3.3.1 Percentage yield
-- [ ] 4.3.3.2 Atom economy
-- [ ] 4.3.4 Using concentrations of solutions in mol/dm 3 (chemistry only) (HT only)
-- [ ] 4.3.5 Use of amount of substance in relation to volumes of gases (chemistry only) (HT only)
+- [x] 4.1.1.1 Atoms, elements and compounds
+- [x] 4.1.1.2 Mixtures
+- [x] 4.1.1.3 The development of the model of the atom (common content with physics)
+- [x] 4.1.1.4 Relative electrical charges of subatomic particles
+- [x] 4.1.1.5 Size and mass of atoms
+- [x] 4.1.1.6 Relative atomic mass
+- [x] 4.1.1.7 Electronic structure
+- [x] 4.1.2.1 The periodic table
+- [x] 4.1.2.2 Development of the periodic table
+- [x] 4.1.2.3 Metals and non-metals
+- [x] 4.1.2.4 Group 0
+- [x] 4.1.2.5 Group 1
+- [x] 4.1.2.6 Group 7
+- [x] 4.1.3.1 Comparison with Group 1 elements
+- [x] 4.1.3.2 Typical properties
+- [x] 4.2.1.1 Chemical bonds
+- [x] 4.2.1.2 Ionic bonding
+- [x] 4.2.1.3 Ionic compounds
+- [x] 4.2.1.4 Covalent bonding
+- [x] 4.2.1.5 Metallic bonding
+- [x] 4.2.2.1 The three states of matter
+- [x] 4.2.2.2 State symbols
+- [x] 4.2.2.3 Properties of ionic compounds
+- [x] 4.2.2.4 Properties of small molecules
+- [x] 4.2.2.5 Polymers
+- [x] 4.2.2.6 Giant covalent structures
+- [x] 4.2.2.7 Properties of metals and alloys
+- [x] 4.2.2.8 Metals as conductors
+- [x] 4.2.3.1 Diamond
+- [x] 4.2.3.2 Graphite
+- [x] 4.2.3.3 Graphene and fullerenes
+- [x] 4.2.4.1 Sizes of particles and their properties
+- [x] 4.2.4.2 Uses of nanoparticles
+- [x] 4.3.1.1 Conservation of mass and balanced chemical equations
+- [x] 4.3.1.2 Relative formula mass
+- [x] 4.3.1.3 Mass changes when a reactant or product is a gas
+- [x] 4.3.1.4 Chemical measurements
+- [x] 4.3.2.1 Moles (HT only)
+- [x] 4.3.2.2 Amounts of substances in equations (HT only)
+- [x] 4.3.2.3 Using moles to balance equations (HT only)
+- [x] 4.3.2.4 Limiting reactants (HT only)
+- [x] 4.3.2.5 Concentration of solutions
+- [x] 4.3.3.1 Percentage yield
+- [x] 4.3.3.2 Atom economy
+- [x] 4.3.4 Using concentrations of solutions in mol/dm 3 (chemistry only) (HT only)
+- [x] 4.3.5 Use of amount of substance in relation to volumes of gases (chemistry only) (HT only)
 - [ ] 4.4.1.1 Metal oxides
 - [ ] 4.4.1.2 The reactivity series
 - [ ] 4.4.1.3 Extraction of metals and reduction

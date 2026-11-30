@@ -27,7 +27,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 | Subject | Site topic ids | Status |
 |---|---|---|
 | Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | done |
-| Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | not started |
+| Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | in progress: 4.1–4.3 done |
 | Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | not started |
 | Maths (8300) | mnum … mexam (method notes in MXN) | not started |
 | Further Maths (8365) | fnum … fexam (method notes in MXN) | not started |
@@ -46,6 +46,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Biology 4.5 Homeostasis and response (bhom): control systems, nervous system and reflexes, brain, eye and focusing, temperature control, hormones, blood glucose and diabetes, water balance, kidney and dialysis, adrenaline/thyroxine (HT), reproductive hormones, menstrual cycle (HT detail), contraception, IVF (HT), plant hormones.
 - Biology 4.6 Inheritance, variation and evolution (binh): reproduction, meiosis, DNA and protein synthesis, mutations, genetic terms, Punnett squares with worked example, inherited disorders, variation, natural selection, selective breeding, genetic engineering (HT steps), cloning, history of evolution and genetics, speciation, fossils, extinction, resistance, classification.
 - Biology 4.7 Ecology (beco), required practicals (brp) and exam skills (bsk) done. Biology complete: all 97 spec points ticked; full smoke tests pass; checked a notes page in the browser (tests/notes-shot.mjs). Sources in notes-progress/SOURCES.md.
+- Chemistry 4.1 Atomic structure (catom), 4.2 Bonding (cbond), 4.3 Quantitative chemistry (cquant): atomic model history, isotopes and Ar, groups 0/1/7, transition metals; ionic, covalent, metallic bonding and properties, state symbols, carbon allotropes, nanoparticles; moles, limiting reactants, concentration, yield, atom economy, titration and gas volume calculations (HT), each with worked examples.
 
 ## Decisions to review
 

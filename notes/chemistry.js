@@ -1,0 +1,225 @@
+/* The Orchard: deeper Chemistry notes (AQA GCSE Chemistry 8462, Higher tier).
+   Added to the notes in app.js by applyExtraNotes(): points and sections are appended, nothing is replaced.
+   Spec references are in notes-progress/SPEC_CHECKLIST.md. "(HT)" marks Higher-tier-only content. */
+(function () {
+  const add = (topic, notes, groups) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes, groups });
+
+  /* ============ 4.1 Atomic structure and the periodic table ============ */
+  add('catom', {
+    'Atoms, elements and compounds': {
+      more: [
+        ['In more depth', ['Atoms of each element are represented by a chemical symbol (O for oxygen, Na for sodium).', 'Compounds contain two or more elements chemically combined in fixed proportions; they can only be separated into elements by chemical reactions.', 'Chemical reactions can be represented by word equations or by symbol equations, using formulae.', 'In a reaction new substances are made, usually with an energy change; atoms are rearranged, not created or destroyed.']],
+        ['Worked example', ['Balance: Mg + O₂ → MgO. There are 2 O on the left, so put 2 in front of MgO, then 2 in front of Mg: 2Mg + O₂ → 2MgO.']],
+        ['Common mistakes', ['Changing the small numbers in a formula to balance an equation: only the big numbers in front can change.']],
+      ],
+    },
+    'Mixtures and separation': {
+      more: [
+        ['In more depth', ['A mixture consists of two or more elements or compounds not chemically combined; each keeps its own chemical properties.', 'Mixtures are separated by physical processes, which involve no chemical reactions and make no new substances.', 'Filtration: separates an insoluble solid from a liquid. Crystallisation: gets a soluble solid from a solution by evaporating some solvent and leaving it to crystallise. Simple distillation: separates a solvent from a solution. Fractional distillation: separates liquids with different boiling points. Paper chromatography: separates dissolved substances.']],
+        ['Common mistakes', ['Saying filtration separates salt from water: it can’t, as salt dissolves; use crystallisation or distillation.']],
+      ],
+    },
+    'Development of the atomic model': {
+      more: [
+        ['In more depth', ['Before the discovery of the electron, atoms were thought to be tiny spheres that couldn’t be divided (Dalton).', 'The discovery of the electron (J.J. Thomson) led to the plum pudding model: a ball of positive charge with negative electrons embedded in it.', 'Rutherford’s alpha particle scattering experiment (Geiger and Marsden): most alpha particles passed straight through gold foil, but a few were deflected and a very few bounced back. This showed the mass is concentrated at a tiny, positively charged nucleus, and most of the atom is empty space: the nuclear model.', 'Niels Bohr adapted the nuclear model, suggesting electrons orbit the nucleus at specific distances (shells); his calculations agreed with experiments.', 'Later experiments showed the positive charge is divided into smaller particles (protons). James Chadwick provided evidence for neutrons about 20 years after the nucleus became accepted.']],
+        ['Common mistakes', ['Saying the alpha particles were deflected by electrons: it was the positive nucleus.', 'Mixing up the order of the scientists.']],
+      ],
+    },
+    'Subatomic particles': {
+      more: [
+        ['In more depth', ['Protons: relative charge +1, relative mass 1. Neutrons: charge 0, mass 1. Electrons: charge −1, very small mass (about 1/2000).', 'In an atom the number of electrons equals the number of protons, so atoms have no overall charge.', 'All atoms of an element have the same number of protons (the atomic number).', 'Atoms are very small, with a radius of about 0.1 nm (1 × 10⁻¹⁰ m); the radius of a nucleus is less than 1/10 000 of that of the atom (about 1 × 10⁻¹⁴ m).', 'Almost all the mass of an atom is in the nucleus. Mass number = protons + neutrons.']],
+        ['Worked example', ['²³Na (atomic number 11): protons = 11, electrons = 11, neutrons = 23 − 11 = 12.']],
+      ],
+    },
+    'Isotopes and relative atomic mass': {
+      more: [
+        ['In more depth', ['Isotopes are atoms of the same element with different numbers of neutrons: same atomic number, different mass number.', 'Isotopes have the same chemical properties because they have the same electronic structure.', 'Relative atomic mass (Ar) is an average value that takes account of the abundance of the isotopes of the element.']],
+        ['Worked example', ['Chlorine is 75% ³⁵Cl and 25% ³⁷Cl.', 'Ar = (35 × 75 + 37 × 25) ÷ 100 = (2625 + 925) ÷ 100 = 35.5.']],
+      ],
+    },
+    'Electronic structure': {
+      more: [
+        ['In more depth', ['Electrons occupy the lowest available energy levels (shells) first: up to 2 in the first shell, then 8, then 8 for the first 20 elements.', 'Write as numbers (sodium: 2,8,1) or draw as a diagram.', 'The number of outer electrons equals the group number; the number of shells equals the period number.', 'Elements in the same group have similar chemical properties because they have the same number of outer electrons.']],
+      ],
+    },
+    'Development of the periodic table': {
+      more: [
+        ['In more depth', ['Before the discovery of protons, neutrons and electrons, scientists classified elements by arranging them in order of their atomic weights.', 'Early periodic tables were incomplete and some elements were placed in inappropriate groups if the strict order of atomic weights was followed.', 'Mendeleev overcame some of these problems by leaving gaps for elements he thought had not been discovered, and in some places changed the order based on atomic weights (for example tellurium and iodine).', 'Elements discovered later (such as gallium and germanium) fitted the gaps and had the properties he predicted, which strongly supported his table.', 'Knowledge of isotopes made it possible to explain why the order based on atomic weights was not always correct: the modern table is ordered by atomic (proton) number.']],
+      ],
+    },
+    'Metals and non-metals': {
+      more: [
+        ['In more depth', ['Metals are elements that react to form positive ions; they are found to the left and towards the bottom of the periodic table.', 'Non-metals do not form positive ions; they are found towards the right and top.', 'Metals: shiny, high melting points, good conductors of heat and electricity, malleable, form basic oxides. Non-metals: dull, low melting points, poor conductors (except graphite), brittle when solid, form acidic oxides.']],
+      ],
+    },
+    'Group 0': {
+      more: [
+        ['In more depth', ['The noble gases are unreactive and don’t easily form molecules because their atoms have stable arrangements of electrons: a full outer shell (helium has 2; the rest have 8).', 'Boiling points increase going down the group, as the atoms get larger and the forces between them get stronger.']],
+      ],
+    },
+    'Group 1': {
+      more: [
+        ['In more depth', ['The alkali metals all have one electron in their outer shell, so they react by losing it to form +1 ions.', 'Reactions with oxygen form metal oxides; with chlorine form metal chlorides (white solids); with water form a metal hydroxide (alkaline) and hydrogen: 2Na + 2H₂O → 2NaOH + H₂.', 'Reactivity increases going down the group because the outer electron is further from the nucleus and more shielded, so it is lost more easily.', 'Observations with water: lithium fizzes steadily; sodium melts into a ball and whizzes around; potassium ignites with a lilac flame.']],
+        ['Common mistakes', ['Saying reactivity increases “because there are more electrons”: explain distance and shielding of the outer electron.']],
+      ],
+    },
+    'Group 7': {
+      more: [
+        ['In more depth', ['The halogens have seven electrons in their outer shell and consist of diatomic molecules (F₂, Cl₂, Br₂, I₂).', 'Going down the group, relative molecular mass, melting point and boiling point increase: fluorine is a pale yellow gas, chlorine a green gas, bromine a red-brown liquid, iodine a grey solid (purple vapour).', 'Reactivity decreases down the group, because it gets harder to gain an electron as the outer shell is further from the nucleus.', 'They react with metals to form ionic salts (halides) and with non-metals to form covalent compounds.', 'A more reactive halogen displaces a less reactive halogen from an aqueous solution of its salt: Cl₂ + 2KBr → 2KCl + Br₂ (solution turns orange).']],
+      ],
+    },
+    'Transition metals': {
+      more: [
+        ['In more depth (separate chemistry)', ['Compared with Group 1, transition metals (such as Cr, Mn, Fe, Co, Ni, Cu) have higher melting points (except mercury), higher densities, greater strength and hardness, and are much less reactive (they don’t react as vigorously with water or oxygen).', 'Many transition metals have ions with different charges (Fe²⁺ and Fe³⁺), form coloured compounds (copper sulfate is blue), and are useful as catalysts (iron in the Haber process, nickel in hydrogenation).']],
+      ],
+    },
+  });
+
+  /* ============ 4.2 Bonding, structure and properties ============ */
+  add('cbond', {
+    'Ionic bonding': {
+      more: [
+        ['In more depth', ['There are three types of strong chemical bonds: ionic, covalent and metallic.', 'Ionic bonding happens between metals and non-metals: electrons are transferred from the metal atom to the non-metal atom; both become ions with full outer shells (a noble gas structure).', 'Metal atoms lose electrons to become positive ions; non-metal atoms gain electrons to become negative ions.', 'The ions are held together by strong electrostatic forces of attraction between oppositely charged ions.', 'Ions of Group 1 have a +1 charge, Group 2 +2, Group 6 −2, Group 7 −1.', 'Represent with dot and cross diagrams, showing the outer shells and the charges in square brackets.']],
+        ['Common mistakes', ['Drawing shared electrons in an ionic diagram: electrons are transferred, not shared.', 'Forgetting the charges on the ions.']],
+      ],
+    },
+    'Ionic compounds': {
+      more: [
+        ['In more depth', ['An ionic compound is a giant structure of ions, held together by strong electrostatic forces acting in all directions in the lattice.', 'Sodium chloride: each Na⁺ is surrounded by six Cl⁻ and vice versa.', 'Work out the formula from the charges so they cancel: Mg²⁺ and Cl⁻ give MgCl₂; Al³⁺ and O²⁻ give Al₂O₃.', 'Models (dot and cross, ball and stick, 2D and 3D diagrams) each have limitations; for example ball and stick shows gaps between ions that aren’t really there.']],
+        ['Properties', ['High melting and boiling points: lots of energy is needed to break the many strong bonds.', 'Conduct electricity when melted or dissolved, because the ions are free to move and carry charge; not when solid, as the ions are fixed in place.']],
+      ],
+    },
+    'Covalent bonding': {
+      more: [
+        ['In more depth', ['When atoms share pairs of electrons they form covalent bonds; these bonds between atoms are strong.', 'Covalently bonded substances may be small molecules (H₂, Cl₂, O₂, N₂, HCl, H₂O, NH₃, CH₄), very large molecules such as polymers, or giant covalent structures (diamond, graphite, silicon dioxide).', 'Represent with dot and cross diagrams (overlapping outer shells, shared pairs in the overlap), displayed formulae (lines for bonds) or 3D models.', 'Double bonds share two pairs (O₂, CO₂); nitrogen has a triple bond.']],
+      ],
+    },
+    'Metallic bonding': {
+      more: [
+        ['In more depth', ['Metals consist of giant structures of atoms arranged in a regular pattern.', 'The outer electrons are delocalised, so they are free to move through the whole structure.', 'Metallic bonding is the strong electrostatic attraction between the positive metal ions and the sea of delocalised electrons.']],
+      ],
+    },
+    'States of matter': {
+      p: ['<b>State symbols:</b> (s) solid, (l) liquid, (g) gas, (aq) aqueous, meaning dissolved in water.'],
+      more: [
+        ['In more depth', ['The three states are solid, liquid and gas; melting and freezing happen at the melting point, boiling and condensing at the boiling point.', 'The amount of energy needed to change state depends on the strength of the forces between particles; the stronger the forces, the higher the melting or boiling point.', 'The particle model has limitations: it shows particles as solid spheres with no forces between them.', 'Predict the state at a given temperature: below the melting point it is solid; between melting and boiling point it is liquid; above the boiling point it is gas.']],
+        ['Worked example', ['Bromine melts at −7 °C and boils at 59 °C. At 25 °C it is a liquid (between the two).']],
+      ],
+    },
+    'Simple molecules': {
+      more: [
+        ['In more depth', ['Substances made of small molecules are usually gases or liquids with relatively low melting and boiling points.', 'They have only weak intermolecular forces between molecules; these, not the strong covalent bonds, are overcome when the substance melts or boils.', 'Intermolecular forces increase with the size of the molecules, so larger molecules have higher melting and boiling points.', 'They don’t conduct electricity because the molecules have no overall electric charge.']],
+        ['Common mistakes', ['Saying covalent bonds break when a simple molecular substance boils: only the intermolecular forces are overcome.']],
+      ],
+    },
+    'Polymers': {
+      more: [
+        ['In more depth', ['Polymers have very large molecules; the atoms in each molecule are linked by strong covalent bonds.', 'The intermolecular forces between polymer molecules are relatively strong (because the molecules are large), so these substances are solids at room temperature.', 'Thermosoftening polymers have no cross-links and soften on heating; thermosetting polymers have cross-links and don’t melt.']],
+      ],
+    },
+    'Giant covalent structures': {
+      more: [
+        ['In more depth', ['Substances made of giant covalent structures are solids with very high melting points.', 'All the atoms are linked by strong covalent bonds, which must be broken to melt or boil the substance.', 'Examples: diamond and graphite (carbon), and silicon dioxide (silica).']],
+      ],
+    },
+    'Metals and alloys': {
+      more: [
+        ['In more depth', ['Metals have giant structures with strong metallic bonding, so most have high melting and boiling points.', 'In pure metals, atoms are arranged in layers that can slide over each other, so metals can be bent and shaped (malleable).', 'Pure metals are too soft for many uses, so they are mixed with other metals to make alloys, which are harder.', 'In an alloy, different-sized atoms distort the layers, making it harder for them to slide.', 'Metals are good conductors of electricity because delocalised electrons carry charge through the metal, and good conductors of heat because energy is transferred by the delocalised electrons.']],
+      ],
+    },
+    'Diamond and graphite': {
+      more: [
+        ['In more depth', ['Diamond: each carbon atom forms four covalent bonds in a giant covalent structure, so it is very hard, has a very high melting point and does not conduct electricity (no free electrons).', 'Graphite: each carbon atom forms three covalent bonds with three others, forming layers of hexagonal rings with no covalent bonds between the layers; the layers slide over each other, so it is soft and slippery.', 'In graphite, one electron from each carbon atom is delocalised, so graphite conducts thermal energy and electricity, similar to metals.']],
+      ],
+    },
+    'Graphene and fullerenes': {
+      more: [
+        ['In more depth', ['Graphene is a single layer of graphite; it has properties that make it useful in electronics and composites (very strong, conducts electricity, nearly transparent).', 'Fullerenes are molecules of carbon atoms with hollow shapes, based on hexagonal rings of carbon atoms (sometimes with rings of five or seven).', 'Buckminsterfullerene (C₆₀) was the first fullerene discovered; it has a spherical shape.', 'Carbon nanotubes are cylindrical fullerenes with very high length-to-diameter ratios; their properties make them useful for nanotechnology, electronics and materials.', 'Uses of fullerenes: delivering drugs into the body, lubricants, catalysts, reinforcing materials such as tennis rackets.']],
+      ],
+    },
+    'Nanoparticles': {
+      more: [
+        ['In more depth (separate chemistry)', ['Nanoscience refers to structures 1–100 nm in size, of the order of a few hundred atoms.', 'Nanoparticles are smaller than fine particles (PM2.5, 100–2500 nm), which are smaller than coarse particles (PM10, 2.5–10 µm, also called dust).', 'As the side of a cube decreases by a factor of 10, the surface area to volume ratio increases by a factor of 10.', 'Nanoparticles may have properties different from those of the same material in bulk because of their high SA:V ratio; smaller quantities may be needed to be effective (for example as catalysts).', 'Uses: medicine (drug delivery), electronics, cosmetics and sun creams, deodorants and catalysts.', 'Risks: possible harm to health and the environment because they may be absorbed into cells; their effects are not fully understood.']],
+      ],
+    },
+  });
+
+  /* ============ 4.3 Quantitative chemistry ============ */
+  add('cquant', {
+    'Conservation of mass': {
+      more: [
+        ['In more depth', ['The law of conservation of mass states that no atoms are lost or made during a chemical reaction, so the mass of the products equals the mass of the reactants.', 'This means chemical reactions can be represented by symbol equations that are balanced in terms of the numbers of atoms of each element on both sides.']],
+      ],
+    },
+    'Relative formula mass': {
+      more: [
+        ['In more depth', ['The relative formula mass (Mr) of a compound is the sum of the relative atomic masses of the atoms in the numbers shown in the formula.', 'In a balanced equation, the sum of the Mr of the reactants (taking account of the numbers in front) equals the sum of the Mr of the products.']],
+        ['Worked example', ['Mr of CaCO₃ = 40 + 12 + (3 × 16) = 100.', 'Mr of Ca(OH)₂ = 40 + 2 × (16 + 1) = 74.', 'Percentage by mass of Ca in CaCO₃ = 40 ÷ 100 × 100 = 40%.']],
+      ],
+    },
+    'Apparent mass changes': {
+      more: [
+        ['In more depth', ['Some reactions appear to involve a change in mass, but this can usually be explained because a reactant or product is a gas and its mass hasn’t been taken into account.', 'Metal + oxygen → metal oxide: the mass increases because oxygen from the air has combined with the metal.', 'Thermal decomposition of a carbonate: the mass decreases because carbon dioxide escapes.']],
+      ],
+    },
+    'Uncertainty': {
+      more: [
+        ['In more depth', ['Whenever a measurement is made there is always some uncertainty about the result obtained.', 'The range of a set of repeated measurements about the mean gives an estimate of the uncertainty: uncertainty ≈ ± half the range.']],
+        ['Worked example', ['Readings: 24.0, 24.4, 24.2 cm³. Mean = 24.2 cm³. Range = 24.4 − 24.0 = 0.4, so uncertainty = ±0.2 cm³.']],
+      ],
+    },
+    'The mole': {
+      more: [
+        ['In more depth (HT)', ['Chemical amounts are measured in moles (symbol mol). The mass of one mole of a substance in grams is numerically equal to its relative formula mass.', 'One mole of a substance contains the same number of particles as one mole of any other substance: the Avogadro constant, 6.02 × 10²³ per mole.', 'Moles = mass (g) ÷ Mr.']],
+        ['Worked example (HT)', ['How many moles in 22 g of CO₂? Mr = 12 + 32 = 44. Moles = 22 ÷ 44 = 0.5 mol.', 'Number of molecules = 0.5 × 6.02 × 10²³ = 3.01 × 10²³.']],
+      ],
+    },
+    'Masses from equations': {
+      more: [
+        ['Worked example (HT)', ['What mass of magnesium oxide forms from 6 g of magnesium? 2Mg + O₂ → 2MgO.', 'Moles of Mg = 6 ÷ 24 = 0.25 mol.', 'Ratio Mg : MgO = 2 : 2, so 0.25 mol MgO.', 'Mass of MgO = 0.25 × 40 = 10 g.']],
+      ],
+    },
+    'Balancing using moles': {
+      more: [
+        ['Worked example (HT)', ['8 g of methane (CH₄) reacts with 32 g of oxygen to give 22 g of CO₂ and 18 g of water.', 'Moles: CH₄ 8 ÷ 16 = 0.5; O₂ 32 ÷ 32 = 1; CO₂ 22 ÷ 44 = 0.5; H₂O 18 ÷ 18 = 1.', 'Divide by the smallest (0.5): 1 : 2 : 1 : 2, so CH₄ + 2O₂ → CO₂ + 2H₂O.']],
+      ],
+    },
+    'Limiting reactants': {
+      more: [
+        ['In more depth (HT)', ['In a reaction with two reactants, it is common to use an excess of one to ensure the other is all used up.', 'The reactant that is completely used up is the limiting reactant, because it limits the amount of products.', 'The amount of product depends on the number of moles of the limiting reactant.']],
+        ['Worked example (HT)', ['2.4 g of magnesium with 0.1 mol of HCl: Mg + 2HCl → MgCl₂ + H₂. Moles Mg = 2.4 ÷ 24 = 0.1 mol, which needs 0.2 mol HCl.', 'Only 0.1 mol HCl is present, so HCl is limiting; moles of H₂ = 0.1 ÷ 2 = 0.05 mol.']],
+      ],
+    },
+    'Concentration of solutions': {
+      more: [
+        ['In more depth', ['Many reactions take place in solutions. The concentration of a solution can be measured in mass per given volume of solution, e.g. grams per dm³ (g/dm³).', 'Concentration (g/dm³) = mass of solute (g) ÷ volume (dm³). 1 dm³ = 1000 cm³.', '(HT) A more concentrated solution has more solute in the same volume; changing the mass or volume changes the concentration.']],
+        ['Worked example', ['10 g of salt in 250 cm³: volume = 250 ÷ 1000 = 0.25 dm³. Concentration = 10 ÷ 0.25 = 40 g/dm³.']],
+        ['Common mistakes', ['Forgetting to convert cm³ to dm³ (divide by 1000).']],
+      ],
+    },
+    'Percentage yield': {
+      more: [
+        ['In more depth (separate chemistry)', ['Even when no atoms are gained or lost, it isn’t always possible to obtain the calculated amount of product: the reaction may not go to completion because it is reversible; some product may be lost when separated; some reactants may react in unexpected ways.', 'Percentage yield = mass of product actually made ÷ maximum theoretical mass × 100.', '(HT) Calculate the theoretical mass from the balanced equation using moles.']],
+        ['Worked example', ['Theoretical yield 20 g; actual yield 15 g. Percentage yield = 15 ÷ 20 × 100 = 75%.']],
+      ],
+    },
+    'Atom economy': {
+      more: [
+        ['In more depth', ['Atom economy is a measure of the amount of starting materials that end up as useful products: atom economy = Mr of desired product ÷ sum of Mr of all reactants × 100.', 'High atom economy is important for sustainable development and economic reasons: less waste and fewer resources used.', 'Choosing a reaction pathway depends on atom economy, yield, rate, equilibrium position and usefulness of by-products.']],
+        ['Worked example', ['CaCO₃ → CaO + CO₂ (making quicklime). Atom economy = 56 ÷ 100 × 100 = 56%.']],
+      ],
+    },
+    'Concentration in mol/dm³': {
+      more: [
+        ['In more depth (separate chemistry, HT)', ['Concentration (mol/dm³) = moles ÷ volume (dm³).', 'If the volumes of two solutions that react completely are known, and the concentration of one is known, the concentration of the other can be calculated (titration).', 'To convert mol/dm³ to g/dm³, multiply by Mr.']],
+        ['Worked example (HT)', ['25.0 cm³ of NaOH is neutralised by 20.0 cm³ of 0.100 mol/dm³ HCl. NaOH + HCl → NaCl + H₂O.', 'Moles HCl = 0.100 × 20.0 ÷ 1000 = 0.00200 mol, so moles NaOH = 0.00200 mol (1 : 1).', 'Concentration NaOH = 0.00200 ÷ (25.0 ÷ 1000) = 0.0800 mol/dm³.']],
+      ],
+    },
+    'Volumes of gases': {
+      more: [
+        ['In more depth (separate chemistry, HT)', ['Equal amounts in moles of gases occupy the same volume under the same conditions of temperature and pressure.', 'The volume of one mole of any gas at room temperature and pressure (20 °C and 1 atmosphere) is 24 dm³.', 'Volume (dm³) = moles × 24.']],
+        ['Worked example (HT)', ['Volume of 0.25 mol of CO₂ at RTP = 0.25 × 24 = 6 dm³ (6000 cm³).', 'For gas reactions the volume ratio equals the mole ratio: in N₂ + 3H₂ → 2NH₃, 10 dm³ of N₂ needs 30 dm³ of H₂.']],
+      ],
+    },
+  });
+})();
