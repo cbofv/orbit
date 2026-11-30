@@ -426,4 +426,126 @@
       ],
     },
   });
+  /* ============ 4.6 Inheritance, variation and evolution ============ */
+  add('binh', {
+    'Sexual and asexual reproduction': {
+      more: [
+        ['In more depth', ['Sexual reproduction involves the joining (fusion) of male and female gametes: sperm and egg in animals; pollen and egg cells in flowering plants.', 'It mixes genetic information, producing variety in the offspring; gametes are formed by meiosis.', 'Asexual reproduction involves only one parent and no fusion of gametes; there is no mixing of genetic information, so offspring are genetically identical clones. Only mitosis is involved.']],
+      ],
+    },
+    'Meiosis': {
+      more: [
+        ['In more depth', ['Meiosis halves the number of chromosomes in gametes, so fertilisation restores the full number.', 'Copies of the genetic information are made; the cell divides twice to form four gametes, each with a single set of chromosomes; all gametes are genetically different from each other.', 'At fertilisation, gametes join to restore the normal number of chromosomes; the new cell divides by mitosis, and as the embryo develops cells differentiate.']],
+        ['Common mistakes', ['Saying meiosis makes two cells: it makes four.', 'Saying the gametes are identical: they are all genetically different.']],
+      ],
+    },
+    'Advantages of each type': {
+      more: [
+        ['In more depth (separate biology)', ['Sexual: produces variation, which gives a survival advantage if the environment changes, and lets humans speed up natural selection through selective breeding.', 'Asexual: only one parent needed; more time- and energy-efficient as there’s no need to find a mate; faster than sexual reproduction; many identical offspring when conditions are favourable.', 'Some organisms do both: malaria parasites reproduce asexually in the human host and sexually in the mosquito; many fungi reproduce asexually by spores and sexually to give variation; many plants produce seeds sexually and also reproduce asexually by runners (strawberries) or bulbs (daffodils).']],
+      ],
+    },
+    'DNA and the genome': {
+      more: [
+        ['In more depth', ['DNA is a polymer made from two strands forming a double helix; it is contained in structures called chromosomes.', 'A gene is a small section of DNA on a chromosome; each gene codes for a particular sequence of amino acids, to make a specific protein.', 'The genome of an organism is the entire genetic material of that organism; the whole human genome has now been studied.', 'Understanding the human genome helps search for genes linked to different diseases, understand and treat inherited disorders, and trace human migration patterns from the past.']],
+      ],
+    },
+    'DNA structure': {
+      more: [
+        ['In more depth (separate biology)', ['DNA is made of repeating units called nucleotides; each consists of a common sugar and phosphate group with one of four bases attached: A, C, G or T.', 'The long strands of DNA consist of alternating sugar and phosphate sections, with bases attached to each sugar.', 'Complementary base pairs: C always pairs with G, and A with T, on opposite strands.', 'A sequence of three bases is the code for a particular amino acid; the order of bases controls the order of amino acids in a protein.']],
+      ],
+    },
+    'Protein synthesis': {
+      more: [
+        ['In more depth (separate biology)', ['Proteins are synthesised on ribosomes, according to a template.', 'A copy of the gene (mRNA) is made in the nucleus and travels to a ribosome in the cytoplasm.', 'Carrier molecules bring specific amino acids to add to the growing protein chain in the correct order, matching the template.', 'When the chain is complete it folds into a unique shape, which lets it do its job: as an enzyme, a hormone or structural protein such as collagen.']],
+      ],
+    },
+    'Mutations': {
+      more: [
+        ['In more depth (separate biology)', ['Mutations occur continuously; most do not alter the protein, or only slightly, so its appearance or function isn’t changed.', 'A few mutations code for an altered protein with a different shape: an enzyme may no longer fit its substrate, or a structural protein may lose its strength.', 'Not all parts of DNA code for proteins; non-coding parts can switch genes on and off, so variations in them may affect how genes are expressed.']],
+      ],
+    },
+    'Genetic inheritance': {
+      more: [
+        ['Key terms', ['<b>Gamete:</b> a sex cell (sperm or egg) with half the chromosomes.', '<b>Chromosome:</b> a long DNA molecule carrying many genes.', '<b>Allele:</b> a different form of the same gene.', '<b>Dominant:</b> an allele that is always expressed, even if only one copy is present.', '<b>Recessive:</b> an allele that is only expressed if two copies are present.', '<b>Homozygous:</b> both alleles the same (AA or aa).', '<b>Heterozygous:</b> two different alleles (Aa).', '<b>Genotype:</b> the combination of alleles.', '<b>Phenotype:</b> the characteristic shown, resulting from the genotype and its interaction with the environment.']],
+        ['In more depth', ['Some characteristics are controlled by a single gene, such as fur colour in mice and red-green colour blindness in humans.', 'Most characteristics are the result of multiple genes interacting, rather than a single gene.']],
+      ],
+    },
+    'Punnett squares': {
+      more: [
+        ['Worked example', ['Two heterozygous parents (Bb × Bb) for brown eyes (B dominant to blue b).', 'Gametes: B or b from each parent. Offspring: BB, Bb, Bb, bb.', 'Ratio 3 brown : 1 blue; probability of blue eyes = 1/4 = 25% = 0.25.', 'Each pregnancy is independent: the ratio is a probability, not a guarantee of how many children of each type.']],
+        ['Common mistakes', ['Forgetting to show the gametes separately (they earn a mark).', 'Giving the ratio when the question asks for a percentage or probability.']],
+      ],
+    },
+    'Inherited disorders': {
+      more: [
+        ['In more depth', ['Polydactyly (extra fingers or toes) is caused by a dominant allele; one affected parent can pass it on.', 'Cystic fibrosis (a disorder of cell membranes) is caused by a recessive allele; both parents must carry it.', 'Embryo screening (for example in IVF) and gene therapy may help with inherited disorders.', 'Screening raises economic, social and ethical issues: cost, the risk of miscarriage from tests, and concerns about discarding embryos or “designer babies”.']],
+      ],
+    },
+    'Sex determination': {
+      more: [
+        ['In more depth', ['Ordinary human body cells contain 23 pairs of chromosomes; 22 pairs control characteristics only, and one pair carries the genes that determine sex.', 'Females: XX. Males: XY.', 'A Punnett square of XX × XY gives a 1 : 1 ratio, so the probability of a boy or girl is 50% each time.']],
+      ],
+    },
+    'Variation': {
+      more: [
+        ['In more depth', ['Differences in the characteristics of individuals in a population are called variation; it may be due to genes (inherited), the environment, or a combination.', 'There is usually extensive genetic variation within a population of a species.', 'All variants arise from mutations; most have no effect on the phenotype, some influence it, and very few determine it.', 'Mutations happen continuously; very rarely a mutation leads to a new phenotype, and if it is suited to an environmental change it can lead to relatively rapid change in the species.']],
+      ],
+    },
+    'Evolution by natural selection': {
+      more: [
+        ['In more depth', ['Evolution is a change in the inherited characteristics of a population over time through natural selection, which may result in the formation of a new species.', 'Steps: variation exists from mutations → there is competition for resources, predators or disease → individuals with characteristics best suited to the environment are more likely to survive and breed → they pass on their alleles → over many generations these alleles become more common.', 'The theory of evolution by natural selection states that all species of living things have evolved from simple life forms that first developed more than three billion years ago.']],
+        ['Common mistakes', ['Saying organisms “adapt” or “choose” to change during their lifetime: the variation was already there from mutation.', 'Leaving out “pass on their alleles to offspring”.']],
+      ],
+    },
+    'Selective breeding': {
+      more: [
+        ['In more depth', ['Selective (artificial) breeding is the process by which humans breed plants and animals for particular genetic characteristics.', 'Choose parents with the desired characteristic, breed them, choose the best offspring and breed them, and repeat over many generations until all offspring show it.', 'Characteristics chosen include disease resistance in crops, more meat or milk, gentle nature in domestic dogs, and large or unusual flowers.', 'Risk: inbreeding reduces the gene pool, making some breeds prone to disease or inherited defects, and less able to cope with new diseases.']],
+      ],
+    },
+    'Genetic engineering': {
+      more: [
+        ['In more depth', ['Genetic engineering modifies the genome of an organism by introducing a gene from another organism to give a desired characteristic.', 'Plant crops have been engineered to be resistant to diseases or to produce bigger, better fruits; bacteria have been engineered to produce human insulin to treat diabetes.', '(HT) Enzymes are used to cut out the required gene; it is inserted into a vector, usually a bacterial plasmid or a virus; the vector inserts the gene into the required cells; genes are transferred to animal, plant or microorganism cells at an early stage so they develop with the characteristic.', 'Concerns: possible effects of GM crops on populations of wild flowers and insects, and uncertainty about long-term effects on human health. Benefits: higher yields, less pesticide use, possible treatment of inherited disorders by gene therapy.']],
+      ],
+    },
+    'Cloning': {
+      more: [
+        ['In more depth (separate biology)', ['Tissue culture: using small groups of cells from part of a plant to grow identical new plants; important for preserving rare plant species and commercially in nurseries.', 'Cuttings: an older but simple method used by gardeners to produce many identical new plants from a parent plant.', 'Embryo transplants: splitting apart cells from a developing animal embryo before they become specialised, then transplanting the identical embryos into host mothers.', 'Adult cell cloning: the nucleus is removed from an unfertilised egg cell; the nucleus from an adult body cell, such as a skin cell, is inserted; an electric shock stimulates the egg cell to divide to form an embryo, which is inserted into the womb of an adult female (Dolly the sheep, 1996).', 'Issues: reduced genetic variation; cloned animals may age faster; ethical concerns about cloning humans.']],
+      ],
+    },
+    'Darwin and Wallace': {
+      more: [
+        ['In more depth (separate biology)', ['Charles Darwin, as a result of observations on a round-the-world expedition (including the Galápagos), backed by years of experimentation and discussion, and linked to developing knowledge of geology and fossils, proposed the theory of evolution by natural selection (On the Origin of Species, 1859).', 'The theory was only gradually accepted because it challenged the idea that God made all animals and plants; there was insufficient evidence at the time; and the mechanism of inheritance and variation was not known until 50 years later.', 'Jean-Baptiste Lamarck proposed that changes acquired in an organism’s lifetime are inherited; we now know this is not usually the case.', 'Alfred Russel Wallace independently proposed the theory of evolution by natural selection, published joint writings with Darwin in 1858, and worked worldwide gathering evidence, especially on warning colouration in animals and speciation.']],
+      ],
+    },
+    'Speciation': {
+      more: [
+        ['In more depth (separate biology)', ['A new species forms when populations become so different that they can no longer interbreed to produce fertile offspring.', 'Usually populations are separated (isolated), for example by a mountain range or sea; different conditions act on each, and natural selection favours different alleles; over time they become different species.']],
+      ],
+    },
+    'Understanding of genetics': {
+      more: [
+        ['In more depth (separate biology)', ['In the mid-19th century Gregor Mendel carried out breeding experiments on pea plants; he proposed that inheritance of each characteristic is determined by “units” passed on unchanged.', 'In the late 19th century, behaviour of chromosomes during cell division was observed; in the early 20th century it was observed that chromosomes and Mendel’s units behaved in similar ways, leading to the idea that the units, now called genes, were located on chromosomes.', 'In the mid-20th century the structure of DNA was determined and the mechanism of gene function worked out.', 'Mendel’s work wasn’t recognised in his lifetime partly because he worked alone, published in an obscure journal, and nobody knew about genes or chromosomes.']],
+      ],
+    },
+    'Fossils': {
+      more: [
+        ['In more depth', ['Fossils are the remains of organisms from millions of years ago, found in rocks.', 'They form from parts that don’t decay because conditions needed for decay are absent; when parts are replaced by minerals as they decay; or as preserved traces such as footprints, burrows and rootlet traces.', 'Many early forms of life were soft-bodied, leaving few traces, and many fossils have been destroyed by geological activity, so the fossil record is incomplete; we can’t be certain how life began.', 'Fossils show how much or how little organisms have changed as life developed.']],
+      ],
+    },
+    'Extinction': {
+      more: [
+        ['In more depth', ['Extinctions are caused by new predators, new diseases, more successful competitors, changes to the environment over geological time, and single catastrophic events (such as an asteroid collision or massive volcanic eruptions).']],
+      ],
+    },
+    'Antibiotic-resistant bacteria': {
+      more: [
+        ['In more depth', ['Bacteria evolve rapidly because they reproduce at a fast rate.', 'Mutations produce new strains; some may be resistant to antibiotics, so they are not killed. Resistant bacteria survive and reproduce, so the population of the resistant strain rises; it spreads because people are not immune and there is no effective treatment.', 'MRSA is resistant to many antibiotics.', 'To reduce resistance: doctors shouldn’t prescribe antibiotics inappropriately (for viral or non-serious infections); patients should complete the course so all bacteria are killed; agricultural use should be restricted.', 'The development of new antibiotics is costly and slow, so it is unlikely to keep up with new resistant strains.']],
+      ],
+    },
+    'Classification': {
+      more: [
+        ['In more depth', ['Linnaeus classified living things into kingdom, phylum, class, order, family, genus and species, based on structure and characteristics; organisms are named by the binomial system of genus and species (Homo sapiens).', 'As evidence of internal structures improved with microscopes and biochemical processes became better understood, new models of classification were proposed.', 'Carl Woese proposed the three-domain system: Archaea (primitive bacteria, often in extreme environments), Bacteria (true bacteria) and Eukaryota (protists, fungi, plants and animals).', 'Evolutionary trees show how scientists believe organisms are related, using current classification data for living organisms and fossil data for extinct organisms.']],
+      ],
+    },
+  });
 })();

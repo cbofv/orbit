@@ -62,27 +62,27 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.5.3.7 Feedback systems (HT only)
 - [x] 4.5.4.1 Control and coordination
 - [x] 4.5.4.2 Use of plant hormones (HT only)
-- [ ] 4.6.1.1 Sexual and asexual reproduction
-- [ ] 4.6.1.2 Meiosis
-- [ ] 4.6.1.3 Advantages and disadvantages of sexual and asexual reproduction (biology only)
-- [ ] 4.6.1.4 DNA and the genome
-- [ ] 4.6.1.5 DNA structure (biology only)
-- [ ] 4.6.1.6 Genetic inheritance
-- [ ] 4.6.1.7 Inherited disorders
-- [ ] 4.6.1.8 Sex determination
-- [ ] 4.6.2.1 Variation
-- [ ] 4.6.2.2 Evolution
-- [ ] 4.6.2.3 Selective breeding
-- [ ] 4.6.2.4 Genetic engineering
-- [ ] 4.6.2.5 Cloning (biology only)
-- [ ] 4.6.3.1 Theory of evolution (biology only)
-- [ ] 4.6.3.2 Speciation (biology only)
-- [ ] 4.6.3.3 The understanding of genetics (biology only)
-- [ ] 4.6.3.4 Evidence for evolution
-- [ ] 4.6.3.5 Fossils
-- [ ] 4.6.3.6 Extinction
-- [ ] 4.6.3.7 Resistant bacteria
-- [ ] 4.6.4 Classification of living organisms
+- [x] 4.6.1.1 Sexual and asexual reproduction
+- [x] 4.6.1.2 Meiosis
+- [x] 4.6.1.3 Advantages and disadvantages of sexual and asexual reproduction (biology only)
+- [x] 4.6.1.4 DNA and the genome
+- [x] 4.6.1.5 DNA structure (biology only)
+- [x] 4.6.1.6 Genetic inheritance
+- [x] 4.6.1.7 Inherited disorders
+- [x] 4.6.1.8 Sex determination
+- [x] 4.6.2.1 Variation
+- [x] 4.6.2.2 Evolution
+- [x] 4.6.2.3 Selective breeding
+- [x] 4.6.2.4 Genetic engineering
+- [x] 4.6.2.5 Cloning (biology only)
+- [x] 4.6.3.1 Theory of evolution (biology only)
+- [x] 4.6.3.2 Speciation (biology only)
+- [x] 4.6.3.3 The understanding of genetics (biology only)
+- [x] 4.6.3.4 Evidence for evolution
+- [x] 4.6.3.5 Fossils
+- [x] 4.6.3.6 Extinction
+- [x] 4.6.3.7 Resistant bacteria
+- [x] 4.6.4 Classification of living organisms
 - [ ] 4.7.1.1 Communities
 - [ ] 4.7.1.2 Abiotic factors
 - [ ] 4.7.1.3 Biotic factors
