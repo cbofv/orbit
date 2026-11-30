@@ -46,3 +46,9 @@ Vault in November 2026). Other sites were only used to check facts; all wording 
 - AQA examiner reports, Paper 1 (Christianity, Buddhism) and Paper 2A, 2022–2025
 - Bible references checked against the NIV; Buddhist sources (Dhammapada, Jataka 075) as named in the specification
 - Checked against: BBC Bitesize AQA RS; RE:ONLINE
+
+## English Literature (8702)
+- AQA GCSE English Literature specification 8702 (PDF) and assessment objectives
+- AQA examiner reports, Papers 1 and 2, November 2020 and June 2023 – 2025
+- The set texts themselves (quotations checked against the texts); the AQA Power and Conflict anthology
+- Checked against: BBC Bitesize AQA English Literature; the British Library (Dickens and Victorian context)

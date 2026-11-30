@@ -1162,15 +1162,15 @@ Studied on the site: Christianity and Buddhism (Component 1); Themes A, B, D and
 
 Set texts on the site: Macbeth, A Christmas Carol, An Inspector Calls, Power and conflict poetry.
 
-- [ ] Paper 1 Section A · Shakespeare: Macbeth (plot, characters, themes, context, language and structure; extract plus whole play)
-- [ ] Paper 1 Section B · 19th-century novel: A Christmas Carol (plot, characters, themes, context, language and structure; extract plus whole text)
-- [ ] Paper 2 Section A · Modern text: An Inspector Calls (plot, characters, themes, context, language and structure)
-- [ ] Paper 2 Section B · Poetry anthology: Power and conflict cluster, all 15 poems (Ozymandias, London, Extract from The Prelude, My Last Duchess, The Charge of the Light Brigade, Exposure, Storm on the Island, Bayonet Charge, Remains, Poppies, War Photographer, Tissue, The Emigrée, Checking Out Me History, Kamikaze) and comparison
-- [ ] Paper 2 Section C · Unseen poetry: analysing one unseen poem and comparing two
-- [ ] AO1 · Read, understand and respond; critical style; references and quotations
-- [ ] AO2 · Analyse language, form and structure, using subject terminology
-- [ ] AO3 · Relationships between texts and the contexts in which they were written
-- [ ] AO4 · Vocabulary, sentence structures, spelling and punctuation (Shakespeare and modern text)
+- [x] Paper 1 Section A · Shakespeare: Macbeth (plot, characters, themes, context, language and structure; extract plus whole play)
+- [x] Paper 1 Section B · 19th-century novel: A Christmas Carol (plot, characters, themes, context, language and structure; extract plus whole text)
+- [x] Paper 2 Section A · Modern text: An Inspector Calls (plot, characters, themes, context, language and structure)
+- [x] Paper 2 Section B · Poetry anthology: Power and conflict cluster, all 15 poems (Ozymandias, London, Extract from The Prelude, My Last Duchess, The Charge of the Light Brigade, Exposure, Storm on the Island, Bayonet Charge, Remains, Poppies, War Photographer, Tissue, The Emigrée, Checking Out Me History, Kamikaze) and comparison
+- [x] Paper 2 Section C · Unseen poetry: analysing one unseen poem and comparing two
+- [x] AO1 · Read, understand and respond; critical style; references and quotations
+- [x] AO2 · Analyse language, form and structure, using subject terminology
+- [x] AO3 · Relationships between texts and the contexts in which they were written
+- [x] AO4 · Vocabulary, sentence structures, spelling and punctuation (Shakespeare and modern text)
 
 ## Spanish (AQA 8692, Higher)
 

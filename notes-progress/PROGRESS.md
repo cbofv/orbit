@@ -34,7 +34,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 | Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | done |
 | Psychology (8182) | pmem, pper, pdev, prm, psoc, plang, pbrain, pprob, psx (+ Named Studies tab, done) | done |
 | Religious Studies (8062) | cbel, cpra, bbel, bpra, thA, thB, thD, thE, rsx | done |
-| English Literature (8702) | macbeth, acc, aic, pc, unseen | not started |
+| English Literature (8702) | macbeth, acc, aic, pc, unseen | done |
 | Spanish (8692) | spcore, sp1–sp3, spt, spg, spl, sps, spr, spw | not started |
 
 ## Log (newest last)
@@ -62,6 +62,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Psychology (pmem … psx) done: memory types, capacity, interference, context, false memories; perception cues, illusions, perceptual set; brain development, nature/nurture, Piaget in education, praise; full research methods (hypotheses, variables, sampling, designs, BPS ethics, methods, observations, correlations, data, statistics, normal distribution, reliability and validity); social influence factors, bystanders, crowds; language, animal and non-verbal communication; nervous system, neurons, lobes, localisation, scanning, damage; mental health, diagnosis, treatments. Named studies and theories were already done in the Named Studies tab.
 - RS Christianity (cbel, cpra) and Buddhism (bbel, bpra): every thinner subtopic given an ‘In more depth’ section with named sources and different views.
 - RS Themes A, B, D and E deepened with named sources, divergent Christian and Buddhist views and examples. RS complete: all 160 checklist lines ticked.
+- English Literature (macbeth, acc, aic, pc, unseen): thinner subtopics deepened with context, analysis, short exact quotations and AO1–AO4 guidance. English Literature complete.
 
 ## Decisions to review
 
