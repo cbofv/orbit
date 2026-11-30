@@ -132,6 +132,17 @@ await check("every tab opens without a script error", async () => {
 });
 
 const P = `data/users/${UID}/`;
+await check("every extra note (notes/*.js) belongs to a real subtopic", async () => {
+  const bad = await page.evaluate(() => {
+    const out = [];
+    (window.ORCHARD_NOTES || []).forEach(x => Object.keys(x.notes || {}).forEach(name => {
+      if (!ALL_SUBS.some(s => s.topic.id === x.topic && s.name === name)) out.push(x.topic + " › " + name);
+    }));
+    return out;
+  });
+  if (bad.length) throw new Error("No such subtopic: " + bad.join("; "));
+});
+
 await check("a change saves, with a version number", async () => {
   await db(`await db.doc("data/users/" + uid + "/smoke").set({ a: 1 });`);
   const d = docs.get("smoke");

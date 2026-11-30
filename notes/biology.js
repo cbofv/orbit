@@ -92,4 +92,98 @@
       ],
     },
   });
+  /* ============ 4.2 Organisation ============ */
+  add('borg', {
+    'Cells, tissues, organs and systems': {
+      more: [['In more depth', ['Cells are the basic building blocks; specialised cells form tissues; tissues form organs; organs form organ systems; organ systems form the organism.', 'Stomach tissues: muscular tissue churns food; glandular tissue makes digestive juices (enzymes and acid); epithelial tissue covers the inside and outside.', 'Leaf tissues: epidermis, palisade and spongy mesophyll, xylem and phloem, and meristem at growing tips.']]],
+    },
+    'The digestive system': {
+      more: [
+        ['In more depth', ['The digestive system is an organ system in which several organs work together to digest and absorb food.', 'Mouth: teeth break food into smaller pieces (mechanical digestion), increasing surface area; salivary amylase starts digesting starch.', 'Stomach: muscular walls churn food; hydrochloric acid (pH about 2) kills pathogens and gives pepsin (a protease) its optimum pH.', 'Small intestine: enzymes from the pancreas and the intestine wall finish digestion; villi with microvilli, thin walls and many capillaries absorb the products by diffusion and active transport.', 'Large intestine: water is absorbed; undigested food leaves as faeces.', 'Products of digestion are used to build new carbohydrates, lipids and proteins; some glucose is used in respiration.']],
+        ['Common mistakes', ['Saying the liver or gall bladder makes enzymes: the liver makes bile, which is not an enzyme.', 'Saying digestion happens in the large intestine: it mainly absorbs water.']],
+      ],
+    },
+    'Enzymes and the lock and key model': {
+      more: [
+        ['In more depth', ['Enzymes are large proteins folded into a specific shape; the active site has a shape complementary to one substrate.', 'The substrate binds to the active site to form an enzyme–substrate complex; the reaction happens and the products are released. The enzyme is unchanged and can be used again.', 'Enzymes can break large molecules into small ones (digestion) or join small molecules into large ones (for example building proteins).', 'Metabolism is the sum of all the reactions in a cell or the body, and nearly all are controlled by enzymes.']],
+        ['Common mistakes', ['Saying the enzyme and substrate have “the same shape”: they are complementary.', 'Saying enzymes are “killed”: enzymes aren’t alive; they are denatured.']],
+      ],
+    },
+    'Factors affecting enzymes': {
+      more: [
+        ['In more depth', ['As temperature rises, enzyme and substrate molecules have more kinetic energy, so they collide more often and the rate increases.', 'Above the optimum, bonds holding the enzyme’s shape break; the active site changes shape so the substrate no longer fits: the enzyme is denatured, and the rate falls quickly.', 'Each enzyme has an optimum pH: pepsin in the stomach about pH 2; amylase and pancreatic enzymes about pH 7–8. Extreme pH also denatures enzymes.', 'Required practical: amylase with starch at different pH (buffer solutions), sampling into iodine every 30 seconds; the time for iodine to stop turning blue-black shows when the starch has been broken down.']],
+        ['Worked example', ['Starch is fully digested after 120 s at pH 6. Rate = 1000 ÷ time = 1000 ÷ 120 = 8.3 s⁻¹ (arbitrary units).', 'At pH 8 it takes 300 s, so the rate is 1000 ÷ 300 = 3.3 s⁻¹: the enzyme works faster at pH 6.']],
+        ['Common mistakes', ['Saying low temperature denatures enzymes: it only slows them down.', 'Drawing the curve as symmetrical: the rate drops much more steeply above the optimum.']],
+      ],
+    },
+    'Digestive enzymes and bile': {
+      more: [
+        ['In more depth', ['Carbohydrases break carbohydrates into simple sugars; amylase is a carbohydrase that breaks starch into maltose and other sugars.', 'Proteases break proteins into amino acids; lipases break lipids into fatty acids and glycerol.', 'Bile is made in the liver, stored in the gall bladder and released into the small intestine. It is alkaline, neutralising hydrochloric acid from the stomach, and emulsifies fats into small droplets.', 'Emulsifying gives a larger surface area, so lipase breaks down fats faster; bile itself doesn’t chemically digest fat.']],
+        ['Common mistakes', ['Calling bile an enzyme.', 'Saying lipids are broken down into “fatty acids” only: the products are fatty acids and glycerol.']],
+      ],
+    },
+    'Food tests': {
+      more: [
+        ['Method', ['Prepare the food: grind with distilled water and filter if needed.', 'Benedict’s test: add Benedict’s reagent and heat in a water bath at about 75 °C for 5 minutes; green, yellow, orange then brick red shows increasing amounts of reducing sugar.', 'Iodine test: add a few drops of iodine solution; blue-black shows starch.', 'Biuret test: add biuret reagent (or sodium hydroxide then copper sulfate); purple (lilac) shows protein.', 'Lipids: shake with ethanol, then pour into water: a cloudy white emulsion shows lipid. Or add Sudan III: a red-stained oily layer shows lipid.']],
+        ['Safety and common mistakes', ['Use a water bath rather than a Bunsen to heat Benedict’s; wear eye protection; ethanol is flammable, so keep it away from flames.', 'Forgetting to heat the Benedict’s test: no colour change happens without heating.']],
+      ],
+    },
+    'The heart': {
+      more: [
+        ['In more depth', ['Blood route: vena cava → right atrium → right ventricle → pulmonary artery → lungs → pulmonary vein → left atrium → left ventricle → aorta → body.', 'The atria contract to push blood into the ventricles; the ventricles then contract to push blood out into the arteries.', 'Valves between the atria and ventricles, and at the base of the arteries, close to prevent backflow.', 'In a double circulation, blood returns to the heart after the lungs, so it can be pumped to the body at high pressure.', 'The natural pacemaker (a group of cells in the right atrium wall) sends electrical impulses that set the resting heart rate; an artificial pacemaker corrects irregularities.']],
+        ['Common mistakes', ['Mixing up the pulmonary artery and vein: arteries carry blood away from the heart, even when it is deoxygenated.', 'Saying the left side is thicker “because it carries more blood”: both sides pump the same volume; the left pumps at higher pressure.']],
+      ],
+    },
+    'Blood vessels': {
+      more: [
+        ['In more depth', ['Arteries: thick layers of muscle and elastic fibres withstand and maintain high pressure; small lumen.', 'Veins: blood at low pressure; large lumen reduces resistance; valves stop backflow; surrounding muscles squeeze veins to help blood return.', 'Capillaries: narrow, thin-walled vessels one cell thick that carry blood through tissues; substances diffuse in and out quickly.']],
+        ['Worked example', ['2500 ml of blood flows through an artery in 4 minutes. Rate = 2500 ÷ 4 = 625 ml/min.']],
+      ],
+    },
+    'Blood': {
+      more: [
+        ['In more depth', ['Blood is a tissue: plasma with red blood cells, white blood cells and platelets suspended in it.', 'Red blood cells: haemoglobin binds oxygen in the lungs to form oxyhaemoglobin and releases it in tissues; no nucleus leaves more room; biconcave disc gives a large surface area.', 'White blood cells: phagocytes engulf pathogens; lymphocytes make antibodies and antitoxins; they have a nucleus.', 'Platelets: fragments of cells with no nucleus; they help form clots, which stop bleeding and keep pathogens out.']],
+        ['Common mistakes', ['Saying plasma is a type of cell: it is the liquid part.', 'Identifying cells in micrographs: red cells have no nucleus; white cells have a large nucleus.']],
+      ],
+    },
+    'Coronary heart disease': {
+      more: [
+        ['In more depth', ['Fatty material (including cholesterol) builds up in the walls of the coronary arteries, narrowing the lumen.', 'Less blood flows to the heart muscle, so less oxygen reaches it for respiration; this can cause chest pain or a heart attack.', 'Stents: inserted into the narrowed artery to keep it open; low risk and quick recovery, but the artery can narrow again and there is a risk of blood clots.', 'Statins: reduce blood cholesterol; can be taken long term but must be remembered and can have side effects such as liver problems.']],
+      ],
+    },
+    'Treating heart disease': {
+      more: [
+        ['Weighing up treatments', ['Mechanical valves last a long time but need lifelong anticlotting drugs; biological valves (from pigs or cows) don’t need these but wear out sooner.', 'Heart transplants: limited by donor supply; risk of rejection, so immunosuppressant drugs are needed for life.', 'Artificial hearts: no rejection, but blood can clot on them and they need a power supply; usually temporary.', 'Lifestyle changes (diet, exercise, not smoking) are cheap and low risk but slower and rely on the patient.']],
+      ],
+    },
+    'Health and risk factors': {
+      more: [
+        ['In more depth', ['Factors affecting health include diet, stress, life situations and whether you have diseases.', 'Defects in the immune system make people more likely to catch infectious diseases; viruses in cells can trigger cancers (such as HPV and cervical cancer); immune reactions to pathogens can trigger allergies; severe physical illness can lead to depression.', 'Lifestyle risk factors: diet, smoking and lack of exercise (cardiovascular disease); obesity (Type 2 diabetes); alcohol (liver and brain damage); smoking (lung disease and lung cancer); smoking and alcohol in pregnancy (harm to the unborn baby); carcinogens such as ionising radiation (cancer).', 'Non-communicable diseases have a big cost to the NHS and economy, and to individuals and families.']],
+        ['Interpreting data', ['Look for correlations in graphs and tables, then explain whether a causal mechanism has been proven.', 'Use large sample sizes, repeat studies, and control other variables before drawing conclusions.']],
+      ],
+    },
+    'Cancer': {
+      more: [
+        ['In more depth', ['Cancer begins when changes (mutations) in a cell’s DNA make it divide uncontrollably by mitosis.', 'Malignant tumour cells can break off, travel in the blood and form secondary tumours elsewhere (metastasis).', 'Genetic risk factors: some inherited alleles, such as BRCA genes, increase the risk of breast and ovarian cancer.', 'Treatments include surgery, radiotherapy and chemotherapy; screening helps catch cancers early.']],
+      ],
+    },
+    'Plant tissues and organs': {
+      more: [
+        ['In more depth', ['Roots, stems and leaves are plant organs; together they form a transport system for water, minerals and sugars.', 'Upper epidermis: thin and transparent so light passes through; waxy cuticle reduces water loss.', 'Palisade mesophyll: tall cells packed with chloroplasts near the top surface, absorbing most light.', 'Spongy mesophyll: loosely packed with air spaces, giving a large surface area for gas exchange.', 'Lower epidermis: contains most stomata, surrounded by guard cells, which reduces water loss (it is cooler and shaded).', 'Xylem and phloem form vascular bundles (veins) that also support the leaf.']],
+      ],
+    },
+    'Transpiration and translocation': {
+      more: [
+        ['In more depth', ['Water evaporates from the surface of mesophyll cells into air spaces and diffuses out through stomata (transpiration).', 'This pulls water up the xylem in a continuous column (the transpiration stream), drawing water into the roots by osmosis.', 'The transpiration stream also carries mineral ions, keeps cells turgid and cools the leaf.', 'Guard cells: when the plant has plenty of water they swell and open the stomata; when short of water they become flaccid and close them, reducing water loss.', 'Translocation moves dissolved sugars from leaves (where they are made) to growing tissues and storage organs; it needs energy.']],
+        ['Common mistakes', ['Saying xylem carries sugar or that transpiration happens in the phloem.', 'Saying water is “sucked up”: it is pulled up by evaporation from the leaves.']],
+      ],
+    },
+    'Factors affecting transpiration': {
+      more: [
+        ['In more depth', ['Temperature: particles have more kinetic energy, so water evaporates and diffuses out faster.', 'Humidity: in humid air the concentration gradient of water vapour between leaf and air is small, so transpiration is slower.', 'Air movement: wind removes water vapour from around the leaf, keeping the gradient steep.', 'Light: stomata open in light for photosynthesis, so more water is lost.', 'Stomatal density can be estimated by counting stomata in a known area of a leaf peel under a microscope.']],
+        ['Worked example', ['A bubble moves 15 mm in 5 minutes in a capillary tube of radius 0.5 mm.', 'Volume = πr² × distance = π × 0.5² × 15 = 11.8 mm³.', 'Rate = 11.8 ÷ 5 = 2.4 mm³ per minute.']],
+        ['Common mistakes', ['Saying a potometer measures transpiration directly: it measures water uptake, some of which is used in photosynthesis.']],
+      ],
+    },
+  });
 })();

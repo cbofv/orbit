@@ -19,16 +19,16 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.1.3.1 Diffusion
 - [x] 4.1.3.2 Osmosis
 - [x] 4.1.3.3 Active transport
-- [ ] 4.2.1 Principles of organisation
-- [ ] 4.2.2.1 The human digestive system
-- [ ] 4.2.2.2 The heart and blood vessels
-- [ ] 4.2.2.3 Blood
-- [ ] 4.2.2.4 Coronary heart disease: a non-communicable disease
-- [ ] 4.2.2.5 Health issues
-- [ ] 4.2.2.6 The effect of lifestyle on some non-communicable diseases
-- [ ] 4.2.2.7 Cancer
-- [ ] 4.2.3.1 Plant tissues
-- [ ] 4.2.3.2 Plant organ system
+- [x] 4.2.1 Principles of organisation
+- [x] 4.2.2.1 The human digestive system
+- [x] 4.2.2.2 The heart and blood vessels
+- [x] 4.2.2.3 Blood
+- [x] 4.2.2.4 Coronary heart disease: a non-communicable disease
+- [x] 4.2.2.5 Health issues
+- [x] 4.2.2.6 The effect of lifestyle on some non-communicable diseases
+- [x] 4.2.2.7 Cancer
+- [x] 4.2.3.1 Plant tissues
+- [x] 4.2.3.2 Plant organ system
 - [ ] 4.3.1.1 Communicable (infectious) diseases
 - [ ] 4.3.1.2 Viral diseases
 - [ ] 4.3.1.3 Bacterial diseases
