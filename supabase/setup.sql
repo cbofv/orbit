@@ -11,7 +11,8 @@
 --   5. Social: the Admin badge
 --   6. Social: study rooms, announcements and admin stats
 --   7. The Vault: exam board papers kept privately
---   8. Tidying up things the site no longer uses
+--   8. Friends: paper challenges and shared flashcard decks
+--   9. Tidying up things the site no longer uses
 --
 -- To make yourself an admin (for badges, announcements and Vault papers), put the
 -- email you sign in with below and run just this line:
@@ -563,7 +564,61 @@ revoke all on public.vault_papers from anon;
 grant select, insert, update, delete on public.vault_papers to authenticated;
 
 -- ============================================================================
--- 8. Tidying up
+-- 8. Friends: paper challenges and shared flashcard decks
+-- ============================================================================
+
+-- One row per thing sent to a friend: a challenge to do a Vault paper, or a deck of
+-- flashcards. Only the two people involved can see it. Each person records their own
+-- result on a challenge through share_result, so nobody can change the other's score.
+create table if not exists public.friend_shares (
+  id          bigint generated always as identity primary key,
+  kind        text not null check (kind in ('challenge', 'deck')),
+  from_id     uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  to_id       uuid not null references public.profiles (id) on delete cascade,
+  data        jsonb not null check (octet_length(data::text) < 20000),
+  from_result jsonb,
+  to_result   jsonb,
+  created_at  timestamptz not null default now(),
+  seen_at     timestamptz,
+  check (from_id <> to_id)
+);
+create index if not exists friend_shares_to on public.friend_shares (to_id, created_at desc);
+create index if not exists friend_shares_from on public.friend_shares (from_id, created_at desc);
+
+create or replace function public.my_shares_last_hour()
+returns integer language sql stable security definer set search_path = '' as $$
+  select count(*)::int from public.friend_shares where from_id = auth.uid() and created_at > now() - interval '1 hour';
+$$;
+
+-- Record your own result on a challenge, or mark something sent to you as seen.
+create or replace function public.share_result(p_id bigint, p_result jsonb default null, p_seen boolean default false)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if p_result is not null and octet_length(p_result::text) > 2000 then raise exception 'result too large'; end if;
+  update public.friend_shares set
+    from_result = case when from_id = auth.uid() and p_result is not null then p_result else from_result end,
+    to_result   = case when to_id   = auth.uid() and p_result is not null then p_result else to_result end,
+    seen_at     = case when to_id   = auth.uid() and p_seen and seen_at is null then now() else seen_at end
+  where id = p_id and auth.uid() in (from_id, to_id);
+end;
+$$;
+
+alter table public.friend_shares enable row level security;
+drop policy if exists "See what you sent or were sent" on public.friend_shares;
+drop policy if exists "Send to your friends" on public.friend_shares;
+drop policy if exists "Remove what you sent or were sent" on public.friend_shares;
+create policy "See what you sent or were sent" on public.friend_shares for select to authenticated using ((select auth.uid()) in (from_id, to_id));
+create policy "Send to your friends" on public.friend_shares for insert to authenticated with check (
+  from_id = (select auth.uid()) and public.is_friend((select auth.uid()), to_id) and public.my_shares_last_hour() < 60
+);
+create policy "Remove what you sent or were sent" on public.friend_shares for delete to authenticated using ((select auth.uid()) in (from_id, to_id));
+revoke all on public.friend_shares from anon;
+grant select, insert, delete on public.friend_shares to authenticated;
+revoke all on function public.share_result(bigint, jsonb, boolean) from public, anon;
+grant execute on function public.share_result(bigint, jsonb, boolean), public.my_shares_last_hour() to authenticated;
+
+-- ============================================================================
+-- 9. Tidying up
 -- ============================================================================
 
 -- The Vault used to send answers to an outside AI marker. That has been removed,

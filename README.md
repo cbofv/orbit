@@ -96,6 +96,9 @@ The **Social** tab lets friends revise together:
 - **Notice board**: short friends-only posts with cheers.
 - **Friends**: add people by their exact @handle, then accept or decline requests.
 - **Profile**: choose your display name, handle and status, plus a profile picture: your initials, one of about 90 emoji or one of 48 line icons, on one of 12 background colours.
+- **Sending to friends:** challenge a friend to a Vault paper, or send a flashcard deck from any deck's options
+  (**Send this deck to a friend**). Sending "Mistakes" sends exactly the cards you keep missing. What friends send you
+  shows on Home under **From your friends**, and a message arrives in Messages too.
 - **Badges** (admins only): give Crown, Diamond, Star, Laurel, Flame and Heart badges with a note, or take them back. Badges show next to names, and someone's top badge sits on their profile pin in the plaza.
 
 **Privacy:** nothing is public. People can only find you by typing your exact handle. Only accepted friends see your notes, stats, badges or online status, and only friends can message you. Shared stats are study time, streak, top subject and flashcard counts, never grades or ratings.
@@ -125,6 +128,17 @@ with Apple Pencil, and mark question by question.
 - **Marking:** multiple choice, final numbers and exact answers are marked instantly in the browser.
   Everything else the student marks themselves, with the mark scheme shown beside their answer.
   Nothing is sent to any outside service, and there is no API key to set up or pay for.
+- **Ratings follow your results:** handing a paper in sets each subtopic's red, amber or green from your marks
+  (80%+ Confident, 50%+ Getting there, below that Struggled). Turn it off in **Settings → General → Ratings from the Vault**.
+- **Questions to redo:** every question you lost marks on, from every paper, gathered into a set (30 at a time, most
+  marks lost first), for all subjects or one. Get full marks on one, here or in topic practice, and it drops off the list.
+- **Grades over time:** a small chart per subject of the grade each paper earned, with a predicted grade (the average
+  of your last three).
+- **Examiner reports:** a paper can carry the examiner's summary, a link to the full report, and comments under each
+  question's mark scheme. Upload a `.reports.json` file on **Manage papers** to add them to papers already uploaded
+  (format in [`vault/README.md`](vault/README.md#examiner-reports)).
+- **Challenges:** on any paper, **Challenge a friend**. You both do it and compare scores; each person's first hand-in
+  after the challenge counts, and a friend's score stays hidden until you've done yours.
 
 ## Install as an app
 The Orchard can be installed on phones and computers. On desktop Chrome or Edge, click the **download icon** in the top bar (or **Install app** in the footer). On iPhone or iPad, tap **Share → Add to Home Screen**. It opens in its own window, and the main pages still load when you're offline.
@@ -243,6 +257,7 @@ that saving works online, offline and across two devices, and that the Vault's s
 | `fun.js`, `fun.css` | Games, My Empire and focus sounds |
 | `phone.js`, `phone.css` | Phone mode (see above) |
 | `vault.js`, `vault.css` | The Vault: browsing, answering, marking |
+| `shares.js`, `shares.css` | Sending to friends: paper challenges and flashcard decks |
 | `vault-ink.js` | The Vault's Apple Pencil writing canvas |
 | `vault/` | The Vault's papers (`vault/papers/…`), figures, catalogue and [format guide](vault/README.md) |
 | `tools/vault_build.py` | Checks every Vault paper and rebuilds `vault/index.json` |

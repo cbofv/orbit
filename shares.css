@@ -1,0 +1,41 @@
+/* The Orchard: things you send to friends (shares.js) */
+
+/* Choosing friends */
+.fr-pick-wrap { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.fr-pick { width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 20px; border-radius: 20px; background: var(--o-surface, var(--bg)); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
+.fr-pick h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.fr-what { margin: 0 0 14px; color: var(--ink-soft); font-size: .9rem; }
+.fr-people { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.fr-people label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; }
+.fr-people label:has(input:checked) { border-color: var(--acc); background: var(--acc-soft); }
+.fr-people input { width: 18px; height: 18px; accent-color: var(--acc); flex: none; }
+.fr-people span { display: grid; min-width: 0; }
+.fr-people small, .fr-note-l span { color: var(--ink-faint); font-size: .8rem; }
+.fr-note-l { display: grid; gap: 4px; margin-bottom: 16px; }
+.fr-acts { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+/* From your friends (Home) */
+.fr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fr-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass, transparent); flex-wrap: wrap; }
+.fr-item.fr-new { border-color: var(--acc); }
+.fr-body { display: grid; flex: 1 1 200px; min-width: 0; }
+.fr-body small { color: var(--ink-soft); font-size: .82rem; }
+.fr-item .fr-acts { justify-content: flex-start; }
+.fr-item a.primary { text-decoration: none; }
+
+/* The flashcard sheet's "Send this deck" */
+.sheet-share { margin: 10px 0 0; }
+
+/* Challenges in the Vault */
+.vt-chs { margin: 0 0 22px; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--line); }
+.vt-chs .vt-k { margin: 0 0 8px; color: var(--ink); }
+.vt-chs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vt-ch { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vt-ch-main { display: grid; flex: 1 1 220px; min-width: 0; }
+.vt-ch-main small { color: var(--ink-soft); font-size: .82rem; }
+.vt-ch-end { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vt-ch-v { font-size: .78rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); }
+.vt-ch-v[data-w="true"] { border-color: var(--acc); background: var(--acc-soft); }
+
+/* Profile pictures here are small and fixed */
+#o :is(.fr-people, .fr-item, .vt-ch) .nb-avt, :is(.fr-people, .fr-item, .vt-ch) .nb-avt { width: 36px; height: 36px; flex: none; }

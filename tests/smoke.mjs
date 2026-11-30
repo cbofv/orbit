@@ -14,7 +14,9 @@
      5. update() changes only the fields it names.
      6. The Vault: a written answer asks the student to mark it themselves.
      7. Nothing is sent anywhere but this site and Supabase.
-     8. Saving still works on a database that hasn't been updated yet. */
+     8. Saving still works on a database that hasn't been updated yet.
+     9. The Vault: questions to redo, grades over time, automatic ratings and examiner reports.
+    10. Friends: challenges and shared decks show up, and the friend picker opens. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -45,7 +47,8 @@ const SITE = `http://127.0.0.1:${server.address().port}/`;
 
 /* ---------- a fake Supabase ---------- */
 const docs = new Map(); // path -> { data, version }
-let offline = false, oldDatabase = false;
+let offline = false, oldDatabase = false, shareRows = null;
+const FRIEND = { id: "00000000-0000-4000-8000-000000000002", display_name: "Sam Friend", handle: "sam", avatar: null, share_stats: true };
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 function docsQuery(url) {
   let rows = [...docs.entries()].map(([p, d]) => ({ path: p, data: d.data, version: d.version }));
@@ -86,6 +89,11 @@ async function fakeSupabase(route) {
     const cur = docs.get(body.p_path) || { data: {}, version: 0 };
     const next = { data: { ...cur.data, ...body.p_patch }, version: cur.version + 1 };
     docs.set(body.p_path, next); return json(route, next);
+  }
+  if (shareRows && method === "GET") {
+    if (p === "/rest/v1/friend_shares") return json(route, shareRows);
+    if (p === "/rest/v1/friend_requests") return json(route, [{ id: 1, from_id: UID, to_id: FRIEND.id, status: "accepted", created_at: "2026-01-01T00:00:00Z" }]);
+    if (p === "/rest/v1/profiles") return json(route, [FRIEND]);
   }
   if (p.startsWith("/rest/v1/rpc/")) return json(route, null);
   if (p.startsWith("/rest/v1/")) return json(route, []);
@@ -184,6 +192,70 @@ await check("the Vault asks the student to mark a written answer", async () => {
   await page.locator("#vt-p-01-3 .vt-score").waitFor({ timeout: 5000 });
   const score = await page.locator("#vt-p-01-3 .vt-score").innerText();
   if (!/2\s*\/\s*2/.test(score)) throw new Error("Score shows " + score);
+});
+
+await check("the Vault: questions to redo, grades over time and automatic ratings", async () => {
+  const now = Date.now();
+  await db(`await db.doc("data/users/" + uid + "/vault/attempts/orchard-ma-p1h-a").set(arg);`, {
+    paperId: "orchard-ma-p1h-a", status: "completed", startedAt: now - 9e5, completedAt: now, total: 30, score: 3,
+    result: { score: 3, total: 30, pct: 10, grade: 0 },
+    history: [{ score: 20, total: 30, grade: 6, completedAt: now - 5 * 864e5 }],
+    answers: { "1": { choice: ["A"], mark: { awarded: 0, max: 1, by: "rule" } }, "2": { final: "1", mark: { awarded: 3, max: 3, by: "rule" } }, "3": { final: "0", mark: { awarded: 0, max: 2, by: "rule" } } },
+  });
+  await page.evaluate(() => { location.hash = "#vault"; });
+  await page.locator(".vt-redo").waitFor({ timeout: 10000 });
+  const redo = await page.locator(".vt-redo").innerText();
+  if (!/2 questions/.test(redo)) throw new Error("Redo says: " + redo);
+  const card = await page.locator(".vt-gcard").first().innerText();
+  if (!/Maths/.test(card) || !/Predicted/.test(card)) throw new Error("Grades card says: " + card);
+  // Redo the two questions: get question 1 right this time and hand in
+  await page.evaluate(() => { location.hash = "#vault/redo"; });
+  const q1 = page.locator('[id="vt-p-orchard-ma-p1h-a--1"]');
+  await q1.waitFor({ timeout: 10000 });
+  if (await page.locator('[id="vt-p-orchard-ma-p1h-a--3"]').count() !== 1) throw new Error("Question 3 isn’t in the redo set");
+  const right = await page.evaluate(() => window.orchardVault.loadPaper("orchard-ma-p1h-a").then(d => d.parts.find(p => p.id === "1").scheme.correct[0]));
+  await q1.locator(`.vt-opt[data-opt="${right}"]`).click();
+  await page.waitForTimeout(500);
+  const hand = page.locator('[data-act="handin"]');
+  await hand.click(); await hand.click();
+  await page.waitForFunction(() => /\/review$/.test(location.hash), null, { timeout: 10000 });
+  await page.locator(".vt-autorated").waitFor({ timeout: 5000 });
+  const left = await page.evaluate(() => window.orchardVault.test.redoHits("all").map(h => h.pid));
+  if (left.join() !== "3") throw new Error("Still to redo: " + left.join());
+  const rated = await page.evaluate(() => Object.keys(syl.ratings).length);
+  if (!rated) throw new Error("No ratings were set");
+});
+
+await check("the Vault: examiner reports show on the cover and under the mark scheme", async () => {
+  const res = await page.evaluate(async () => {
+    const d = await window.orchardVault.loadPaper("orchard-ma-p1h-a");
+    return window.orchardVault.test.applyReport(d, { url: "https://example.com/report.pdf", series: "June 2026", summary: "Most students did well.", questions: { "01": "Read the options carefully.", "Q4(a)": "Expand fully.", "99": "No such question" } });
+  });
+  if (res.n !== 2 || res.missed.join() !== "99") throw new Error("Applied " + JSON.stringify(res));
+  await page.evaluate(() => { location.hash = "#vault/paper/orchard-ma-p1h-a"; });
+  await page.locator(".vt-report").first().waitFor({ timeout: 5000 });
+  const txt = await page.locator(".vt-report").first().innerText();
+  if (!/Most students did well/.test(txt) || !/full report/i.test(txt)) throw new Error("Report box says: " + txt);
+});
+
+await check("friends: challenges and shared decks show up, and the picker opens", async () => {
+  shareRows = [
+    { id: 11, kind: "deck", from_id: FRIEND.id, to_id: UID, data: { key: "subject:maths", title: "Maths", sub: "Everything", n: 40, note: "" }, from_result: null, to_result: null, created_at: new Date().toISOString(), seen_at: null },
+    { id: 12, kind: "challenge", from_id: FRIEND.id, to_id: UID, data: { paper: "orchard-bio-p1h-a", name: "Biology Paper 1, Orchard practice set A", subject: "Biology", total: 30, note: "" }, from_result: { score: 20, total: 30, pct: 67, grade: 6 }, to_result: null, created_at: new Date().toISOString(), seen_at: null },
+  ];
+  await page.evaluate(() => window.orchardShares.refresh());
+  await page.evaluate(() => { location.hash = "#home"; });
+  await page.locator("#from-friends .fr-item").nth(1).waitFor({ timeout: 8000 });
+  await page.evaluate(() => { location.hash = "#vault"; });
+  await page.locator(".vt-chs").waitFor({ timeout: 8000 });
+  const ch = await page.locator(".vt-chs").innerText();
+  if (/20\/30/.test(ch)) throw new Error("Showed the friend’s score before you’d done the paper: " + ch);
+  await page.evaluate(() => { location.hash = "#vault/paper/orchard-bio-p1h-a"; });
+  await page.locator('[data-vt="challenge"]').click();
+  await page.locator(".fr-pick").waitFor({ timeout: 5000 });
+  if (!/Sam Friend/.test(await page.locator(".fr-pick").innerText())) throw new Error("Friend not in the picker");
+  await page.locator('.fr-pick [data-fr="cancel"]').click();
+  shareRows = null;
 });
 
 await check("no request goes anywhere but this site and Supabase", async () => {

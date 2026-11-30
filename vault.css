@@ -511,3 +511,41 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 .vt-checkline input { width: 16px; height: 16px; accent-color: var(--acc, currentColor); }
 .chip.vt-danger { color: #fff !important; background: #c0392b !important; border-color: #c0392b !important; }
 .vt-cover-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+
+/* Questions to redo */
+.vt-redo { display: grid; gap: 10px; margin: 0 0 22px; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--line); }
+.vt-redo .vt-k { margin: 0 0 2px; color: var(--ink); }
+.vt-redo .vt-note { margin: 0; }
+.vt-redo .chip .vt-dot { margin-right: 6px; }
+
+/* Ratings updated automatically */
+.vt-autorated { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--acc-soft); color: var(--ink); font-size: .88rem; }
+
+/* Grades over time */
+.vt-grades { margin: 0 0 22px; }
+.vt-grades-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.vt-gcard { display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); min-width: 0; }
+.vt-gcard-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.vt-gcard-top > span:first-child { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.vt-gpred { display: grid; justify-items: end; line-height: 1.1; }
+.vt-gpred small { font-size: .72rem; color: var(--ink-faint); }
+.vt-gpred b { font-family: var(--display); font-size: 1.7rem; font-weight: 600; }
+.vt-gpred em { font-style: normal; font-size: .72rem; color: var(--ink-soft); }
+.vt-spark { width: 100%; height: auto; display: block; overflow: visible; }
+.vt-spark-grid line { stroke: var(--line); stroke-width: 1; }
+.vt-spark-grid text, .vt-spark-x { fill: var(--ink-faint); font-size: 9px; text-anchor: end; }
+.vt-spark-x { text-anchor: start; }
+.vt-spark-line { fill: none; stroke: var(--c, var(--acc)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.vt-spark-dot { fill: var(--c, var(--acc)); stroke: var(--bg); stroke-width: 2; }
+.vt-spark-hit { fill: transparent; }
+.vt-spark-pt:hover .vt-spark-dot { r: 6; }
+.vt-gtable summary { cursor: pointer; font-size: .8rem; color: var(--ink-soft); }
+.vt-gtable ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: .82rem; }
+.vt-gtable li { display: flex; justify-content: space-between; gap: 8px; color: var(--ink-soft); }
+.vt-gtable li b { color: var(--ink); }
+
+/* Examiner reports */
+.vt-ms-report { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--acc); border-radius: 0 10px 10px 0; background: var(--acc-soft); font-size: .88rem; }
+.vt-ms-report p { margin: 4px 0 0; }
+.vt-report { margin-top: 4px; }
+.vt-report p { color: var(--ink-soft); font-size: .88rem; }

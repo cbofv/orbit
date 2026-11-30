@@ -8139,6 +8139,8 @@ function deckFilter(key) {
     return c => c.subKeys.some(k => keys.has(k));
   }
   if (type === 'sub') return c => c.subKeys.includes(rest);
+  /* Particular cards, e.g. a friend's set of missed cards: cards:id1,id2,… */
+  if (type === 'cards') { const ids = new Set(rest.split(',')); return c => ids.has(c.id); }
   /* A hand-picked set of subtopics: subs:key1,key2,… */
   if (type === 'subs') { const ks = new Set(rest.split(',')); return c => c.subKeys.some(k => ks.has(k)); }
   return () => false;
@@ -8149,6 +8151,7 @@ function deckTitle(key) {
   const i = key.indexOf(':'), type = key.slice(0, i), rest = key.slice(i + 1);
   if (type === 'all') return ['Daily review', 'All subjects'];
   if (type === 'miss') return ['Mistakes', SUBJECTS.find(x => x.id === rest).title];
+  if (type === 'cards') return (window.orchardDeckTitles && window.orchardDeckTitles[key]) || ['Shared cards', `${rest.split(',').length} cards`];
   if (type === 'subject') { const d = SUBJECTS.find(x => x.id === rest); return [d.title, 'Everything']; }
   if (type === 'paper') { const [d, p] = rest.split('/'); const def = SUBJECTS.find(x => x.id === d), pp = def.papers.find(x => x.id === p); return [pp.title, `${def.title} · ${pp.num}`]; }
   if (type === 'topic') { const t = topicById(rest); return [t.name, t.def.title]; }
@@ -8222,7 +8225,7 @@ function openLauncher(key, mode) {
   const [title, sub] = deckTitle(key), cards = deckCards(key);
   const st = srsStats(cards);
   $('sheet-sub').textContent = sub; $('sheet-title').textContent = title;
-  $('sheet-stats').innerHTML = `<div class="stats four"><div class="stat"><span class="v">${st.due}</span><span class="k">Due now</span></div><div class="stat"><span class="v">${st.fresh}</span><span class="k">New</span></div><div class="stat"><span class="v">${st.learning}</span><span class="k">Learning</span></div><div class="stat"><span class="v">${st.mastered}</span><span class="k">Mastered</span></div></div>${bar3(st)}`;
+  $('sheet-stats').innerHTML = `<div class="stats four"><div class="stat"><span class="v">${st.due}</span><span class="k">Due now</span></div><div class="stat"><span class="v">${st.fresh}</span><span class="k">New</span></div><div class="stat"><span class="v">${st.learning}</span><span class="k">Learning</span></div><div class="stat"><span class="v">${st.mastered}</span><span class="k">Mastered</span></div></div>${bar3(st)}${window.orchardShares && window.orchardShares.ready() ? `<p class="sheet-share"><button type="button" class="chip sm" data-share-deck>Send this deck to a friend</button></p>` : ''}`;
   renderOpts();
   $('sheet').hidden = false;
   setTimeout(() => document.querySelector('#sheet .mode-card').focus({ preventScroll: true }), 60);
@@ -8230,6 +8233,7 @@ function openLauncher(key, mode) {
 function closeSheet() { $('sheet').hidden = true; if (sheetFocus) sheetFocus.focus({ preventScroll: true }); }
 $('sheet').addEventListener('click', e => {
   if (e.target.closest('[data-sclose]')) { closeSheet(); return; }
+  if (e.target.closest('[data-share-deck]')) { window.orchardShares.sendDeck(sheetKey); return; }
   const st = e.target.closest('[data-start]');
   if (st) { $('sheet').hidden = true; startStudy(sheetKey, st.dataset.start); return; }
   const v = e.target.closest('[data-optv]');

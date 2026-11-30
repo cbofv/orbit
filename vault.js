@@ -89,7 +89,7 @@
       .catch(() => { V.indexErr = "Couldn’t load the list of papers. Check your connection and try again."; V.indexLoading = null; return null; });
     return V.indexLoading;
   }
-  function reloadIndex() { V.index = null; V.indexLoading = null; V.papers.forEach((d, id) => { if (!isTopicId(id)) V.papers.delete(id); }); V.virtual.clear(); return loadIndex(); }
+  function reloadIndex() { V.index = null; V.indexLoading = null; V.papers.forEach((d, id) => { if (!isVirtualId(id)) V.papers.delete(id); }); V.virtual.clear(); return loadIndex(); }
   const meta = id => (V.index || []).find(p => p.id === id) || V.virtual.get(id);
   function loadPaper(id) {
     if (V.papers.has(id)) return Promise.resolve(V.papers.get(id));
@@ -141,6 +141,7 @@
     S.mode = "local";
     S.attempts = readLS(LS_ATT, {});
     S.prefs = readLS(LS_PREFS, {});
+    syncRateButtons();
     render();
   }
   async function initStore() {
@@ -153,7 +154,7 @@
       S.db = db; S.base = `data/users/${uid}/vault`;
       S.col = db.collection(`${S.base}/attempts`);
       S.prefsDoc = db.doc(`${S.base}/prefs`);
-      S.prefsDoc.onSnapshot(snap => { S.prefs = (snap.exists && snap.data()) || {}; }, () => {});
+      S.prefsDoc.onSnapshot(snap => { S.prefs = (snap.exists && snap.data()) || {}; syncRateButtons(); }, () => {});
       S.col.onSnapshot(snap => {
         clearTimeout(fallback);
         const first = S.mode !== "db";
@@ -253,6 +254,7 @@
     if (parts[1] === "paper" && parts[2]) return { page: parts[3] === "answer" ? "answer" : parts[3] === "review" ? "review" : "paper", id: decodeURIComponent(parts[2]), part: parts[4] ? decodeURIComponent(parts[4]) : null };
     if (parts[1] === "check") return { page: "check" };
     if (parts[1] === "admin") return { page: "admin" };
+    if (parts[1] === "redo") { const sub = parts[2] ? decodeURIComponent(parts[2]) : "all"; return { page: "answer", id: redoId(sub), part: null, redo: sub }; }
     if (parts[1] === "topic" && parts[2]) { const key = decodeURIComponent(parts[2]); return { page: "answer", id: topicId(key), part: null, topic: key }; }
     return { page: "home" };
   }
@@ -273,9 +275,16 @@
     lastRoute = key;
     if (!V.index && !V.indexErr) { view.innerHTML = skeleton(); loadIndex().then(render); return; }
     if (V.indexErr) { view.innerHTML = head() + `<p class="empty">${H(V.indexErr)} <button type="button" class="chip sm" data-vt="retry">Try again</button></p>`; crumbs(r); return; }
-    if (r.id && isTopicId(r.id) && !V.papers.has(r.id)) {
+    if (r.redo && !redoReady.has(r.id)) {
+      if (S.mode === "loading") { view.innerHTML = skeleton(); return; }
       view.innerHTML = skeleton();
-      buildTopic(r.id).then(d => { if (d) render(); else view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><p class="empty">There are no questions on that topic in the Vault yet.</p>`; })
+      freshRedo(r.id).then(() => { redoReady.add(r.id); render(); }).catch(() => { redoReady.add(r.id); render(); });
+      return;
+    }
+    if (r.id && isVirtualId(r.id) && !V.papers.has(r.id)) {
+      if (isRedoId(r.id) && S.mode === "loading") { view.innerHTML = skeleton(); return; }
+      view.innerHTML = skeleton();
+      buildVirtual(r.id).then(d => { if (d) render(); else view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><p class="empty">${isRedoId(r.id) ? "Nothing to redo. Every question you’ve lost marks on has been put right." : "There are no questions on that topic in the Vault yet."}</p>`; })
         .catch(() => { view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><p class="empty">Couldn’t load those questions. Check your connection and try again.</p>`; });
       return;
     }
@@ -356,10 +365,13 @@
         </div>
       </div>
       ${continueHTML()}
+      ${challengesHTML()}
+      ${redoHTML()}
+      ${gradesHTML()}
       <div id="vt-list" aria-live="polite">${listHTML(found)}</div>
       ${practiseHTML()}
       ${progressHTML(done.length, going)}
-      <p class="vt-foot">Every paper is marked against its mark scheme. Orchard practice papers follow the exam board’s format but aren’t official papers. <a href="#vault/check">Check papers</a><span class="vt-adm-link" hidden> · <a href="#vault/admin">Manage papers</a></span></p>`;
+      <p class="vt-foot">${autoRate() ? "Your red, amber and green topic ratings update automatically from your results. You can turn this off in <a href=\"#settings\">Settings → General</a>. " : ""}Every paper is marked against its mark scheme. Orchard practice papers follow the exam board’s format but aren’t official papers. <a href="#vault/check">Check papers</a><span class="vt-adm-link" hidden> · <a href="#vault/admin">Manage papers</a></span></p>`;
     checkAdmin().then(ok => { const l = view.querySelector(".vt-adm-link"); if (l) l.hidden = !ok; });
     crumbs(r);
   }
@@ -533,12 +545,14 @@
         <h1 class="vt-title"><i class="vt-dot" aria-hidden="true"></i>${H(d.subject)} ${H(d.paper)}</h1>
         <p class="vt-subtitle">${H(d.title)}</p>
         <div class="paper-meta">${facts.map(f => `<span class="tag">${H(f)}</span>`).join("")}<span class="tag">${H(d.series)}${d.year && !d.series.includes(String(d.year)) ? " " + d.year : ""}</span>${d.official ? "" : `<span class="tag">Practice paper</span>`}</div>
-        <div class="vt-cover-foot">${statusPill(st)}<span class="vt-cover-acts">${st.key !== "new" ? `<button type="button" class="chip" data-vt="clear-one">Clear my answers</button>` : ""}<button type="button" class="primary" data-vt="start">${action}</button></span></div>
+        <div class="vt-cover-foot">${statusPill(st)}<span class="vt-cover-acts">${!d.virtual && S.mode === "db" ? `<button type="button" class="chip" data-vt="challenge">Challenge a friend</button>` : ""}${st.key !== "new" ? `<button type="button" class="chip" data-vt="clear-one">Clear my answers</button>` : ""}<button type="button" class="primary" data-vt="start">${action}</button></span></div>
       </header>
+      ${challengesHTML(d.id)}
       <div class="vt-cols">
         <div class="vt-info glass">
           <p class="vt-k">Instructions</p>
           <ul class="vt-instr">${(d.instructions || []).map(i => `<li>${inline(i)}</li>`).join("")}</ul>
+          ${reportHTML(d)}
           ${d.boundaries ? `<p class="vt-k">Grade boundaries</p><div class="vt-bounds">${Object.entries(d.boundaries.grades).sort((a, b) => b[0] - a[0]).map(([g, mk]) => `<span><b>${H(g)}</b>${mk}</span>`).join("")}</div>${d.boundaries.note ? `<p class="vt-note">${H(d.boundaries.note)}</p>` : ""}` : ""}
         </div>
         <div class="vt-info glass">
@@ -832,6 +846,7 @@
       const res = resultOf(A.d, A.att);
       Object.assign(A.att, { score: res.got, result: { score: res.got, total: res.total, pct: res.pct, grade: res.grade } });
       logResult(A.id, A.d, A.att);
+      afterMarks(A.d, A.att);
       const sum = document.getElementById("vt-summary"); if (sum) sum.outerHTML = summaryHTML();
     }
     touched(pid); renderResult(pid);
@@ -847,6 +862,8 @@
     if (s.indicative) out.push(`<p class="vt-k">Indicative content</p><ul class="vt-ms-points">${s.indicative.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`);
     if (s.guidance) out.push(`<p class="vt-ms-guide"><b>Examiner guidance:</b> ${inline(s.guidance)}</p>`);
     if (s.figures && s.figures.length) out.push(figuresHTML(s.figures));
+    const rep = p.report || (p.first && p.q && p.q.report);
+    if (rep) out.push(`<div class="vt-ms-report"><b>From the examiner report</b>${fmt(rep)}</div>`);
     if (s.spag) out.push(`<p class="vt-k">Spelling, punctuation and grammar · ${s.spag.marks} marks</p><ul class="vt-ms-levels">${[...s.spag.bands].sort((x, y) => y.min - x.min).map(b => `<li><b>${H(b.name)}</b> <span>${b.min === b.max ? b.min : `${b.min}–${b.max}`} ${b.max === 1 ? "mark" : "marks"}</span><p>${inline(b.descriptor)}</p></li>`).join("")}</ul>`);
     return out.join("");
   }
@@ -904,6 +921,9 @@
     const res = resultOf(A.d, A.att);
     A.att.result = { score: res.got, total: res.total, pct: res.pct, grade: res.grade };
     await logResult(A.id, A.d, A.att);
+    afterMarks(A.d, A.att);
+    if (isRedoId(A.id)) redoReady.delete(A.id);
+    if (!A.d.virtual && window.orchardShares) window.orchardShares.recordResult(A.id, { score: res.got, total: res.total, pct: res.pct, grade: res.grade, at: Date.now() }).catch(() => {});
     await flushAttempt();
     location.hash = `#vault/paper/${encodeURIComponent(A.id)}/review`;
   }
@@ -916,9 +936,10 @@
     await Promise.all([worker(), worker(), worker()]);
   }
   async function retake(id) {
+    if (isRedoId(id)) { const d = V.papers.get(id); redoReady.delete(id); location.hash = id === "redo--all" || !d ? "#vault/redo" : `#vault/redo/${encodeURIComponent(d.subject)}`; return; }
     const old = (A && A.id === id) ? A.att : S.attempts[id];
     if (!old) return;
-    const history = [...(old.history || []), { score: old.score, total: old.total, startedAt: old.startedAt, completedAt: old.completedAt, timeMs: old.timer ? old.timer.elapsed : undefined }];
+    const history = [...(old.history || []), { score: old.score, total: old.total, grade: old.result ? old.result.grade : undefined, startedAt: old.startedAt, completedAt: old.completedAt, timeMs: old.timer ? old.timer.elapsed : undefined }];
     const fresh = { paperId: id, history, status: "in-progress", startedAt: Date.now(), answers: {}, total: old.total };
     if (A && A.id === id) A.att = fresh;
     try { await saveAttempt(id, fresh); } catch (e) { say("Couldn’t save to your account. Check your connection."); }
@@ -1053,6 +1074,7 @@
           <p class="vt-rv-counts"><span><i data-t="full"></i>${full} full marks</span><span><i data-t="part"></i>${some} part marks</span><span><i data-t="none"></i>${none} no marks</span>${time ? `<span>${clock(time)} taken</span>` : ""}</p></div>
       </header>
       ${!d.virtual ? `<p class="vt-logged">${att.logged && att.logged.removed ? "Not in your Grades or Past papers." : att.logged ? `${att.logged.gradeId ? `Added to <a href="#grades">Grades</a> (estimated grade ${gradeText(grade)}) and` : "Added to"} <a href="#past-papers">Past papers</a>. <button type="button" class="vt-link" data-vt="unlog">Remove</button>` : ""}${grade !== null && d.boundaries && d.boundaries.note ? ` <span class="vt-note">${H(d.boundaries.note)}</span>` : ""}</p>` : ""}
+      ${d.report ? `<section class="vt-info glass vt-report">${reportHTML(d)}</section>` : ""}
       ${topicsHTML(d, att)}
       <p class="block-label vt-rv-qs">Question by question</p>
       <div class="vt-rv-bar"><div class="chips" role="group" aria-label="Show"><button type="button" class="chip sm" data-vt="rv-filter" data-v="all" aria-pressed="${!reviewLost}">All questions</button><button type="button" class="chip sm" data-vt="rv-filter" data-v="lost" aria-pressed="${reviewLost}">Where I lost marks</button></div>
@@ -1169,13 +1191,14 @@
       </li>`;
     };
     return `<section class="vt-topics glass" aria-label="Results by topic">
+      ${att.autoRated && autoRate() ? `<p class="vt-autorated"><b>Ratings updated automatically.</b> ${att.autoRated.n ? `${att.autoRated.n} ${att.autoRated.n === 1 ? "subtopic was" : "subtopics were"} re-rated from this paper.` : "They already matched these results."} Turn this off in <a href="#settings">Settings → General</a>.</p>` : ""}
       <div class="vt-topics-head"><p class="block-label">By topic</p>${todo.length ? `<button type="button" class="chip sm" data-vt="rate-all">Apply ${todo.length} suggested ${todo.length === 1 ? "rating" : "ratings"}</button>` : `<span class="vt-note">Your ratings match these results.</span>`}</div>
       ${best.length || worst.length ? `<div class="vt-sw">${best.length ? `<div><p class="vt-k">Strongest</p><p>${best.map(x => `${H(x.t.name)} <b>${Math.round(x.pct * 100)}%</b>`).join(" · ")}</p></div>` : ""}${worst.length ? `<div><p class="vt-k">Needs work</p><p>${worst.map(x => `${H(x.t.name)} <b>${Math.round(x.pct * 100)}%</b>`).join(" · ")}</p></div>` : ""}</div>` : ""}
       ${[...byTopic.entries()].map(([topic, xs]) => {
         const g = xs.reduce((t, x) => t + x.got, 0), mx = xs.reduce((t, x) => t + (x.marked || 0), 0);
         return `<div class="vt-tp"><p class="vt-tp-h"><span>${H(topic)}</span><b>${mx ? Math.round(g / mx * 100) + "%" : "–"}</b></p><ul>${xs.sort((a, b) => (a.pct ?? 2) - (b.pct ?? 2)).map(row).join("")}</ul></div>`;
       }).join("")}
-      <p class="vt-note">Suggested ratings: 80% or more is Confident, 50% or more is Getting there, below that is Struggled. Subtopics you didn’t answer aren’t rated. Ratings update the red, amber and green on your subject pages.</p>
+      <p class="vt-note">Suggested ratings: 80% or more is Confident, 50% or more is Getting there, below that is Struggled. Subtopics you didn’t answer aren’t rated. Ratings update the red, amber and green on your subject pages${autoRate() ? ", and are applied automatically when you hand a paper in (turn this off in <a href=\"#settings\">Settings → General</a>)" : ""}.</p>
     </section>`;
   }
 
@@ -1183,31 +1206,204 @@
   const topicId = key => "topic--" + key.split("/").join("--");
   const keyOfTopicId = id => id.slice(7).split("--").join("/");
   const isTopicId = id => /^topic--/.test(id || "");
+  const isVirtualId = id => /^(topic|redo)--/.test(id || "");
   function topicHits(key) { return (V.index || []).flatMap(m => m.parts.filter(p => p.topics.includes(key)).map(p => ({ m, p }))); }
   const topicCount = key => topicHits(key).length;
-  async function buildTopic(id) {
-    if (V.papers.has(id)) return V.papers.get(id);
-    const key = keyOfTopicId(id), t = topics().get(key), hits = topicHits(key);
-    if (!t || !hits.length) return null;
+  /* Builds a practice paper from parts of other papers. hits: [{ m, pid }] */
+  async function buildFrom(id, hits, info) {
     await Promise.all([...new Set(hits.map(h => h.m.id))].map(loadPaper));
     const sources = [], questions = [];
-    hits.forEach(({ m, p: lite }) => {
+    hits.forEach(({ m, pid }) => {
       const src = V.papers.get(m.id); if (!src) return;
-      const p = src.parts.find(x => x.id === lite.id); if (!p) return;
+      const p = src.parts.find(x => x.id === pid); if (!p) return;
       const q = p.q, from = `*${src.subject} ${src.paper}, ${src.series}, question ${p.label}*`;
       if (q.source && !sources.some(s => s.id === `${m.id}--${q.source}`)) { const s = (src.sources || []).find(x => x.id === q.source); if (s) sources.push({ ...s, id: `${m.id}--${s.id}`, title: `${s.title} (${src.paper}, ${src.series})` }); }
       const { q: _q, first: _f, alt: _a, ...rest } = p;
       questions.push({ n: String(questions.length + 1), stem: [from, q.stem].filter(Boolean).join("\n\n"), figures: q.figures, source: q.source ? `${m.id}--${q.source}` : undefined,
-        parts: [{ ...rest, id: `${m.id}--${p.id}`, srcPaper: m.id, srcPart: p.id }] });
+        parts: [{ ...rest, report: rest.report || (p.first ? q.report : undefined), id: `${m.id}--${p.id}`, srcPaper: m.id, srcPart: p.id }] });
     });
+    if (!questions.length) return null;
     const total = questions.reduce((s, q) => s + q.parts[0].marks, 0);
-    const d = { id, virtual: true, subject: t.subject, qualification: "GCSE", board: hits[0].m.board, spec: null, tier: null, year: null, series: "Topic practice",
-      paper: "Topic practice", title: t.name, minutes: Math.max(5, Math.round(total * 1.1)), calculator: null, totalMarks: total, boundaries: null,
-      instructions: [`Every question on ${t.name} from the papers in the Vault.`, "Answer them the same way as a paper. They’re marked the same way too."], sources, questions };
+    const d = { id, virtual: true, subject: info.subject, qualification: "GCSE", board: hits[0].m.board, spec: null, tier: null, year: null, series: info.series,
+      paper: info.paper, title: info.title, minutes: Math.max(5, Math.round(total * 1.1)), calculator: null, totalMarks: total, boundaries: null,
+      instructions: info.instructions, sources, questions };
     prepare(d);
     V.papers.set(id, d);
     V.virtual.set(id, { id, virtual: true, subject: d.subject, board: d.board, paper: d.paper, title: d.title, series: d.series, minutes: d.minutes, totalMarks: total, qualification: "GCSE", parts: d.parts.map(p => ({ id: p.id, label: p.label, marks: p.marks, type: p.type, topics: p.topics, text: "" })), file: "" });
     return d;
+  }
+  async function buildTopic(id) {
+    if (V.papers.has(id)) return V.papers.get(id);
+    const key = keyOfTopicId(id), t = topics().get(key), hits = topicHits(key);
+    if (!t || !hits.length) return null;
+    return buildFrom(id, hits.map(h => ({ m: h.m, pid: h.p.id })), { subject: t.subject, series: "Topic practice", paper: "Topic practice", title: t.name,
+      instructions: [`Every question on ${t.name} from the papers in the Vault.`, "Answer them the same way as a paper. They’re marked the same way too."] });
+  }
+  const buildVirtual = id => isRedoId(id) ? buildRedo(id) : buildTopic(id);
+
+  /* ---------- questions to redo: every part you lost marks on, from every paper ----------
+     A part leaves the list once you get full marks on it again (here, in topic practice or
+     in a later sitting of its paper). The set for a round is kept in prefs.redoSets so it
+     stays the same while you're answering it and when you review it. */
+  const REDO_MAX = 30;
+  const slug = t => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const redoId = sub => "redo--" + (sub === "all" ? "all" : slug(sub));
+  const isRedoId = id => /^redo--/.test(id || "");
+  const redoReady = new Set();
+  function redoHits(subSlug) {
+    const fixed = S.prefs.fixed || {}, out = [];
+    (V.index || []).forEach(m => {
+      if (m.virtual || (subSlug !== "all" && slug(m.subject) !== subSlug)) return;
+      const att = S.attempts[m.id];
+      if (!att || att.status !== "completed") return;
+      const when = att.completedAt || 0, ans = att.answers || {};
+      m.parts.forEach(p => {
+        const mk = (ans[p.id] || {}).mark;
+        if (mk && mk.awarded < p.marks && !((fixed[`${m.id}--${p.id}`] || 0) >= when)) out.push({ m, pid: p.id, lost: p.marks - mk.awarded, topics: p.topics });
+      });
+    });
+    return out;
+  }
+  async function freshRedo(id) {
+    const att = S.attempts[id];
+    if (att && att.status === "completed") {
+      await clearAttempts(id, false);
+      const sets = { ...(S.prefs.redoSets || {}) }; delete sets[id]; savePrefs({ redoSets: sets });
+      V.papers.delete(id); V.virtual.delete(id);
+    }
+  }
+  async function buildRedo(id) {
+    if (V.papers.has(id)) return V.papers.get(id);
+    const subSlug = id.slice(6), sets = S.prefs.redoSets || {};
+    let hits;
+    if (S.attempts[id] && sets[id]) {
+      hits = sets[id].map(k => { const [pid0, ...rest] = k.split("--"); const m = meta(pid0); return m && { m, pid: rest.join("--") }; }).filter(Boolean);
+    } else {
+      /* Most marks lost first, then the most recent papers */
+      hits = redoHits(subSlug).sort((a, b) => b.lost - a.lost).slice(0, REDO_MAX);
+      hits.sort((a, b) => subjectOrder(a.m.subject) - subjectOrder(b.m.subject) || sortKey(a.m).localeCompare(sortKey(b.m)));
+      savePrefs({ redoSets: { ...sets, [id]: hits.map(h => `${h.m.id}--${h.pid}`) } });
+    }
+    if (!hits.length) return null;
+    const sub = subSlug === "all" ? null : hits[0].m.subject, left = redoHits(subSlug).length;
+    return buildFrom(id, hits, { subject: sub || "All subjects", series: "Questions to redo", paper: "redo set", title: sub ? `${sub}: questions to redo` : "Questions to redo",
+      instructions: [`${hits.length} ${hits.length === 1 ? "question" : "questions"} you lost marks on${left > hits.length ? ` (the ${REDO_MAX} worth the most marks; ${left - hits.length} more after these)` : ""}.`, "Get full marks on one and it leaves the list."] });
+  }
+  /* Parts answered for full marks in practice count as put right */
+  function noteFixed(d, att) {
+    if (!d.virtual) return;
+    const fx = { ...(S.prefs.fixed || {}) }; let n = 0;
+    d.parts.forEach(p => { const mk = ((att.answers || {})[p.id] || {}).mark; if (p.srcPaper && mk && mk.awarded >= p.marks && !fx[`${p.srcPaper}--${p.srcPart}`]) { fx[`${p.srcPaper}--${p.srcPart}`] = Date.now(); n++; } });
+    if (n) savePrefs({ fixed: fx });
+  }
+  function redoHTML() {
+    if (ui.q || S.mode === "loading") return "";
+    const all = redoHits("all");
+    if (!all.length) return "";
+    const bySub = new Map();
+    all.forEach(h => bySub.set(h.m.subject, (bySub.get(h.m.subject) || 0) + 1));
+    const subs = [...bySub.entries()].sort((a, b) => subjectOrder(a[0]) - subjectOrder(b[0]));
+    const going = Object.keys(S.attempts).filter(id => isRedoId(id) && S.attempts[id].status !== "completed");
+    return `<section class="vt-redo glass" aria-label="Questions to redo">
+      <div><p class="vt-k">Questions to redo</p><p class="vt-note">${all.length} ${all.length === 1 ? "question" : "questions"} where you lost marks. Get full marks and it drops off the list.</p></div>
+      <div class="vt-pr-chips">${subs.length > 1 ? `<a class="chip sm" href="#vault/redo">All subjects<span>${all.length}</span></a>` : ""}${subs.map(([sub, n]) => `<a class="chip sm" href="#vault/redo/${encodeURIComponent(sub)}"><i class="vt-dot" style="--c:${subjectColour(sub)}" aria-hidden="true"></i>${H(sub)}<span>${n}</span></a>`).join("")}</div>
+      ${going.length ? `<p class="vt-note">You have a redo set in progress: ${going.map(id => `<a href="#vault/paper/${encodeURIComponent(id)}/answer">${H(id === "redo--all" ? "all subjects" : (subs.find(([s]) => slug(s) === id.slice(6)) || [id.slice(6)])[0])}</a>`).join(", ")}.</p>` : ""}
+    </section>`;
+  }
+
+  /* ---------- challenges with friends (shares.js does the sending) ----------
+     A friend's score stays hidden until you've done the paper yourself. */
+  function challengesHTML(paperId) {
+    const sh = window.orchardShares;
+    if (!sh || !sh.ready() || ui.q && !paperId) return "";
+    const me = sh.uid();
+    let list = sh.list().filter(x => x.kind === "challenge" && x.data && (!paperId || x.data.paper === paperId));
+    if (!paperId) list = list.filter(x => Date.now() - new Date(x.created_at).getTime() < 30 * 864e5 || !(x.from_id === me ? x.from_result : x.to_result)).slice(0, 8);
+    if (!list.length) return "";
+    const row = x => {
+      const mineFirst = x.from_id === me, them = sh.person(mineFirst ? x.to_id : x.from_id);
+      const mine = mineFirst ? x.from_result : x.to_result, theirs = mineFirst ? x.to_result : x.from_result;
+      const verdict = mine && theirs ? (mine.score > theirs.score ? "You won" : mine.score < theirs.score ? `${them.display_name} won` : "A draw") : "";
+      return `<li class="vt-ch">${sh.avatar(them)}
+        <span class="vt-ch-main"><b>${paperId ? "" : `${H(x.data.name)} · `}${mineFirst ? `You challenged ${H(them.display_name)}` : `${H(them.display_name)} challenged you`}</b>
+          <small>You: ${mine ? H(sh.scoreText(mine)) : "not done yet"} · ${H(them.display_name)}: ${theirs ? (mine ? H(sh.scoreText(theirs)) : "done, finish yours to see") : "not done yet"}${x.data.note ? ` · “${H(x.data.note)}”` : ""}</small></span>
+        <span class="vt-ch-end">${verdict ? `<span class="vt-ch-v" data-w="${verdict === "You won"}">${H(verdict)}</span>` : ""}${paperId ? "" : `<a class="chip sm" href="#vault/paper/${encodeURIComponent(x.data.paper)}">${mine ? "Open" : "Take it on"}</a>`}<button type="button" class="vt-link" data-vt="ch-del" data-id="${x.id}">Remove</button></span></li>`;
+    };
+    return `<section class="vt-chs glass" aria-label="Challenges"><p class="vt-k">${paperId ? "Challenges on this paper" : "Challenges with friends"}</p><ul>${list.map(row).join("")}</ul>${paperId ? `<p class="vt-note">Your first hand-in after a challenge is sent is the score that counts.</p>` : ""}</section>`;
+  }
+  addEventListener("orchard-shares", () => { const r = parse(); if (r && (r.page === "home" || r.page === "paper") && !A) render(); });
+
+  /* ---------- auto ratings: hand a paper in and the topic ratings follow the results ---------- */
+  const autoRate = () => S.prefs.autoRate !== false;
+  function afterMarks(d, att) {
+    noteFixed(d, att);
+    if (!autoRate() || typeof setRating !== "function" || typeof syl === "undefined") return;
+    const todo = breakdown(d, att.answers || {}).list.filter(x => x.pct !== null && x.ans && x.t && syl.ratings[x.key] !== RAG_FOR(x.pct));
+    todo.forEach(x => setRating(x.key, RAG_FOR(x.pct)));
+    att.autoRated = { at: Date.now(), n: ((att.autoRated && att.autoRated.n) || 0) + todo.length };
+    if (todo.length) say(`${todo.length} topic ${todo.length === 1 ? "rating" : "ratings"} updated from your marks.`);
+  }
+  function syncRateButtons() {
+    document.querySelectorAll("[data-vault-rate]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.vaultRate === "on") === autoRate())));
+  }
+  document.addEventListener("DOMContentLoaded", syncRateButtons);
+  addEventListener("hashchange", syncRateButtons);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-vault-rate]");
+    if (!b) return;
+    savePrefs({ autoRate: b.dataset.vaultRate === "on" });
+    syncRateButtons();
+    say(autoRate() ? "Topic ratings will follow your Vault results." : "Topic ratings won’t change unless you change them.");
+  });
+
+  /* ---------- grades over time: each subject's estimated grades, and a predicted grade ---------- */
+  function gradePoints() {
+    const bySub = new Map();
+    (V.index || []).forEach(m => {
+      const att = S.attempts[m.id];
+      if (!att || m.virtual || !m.hasBoundaries) return;
+      const pts = [];
+      (att.history || []).forEach(h => { if (typeof h.grade === "number" && h.completedAt) pts.push({ t: h.completedAt, g: h.grade, m }); });
+      if (att.status === "completed" && att.result && typeof att.result.grade === "number") pts.push({ t: att.completedAt || att.updatedAt || 0, g: att.result.grade, m });
+      if (!pts.length) return;
+      if (!bySub.has(m.subject)) bySub.set(m.subject, []);
+      bySub.get(m.subject).push(...pts);
+    });
+    bySub.forEach(xs => xs.sort((a, b) => a.t - b.t));
+    return bySub;
+  }
+  /* Predicted grade: the average of the last three papers, rounded */
+  const predicted = xs => { const last = xs.slice(-3); return Math.round(last.reduce((t, x) => t + x.g, 0) / last.length); };
+  function sparkSVG(xs, colour) {
+    const W = 260, Hh = 92, L = 26, R = 8, T = 8, B = 16, n = xs.length;
+    const x = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1), y = g => T + (9 - g) * (Hh - T - B) / 9;
+    const day = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+    const grid = [9, 6, 3].map(g => `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}"/><text x="${L - 6}" y="${y(g) + 3.5}">${g}</text>`).join("");
+    const path = xs.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.g).toFixed(1)}`).join("");
+    return `<svg class="vt-spark" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Estimated grades over time: ${xs.map(p => gradeText(p.g)).join(", ")}" style="--c:${colour}">
+      <g class="vt-spark-grid">${grid}</g>
+      ${n > 1 ? `<path class="vt-spark-line" d="${path}"/>` : ""}
+      ${xs.map((p, i) => `<g class="vt-spark-pt"><circle class="vt-spark-hit" cx="${x(i)}" cy="${y(p.g)}" r="11"/><circle class="vt-spark-dot" cx="${x(i)}" cy="${y(p.g)}" r="4.5"/><title>${H(`${p.m.paper}, ${p.m.series}: grade ${gradeText(p.g)} (${day(p.t)})`)}</title></g>`).join("")}
+      <text class="vt-spark-x" x="${L}" y="${Hh - 3}">${H(day(xs[0].t))}</text>${n > 1 ? `<text class="vt-spark-x" x="${W - R}" y="${Hh - 3}" text-anchor="end">${H(day(xs[n - 1].t))}</text>` : ""}
+    </svg>`;
+  }
+  function gradesHTML() {
+    if (ui.q || S.mode === "loading") return "";
+    const bySub = gradePoints();
+    if (!bySub.size) return "";
+    const subs = [...bySub.entries()].filter(([sub]) => ui.subject === "all" || sub === ui.subject).sort((a, b) => subjectOrder(a[0]) - subjectOrder(b[0]));
+    if (!subs.length) return "";
+    return `<section class="vt-grades" aria-label="Your grades over time"><p class="block-label">Your grades over time</p>
+      <div class="vt-grades-row">${subs.map(([sub, xs]) => {
+        const p = predicted(xs), prev = xs.length > 3 ? predicted(xs.slice(0, -3)) : null, trend = prev === null ? "" : p > prev ? "up" : p < prev ? "down" : "same";
+        return `<div class="vt-gcard glass" style="--c:${subjectColour(sub)}">
+          <div class="vt-gcard-top"><span><i class="vt-dot" aria-hidden="true"></i>${H(sub)}</span><span class="vt-gpred"><small>Predicted</small><b>${gradeText(p)}</b>${trend ? `<em data-t="${trend}">${trend === "up" ? "▲ up" : trend === "down" ? "▼ down" : "steady"}</em>` : ""}</span></div>
+          ${sparkSVG(xs.slice(-12), subjectColour(sub))}
+          <details class="vt-gtable"><summary>${xs.length} ${xs.length === 1 ? "paper" : "papers"} · see the list</summary><ul>${xs.slice().reverse().map(x => `<li><span>${H(x.m.paper)}, ${H(x.m.series)}</span><b>${gradeText(x.g)}</b></li>`).join("")}</ul></details>
+        </div>`;
+      }).join("")}</div>
+      <p class="vt-note">Grades are estimated from each paper’s grade boundaries. The predicted grade is the average of your last three papers in that subject.</p>
+    </section>`;
   }
   /* A link for the subject pages (app.js asks for it when it draws a subtopic) */
   window.vaultTopicLink = key => {
@@ -1248,6 +1444,38 @@
       year: d.year || null, series: d.series, paper: d.paper, paperNum: d.paperNum || null, title: d.title, minutes: d.minutes, calculator: d.calculator ?? null, totalMarks: d.totalMarks, hasBoundaries: !!d.boundaries,
       parts: d.questions.flatMap(q => q.parts.map((p, i) => ({ id: p.id, label: p.label, marks: p.marks, type: p.type, topics: p.topics, text: short((i === 0 && q.stem ? q.stem + " " : "") + p.text), ...(p.alt ? { alt: p.alt } : {}) }))) };
   }
+  /* The examiner report on a paper: a short summary and a link to the board's PDF */
+  function reportHTML(d) {
+    const r = d.report;
+    if (!r || (!r.summary && !r.url)) return "";
+    const safe = r.url && /^https:\/\//.test(r.url) ? r.url : "";
+    return `<div class="vt-report"><p class="vt-k">Examiner report${r.series ? ` · ${H(r.series)}` : ""}</p>${r.summary ? fmt(r.summary) : ""}${safe ? `<p><a class="chip sm" href="${H(safe)}" target="_blank" rel="noopener">Read the full report (PDF)</a></p>` : ""}${d.parts.some(p => p.report || (p.q && p.q.report)) ? `<p class="vt-note">The examiner’s comments on each question are under its mark scheme.</p>` : ""}</div>`;
+  }
+  /* Examiner report add-ons: a file of reports that are added to papers already uploaded.
+     { "vaultReports": 1, "reports": [{ "match": { "spec": "8461", "year": 2023, "month": "June", "paperNum": 1, "tier": "Higher" },
+       "url": "https://…pdf", "series": "June 2023", "summary": "…", "questions": { "01.1": "…", "02": "…" } }] }
+     A key that matches a part's label goes on that part; one that matches a whole question goes on the question. */
+  const normLabel = l => String(l || "").toLowerCase().replace(/^\s*(question|q)\s*(?=\d)/, "").split(/[^a-z0-9]+/).filter(Boolean).map(t => /^\d+$/.test(t) ? String(+t) : t).join(".");
+  const monthOf = series => (String(series || "").match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i) || [""])[0].toLowerCase();
+  function findReportTarget(match) {
+    const mm = match || {};
+    return (V.index || []).filter(m => m.private &&
+      (!mm.spec || String(m.spec) === String(mm.spec)) && (!mm.year || +m.year === +mm.year) &&
+      (!mm.month || monthOf(m.series) === String(mm.month).slice(0, 3).toLowerCase()) &&
+      (!mm.paperNum || +m.paperNum === +mm.paperNum) && (!mm.tier || !m.tier || m.tier === mm.tier) &&
+      (!mm.id || m.id === mm.id));
+  }
+  function applyReport(d, r) {
+    d.report = { url: r.url || "", series: r.series || "", summary: r.summary || "" };
+    const byPart = new Map(), byQ = new Map();
+    d.questions.forEach(q => { byQ.set(normLabel(q.n), q); q.parts.forEach(p => byPart.set(normLabel(p.label), p)); });
+    let n = 0; const missed = [];
+    Object.entries(r.questions || {}).forEach(([k, text]) => {
+      const key = normLabel(k), p = byPart.get(key), q = !p && byQ.get(key);
+      if (p) { p.report = String(text); n++; } else if (q) { q.report = String(text); n++; } else missed.push(k);
+    });
+    return { n, missed };
+  }
   /* A quick check in the browser; tools/vault_build.py does the full one */
   function quickCheck(d) {
     const errs = [], T = topics();
@@ -1270,6 +1498,13 @@
     for (const f of files) {
       let j;
       try { j = JSON.parse(await f.text()); } catch (e) { out.push({ name: f.name, errs: ["This file isn’t valid JSON."] }); continue; }
+      if (j && j.vaultReports) {
+        (j.reports || []).forEach(r => {
+          const hits = findReportTarget(r.match), label = `Examiner report: ${[r.match && r.match.spec, r.series].filter(Boolean).join(" ")} Paper ${(r.match && r.match.paperNum) || "?"}`;
+          out.push({ name: f.name, report: r, label, targets: hits.map(m => m.id), errs: hits.length ? [] : ["No uploaded paper matches this report."] });
+        });
+        continue;
+      }
       const list = j && j.vaultBundle ? (j.papers || []).map(x => x.data) : [j];
       list.forEach(d => out.push({ name: f.name, d, errs: quickCheck(d) }));
     }
@@ -1277,17 +1512,30 @@
     render();
   }
   async function uploadStaged() {
-    const sb = sbc(), ok = ADM.staged.filter(x => x.d && !x.errs.length);
+    const sb = sbc(), ok = ADM.staged.filter(x => (x.d || x.report) && !x.errs.length);
     if (!ok.length || ADM.busy) return;
     ADM.busy = true; render();
     let done = 0, failed = [];
     for (const x of ok) {
+      if (x.report) {
+        for (const id of x.targets) {
+          try {
+            const { data, error: e1 } = await sb.from("vault_papers").select("data").eq("id", id).maybeSingle();
+            if (e1 || !data) throw new Error(e1 ? e1.message : "not found");
+            const d = data.data; applyReport(d, x.report);
+            const { error: e2 } = await sb.from("vault_papers").update({ data: d, updated_at: new Date().toISOString() }).eq("id", id);
+            if (e2) throw e2;
+            done++;
+          } catch (e) { failed.push(`${id}: ${e.message}`); }
+        }
+        continue;
+      }
       const { error } = await sb.from("vault_papers").upsert({ id: x.d.id, summary: summaryOf(x.d), data: x.d, updated_at: new Date().toISOString() }, { onConflict: "id" });
       if (error) failed.push(`${x.d.id}: ${error.message}`); else done++;
     }
-    ADM.busy = false; ADM.staged = failed.length ? ADM.staged.filter(x => failed.some(f => f.startsWith(x.d && x.d.id + ":"))) : [];
+    ADM.busy = false; ADM.staged = failed.length ? ADM.staged.filter(x => failed.some(f => (x.targets || [x.d && x.d.id]).some(id => f.startsWith(id + ":")))) : [];
     await reloadIndex();
-    say(failed.length ? `Uploaded ${done}. ${failed.length} failed: ${failed[0]}` : `Uploaded ${done} ${done === 1 ? "paper" : "papers"}.`);
+    say(failed.length ? `Uploaded ${done}. ${failed.length} failed: ${failed[0]}` : `Updated ${done} ${done === 1 ? "paper" : "papers"}.`);
     render();
   }
   async function deletePaper(id, btn) {
@@ -1308,10 +1556,12 @@
       ${V.privateErr === "setup" ? `<p class="vt-res vt-res-err">The papers table isn’t set up yet. Run <code>supabase/setup.sql</code> in Supabase, then reload.</p>` : ""}
       <section class="vt-info glass vt-adm">
         <p class="vt-k">Add or update papers</p>
-        <p class="vt-note">Choose a <code>.vault.json</code> bundle (from <code>tools/vault_build.py --bundle</code>) or single paper files. A paper with the same id is replaced.</p>
+        <p class="vt-note">Choose a <code>.vault.json</code> bundle (from <code>tools/vault_build.py --bundle</code>) or single paper files. A paper with the same id is replaced. Examiner report files (<code>.reports.json</code>) add their comments to the papers already here.</p>
         <label class="primary vt-file"><input type="file" accept=".json,application/json" multiple data-adm="files" hidden>Choose files</label>
-        ${staged.length ? `<ul class="vt-adm-list">${staged.map(x => `<li data-ok="${!!x.d && !x.errs.length}"><b>${H(x.d ? `${x.d.subject} ${x.d.paper}, ${x.d.series}` : x.name)}</b><span>${x.d ? `${H(x.d.id)} · ${x.d.totalMarks} marks${priv.some(m => m.id === x.d.id) ? " · replaces the current copy" : ""}` : ""}</span>${x.errs.length ? `<ul>${x.errs.slice(0, 6).map(e => `<li>${H(e)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>
-          <button type="button" class="primary" data-vt="adm-upload"${ADM.busy || !staged.some(x => x.d && !x.errs.length) ? " disabled" : ""}>${ADM.busy ? "Uploading…" : `Upload ${staged.filter(x => x.d && !x.errs.length).length} ${staged.filter(x => x.d && !x.errs.length).length === 1 ? "paper" : "papers"}`}</button>` : ""}
+        ${staged.length ? `<ul class="vt-adm-list">${staged.map(x => x.report
+            ? `<li data-ok="${!x.errs.length}"><b>${H(x.label)}</b><span>${x.targets.length ? `Adds to ${x.targets.map(H).join(", ")} · ${Object.keys(x.report.questions || {}).length} question comments` : ""}</span>${x.errs.length ? `<ul>${x.errs.map(e => `<li>${H(e)}</li>`).join("")}</ul>` : ""}</li>`
+            : `<li data-ok="${!!x.d && !x.errs.length}"><b>${H(x.d ? `${x.d.subject} ${x.d.paper}, ${x.d.series}` : x.name)}</b><span>${x.d ? `${H(x.d.id)} · ${x.d.totalMarks} marks${priv.some(m => m.id === x.d.id) ? " · replaces the current copy" : ""}` : ""}</span>${x.errs.length ? `<ul>${x.errs.slice(0, 6).map(e => `<li>${H(e)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>
+          ${(() => { const n = staged.filter(x => (x.d || x.report) && !x.errs.length).length; return `<button type="button" class="primary" data-vt="adm-upload"${ADM.busy || !n ? " disabled" : ""}>${ADM.busy ? "Uploading…" : `Upload ${n} ${n === 1 ? "item" : "items"}`}</button>`; })()}` : ""}
       </section>
       <p class="block-label" style="margin-top:24px">Private papers (${priv.length})</p>
       ${priv.length ? `<div class="vt-adm-have">${priv.map(m => `<div class="vt-check-row glass"><b>${H(m.subject)} ${H(m.paper)} · ${H(m.series)}</b><span>${H(m.id)} · ${m.totalMarks} marks · ${slotsOf(m.parts).length} questions</span><div class="vt-row-end"><a class="chip sm" href="#vault/paper/${encodeURIComponent(m.id)}">Open</a><button type="button" class="chip sm" data-vt="adm-delete" data-id="${H(m.id)}">Delete</button></div></div>`).join("")}</div>` : `<p class="empty">None yet.</p>`}`;
@@ -1388,6 +1638,11 @@
       if (act === "rv-filter") { reviewLost = b.dataset.v === "lost"; render(); }
       if (act === "rv-retake") retake(parse().id);
       if (act === "adm-upload") uploadStaged();
+      if (act === "challenge" && window.orchardShares) {
+        const id = parse().id, m = meta(id), att = S.attempts[id];
+        window.orchardShares.challenge(m, att && att.status === "completed" && att.result ? { score: att.result.score, total: att.result.total, pct: att.result.pct, grade: att.result.grade, at: att.completedAt } : null);
+      }
+      if (act === "ch-del" && window.orchardShares) window.orchardShares.remove(+b.dataset.id);
       if (act === "adm-delete") deletePaper(b.dataset.id, b);
       if (act === "rate" && typeof setRating === "function") { setRating(b.dataset.key, b.dataset.r); say(`Rated “${RAG_NAME[b.dataset.r]}”.`); render(); }
       if (act === "rate-all" && typeof setRating === "function") {
@@ -1496,5 +1751,5 @@
   initStore();
 
   /* For later stages and for testing */
-  window.orchardVault = { loadIndex, loadPaper, statusOf: id => meta(id) && statusOf(meta(id)), attempts: () => S.attempts, topics, flush: flushAll, open: () => A, mode: () => S.mode, test: { toNumber, ruleMark } };
+  window.orchardVault = { loadIndex, loadPaper, statusOf: id => meta(id) && statusOf(meta(id)), attempts: () => S.attempts, topics, flush: flushAll, open: () => A, mode: () => S.mode, test: { toNumber, ruleMark, applyReport, normLabel, redoHits } };
 })();

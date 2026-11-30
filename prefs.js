@@ -151,7 +151,8 @@
     // General
     gSide?.insertAdjacentHTML("beforebegin", section("general", "General") +
       group("start", "Start page", chips("start", PAGES), "Where The Orchard opens when you visit the site.") +
-      group("keys", "Keyboard shortcuts", chips("keys", [["on", "On"], ["off", "Off"]]), "Single-key shortcuts like G then H, and / to search. Press ? to see them all."));
+      group("keys", "Keyboard shortcuts", chips("keys", [["on", "On"], ["off", "Off"]]), "Single-key shortcuts like G then H, and / to search. Press ? to see them all.") +
+      group("vaultrate", "Ratings from the Vault", `<div class="chips"><button type="button" class="chip" data-vault-rate="on" aria-pressed="true">On</button><button type="button" class="chip" data-vault-rate="off" aria-pressed="false">Off</button></div>`, "When you hand in a Vault paper, your red, amber and green topic ratings change to match your marks: 80% or more is Confident, 50% or more is Getting there, below that is Struggled. Saved to your account."));
     gSide?.insertAdjacentHTML("afterend", `<div class="pref-group pp-x"><h3>Reset</h3><button type="button" class="chip" data-pp-reset>Reset all settings to default</button><p class="pref-hint">Puts every setting on this page back to how it started. Your study data isn’t touched.</p></div>`);
 
     // Sticky section tabs at the top of the sheet

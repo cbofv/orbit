@@ -120,3 +120,24 @@ instead, where only signed-in people can read them:
 This repository and the website are public. Exam board papers and mark schemes are copyright
 of the board, and many contain third-party extracts. Check you're allowed to republish a
 paper before adding it here.
+
+## Examiner reports
+
+A paper can carry its examiner report:
+
+- `report` on the paper: `{ "url": "https://…pdf", "series": "June 2023", "summary": "…" }`. The summary and a link
+  to the full report show on the paper's cover and its review.
+- `report` on a part (or on a question, for comments on the whole question): the examiner's comments, shown under
+  that part's mark scheme.
+
+To add reports to papers already uploaded, make a `.reports.json` file and upload it on **Manage papers**:
+
+```json
+{ "vaultReports": 1, "reports": [
+  { "match": { "spec": "8461", "year": 2023, "month": "June", "paperNum": 1, "tier": "Higher" },
+    "url": "https://…pdf", "series": "June 2023", "summary": "…",
+    "questions": { "01.1": "…", "02": "…" } } ] }
+```
+
+`match` picks the uploaded paper (by spec, year, month of the series, paper number and tier; or `"id"`). Question keys
+are matched to the printed labels, so `01.1`, `1.1` and `Q1.1` all work; a key with no matching question is skipped.
