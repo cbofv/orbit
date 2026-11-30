@@ -1074,7 +1074,7 @@
           <p class="vt-rv-counts"><span><i data-t="full"></i>${full} full marks</span><span><i data-t="part"></i>${some} part marks</span><span><i data-t="none"></i>${none} no marks</span>${time ? `<span>${clock(time)} taken</span>` : ""}</p></div>
       </header>
       ${!d.virtual ? `<p class="vt-logged">${att.logged && att.logged.removed ? "Not in your Grades or Past papers." : att.logged ? `${att.logged.gradeId ? `Added to <a href="#grades">Grades</a> (estimated grade ${gradeText(grade)}) and` : "Added to"} <a href="#past-papers">Past papers</a>. <button type="button" class="vt-link" data-vt="unlog">Remove</button>` : ""}${grade !== null && d.boundaries && d.boundaries.note ? ` <span class="vt-note">${H(d.boundaries.note)}</span>` : ""}</p>` : ""}
-      ${d.report ? `<section class="vt-info glass vt-report">${reportHTML(d)}</section>` : ""}
+      ${reportsOf(d).length ? `<section class="vt-info glass vt-reports">${reportHTML(d)}</section>` : ""}
       ${topicsHTML(d, att)}
       <p class="block-label vt-rv-qs">Question by question</p>
       <div class="vt-rv-bar"><div class="chips" role="group" aria-label="Show"><button type="button" class="chip sm" data-vt="rv-filter" data-v="all" aria-pressed="${!reviewLost}">All questions</button><button type="button" class="chip sm" data-vt="rv-filter" data-v="lost" aria-pressed="${reviewLost}">Where I lost marks</button></div>
@@ -1445,11 +1445,14 @@
       parts: d.questions.flatMap(q => q.parts.map((p, i) => ({ id: p.id, label: p.label, marks: p.marks, type: p.type, topics: p.topics, text: short((i === 0 && q.stem ? q.stem + " " : "") + p.text), ...(p.alt ? { alt: p.alt } : {}) }))) };
   }
   /* The examiner report on a paper: a short summary and a link to the board's PDF */
+  const reportsOf = d => (Array.isArray(d.report) ? d.report : d.report ? [d.report] : []).filter(r => r && (r.summary || r.url));
   function reportHTML(d) {
-    const r = d.report;
-    if (!r || (!r.summary && !r.url)) return "";
-    const safe = r.url && /^https:\/\//.test(r.url) ? r.url : "";
-    return `<div class="vt-report"><p class="vt-k">Examiner report${r.series ? ` · ${H(r.series)}` : ""}</p>${r.summary ? fmt(r.summary) : ""}${safe ? `<p><a class="chip sm" href="${H(safe)}" target="_blank" rel="noopener">Read the full report (PDF)</a></p>` : ""}${d.parts.some(p => p.report || (p.q && p.q.report)) ? `<p class="vt-note">The examiner’s comments on each question are under its mark scheme.</p>` : ""}</div>`;
+    const list = reportsOf(d);
+    if (!list.length) return "";
+    return list.map(r => {
+      const safe = r.url && /^https:\/\//.test(r.url) ? r.url : "";
+      return `<div class="vt-report"><p class="vt-k">Examiner report${r.title ? ` · ${H(r.title)}` : r.series ? ` · ${H(r.series)}` : ""}</p>${r.summary ? `<details class="vt-report-sum"${list.length > 1 ? "" : " open"}><summary>What the examiners said overall</summary>${fmt(r.summary)}</details>` : ""}${safe ? `<p><a class="chip sm" href="${H(safe)}" target="_blank" rel="noopener">Read the full report (PDF)</a></p>` : ""}</div>`;
+    }).join("") + (d.parts.some(p => p.report || (p.q && p.q.report)) ? `<p class="vt-note">The examiner’s comments on each question are under its mark scheme.</p>` : "");
   }
   /* Examiner report add-ons: a file of reports that are added to papers already uploaded.
      { "vaultReports": 1, "reports": [{ "match": { "spec": "8461", "year": 2023, "month": "June", "paperNum": 1, "tier": "Higher" },
@@ -1466,7 +1469,11 @@
       (!mm.id || m.id === mm.id));
   }
   function applyReport(d, r) {
-    d.report = { url: r.url || "", series: r.series || "", summary: r.summary || "" };
+    /* A paper can have more than one report (e.g. one per religion); the same report sent again replaces itself */
+    const entry = { url: r.url || "", series: r.series || "", summary: r.summary || "", ...(r.title ? { title: r.title } : {}) };
+    const list = reportsOf(d).filter(x => !(x.url && x.url === entry.url) && !(!x.url && x.title === entry.title && x.series === entry.series));
+    list.push(entry);
+    d.report = list.length === 1 ? list[0] : list;
     const byPart = new Map(), byQ = new Map();
     d.questions.forEach(q => { byQ.set(normLabel(q.n), q); q.parts.forEach(p => byPart.set(normLabel(p.label), p)); });
     let n = 0; const missed = [];

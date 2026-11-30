@@ -548,4 +548,7 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 .vt-ms-report { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--acc); border-radius: 0 10px 10px 0; background: var(--acc-soft); font-size: .88rem; }
 .vt-ms-report p { margin: 4px 0 0; }
 .vt-report { margin-top: 4px; }
+.vt-report + .vt-report { margin-top: 12px; }
+.vt-reports { margin: 0 0 18px; padding: 16px 18px; border-radius: 18px; }
+.vt-report-sum summary { cursor: pointer; font-size: .85rem; color: var(--ink-soft); margin-bottom: 4px; }
 .vt-report p { color: var(--ink-soft); font-size: .88rem; }
