@@ -28,7 +28,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 |---|---|---|
 | Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | done |
 | Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | done |
-| Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | in progress: 4.1–4.5 done |
+| Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | done |
 | Maths (8300) | mnum … mexam (method notes in MXN) | not started |
 | Further Maths (8365) | fnum … fexam (method notes in MXN) | not started |
 | Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | not started |
@@ -52,6 +52,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Chemistry 4.9 Atmosphere (catmo), 4.10 Using resources (cres), practicals (crp), exam skills (csk) done. Chemistry complete: all 124 spec points ticked; full smoke tests pass.
 - Physics 4.1 Energy (fen), 4.2 Electricity (felec), 4.3 Particle model (fpart): equations with units and worked examples for every calculation (Ek, Ep, Ee, mcΔθ, P, efficiency, Q=It, V=IR, P=VI, P=I²R, E=Pt, E=QV, density, E=mL, pV), the SHC, resistance, I–V and density practicals, resources, mains, National Grid, static and fields.
 - Physics 4.4 Atomic structure (fatom) and 4.5 Forces (fforce): atom and model history, decay types, nuclear equations, half-life with worked examples and ratios (HT), contamination, background, medical uses, fission, fusion; vectors, weight, resultants (HT), work, Hooke’s law practical, moments, gears, fluid pressure and upthrust (HT), motion equations and graphs (HT areas/tangents), terminal velocity, Newton’s laws with the acceleration practical, stopping distances, momentum (HT) with worked examples.
+- Physics 4.6 Waves (fwave), 4.7 Magnetism (fmag), 4.8 Space (fspace), equation sheet, practicals and skills done. Physics complete: all 91 spec points ticked; full smoke tests pass.
 
 ## Decisions to review
 

@@ -14,3 +14,9 @@ Vault in November 2026). Other sites were only used to check facts; all wording 
 - AQA examiner reports, Chemistry Higher Papers 1 and 2, June 2018 – June 2025
 - AQA Chemistry required practicals handbook
 - Checked against: BBC Bitesize AQA Chemistry; Save My Exams AQA GCSE Chemistry
+
+## Physics (8463)
+- AQA GCSE Physics specification 8463 (subject content pages, aqa.org.uk), including the Physics Equations Sheet
+- AQA examiner reports, Physics Higher Papers 1 and 2, June 2018 – June 2025
+- AQA Physics required practicals handbook
+- Checked against: BBC Bitesize AQA Physics; Physics & Maths Tutor; Save My Exams AQA GCSE Physics

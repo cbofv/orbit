@@ -298,33 +298,33 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.5.7.1 Momentum is a property of moving objects
 - [x] 4.5.7.2 Conservation of momentum
 - [x] 4.5.7.3 Changes in momentum (physics only)
-- [ ] 4.6.1.1 Transverse and longitudinal waves
-- [ ] 4.6.1.2 Properties of waves
-- [ ] 4.6.1.3 Reflection of waves (physics only)
-- [ ] 4.6.1.4 Sound waves (physics only) (HT only)
-- [ ] 4.6.1.5 Waves for detection and exploration (physics only) (HT only)
-- [ ] 4.6.2.1 Types of electromagnetic waves
-- [ ] 4.6.2.2 Properties of electromagnetic waves 1
-- [ ] 4.6.2.3 Properties of electromagnetic waves 2
-- [ ] 4.6.2.4 Uses and applications of electromagnetic waves
-- [ ] 4.6.2.5 Lenses (physics only)
-- [ ] 4.6.2.6 Visible light (physics only)
-- [ ] 4.6.3.1 Emission and absorption of infrared radiation
-- [ ] 4.6.3.2 Perfect black bodies and radiation
-- [ ] 4.7.1.1 Poles of a magnet
-- [ ] 4.7.1.2 Magnetic fields
-- [ ] 4.7.2.1 Electromagnetism
-- [ ] 4.7.2.2 Fleming's left-hand rule (HT only)
-- [ ] 4.7.2.3 Electric motors (HT only)
-- [ ] 4.7.2.4 Loudspeakers (physics only) (HT only)
-- [ ] 4.7.3.1 Induced potential (HT only)
-- [ ] 4.7.3.2 Uses of the generator effect (HT only)
-- [ ] 4.7.3.3 Microphones (HT only)
-- [ ] 4.7.3.4 Transformers (HT only)
-- [ ] 4.8.1.1 Our solar system
-- [ ] 4.8.1.2 The life cycle of a star
-- [ ] 4.8.1.3 Orbital motion, natural and artificial satellites
-- [ ] 4.8.2 Red-shift (physics only)
+- [x] 4.6.1.1 Transverse and longitudinal waves
+- [x] 4.6.1.2 Properties of waves
+- [x] 4.6.1.3 Reflection of waves (physics only)
+- [x] 4.6.1.4 Sound waves (physics only) (HT only)
+- [x] 4.6.1.5 Waves for detection and exploration (physics only) (HT only)
+- [x] 4.6.2.1 Types of electromagnetic waves
+- [x] 4.6.2.2 Properties of electromagnetic waves 1
+- [x] 4.6.2.3 Properties of electromagnetic waves 2
+- [x] 4.6.2.4 Uses and applications of electromagnetic waves
+- [x] 4.6.2.5 Lenses (physics only)
+- [x] 4.6.2.6 Visible light (physics only)
+- [x] 4.6.3.1 Emission and absorption of infrared radiation
+- [x] 4.6.3.2 Perfect black bodies and radiation
+- [x] 4.7.1.1 Poles of a magnet
+- [x] 4.7.1.2 Magnetic fields
+- [x] 4.7.2.1 Electromagnetism
+- [x] 4.7.2.2 Fleming's left-hand rule (HT only)
+- [x] 4.7.2.3 Electric motors (HT only)
+- [x] 4.7.2.4 Loudspeakers (physics only) (HT only)
+- [x] 4.7.3.1 Induced potential (HT only)
+- [x] 4.7.3.2 Uses of the generator effect (HT only)
+- [x] 4.7.3.3 Microphones (HT only)
+- [x] 4.7.3.4 Transformers (HT only)
+- [x] 4.8.1.1 Our solar system
+- [x] 4.8.1.2 The life cycle of a star
+- [x] 4.8.1.3 Orbital motion, natural and artificial satellites
+- [x] 4.8.2 Red-shift (physics only)
 
 ## Maths (AQA 8300, Higher)
 

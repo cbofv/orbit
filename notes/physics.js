@@ -322,4 +322,123 @@
       ],
     },
   });
+  /* ============ 4.6 Waves ============ */
+  add('fwave', {
+    'Transverse and longitudinal waves': {
+      more: [['In more depth', ['Waves may be either transverse or longitudinal.', 'In transverse waves the oscillations are perpendicular to the direction of energy transfer: ripples on water, all electromagnetic waves, S-waves.', 'In longitudinal waves the oscillations are parallel to the direction of energy transfer, showing areas of compression and rarefaction: sound waves in air, P-waves.', 'Waves transfer energy, not matter: for ripples on a water surface it is the wave, not the water, that travels; for sound in air it is the wave, not the air.']]],
+    },
+    'Properties of waves': {
+      more: [
+        ['Equations', ['Wave speed (m/s) = frequency (Hz) × wavelength (m): v = fλ.', 'Period (s) = 1 ÷ frequency (Hz): T = 1/f.', 'Amplitude: the maximum displacement of a point on a wave from its undisturbed position. Wavelength: the distance from a point on one wave to the equivalent point on the next. Frequency: the number of waves passing a point each second. Wave speed: the speed at which energy is transferred.']],
+        ['Worked example', ['A wave has a frequency of 50 Hz and wavelength 0.3 m. v = 50 × 0.3 = 15 m/s. Period = 1 ÷ 50 = 0.02 s.', 'Required practical: measure frequency, wavelength and speed of water waves in a ripple tank (strobe light, ruler) and waves in a solid (vibrating string with a signal generator).', 'Measuring the speed of sound: two microphones and an oscilloscope, or an echo method (time × speed = 2 × distance).']],
+      ],
+    },
+    'Reflection and refraction': {
+      more: [['In more depth', ['Waves can be reflected at the boundary between two different materials, absorbed or transmitted.', 'Angle of incidence = angle of reflection, measured from the normal. Specular reflection from a smooth surface; diffuse (scattered) reflection from a rough surface.', 'Refraction: a change in direction when a wave crosses a boundary at an angle, because the wave changes speed; it bends towards the normal when it slows down.', '(HT) Explain refraction with wave fronts: one side of the wave front slows first, so the wave front turns.', 'Required practical (separate physics): investigate reflection and refraction of light by different substances using a ray box and glass block, measuring angles with a protractor.']]],
+    },
+    'Sound waves': {
+      more: [['In more depth (separate physics, HT)', ['Sound waves can travel through solids, causing vibrations in the solid. Within the ear, sound waves cause the eardrum and other parts to vibrate, which causes the sensation of sound.', 'The conversion of sound waves to vibrations of solids works over a limited frequency range, which restricts the limits of human hearing: about 20 Hz to 20 kHz.', 'Sound travels faster in solids than in liquids, and faster in liquids than in gases.']]],
+    },
+    'Ultrasound and seismic waves': {
+      more: [['In more depth (separate physics, HT)', ['Ultrasound waves have a frequency higher than the upper limit of hearing for humans. They are partially reflected when they meet a boundary between two different media; the time taken for the reflections to reach a detector can be used to determine how far away the boundary is. Used for medical and industrial imaging.', 'Seismic waves are produced by earthquakes. P-waves are longitudinal and can travel at different speeds through solids and liquids. S-waves are transverse and cannot travel through a liquid.', 'The study of seismic waves (the S-wave shadow zone) provided new evidence that led to discoveries about parts of the Earth that are not directly observable: the outer core is liquid.', 'Echo sounding, using high-frequency sound waves, is used to detect objects in deep water and measure water depth.']], ['Worked example (HT)', ['An ultrasound pulse returns after 0.0002 s in tissue where sound travels at 1500 m/s. Distance to boundary = (1500 × 0.0002) ÷ 2 = 0.15 m.']]],
+    },
+    'The electromagnetic spectrum': {
+      more: [['In more depth', ['Electromagnetic waves are transverse waves that transfer energy from the source of the waves to an absorber.', 'They form a continuous spectrum; all types travel at the same velocity through a vacuum (space) or air: 3 × 10⁸ m/s.', 'In order of increasing frequency (decreasing wavelength): radio, microwaves, infrared, visible light (red to violet), ultraviolet, X-rays, gamma rays.', 'Our eyes only detect visible light, a limited range of the spectrum.', 'Different wavelengths are absorbed, transmitted, refracted or reflected differently by different substances.']]],
+    },
+    'Uses of EM waves': {
+      more: [['In more depth', ['Radio waves: television and radio. Microwaves: satellite communications and cooking food. Infrared: electrical heaters, cooking food, infrared cameras. Visible light: fibre optic communications. Ultraviolet: energy-efficient lamps, sun tanning. X-rays and gamma rays: medical imaging and treatments.', '(HT) Each use depends on the properties: microwaves pass through the atmosphere to satellites; infrared is absorbed by surfaces and heats them; X-rays pass through soft tissue but are absorbed by bone.']]],
+    },
+    'Dangers of EM waves': {
+      more: [['In more depth', ['Changes in atoms and the nuclei of atoms can result in electromagnetic waves being generated or absorbed over a wide frequency range; gamma rays originate from changes in the nucleus.', 'Ultraviolet waves, X-rays and gamma rays can have hazardous effects on human body tissue; the effects depend on the type of radiation and the size of the dose.', 'Ultraviolet waves can cause skin to age prematurely and increase the risk of skin cancer.', 'X-rays and gamma rays are ionising radiation that can cause the mutation of genes and cancer.', 'Radiation dose (in sieverts) is a measure of the risk of harm resulting from an exposure of the body to the radiation.']]],
+    },
+    'Radio waves and circuits': {
+      more: [['In more depth (HT)', ['Radio waves can be produced by oscillations in electrical circuits.', 'When radio waves are absorbed they may create an alternating current with the same frequency as the radio wave itself, so radio waves can themselves induce oscillations in an electrical circuit (in a receiving aerial).']]],
+    },
+    'Lenses': {
+      more: [
+        ['In more depth (separate physics)', ['A lens forms an image by refracting light. In a convex (converging) lens, parallel rays of light are brought to a focus at the principal focus; the distance from the lens to the principal focus is the focal length.', 'Rays of light spread out from a concave (diverging) lens, appearing to come from a virtual principal focus.', 'The image produced by a convex lens can be either real or virtual; the image produced by a concave lens is always virtual.', 'Magnification = image height ÷ object height (no units).', 'Draw ray diagrams: a ray parallel to the axis passes through the principal focus; a ray through the centre of the lens carries straight on.']],
+        ['Worked example (separate physics)', ['An object 2 cm tall forms an image 6 cm tall. Magnification = 6 ÷ 2 = 3.']],
+      ],
+    },
+    'Visible light and colour': {
+      more: [['In more depth (separate physics)', ['Each colour within the visible light spectrum has its own narrow band of wavelength and frequency.', 'Reflection from a smooth surface in a single direction is specular; reflection from a rough surface causes scattering (diffuse reflection).', 'Colour filters work by absorbing certain wavelengths (and colour) and transmitting other wavelengths (and colour).', 'The colour of an opaque object is determined by which wavelengths of light are more strongly reflected; wavelengths not reflected are absorbed. If all are reflected equally the object appears white; if all are absorbed, black.', 'Objects that transmit light are either transparent or translucent.']]],
+    },
+    'Black body radiation': {
+      more: [['In more depth (separate physics)', ['All bodies (objects), no matter what temperature, emit and absorb infrared radiation; the hotter the body, the more infrared radiation it radiates in a given time.', 'A perfect black body is an object that absorbs all of the radiation incident on it; it doesn’t reflect or transmit any. Since a good absorber is also a good emitter, a perfect black body would be the best possible emitter.', 'The intensity and wavelength distribution of any emission depends on the temperature of the body.', '(HT) A body at constant temperature absorbs radiation at the same rate as it emits radiation; its temperature increases when it absorbs faster than it emits.', '(HT) The temperature of the Earth depends on many factors, including the rates of absorption and emission of radiation and reflection of radiation into space.', 'Required practical: investigate how the amount of infrared radiation absorbed or radiated by a surface depends on the nature of that surface (Leslie cube with an infrared detector: matt black emits most, shiny silver least).']]],
+    },
+  });
+
+  /* ============ 4.7 Magnetism and electromagnetism ============ */
+  add('fmag', {
+    'Poles and fields': {
+      more: [['In more depth', ['The poles of a magnet are the places where the magnetic forces are strongest. When two magnets are brought close together they exert a force on each other: like poles repel, unlike poles attract (non-contact forces).', 'A permanent magnet produces its own magnetic field. An induced magnet is a material that becomes a magnet when placed in a magnetic field; induced magnetism always causes a force of attraction, and the material loses most or all of its magnetism quickly when removed.', 'The region around a magnet where a force acts on another magnet or a magnetic material (iron, steel, cobalt and nickel) is the magnetic field; it is strongest at the poles.', 'Field lines go from north to south; plot them with a compass. A compass points north because the Earth has a magnetic field (its core is magnetic).']]],
+    },
+    'Electromagnets': {
+      more: [['In more depth', ['When a current flows through a conducting wire a magnetic field is produced around the wire: concentric circles, with direction given by the right-hand grip rule; the strength depends on the current and the distance from the wire.', 'Shaping a wire to form a solenoid increases the strength of the magnetic field; inside a solenoid the field is strong and uniform, and outside it is like a bar magnet.', 'Adding an iron core increases the strength of the field: an electromagnet. It can be switched on and off.', 'Uses: electric bells, relays, cranes for scrap iron, door locks.']]],
+    },
+    'Fleming’s left-hand rule': {
+      more: [
+        ['In more depth (HT)', ['When a conductor carrying a current is placed in a magnetic field the magnet producing the field and the conductor exert a force on each other: the motor effect.', 'Fleming’s left-hand rule: first finger = field (N to S), second finger = current (+ to −), thumb = motion (force).', 'The size of the force can be increased by increasing the strength of the magnetic field or the current.', 'Force (N) = magnetic flux density (T) × current (A) × length (m): F = BIl, for a conductor at right angles to the field.']],
+        ['Worked example (HT)', ['A 0.5 m wire carrying 3 A in a 0.2 T field: F = 0.2 × 3 × 0.5 = 0.3 N.']],
+      ],
+    },
+    'Electric motors': {
+      more: [['In more depth (HT)', ['A coil of wire carrying a current in a magnetic field tends to rotate: the basis of an electric motor.', 'Forces on opposite sides of the coil act in opposite directions (current flows in opposite directions), producing a turning effect.', 'A split-ring commutator reverses the current every half turn so the coil keeps turning in the same direction.', 'Speed is increased by more current, a stronger field or more turns on the coil.']]],
+    },
+    'Loudspeakers': {
+      more: [['In more depth (separate physics, HT)', ['Loudspeakers and headphones use the motor effect to convert variations in current in electrical circuits to the pressure variations in sound waves.', 'An alternating current in the coil, which sits in the field of a permanent magnet, makes the coil and attached cone move back and forth, creating sound waves at the same frequency.']]],
+    },
+    'The generator effect': {
+      more: [['In more depth (HT)', ['If an electrical conductor moves relative to a magnetic field, or if there is a change in the magnetic field around a conductor, a potential difference is induced across the ends of the conductor. If it is part of a complete circuit, a current is induced.', 'An induced current generates a magnetic field that opposes the original change, either the movement of the conductor or the change in magnetic field.', 'The induced p.d. (and current) is increased by moving faster, using a stronger magnet or more turns of wire.']]],
+    },
+    'Alternators and dynamos': {
+      more: [['In more depth (separate physics, HT)', ['The generator effect is used in an alternator to generate a.c. (slip rings) and in a dynamo to generate d.c. (split-ring commutator).', 'Draw and interpret graphs of p.d. against time: an alternator gives a wave that changes direction; a dynamo gives a series of humps on one side.']]],
+    },
+    'Microphones': {
+      more: [['In more depth (separate physics, HT)', ['Microphones use the generator effect to convert the pressure variations in sound waves into variations in current in electrical circuits.', 'Sound waves make a diaphragm and attached coil vibrate in a magnetic field, inducing a varying p.d.']]],
+    },
+    'Transformers': {
+      more: [
+        ['In more depth (HT)', ['A basic transformer consists of a primary coil and a secondary coil wound on an iron core; iron is used because it is easily magnetised.', 'An alternating current in the primary coil produces a changing magnetic field in the core, which induces an alternating p.d. in the secondary coil.', 'Vp ÷ Vs = np ÷ ns. A step-up transformer has more turns on the secondary (Vs > Vp); a step-down has fewer.', 'If transformers were 100% efficient, the electrical power output would equal the power input: Vp × Ip = Vs × Is.']],
+        ['Worked example (HT)', ['A transformer has 200 primary turns and 4000 secondary turns, with 230 V input. Vs = 230 × 4000 ÷ 200 = 4600 V.', 'If Ip = 10 A: Is = (230 × 10) ÷ 4600 = 0.5 A.']],
+      ],
+    },
+  });
+
+  /* ============ 4.8 Space physics ============ */
+  add('fspace', {
+    'The solar system': {
+      more: [['In more depth (separate physics)', ['Within our solar system there is one star, the Sun, plus the eight planets and the dwarf planets that orbit the Sun; natural satellites, the moons, orbit planets.', 'Our solar system is a small part of the Milky Way galaxy.', 'The Sun was formed from a cloud of dust and gas (nebula) pulled together by gravitational attraction.']]],
+    },
+    'Life cycle of a star': {
+      more: [['In more depth (separate physics)', ['Nebula → protostar (gravity pulls dust and gas together; temperature rises) → main sequence star (fusion of hydrogen into helium; the outward pressure from fusion balances the inward pull of gravity, so it is stable for a long time).', 'A star about the size of the Sun: red giant → white dwarf → black dwarf.', 'A star much larger than the Sun: red super giant → supernova → neutron star, or black hole if very massive.', 'Fusion processes in stars produce all of the naturally occurring elements; elements heavier than iron are produced in a supernova. The explosion of a massive star (supernova) distributes the elements throughout the universe.']]],
+    },
+    'Orbital motion': {
+      more: [['In more depth (separate physics)', ['Gravity provides the force that allows planets and satellites (both natural and artificial) to maintain their circular orbits.', '(HT) For circular orbits, the force of gravity can lead to changing velocity but unchanged speed: the direction keeps changing, so the object is accelerating towards the centre.', '(HT) For a stable orbit, the radius must change if the speed changes: a satellite closer to the planet must travel faster.']]],
+    },
+    'Red-shift and the Big Bang': {
+      more: [['In more depth (separate physics)', ['There is an observed increase in the wavelength of light from most distant galaxies: red-shift.', 'The further away the galaxies, the faster they are moving away, and the bigger the observed increase in wavelength.', 'This provides evidence that space itself (the universe) is expanding and supports the Big Bang theory: the universe began from a very small region that was extremely hot and dense.', 'Since 1998 onwards, observations of supernovae suggest that distant galaxies are receding ever faster; there is still much about the universe that is not understood, for example dark mass and dark energy.', 'Cosmic microwave background radiation is further evidence for the Big Bang.']]],
+    },
+  });
+
+  /* ============ Equations, practicals and exam skills ============ */
+  add('feq', {
+    'Equations you are given': { more: [['How to use the sheet', ['Know which equations are given (for example v² − u² = 2as, Eₑ = ½ke², ΔE = mcΔθ, E = mL, F = BIl, pV = constant, Vp/Vs = np/ns) and which you must recall.', 'Even given equations need correct units and rearranging, so practise them.']]] },
+  });
+  add('frp', {
+    'Specific heat capacity practical': { more: [['Method and tips', ['Measure the mass of the block; insert heater and thermometer; insulate; record the starting temperature; switch on and record the joulemeter reading and temperature; calculate c = ΔE ÷ (mΔθ).', 'Sources of error: energy lost to the surroundings; poor thermal contact (use oil in the thermometer hole).']]] },
+    'Thermal insulation': { more: [['Method and tips', ['Wrap beakers of hot water with different materials (or different thicknesses); measure the temperature every few minutes; compare cooling curves.', 'Controls: same volume and starting temperature of water, same lid, same time.']]] },
+    'Resistance': { more: [['Method and tips', ['Measure current and p.d. for different lengths of wire using crocodile clips on a metre ruler; R = V ÷ I; plot R against length (straight line through the origin).', 'Use a low current to stop the wire heating up and changing its resistance.']]] },
+    'I–V characteristics practical': { more: [['Method and tips', ['Series circuit with a variable resistor, ammeter and the component, with a voltmeter across the component; record I for different V; reverse the supply for negative values; plot I against V.']]] },
+    'Density practical': { more: [['Method and tips', ['Regular solid: measure with a ruler or vernier callipers. Irregular solid: displacement in a eureka can. Liquid: mass of a known volume using a measuring cylinder on a balance (zeroed).']]] },
+    'Force and extension': { more: [['Method and tips', ['Clamp a spring next to a vertical ruler; add masses one at a time; measure extension at eye level; plot force against extension; find k from the gradient of the straight section.']]] },
+    'Acceleration': { more: [['Method and tips', ['Trolley pulled by a hanging mass over a pulley; light gates or a ticker timer measure acceleration; move masses from the trolley to the hanger to change the force while keeping total mass constant.']]] },
+    'Waves': { more: [['Method and tips', ['Ripple tank: measure wavelength over several waves with a strobe and ruler, frequency by counting waves in 10 s; v = fλ. String: vibration generator, measure the length of several loops to find λ.']]] },
+    'Light': { more: [['Method and tips', ['Ray box and glass block on paper; draw round the block, mark rays with crosses, draw the normal, measure angles of incidence and refraction with a protractor.']]] },
+    'Radiation and absorption': { more: [['Method and tips', ['Leslie cube filled with hot water; infrared detector at a fixed distance from each face; compare readings (matt black highest).']]] },
+  });
+  add('fsk', {
+    'Calculations': { more: [['How to score full marks', ['Write the equation, substitute with units converted (kJ to J, cm to m, minutes to s), rearrange, give the answer with the unit and sensible significant figures.', 'Common conversions: 1 kW = 1000 W; 1 MJ = 1 000 000 J; 1 hour = 3600 s; 1 g = 0.001 kg.']]] },
+    'Graphs': { more: [['How to score full marks', ['Gradients: use a large triangle; tangents for curves (HT). Areas under velocity–time graphs give distance (HT).', 'Plot points accurately, draw a line or smooth curve of best fit, label axes with units.']]] },
+  });
 })();
