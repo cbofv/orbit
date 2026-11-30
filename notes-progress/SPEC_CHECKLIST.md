@@ -261,43 +261,43 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.3.3.1 Particle motion in gases
 - [x] 4.3.3.2 Pressure in gases (physics only)
 - [x] 4.3.3.3 Increasing the pressure of a gas (physics only) (HT only)
-- [ ] 4.4.1.1 The structure of an atom
-- [ ] 4.4.1.2 Mass number, atomic number and isotopes
-- [ ] 4.4.1.3 The development of the model of the atom (common content with chemistry)
-- [ ] 4.4.2.1 Radioactive decay and nuclear radiation
-- [ ] 4.4.2.2 Nuclear equations
-- [ ] 4.4.2.3 Half-lives and the random nature of radioactive decay
-- [ ] 4.4.2.4 Radioactive contamination
-- [ ] 4.4.3.1 Background radiation
-- [ ] 4.4.3.2 Different half-lives of radioactive isotopes
-- [ ] 4.4.3.3 Uses of nuclear radiation
-- [ ] 4.4.4.1 Nuclear fission
-- [ ] 4.4.4.2 Nuclear fusion
-- [ ] 4.5.1.1 Scalar and vector quantities
-- [ ] 4.5.1.2 Contact and non-contact forces
-- [ ] 4.5.1.3 Gravity
-- [ ] 4.5.1.4 Resultant forces
-- [ ] 4.5.2 Work done and energy transfer
-- [ ] 4.5.3 Forces and elasticity
-- [ ] 4.5.4 Moments, levers and gears (physics only)
-- [ ] 4.5.5.1.1 Pressure in a fluid 1
-- [ ] 4.5.5.1.2 Pressure in a fluid 2 (HT only)
-- [ ] 4.5.5.2 Atmospheric pressure
-- [ ] 4.5.6.1.1 Distance and displacement
-- [ ] 4.5.6.1.2 Speed
-- [ ] 4.5.6.1.3 Velocity
-- [ ] 4.5.6.1.4 The distance–time relationship
-- [ ] 4.5.6.1.5 Acceleration
-- [ ] 4.5.6.2.1 Newton's First Law
-- [ ] 4.5.6.2.2 Newton's Second Law
-- [ ] 4.5.6.2.3 Newton's Third Law
-- [ ] 4.5.6.3.1 Stopping distance
-- [ ] 4.5.6.3.2 Reaction time
-- [ ] 4.5.6.3.3 Factors affecting braking distance 1
-- [ ] 4.5.6.3.4 Factors affecting braking distance 2
-- [ ] 4.5.7.1 Momentum is a property of moving objects
-- [ ] 4.5.7.2 Conservation of momentum
-- [ ] 4.5.7.3 Changes in momentum (physics only)
+- [x] 4.4.1.1 The structure of an atom
+- [x] 4.4.1.2 Mass number, atomic number and isotopes
+- [x] 4.4.1.3 The development of the model of the atom (common content with chemistry)
+- [x] 4.4.2.1 Radioactive decay and nuclear radiation
+- [x] 4.4.2.2 Nuclear equations
+- [x] 4.4.2.3 Half-lives and the random nature of radioactive decay
+- [x] 4.4.2.4 Radioactive contamination
+- [x] 4.4.3.1 Background radiation
+- [x] 4.4.3.2 Different half-lives of radioactive isotopes
+- [x] 4.4.3.3 Uses of nuclear radiation
+- [x] 4.4.4.1 Nuclear fission
+- [x] 4.4.4.2 Nuclear fusion
+- [x] 4.5.1.1 Scalar and vector quantities
+- [x] 4.5.1.2 Contact and non-contact forces
+- [x] 4.5.1.3 Gravity
+- [x] 4.5.1.4 Resultant forces
+- [x] 4.5.2 Work done and energy transfer
+- [x] 4.5.3 Forces and elasticity
+- [x] 4.5.4 Moments, levers and gears (physics only)
+- [x] 4.5.5.1.1 Pressure in a fluid 1
+- [x] 4.5.5.1.2 Pressure in a fluid 2 (HT only)
+- [x] 4.5.5.2 Atmospheric pressure
+- [x] 4.5.6.1.1 Distance and displacement
+- [x] 4.5.6.1.2 Speed
+- [x] 4.5.6.1.3 Velocity
+- [x] 4.5.6.1.4 The distance–time relationship
+- [x] 4.5.6.1.5 Acceleration
+- [x] 4.5.6.2.1 Newton's First Law
+- [x] 4.5.6.2.2 Newton's Second Law
+- [x] 4.5.6.2.3 Newton's Third Law
+- [x] 4.5.6.3.1 Stopping distance
+- [x] 4.5.6.3.2 Reaction time
+- [x] 4.5.6.3.3 Factors affecting braking distance 1
+- [x] 4.5.6.3.4 Factors affecting braking distance 2
+- [x] 4.5.7.1 Momentum is a property of moving objects
+- [x] 4.5.7.2 Conservation of momentum
+- [x] 4.5.7.3 Changes in momentum (physics only)
 - [ ] 4.6.1.1 Transverse and longitudinal waves
 - [ ] 4.6.1.2 Properties of waves
 - [ ] 4.6.1.3 Reflection of waves (physics only)

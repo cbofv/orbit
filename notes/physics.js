@@ -177,4 +177,149 @@
       more: [['In more depth (separate physics, HT)', ['Work is the transfer of energy by a force. Doing work on a gas increases its internal energy and can cause an increase in the temperature of the gas.', 'Example: pumping up a bicycle tyre makes the pump warm, because work done on the gas increases the kinetic energy of the molecules.']]],
     },
   });
+  /* ============ 4.4 Atomic structure ============ */
+  add('fatom', {
+    'Structure of the atom': {
+      more: [['In more depth', ['Atoms are very small, with a radius of about 1 × 10⁻¹⁰ m; the nucleus has a radius less than 1/10 000 of the atom, but contains almost all the mass.', 'The basic structure is a positively charged nucleus of protons and neutrons, surrounded by negatively charged electrons.', 'Electrons are arranged at different distances from the nucleus (energy levels); the arrangement may change with the absorption of electromagnetic radiation (moving further from the nucleus) or by the emission of electromagnetic radiation (moving closer).', 'If an atom loses one or more outer electrons it becomes a positive ion.', 'Atomic number = number of protons; mass number = protons + neutrons; isotopes have the same number of protons but different numbers of neutrons.']]],
+    },
+    'Development of the model': {
+      more: [['In more depth', ['New experimental evidence may lead to a scientific model being changed or replaced.', 'Tiny spheres → plum pudding model (after the electron was discovered) → nuclear model (Rutherford’s alpha scattering: most went straight through, so the atom is mostly empty space; some deflected, so the nucleus is positive; a few bounced back, so the mass is concentrated in the nucleus) → Bohr’s electron shells → protons → neutrons (Chadwick, about 20 years later).']]],
+    },
+    'Radioactive decay': {
+      more: [['In more depth', ['Some atomic nuclei are unstable; the nucleus gives out radiation as it changes to become more stable. This is a random process called radioactive decay.', 'Activity is the rate at which a source of unstable nuclei decays, measured in becquerel (Bq): 1 Bq = 1 decay per second.', 'Count-rate is the number of decays recorded each second by a detector (for example a Geiger–Muller tube).']]],
+    },
+    'Alpha, beta and gamma': {
+      more: [['In more depth', ['Alpha (α): two neutrons and two protons (a helium nucleus); stopped by a sheet of paper or a few cm of air; strongly ionising.', 'Beta (β): a high-speed electron ejected from the nucleus as a neutron turns into a proton; stopped by a few mm of aluminium; travels about 1 m in air; moderately ionising.', 'Gamma (γ): electromagnetic radiation from the nucleus; reduced by thick lead or concrete; travels far in air; weakly ionising.', 'A neutron (n) may also be emitted.', 'Choose a source for a use from its penetration and ionising power: alpha for smoke alarms, beta for thickness control, gamma for sterilising and tracers.']]],
+    },
+    'Nuclear equations': {
+      more: [['In more depth', ['Nuclear equations show radioactive decay using symbols with mass number on top and atomic number below.', 'Alpha decay: the mass number falls by 4 and the atomic number by 2: ²¹⁹₈₆Rn → ²¹⁵₈₄Po + ⁴₂He.', 'Beta decay: the mass number stays the same and the atomic number increases by 1: ¹⁴₆C → ¹⁴₇N + ⁰₋₁e.', 'The emission of a gamma ray does not cause the mass or the charge of the nucleus to change.']], ['Common mistakes', ['Forgetting that both the top and bottom numbers must balance on each side.']]],
+    },
+    'Half-life': {
+      more: [
+        ['In more depth', ['Radioactive decay is random: you can’t predict which nucleus will decay next, but you can predict how many will decay in a given time for a large number.', 'The half-life of a radioactive isotope is the time it takes for the number of nuclei of the isotope in a sample to halve, or the time it takes for the count rate from a sample containing the isotope to fall to half its initial level.', '(HT) Express the net decline as a ratio: after 3 half-lives, 1/8 remains.', 'Radioactive isotopes have a very wide range of half-life values (separate physics): isotopes with short half-lives are used in medicine; those with long half-lives remain hazardous for a long time.']],
+        ['Worked example', ['A sample has an activity of 800 Bq and a half-life of 2 hours. After 6 hours (3 half-lives): 800 → 400 → 200 → 100 Bq.', 'From a graph: find the time for the activity to fall from 80 to 40 counts/s; check by also finding the time from 40 to 20.']],
+      ],
+    },
+    'Contamination and irradiation': {
+      more: [['In more depth', ['Radioactive contamination is the unwanted presence of materials containing radioactive atoms on other materials; the hazard comes from the decay of the contaminating atoms, and the type of radiation emitted affects the level of hazard.', 'Irradiation is the process of exposing an object to nuclear radiation; the irradiated object does not become radioactive.', 'Precautions: gloves and tongs, shielding, keeping a distance, limiting exposure time, film badges for workers.', 'It is important for the findings of studies into the effects of radiation on humans to be published and shared with other scientists so that they can be checked by peer review.']]],
+    },
+    'Background radiation': {
+      more: [['In more depth (separate physics)', ['Background radiation is around us all the time. It comes from natural sources such as rocks (radon gas) and cosmic rays from space, and from man-made sources such as fallout from nuclear weapons testing and nuclear accidents.', 'The level of background radiation and radiation dose may be affected by occupation and/or location; dose is measured in sieverts (Sv), with 1000 millisieverts (mSv) = 1 Sv.', 'Subtract the background count from measured count rates.']]],
+    },
+    'Uses of nuclear radiation': {
+      more: [['In more depth (separate physics)', ['Nuclear radiations are used in medicine for exploration of internal organs (tracers, usually gamma emitters with short half-lives, such as technetium-99m) and control or destruction of unwanted tissue (radiotherapy using gamma beams, or implants).', 'Evaluate the perceived risks and benefits: radiation can cause cell damage and cancer, but the benefit of diagnosis or treatment usually outweighs the small risk.']]],
+    },
+    'Nuclear fission': {
+      more: [['In more depth (separate physics)', ['Nuclear fission is the splitting of a large and unstable nucleus (for example uranium or plutonium).', 'Spontaneous fission is rare; usually, for fission to occur the unstable nucleus must first absorb a neutron.', 'The nucleus undergoing fission splits into two smaller nuclei, roughly equal in size, and emits two or three neutrons plus gamma rays; energy is released.', 'All of the fission products have kinetic energy. The neutrons may go on to start a chain reaction.', 'In a nuclear reactor the chain reaction is controlled (control rods absorb neutrons; the moderator slows them) so that the energy released is steady; an explosion is caused by an uncontrolled chain reaction in a nuclear weapon.']]],
+    },
+    'Nuclear fusion': {
+      more: [['In more depth (separate physics)', ['Nuclear fusion is the joining of two light nuclei to form a heavier nucleus; in this process some of the mass may be converted into the energy of radiation.', 'Fusion powers stars. It requires extremely high temperatures and pressures to overcome the repulsion between positive nuclei, which is why it is hard to achieve in a power station.']]],
+    },
+  });
+
+  /* ============ 4.5 Forces ============ */
+  add('fforce', {
+    'Scalars and vectors': {
+      more: [['In more depth', ['Scalar quantities have magnitude only (speed, distance, mass, energy, time, temperature).', 'Vector quantities have magnitude and an associated direction (velocity, displacement, force, acceleration, momentum, weight).', 'A vector can be represented by an arrow: the length shows the magnitude and the direction shows the direction.']]],
+    },
+    'Contact and non-contact forces': {
+      more: [['In more depth', ['A force is a push or pull that acts on an object due to the interaction with another object. All forces between objects are either contact forces (the objects physically touching: friction, air resistance, tension, normal contact force) or non-contact forces (the objects physically separated: gravitational, electrostatic, magnetic).', 'Force is a vector quantity.']]],
+    },
+    'Weight and gravity': {
+      more: [
+        ['Equation', ['Weight (N) = mass (kg) × gravitational field strength (N/kg): W = mg.', 'Weight is the force acting on an object due to gravity; it acts through the centre of mass. Weight and mass are directly proportional.', 'Weight is measured using a calibrated spring-balance (newtonmeter).']],
+        ['Worked example', ['A 65 kg person on Earth (g = 9.8 N/kg) weighs 65 × 9.8 = 637 N. On the Moon (g = 1.6 N/kg) they weigh 104 N but their mass is still 65 kg.']],
+      ],
+    },
+    'Resultant forces': {
+      more: [['In more depth', ['A number of forces acting on an object may be replaced by a single force with the same effect: the resultant force.', 'Forces in the same direction add; forces in opposite directions subtract.', '(HT) Free body diagrams show the magnitude and direction of the forces acting on an object; scale drawings of vectors can find the resultant of two forces at an angle, and resolve a single force into two components at right angles.', '(HT) An object is in equilibrium if the forces on it are balanced: the vector diagram forms a closed triangle.']]],
+    },
+    'Work done': {
+      more: [
+        ['Equation', ['Work done (J) = force (N) × distance moved along the line of action of the force (m): W = Fs.', 'One joule of work is done when a force of one newton causes a displacement of one metre: 1 J = 1 N m.', 'Work done against the frictional forces acting on an object causes a rise in the temperature of the object.']],
+        ['Worked example', ['Pushing a box with a force of 40 N for 5 m: W = 40 × 5 = 200 J.']],
+      ],
+    },
+    'Elasticity': {
+      more: [
+        ['Equation', ['Force (N) = spring constant (N/m) × extension (m): F = ke, as long as the limit of proportionality is not exceeded.', 'More than one force is needed to change the shape of an object by stretching, bending or compressing.', 'Elastic deformation: the object returns to its original shape when the forces are removed. Inelastic deformation: it doesn’t.', 'A force that stretches or compresses a spring does work, and elastic potential energy is stored; if not inelastically deformed, the work done equals the elastic potential energy stored.']],
+        ['Worked example', ['A 6 N load stretches a spring 0.04 m. k = 6 ÷ 0.04 = 150 N/m.', 'Required practical: hang masses on a spring, measure the extension each time with a ruler and pointer, plot force against extension; the gradient up to the limit of proportionality is k.']],
+      ],
+    },
+    'Moments': {
+      more: [
+        ['Equation (separate physics)', ['Moment of a force (N m) = force (N) × perpendicular distance from the pivot to the line of action of the force (m): M = Fd.', 'If an object is balanced, the total clockwise moment about a pivot equals the total anticlockwise moment about that pivot.']],
+        ['Worked example (separate physics)', ['A 400 N child sits 1.5 m from the pivot of a seesaw. Where must a 600 N adult sit? 400 × 1.5 = 600 × d, so d = 1 m.']],
+      ],
+    },
+    'Levers and gears': {
+      more: [['In more depth (separate physics)', ['A simple lever and a simple gear system can both be used to transmit the rotational effects of forces.', 'Levers act as force multipliers: a small effort far from the pivot can lift a large load close to it.', 'Gears: a small gear driving a large gear turns it more slowly but with a bigger moment (force multiplier); a large gear driving a small gear makes it turn faster with a smaller moment.']]],
+    },
+    'Pressure in fluids': {
+      more: [
+        ['Equations (separate physics)', ['A fluid can be a liquid or a gas. The pressure in fluids causes a force normal (at right angles) to any surface.', 'Pressure (Pa) = force normal to a surface (N) ÷ area of that surface (m²): p = F ÷ A.', '(HT) Pressure due to a column of liquid (Pa) = height (m) × density (kg/m³) × g (N/kg): p = hρg. Pressure increases with depth and with density.']],
+        ['Worked example (separate physics)', ['(HT) The pressure 10 m below the surface of water (ρ = 1000 kg/m³): p = 10 × 1000 × 9.8 = 98 000 Pa (plus atmospheric pressure).']],
+      ],
+    },
+    'Upthrust and atmospheric pressure': {
+      more: [['In more depth (separate physics)', ['(HT) A partially (or totally) submerged object experiences a greater pressure on the bottom surface than on the top surface, creating a resultant force upwards: upthrust.', '(HT) An object floats if its weight equals the upthrust; it sinks if its weight is greater. Objects less dense than the fluid float.', 'The atmosphere is a thin layer of air round the Earth that gets less dense with altitude. Air molecules colliding with a surface create atmospheric pressure; the number of air molecules (and so the weight of air) above a surface decreases as height increases, so atmospheric pressure decreases with height.']]],
+    },
+    'Distance, displacement, speed and velocity': {
+      more: [
+        ['In more depth', ['Distance is how far an object moves (scalar); displacement includes both distance and direction (vector).', 'Speed doesn’t involve direction (scalar); velocity is speed in a given direction (vector). An object moving in a circle at constant speed has a changing velocity.', 'Typical speeds: walking 1.5 m/s, running 3 m/s, cycling 6 m/s; sound in air 330 m/s; wind speed varies.', 'Distance travelled (m) = speed (m/s) × time (s): s = vt.']],
+        ['Worked example', ['A cyclist travels 3 km in 10 minutes. v = 3000 ÷ 600 = 5 m/s.']],
+      ],
+    },
+    'Acceleration': {
+      more: [
+        ['Equations', ['Acceleration (m/s²) = change in velocity (m/s) ÷ time taken (s): a = Δv ÷ t.', 'Final velocity² − initial velocity² = 2 × acceleration × distance: v² − u² = 2as (on the equation sheet).', 'Near the Earth’s surface any object falling freely under gravity has an acceleration of about 9.8 m/s².']],
+        ['Worked example', ['A car goes from 5 m/s to 25 m/s in 8 s. a = (25 − 5) ÷ 8 = 2.5 m/s².', 'A ball dropped from rest falls 20 m: v² = 0 + 2 × 9.8 × 20 = 392, v = 19.8 m/s.']],
+      ],
+    },
+    'Distance–time graphs': {
+      more: [['In more depth', ['The gradient (slope) of a distance–time graph is the speed.', 'Horizontal line: stationary; straight sloping line: constant speed; curve: changing speed (acceleration).', '(HT) If an object is accelerating, its speed at any instant is found by drawing a tangent and measuring its gradient.']]],
+    },
+    'Velocity–time graphs': {
+      more: [['In more depth', ['The gradient of a velocity–time graph is the acceleration; a negative gradient is deceleration.', '(HT) The area under a velocity–time graph is the distance travelled (displacement); count squares or split into rectangles and triangles.']], ['Worked example', ['(HT) A car accelerates uniformly from 0 to 20 m/s in 10 s. Distance = area of triangle = ½ × 10 × 20 = 100 m.']]],
+    },
+    'Terminal velocity': {
+      more: [['In more depth (separate physics)', ['An object falling through a fluid initially accelerates due to the force of gravity; eventually the resultant force will be zero and the object will move at its terminal velocity.', 'As speed increases, air resistance (drag) increases until it equals the weight. A parachute increases drag, so the terminal velocity is lower.']]],
+    },
+    'Newton’s first law': {
+      more: [['In more depth', ['If the resultant force acting on an object is zero and the object is stationary, it remains stationary; if it is moving, it continues to move at the same speed and in the same direction (constant velocity).', 'So an object’s velocity only changes if a resultant force acts on it; a driving force is balanced by resistive forces when a vehicle travels at a steady speed.', '(HT) Inertia is the tendency of objects to continue in their state of rest or uniform motion.']]],
+    },
+    'Newton’s second law': {
+      more: [
+        ['Equation', ['Resultant force (N) = mass (kg) × acceleration (m/s²): F = ma.', 'The acceleration of an object is proportional to the resultant force acting on it, and inversely proportional to the mass of the object.', '(HT) Inertial mass is a measure of how difficult it is to change the velocity of an object: the ratio of force over acceleration.', 'Required practical: investigate the effect of varying the force on the acceleration of an object of constant mass, and the effect of varying the mass with a constant force (trolley, light gates, pulley and masses).']],
+        ['Worked example', ['A 1500 kg car accelerates at 2 m/s². F = 1500 × 2 = 3000 N.', 'Estimate: a sprinter (70 kg) accelerating at about 5 m/s² needs a resultant force of about 350 N.']],
+      ],
+    },
+    'Newton’s third law': {
+      more: [['In more depth', ['Whenever two objects interact, the forces they exert on each other are equal and opposite.', 'The pair of forces act on different objects and are the same type of force (for example both gravitational).', 'Example: you push on the ground backwards; the ground pushes you forwards. A book on a table is not an example of a third-law pair (weight and normal force act on the same object).']]],
+    },
+    'Stopping distances': {
+      more: [
+        ['In more depth', ['Stopping distance = thinking distance + braking distance.', 'Thinking distance depends on reaction time (typically 0.2–0.9 s) and speed. Reaction time is increased by tiredness, drugs, alcohol and distractions.', 'Braking distance depends on speed, the condition of the brakes and tyres, and the road (wet or icy roads reduce friction).', 'When a force is applied to the brakes, work done by the friction force between the brake and the wheel reduces the kinetic energy of the vehicle and the temperature of the brakes increases.', 'The greater the speed, the greater the braking force needed to stop in a certain distance; large decelerations may lead to brakes overheating and/or loss of control.', '(HT) Estimate the forces involved in decelerating road vehicles using F = ma and v² − u² = 2as.']],
+        ['Worked example', ['Thinking distance at 20 m/s with a reaction time of 0.7 s = 20 × 0.7 = 14 m.', '(HT) A 1000 kg car decelerates from 20 m/s to rest in 40 m: a = (0 − 400) ÷ (2 × 40) = −5 m/s², so braking force = 1000 × 5 = 5000 N.']],
+      ],
+    },
+    'Momentum': {
+      more: [
+        ['Equation (HT)', ['Momentum (kg m/s) = mass (kg) × velocity (m/s): p = mv. Momentum is a vector.']],
+        ['Worked example (HT)', ['A 0.15 kg ball moving at 20 m/s has momentum 0.15 × 20 = 3 kg m/s.']],
+      ],
+    },
+    'Conservation of momentum': {
+      more: [
+        ['In more depth (HT)', ['In a closed system, the total momentum before an event is equal to the total momentum after the event: conservation of momentum.', 'Events include collisions and explosions. In an explosion starting from rest, total momentum is zero before, so the parts move off in opposite directions with equal and opposite momenta.']],
+        ['Worked example (HT)', ['A 2 kg trolley at 3 m/s hits a stationary 1 kg trolley and they stick together. Momentum before = 2 × 3 = 6 kg m/s. After: 6 = 3 × v, so v = 2 m/s.']],
+      ],
+    },
+    'Changes in momentum': {
+      more: [
+        ['In more depth (separate physics, HT)', ['When a force acts on an object that is moving, or able to move, a change in momentum occurs: force = change in momentum ÷ time taken, F = mΔv ÷ Δt.', 'The longer the time over which the change in momentum happens, the smaller the force.', 'Safety features (air bags, seat belts, crumple zones, gymnasium crash mats, cycle helmets, cushioned surfaces for playgrounds) increase the time of impact, so reduce the rate of change of momentum and the force.']],
+        ['Worked example (HT)', ['A 60 kg person stopping from 15 m/s in 0.1 s: F = 60 × 15 ÷ 0.1 = 9000 N. With an air bag making it 0.5 s: F = 1800 N.']],
+      ],
+    },
+  });
 })();
