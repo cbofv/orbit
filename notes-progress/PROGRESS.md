@@ -32,7 +32,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 | Maths (8300) | mnum … mexam (method notes in MXN) | done |
 | Further Maths (8365) | fnum … fexam (method notes in MXN) | done |
 | Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | done |
-| Psychology (8182) | pmem, pper, pdev, prm, psoc, plang, pbrain, pprob, psx (+ Named Studies tab, done) | not started |
+| Psychology (8182) | pmem, pper, pdev, prm, psoc, plang, pbrain, pprob, psx (+ Named Studies tab, done) | done |
 | Religious Studies (8062) | cbel, cpra, bbel, bpra, thA, thB, thD, thE, rsx | not started |
 | English Literature (8702) | macbeth, acc, aic, pc, unseen | not started |
 | Spanish (8692) | spcore, sp1–sp3, spt, spg, spl, sps, spr, spw | not started |
@@ -59,6 +59,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Geography 3.1.1 Natural hazards (ghaz) and 3.1.2 Living world (gliv): plate margin processes, extra case-study figures (Christchurch, Nepal, Haiyan, UK heatwave 2022), storm formation, climate evidence and causes, ecosystems, rainforest and cold environment depth, Malaysia and Svalbard figures.
 - Geography 3.1.3 UK physical landscapes (gcoast, griver, gglac): processes and landforms deepened; new case-study subtopics Dorset coast, Lyme Regis, River Tees, Banbury, Lake District landforms; Lake District tourism added to the existing tourism note.
 - Geography Paper 2 (gurb, geco, gres) and Paper 3 / skills (gissue, gfield, gskill) done. New subtopics: Nigeria (NEE), Tourism in Jamaica, Rural change in the UK, The UK in the wider world, Industry and the environment (Torr Quarry). Geography complete except the options the site doesn’t take (hot deserts, water, energy).
+- Psychology (pmem … psx) done: memory types, capacity, interference, context, false memories; perception cues, illusions, perceptual set; brain development, nature/nurture, Piaget in education, praise; full research methods (hypotheses, variables, sampling, designs, BPS ethics, methods, observations, correlations, data, statistics, normal distribution, reliability and validity); social influence factors, bystanders, crowds; language, animal and non-verbal communication; nervous system, neurons, lobes, localisation, scanning, damage; mental health, diagnosis, treatments. Named studies and theories were already done in the Named Studies tab.
 
 ## Decisions to review
 

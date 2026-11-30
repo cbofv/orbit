@@ -35,3 +35,8 @@ Vault in November 2026). Other sites were only used to check facts; all wording 
 - AQA GCSE Geography specification 8035 (subject content pages, aqa.org.uk)
 - AQA examiner reports, Papers 1–3, November 2020 – June 2025
 - Case-study facts checked against: BBC Bitesize AQA Geography; Internet Geography; Cool Geography; the Environment Agency (Banbury scheme); Met Office (2022 heatwave); Lake District National Park Authority
+
+## Psychology (8182)
+- AQA GCSE Psychology specification 8182 (subject content pages, aqa.org.uk)
+- AQA examiner reports, Papers 1 and 2, June 2022 – June 2025
+- Checked against: Simply Psychology; Save My Exams AQA GCSE Psychology; BBC Bitesize; original papers where available (e.g. Wiles et al. 2013, Yuki et al. 2007)

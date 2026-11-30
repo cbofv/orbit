@@ -827,171 +827,171 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 
 ## Psychology (AQA 8182)
 
-- [ ] Memory · Processes of memory: encoding (input) storage and retrieval (output)
-- [ ] Memory · Different types of memory: episodic memory, semantic memory and procedural memory.
-- [ ] Memory · How memories are encoded and stored.
-- [ ] Memory · Structures of memory
-- [ ] Memory · The multi-store model of memory: sensory, short term and long term.
-- [ ] Memory · Features of each store: coding, capacity, duration.
-- [ ] Memory · Primacy and recency effects in recall: the effects of serial position.
-- [ ] Memory · Murdock’s serial position curve study.
-- [ ] Memory · Memory as an active process
-- [ ] Memory · The Theory of Reconstructive Memory, including the concept of ‘effort after meaning’.
-- [ ] Memory · Bartlett’s War of the Ghosts study.
-- [ ] Memory · Factors affecting the accuracy of memory, including interference, context and false memories.
-- [ ] Perception · Sensation and perception
-- [ ] Perception · The difference between sensation and perception.
-- [ ] Perception · Visual cues and constancies
-- [ ] Perception · Monocular depth cues: height in plane, relative size, occlusion and linear perspective.
-- [ ] Perception · Binocular depth cues: retinal disparity, convergence.
-- [ ] Perception · Gibson's direct theory of perception – the influence of nature
-- [ ] Perception · The real world presents sufficient information for direct perception without inference. Role of motion parallax in everyday perception.
-- [ ] Perception · Visual illusions
-- [ ] Perception · Explanations for visual illusions: ambiguity, misinterpreted depth cues, fiction, size constancy.
-- [ ] Perception · Examples of visual illusions: the Ponzo, the Müller-Lyer, Rubin’s vase, the Ames Room, the Kanizsa triangle and the Necker cube.
-- [ ] Perception · Gregory's constructivist theory of perception – the influence of nurture
-- [ ] Perception · Perception uses inferences from visual cues and past experience to construct a model of reality.
-- [ ] Perception · Factors affecting perception
-- [ ] Perception · Perceptual set and the effects of the following factors affecting perception: culture, motivation, emotion, expectation.
-- [ ] Perception · The Gilchrist and Nesberg study of motivation and the Bruner and Minturn study of perceptual set.
-- [ ] Development · Early brain development
-- [ ] Development · A basic knowledge of brain development, from simple neural structures in the womb, of brain stem, thalamus, cerebellum and cortex, reflecting the development of autonomic functions, sensory processing, movement and cognition.
-- [ ] Development · The roles of nature and nurture.
-- [ ] Development · Piaget’s stage theory and the development of intelligence
-- [ ] Development · The role of Piaget’s theory in education
-- [ ] Development · Piaget’s Theory of Cognitive Development including concepts of assimilation and accommodation.
-- [ ] Development · The four stages of development: sensorimotor, pre-operational, concrete operational and formal operational. Application of these stages in education.
-- [ ] Development · Reduction of egocentricity, development of conservation. McGarrigle and Donaldson’s ‘naughty teddy study’; Hughes’ ‘policeman doll study’.
-- [ ] Development · The effects of learning on development
-- [ ] Development · Dweck’s Mindset Theory of learning: fixed mindset and growth mindset. The role of praise and self-efficacy beliefs in learning.
-- [ ] Development · Learning styles including verbalisers and visualisers. Willingham’s Learning Theory and his criticism of learning styles.
-- [ ] Research methods · Formulation of testable hypotheses
-- [ ] Research methods · Null hypothesis and alternative hypothesis.
-- [ ] Research methods · Types of variable
-- [ ] Research methods · Independent variable, dependent variable, extraneous variables.
-- [ ] Research methods · Sampling methods
-- [ ] Research methods · Target populations, samples and sampling methods and how to select samples using these methods:
-- [ ] Research methods · random
-- [ ] Research methods · opportunity
-- [ ] Research methods · systematic
-- [ ] Research methods · stratified.
-- [ ] Research methods · Strengths and weaknesses of each sampling method.
-- [ ] Research methods · Understanding principles of sampling as applied to scientific data.
-- [ ] Research methods · Designing research
-- [ ] Research methods · Quantitative and qualitative methods:
-- [ ] Research methods · the experimental method (experimental designs, independent groups, repeated measures, matched pairs, including strengths and weaknesses of each experimental design)
-- [ ] Research methods · laboratory experiments
-- [ ] Research methods · field and natural experiments
-- [ ] Research methods · interviews
-- [ ] Research methods · questionnaires
-- [ ] Research methods · case studies
-- [ ] Research methods · observation studies (including categories of behaviour and interobserver reliability).
-- [ ] Research methods · Strengths and weaknesses of each research method and types of research for which they are suitable.
-- [ ] Research methods · Correlation
-- [ ] Research methods · An understanding of association between two variables and the use of scatter diagrams to show possible correlational relationships.
-- [ ] Research methods · The strengths and weaknesses of correlations.
-- [ ] Research methods · Computation of formulae is not required.
-- [ ] Research methods · Research procedures
-- [ ] Research methods · The use of standardised procedures, instructions to participants, randomisation, allocation to conditions, counterbalancing and extraneous variables (including explaining the effect of extraneous variables and how to control for them).
-- [ ] Research methods · Planning and conducting research
-- [ ] Research methods · How research should be planned, taking into consideration the reliability and/or validity of:
-- [ ] Research methods · sampling methods
-- [ ] Research methods · experimental designs
-- [ ] Research methods · quantitative and qualitative methods.
-- [ ] Research methods · Ethical considerations
-- [ ] Research methods · Students should demonstrate knowledge and understanding of:
-- [ ] Research methods · ethical issues in psychological research as outlined in the British Psychological Society guidelines
-- [ ] Research methods · ways of dealing with each of these issues.
-- [ ] Research methods · Data handling
-- [ ] Research methods · Quantitative and qualitative data
-- [ ] Research methods · The difference between quantitative and qualitative data.
-- [ ] Research methods · Primary and secondary data
-- [ ] Research methods · The difference between primary and secondary data.
-- [ ] Research methods · Computation
-- [ ] Research methods · Recognise and use expressions in decimal and standard form: use ratios, fractions and percentages, estimate results, find arithmetic means and use an appropriate number of significant figures.
-- [ ] Research methods · Descriptive statistics
-- [ ] Research methods · Understand and calculate mean, median, mode and range.
-- [ ] Research methods · Interpretation and display of quantitative data
-- [ ] Research methods · Construct and interpret frequency tables and diagrams, bar charts, histograms and scatter diagrams for correlation.
-- [ ] Research methods · Normal distributions
-- [ ] Research methods · The characteristics of normal distribution.
-- [ ] Research methods · 3.0  Subject content
-- [ ] Research methods · 3.2  Social context and behaviour
-- [ ] Social influence · Conformity
-- [ ] Social influence · Identification and explanation of how social factors (group size, anonymity and task difficulty) and dispositional factors (personality, expertise) affect conformity to majority influence.
-- [ ] Social influence · Asch’s study of conformity.
-- [ ] Social influence · Obedience
-- [ ] Social influence · Milgram’s Agency theory of social factors affecting obedience including agency, authority, culture and proximity.
-- [ ] Social influence · Explanation of dispositional factors affecting obedience including Adorno’s theory of the Authoritarian Personality.
-- [ ] Social influence · Prosocial behaviour
-- [ ] Social influence · Bystander behaviour: identification and explanation of how social factors (presence of others and the cost of helping)
-- [ ] Social influence · and dispositional factors (similarity to victim and expertise) affect bystander intervention.
-- [ ] Social influence · Piliavin’s subway study.
-- [ ] Social influence · Crowd and collective behaviour
-- [ ] Social influence · Prosocial and antisocial behaviour in crowds: identification and explanation of how social factors (social loafing, deindividuation and culture) and dispositional factors (personality and morality) affect collective behaviour.
-- [ ] Language, thought and communication · The possible relationship between language and thought
-- [ ] Language, thought and communication · The effect of language and thought on our view of the world
-- [ ] Language, thought and communication · Piaget’s theory: language depends on thought.
-- [ ] Language, thought and communication · The Sapir-Whorf hypothesis: thinking depends on language.
-- [ ] Language, thought and communication · Variation in recall of events and recognition of colours, eg in Native American cultures.
-- [ ] Language, thought and communication · Differences between human and animal communication
-- [ ] Language, thought and communication · Limited functions of animal communication (survival, reproduction, territory, food).
-- [ ] Language, thought and communication · Von Frisch’s bee study.
-- [ ] Language, thought and communication · Properties of human communication not present in animal communication, eg plan ahead and discuss future events.
-- [ ] Language, thought and communication · Non-verbal communication
-- [ ] Language, thought and communication · Definitions of non-verbal communication and verbal communication.
-- [ ] Language, thought and communication · Functions of eye contact including regulating flow of conversation, signaling attraction and expressing emotion.
-- [ ] Language, thought and communication · Body language including open and closed posture, postural echo and touch.
-- [ ] Language, thought and communication · Personal space including cultural, status and gender differences.
-- [ ] Language, thought and communication · Explanations of non-verbal behaviour
-- [ ] Language, thought and communication · Darwin’s evolutionary theory of non-verbal communication as evolved and adaptive.
-- [ ] Language, thought and communication · Evidence that non-verbal behaviour is innate, eg in neonates and the sensory deprived.
-- [ ] Language, thought and communication · Evidence that non-verbal behaviour is learned. Yuki’s study of emoticons.
-- [ ] Brain and neuropsychology · Structure and function of the nervous system
-- [ ] Brain and neuropsychology · The divisions of the human nervous system: central and peripheral (somatic and autonomic), basic functions of these divisions.
-- [ ] Brain and neuropsychology · The autonomic nervous system and the fight or flight response. The James-Lange theory of emotion.
-- [ ] Brain and neuropsychology · Neuron structure and function
-- [ ] Brain and neuropsychology · Sensory, relay and motor neurons. Synaptic transmission: release and reuptake of neurotransmitters. Excitation and inhibition. An understanding of how these processes interact.
-- [ ] Brain and neuropsychology · Hebb's theory of learning and neuronal growth.
-- [ ] Brain and neuropsychology · Structure and function of the brain
-- [ ] Brain and neuropsychology · Brain structure: frontal lobe, temporal lobe, parietal lobe, occipital lobe and cerebellum.
-- [ ] Brain and neuropsychology · Basic function of these structures.
-- [ ] Brain and neuropsychology · Localisation of function in the brain: motor, somatosensory, visual, auditory and language areas.
-- [ ] Brain and neuropsychology · Penfield’s study of the interpretive cortex.
-- [ ] Brain and neuropsychology · An introduction to neuropsychology
-- [ ] Brain and neuropsychology · Cognitive neuroscience: how the structure and function of the brain relate to behaviour and cognition.
-- [ ] Brain and neuropsychology · The use of scanning techniques to identify brain functioning: CT, PET and fMRI scans.
-- [ ] Brain and neuropsychology · Tulving's 'gold' memory study.
-- [ ] Brain and neuropsychology · A basic understanding of how neurological damage, eg stroke or injury can affect motor abilities and behaviour.
-- [ ] Psychological problems · An introduction to mental health
-- [ ] Psychological problems · How the incidence of significant mental health problems changes over time
-- [ ] Psychological problems · Characteristics of mental health, eg positive engagement with society, effective coping with challenges.
-- [ ] Psychological problems · Cultural variations in beliefs about mental health problems.
-- [ ] Psychological problems · Increased challenges of modern living, eg isolation.
-- [ ] Psychological problems · Increased recognition of the nature of mental health problems and lessening of social stigma.
-- [ ] Psychological problems · Effects of significant mental health problems on individuals and society
-- [ ] Psychological problems · Individual effects, eg damage to relationships, difficulties coping with day to day life, negative impact on physical wellbeing.
-- [ ] Psychological problems · Social effects, eg need for more social care, increased crime rates, implications for the economy.
-- [ ] Psychological problems · Characteristics of clinical depression
-- [ ] Psychological problems · Differences between unipolar depression, bipolar depression and sadness.
-- [ ] Psychological problems · The use of International Classification of Diseases in diagnosing unipolar depression: number and severity of symptoms including low mood, reduced energy levels, changes in sleep patterns and appetite levels, decrease in self-confidence.
-- [ ] Psychological problems · Theories of depression
-- [ ] Psychological problems · Interventions or therapies for depression
-- [ ] Psychological problems · Biological explanation (influence of nature): imbalance of neurotransmitters, eg serotonin in the brain.
-- [ ] Psychological problems · Psychological explanation (influence of nurture): negative schemas and attributions.
-- [ ] Psychological problems · Use of antidepressant medications.
-- [ ] Psychological problems · Cognitive behaviour therapy (CBT).
-- [ ] Psychological problems · How these improve mental health, reductionist and holistic perspectives. Wiles’ study of the effectiveness of CBT.
-- [ ] Psychological problems · Characteristics of addiction
-- [ ] Psychological problems · The difference between addiction/dependence and substance misuse/abuse.
-- [ ] Psychological problems · The use of International Classification of Diseases in diagnosing addiction (dependence syndrome), including a strong desire to use substance(s) despite harmful consequences, difficulty in controlling use, a higher priority given to the substance(s) than to other activities or obligations.
-- [ ] Psychological problems · Theories of addiction
-- [ ] Psychological problems · Interventions or therapies for addiction
-- [ ] Psychological problems · Biological explanation (influence of nature): hereditary factors/genetic vulnerability. Kaij’s twin study of alcohol abuse.
-- [ ] Psychological problems · Psychological explanation (influence of nurture): Peer influence.
-- [ ] Psychological problems · Aversion therapy.
-- [ ] Psychological problems · Self-management programmes, eg self-help groups, 12 step recovery programmes.
-- [ ] Psychological problems · How these improve mental health, reductionist and holistic perspectives.
+- [x] Memory · Processes of memory: encoding (input) storage and retrieval (output)
+- [x] Memory · Different types of memory: episodic memory, semantic memory and procedural memory.
+- [x] Memory · How memories are encoded and stored.
+- [x] Memory · Structures of memory
+- [x] Memory · The multi-store model of memory: sensory, short term and long term.
+- [x] Memory · Features of each store: coding, capacity, duration.
+- [x] Memory · Primacy and recency effects in recall: the effects of serial position.
+- [x] Memory · Murdock’s serial position curve study.
+- [x] Memory · Memory as an active process
+- [x] Memory · The Theory of Reconstructive Memory, including the concept of ‘effort after meaning’.
+- [x] Memory · Bartlett’s War of the Ghosts study.
+- [x] Memory · Factors affecting the accuracy of memory, including interference, context and false memories.
+- [x] Perception · Sensation and perception
+- [x] Perception · The difference between sensation and perception.
+- [x] Perception · Visual cues and constancies
+- [x] Perception · Monocular depth cues: height in plane, relative size, occlusion and linear perspective.
+- [x] Perception · Binocular depth cues: retinal disparity, convergence.
+- [x] Perception · Gibson's direct theory of perception – the influence of nature
+- [x] Perception · The real world presents sufficient information for direct perception without inference. Role of motion parallax in everyday perception.
+- [x] Perception · Visual illusions
+- [x] Perception · Explanations for visual illusions: ambiguity, misinterpreted depth cues, fiction, size constancy.
+- [x] Perception · Examples of visual illusions: the Ponzo, the Müller-Lyer, Rubin’s vase, the Ames Room, the Kanizsa triangle and the Necker cube.
+- [x] Perception · Gregory's constructivist theory of perception – the influence of nurture
+- [x] Perception · Perception uses inferences from visual cues and past experience to construct a model of reality.
+- [x] Perception · Factors affecting perception
+- [x] Perception · Perceptual set and the effects of the following factors affecting perception: culture, motivation, emotion, expectation.
+- [x] Perception · The Gilchrist and Nesberg study of motivation and the Bruner and Minturn study of perceptual set.
+- [x] Development · Early brain development
+- [x] Development · A basic knowledge of brain development, from simple neural structures in the womb, of brain stem, thalamus, cerebellum and cortex, reflecting the development of autonomic functions, sensory processing, movement and cognition.
+- [x] Development · The roles of nature and nurture.
+- [x] Development · Piaget’s stage theory and the development of intelligence
+- [x] Development · The role of Piaget’s theory in education
+- [x] Development · Piaget’s Theory of Cognitive Development including concepts of assimilation and accommodation.
+- [x] Development · The four stages of development: sensorimotor, pre-operational, concrete operational and formal operational. Application of these stages in education.
+- [x] Development · Reduction of egocentricity, development of conservation. McGarrigle and Donaldson’s ‘naughty teddy study’; Hughes’ ‘policeman doll study’.
+- [x] Development · The effects of learning on development
+- [x] Development · Dweck’s Mindset Theory of learning: fixed mindset and growth mindset. The role of praise and self-efficacy beliefs in learning.
+- [x] Development · Learning styles including verbalisers and visualisers. Willingham’s Learning Theory and his criticism of learning styles.
+- [x] Research methods · Formulation of testable hypotheses
+- [x] Research methods · Null hypothesis and alternative hypothesis.
+- [x] Research methods · Types of variable
+- [x] Research methods · Independent variable, dependent variable, extraneous variables.
+- [x] Research methods · Sampling methods
+- [x] Research methods · Target populations, samples and sampling methods and how to select samples using these methods:
+- [x] Research methods · random
+- [x] Research methods · opportunity
+- [x] Research methods · systematic
+- [x] Research methods · stratified.
+- [x] Research methods · Strengths and weaknesses of each sampling method.
+- [x] Research methods · Understanding principles of sampling as applied to scientific data.
+- [x] Research methods · Designing research
+- [x] Research methods · Quantitative and qualitative methods:
+- [x] Research methods · the experimental method (experimental designs, independent groups, repeated measures, matched pairs, including strengths and weaknesses of each experimental design)
+- [x] Research methods · laboratory experiments
+- [x] Research methods · field and natural experiments
+- [x] Research methods · interviews
+- [x] Research methods · questionnaires
+- [x] Research methods · case studies
+- [x] Research methods · observation studies (including categories of behaviour and interobserver reliability).
+- [x] Research methods · Strengths and weaknesses of each research method and types of research for which they are suitable.
+- [x] Research methods · Correlation
+- [x] Research methods · An understanding of association between two variables and the use of scatter diagrams to show possible correlational relationships.
+- [x] Research methods · The strengths and weaknesses of correlations.
+- [x] Research methods · Computation of formulae is not required.
+- [x] Research methods · Research procedures
+- [x] Research methods · The use of standardised procedures, instructions to participants, randomisation, allocation to conditions, counterbalancing and extraneous variables (including explaining the effect of extraneous variables and how to control for them).
+- [x] Research methods · Planning and conducting research
+- [x] Research methods · How research should be planned, taking into consideration the reliability and/or validity of:
+- [x] Research methods · sampling methods
+- [x] Research methods · experimental designs
+- [x] Research methods · quantitative and qualitative methods.
+- [x] Research methods · Ethical considerations
+- [x] Research methods · Students should demonstrate knowledge and understanding of:
+- [x] Research methods · ethical issues in psychological research as outlined in the British Psychological Society guidelines
+- [x] Research methods · ways of dealing with each of these issues.
+- [x] Research methods · Data handling
+- [x] Research methods · Quantitative and qualitative data
+- [x] Research methods · The difference between quantitative and qualitative data.
+- [x] Research methods · Primary and secondary data
+- [x] Research methods · The difference between primary and secondary data.
+- [x] Research methods · Computation
+- [x] Research methods · Recognise and use expressions in decimal and standard form: use ratios, fractions and percentages, estimate results, find arithmetic means and use an appropriate number of significant figures.
+- [x] Research methods · Descriptive statistics
+- [x] Research methods · Understand and calculate mean, median, mode and range.
+- [x] Research methods · Interpretation and display of quantitative data
+- [x] Research methods · Construct and interpret frequency tables and diagrams, bar charts, histograms and scatter diagrams for correlation.
+- [x] Research methods · Normal distributions
+- [x] Research methods · The characteristics of normal distribution.
+- [x] Research methods · 3.0  Subject content
+- [x] Research methods · 3.2  Social context and behaviour
+- [x] Social influence · Conformity
+- [x] Social influence · Identification and explanation of how social factors (group size, anonymity and task difficulty) and dispositional factors (personality, expertise) affect conformity to majority influence.
+- [x] Social influence · Asch’s study of conformity.
+- [x] Social influence · Obedience
+- [x] Social influence · Milgram’s Agency theory of social factors affecting obedience including agency, authority, culture and proximity.
+- [x] Social influence · Explanation of dispositional factors affecting obedience including Adorno’s theory of the Authoritarian Personality.
+- [x] Social influence · Prosocial behaviour
+- [x] Social influence · Bystander behaviour: identification and explanation of how social factors (presence of others and the cost of helping)
+- [x] Social influence · and dispositional factors (similarity to victim and expertise) affect bystander intervention.
+- [x] Social influence · Piliavin’s subway study.
+- [x] Social influence · Crowd and collective behaviour
+- [x] Social influence · Prosocial and antisocial behaviour in crowds: identification and explanation of how social factors (social loafing, deindividuation and culture) and dispositional factors (personality and morality) affect collective behaviour.
+- [x] Language, thought and communication · The possible relationship between language and thought
+- [x] Language, thought and communication · The effect of language and thought on our view of the world
+- [x] Language, thought and communication · Piaget’s theory: language depends on thought.
+- [x] Language, thought and communication · The Sapir-Whorf hypothesis: thinking depends on language.
+- [x] Language, thought and communication · Variation in recall of events and recognition of colours, eg in Native American cultures.
+- [x] Language, thought and communication · Differences between human and animal communication
+- [x] Language, thought and communication · Limited functions of animal communication (survival, reproduction, territory, food).
+- [x] Language, thought and communication · Von Frisch’s bee study.
+- [x] Language, thought and communication · Properties of human communication not present in animal communication, eg plan ahead and discuss future events.
+- [x] Language, thought and communication · Non-verbal communication
+- [x] Language, thought and communication · Definitions of non-verbal communication and verbal communication.
+- [x] Language, thought and communication · Functions of eye contact including regulating flow of conversation, signaling attraction and expressing emotion.
+- [x] Language, thought and communication · Body language including open and closed posture, postural echo and touch.
+- [x] Language, thought and communication · Personal space including cultural, status and gender differences.
+- [x] Language, thought and communication · Explanations of non-verbal behaviour
+- [x] Language, thought and communication · Darwin’s evolutionary theory of non-verbal communication as evolved and adaptive.
+- [x] Language, thought and communication · Evidence that non-verbal behaviour is innate, eg in neonates and the sensory deprived.
+- [x] Language, thought and communication · Evidence that non-verbal behaviour is learned. Yuki’s study of emoticons.
+- [x] Brain and neuropsychology · Structure and function of the nervous system
+- [x] Brain and neuropsychology · The divisions of the human nervous system: central and peripheral (somatic and autonomic), basic functions of these divisions.
+- [x] Brain and neuropsychology · The autonomic nervous system and the fight or flight response. The James-Lange theory of emotion.
+- [x] Brain and neuropsychology · Neuron structure and function
+- [x] Brain and neuropsychology · Sensory, relay and motor neurons. Synaptic transmission: release and reuptake of neurotransmitters. Excitation and inhibition. An understanding of how these processes interact.
+- [x] Brain and neuropsychology · Hebb's theory of learning and neuronal growth.
+- [x] Brain and neuropsychology · Structure and function of the brain
+- [x] Brain and neuropsychology · Brain structure: frontal lobe, temporal lobe, parietal lobe, occipital lobe and cerebellum.
+- [x] Brain and neuropsychology · Basic function of these structures.
+- [x] Brain and neuropsychology · Localisation of function in the brain: motor, somatosensory, visual, auditory and language areas.
+- [x] Brain and neuropsychology · Penfield’s study of the interpretive cortex.
+- [x] Brain and neuropsychology · An introduction to neuropsychology
+- [x] Brain and neuropsychology · Cognitive neuroscience: how the structure and function of the brain relate to behaviour and cognition.
+- [x] Brain and neuropsychology · The use of scanning techniques to identify brain functioning: CT, PET and fMRI scans.
+- [x] Brain and neuropsychology · Tulving's 'gold' memory study.
+- [x] Brain and neuropsychology · A basic understanding of how neurological damage, eg stroke or injury can affect motor abilities and behaviour.
+- [x] Psychological problems · An introduction to mental health
+- [x] Psychological problems · How the incidence of significant mental health problems changes over time
+- [x] Psychological problems · Characteristics of mental health, eg positive engagement with society, effective coping with challenges.
+- [x] Psychological problems · Cultural variations in beliefs about mental health problems.
+- [x] Psychological problems · Increased challenges of modern living, eg isolation.
+- [x] Psychological problems · Increased recognition of the nature of mental health problems and lessening of social stigma.
+- [x] Psychological problems · Effects of significant mental health problems on individuals and society
+- [x] Psychological problems · Individual effects, eg damage to relationships, difficulties coping with day to day life, negative impact on physical wellbeing.
+- [x] Psychological problems · Social effects, eg need for more social care, increased crime rates, implications for the economy.
+- [x] Psychological problems · Characteristics of clinical depression
+- [x] Psychological problems · Differences between unipolar depression, bipolar depression and sadness.
+- [x] Psychological problems · The use of International Classification of Diseases in diagnosing unipolar depression: number and severity of symptoms including low mood, reduced energy levels, changes in sleep patterns and appetite levels, decrease in self-confidence.
+- [x] Psychological problems · Theories of depression
+- [x] Psychological problems · Interventions or therapies for depression
+- [x] Psychological problems · Biological explanation (influence of nature): imbalance of neurotransmitters, eg serotonin in the brain.
+- [x] Psychological problems · Psychological explanation (influence of nurture): negative schemas and attributions.
+- [x] Psychological problems · Use of antidepressant medications.
+- [x] Psychological problems · Cognitive behaviour therapy (CBT).
+- [x] Psychological problems · How these improve mental health, reductionist and holistic perspectives. Wiles’ study of the effectiveness of CBT.
+- [x] Psychological problems · Characteristics of addiction
+- [x] Psychological problems · The difference between addiction/dependence and substance misuse/abuse.
+- [x] Psychological problems · The use of International Classification of Diseases in diagnosing addiction (dependence syndrome), including a strong desire to use substance(s) despite harmful consequences, difficulty in controlling use, a higher priority given to the substance(s) than to other activities or obligations.
+- [x] Psychological problems · Theories of addiction
+- [x] Psychological problems · Interventions or therapies for addiction
+- [x] Psychological problems · Biological explanation (influence of nature): hereditary factors/genetic vulnerability. Kaij’s twin study of alcohol abuse.
+- [x] Psychological problems · Psychological explanation (influence of nurture): Peer influence.
+- [x] Psychological problems · Aversion therapy.
+- [x] Psychological problems · Self-management programmes, eg self-help groups, 12 step recovery programmes.
+- [x] Psychological problems · How these improve mental health, reductionist and holistic perspectives.
 
 ## Religious Studies (AQA 8062, Specification A)
 
