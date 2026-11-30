@@ -30,7 +30,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 | Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | done |
 | Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | done |
 | Maths (8300) | mnum … mexam (method notes in MXN) | done |
-| Further Maths (8365) | fnum … fexam (method notes in MXN) | not started |
+| Further Maths (8365) | fnum … fexam (method notes in MXN) | done |
 | Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | not started |
 | Psychology (8182) | pmem, pper, pdev, prm, psoc, plang, pbrain, pprob, psx (+ Named Studies tab, done) | not started |
 | Religious Studies (8062) | cbel, cpra, bbel, bpra, thA, thB, thD, thE, rsx | not started |
@@ -55,6 +55,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Physics 4.6 Waves (fwave), 4.7 Magnetism (fmag), 4.8 Space (fspace), equation sheet, practicals and skills done. Physics complete: all 91 spec points ticked; full smoke tests pass.
 - Maths (MXN, maths:true): app.js now shows extra sections on maths pages (moreHTML in the three maths renderers) and finds each subject's MXN through its definition. Number (mnum, mpow, macc, mfdp) and Algebra (malg, meq, mseq, mgr) done: written worked examples, facts and common mistakes.
 - Maths Ratio/proportion (mrat, mprop, mpct, mcomp), Geometry (mang, mcons, mmens, mtri, mcirc, msim, mtrans, mvec), Probability and statistics (mprob, mstat) and exam mistakes done. Maths complete: all 97 spec codes ticked (the site's topics map to AQA’s strands).
+- Further Maths (fnum … fexam) done: worked examples for counting, surds, binomial, factor theorem, cubics, indices, functions and domains, piecewise, sketching, three unknowns, inequalities, limits, coordinate geometry and circles, calculus (stationary points, optimisation), matrices, trig (ambiguous case, 3D, identities, equations), proof, exam mistakes.
 
 ## Decisions to review
 
@@ -64,3 +65,6 @@ without changing the site's design. Agreed plan (30 November 2026):
 - **Geography options:** the site already follows rainforests + cold environments, coasts/rivers/glacial and food,
   so hot deserts, water and energy aren't being written up.
 - **RS:** the site covers Christianity, Buddhism and Themes A, B, D, E, so other religions and themes are left out.
+- **Further Maths overlap:** spec points shared with GCSE Maths (1.1, 2.1, 2.6, 2.8, 2.10, 2.14, 2.18–2.22, 3.1–3.6,
+  6.1, 6.3–6.4, 6.6, 6.8) are covered by the Maths notes; the Further Maths page only adds the Further-only content.
+  Ticked on that basis.

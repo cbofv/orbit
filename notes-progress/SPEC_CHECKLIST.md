@@ -428,63 +428,63 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 
 ## Further Maths (AQA Level 2 Certificate 8365)
 
-- [ ] 1.1 Knowledge and use of numbers and the number system, including fractions, decimals, percentages, ratio, proportion and order of operations
-- [ ] 1.2 The product rule for counting
-- [ ] 1.3 Manipulation of surds, including rationalising the denominator
-- [ ] 2.1 The basic processes of algebra
-- [ ] 2.2 Definition of a function
-- [ ] 2.3 Domain and range of a function
-- [ ] 2.4 Composite functions
-- [ ] 2.5 Inverse functions
-- [ ] 2.6 Expanding brackets and collecting like terms
-- [ ] 2.7 Expand (a + b)^n for positive integer n (binomial expansion)
-- [ ] 2.8 Factorising
-- [ ] 2.9 Manipulation of rational expressions: use of + − × ÷ for algebraic fractions with denominators being numeric, linear or quadratic
-- [ ] 2.10 Use and manipulation of formulae and expressions
-- [ ] 2.11 Use of the factor theorem for integer values of the variable, including cubics
-- [ ] 2.12 Completing the square
-- [ ] 2.13 Drawing and sketching of functions
-- [ ] 2.14 Solution of linear and quadratic equations
-- [ ] 2.15 Algebraic and graphical solution of simultaneous equations in two unknowns where the equations could both be linear or one linear and one second order
-- [ ] 2.16 Algebraic solution of linear equations in three unknowns
-- [ ] 2.17 Solution of linear and quadratic inequalities
-- [ ] 2.18 Index laws, including fractional and negative indices
-- [ ] 2.19 Algebraic proof
-- [ ] 2.20 Using nth terms of sequences
-- [ ] 2.21 nth terms of linear sequences
-- [ ] 2.22 nth terms of quadratic sequences
-- [ ] 3.1 Know and use the definition of a gradient
-- [ ] 3.2 Know the relationship between the gradients of parallel and perpendicular lines
-- [ ] 3.3 Use Pythagoras’ theorem to calculate the distance between two points
-- [ ] 3.4 Use ratio to find the coordinates of a point on a line given the coordinates of two other points
-- [ ] 3.5 The equation of a straight line in the forms y = mx + c and y − y1 = m(x − x1)
-- [ ] 3.6 Draw a straight line from given information
-- [ ] 3.7 Understand that x² + y² = r² is the equation of a circle with centre at the origin and radius r
-- [ ] 3.8 Understand that (x − a)² + (y − b)² = r² is the equation of a circle with centre (a, b) and radius r
-- [ ] 3.9 The equation of a tangent at a point on a circle
-- [ ] 4.1 Know that dy/dx is the rate of change of y with respect to x
-- [ ] 4.2 Know that the gradient of a function is the gradient of the tangent at that point
-- [ ] 4.3 Differentiation of kxⁿ where n is an integer, and the sum of such functions
-- [ ] 4.4 The equation of a tangent and normal at any point on a curve
-- [ ] 4.5 Increasing and decreasing functions
-- [ ] 4.6 Second derivative d²y/dx² and its use
-- [ ] 4.7 Use of differentiation to find maxima and minima (stationary points) and their nature
-- [ ] 4.8 Using calculus to find maxima and minima in simple problems
-- [ ] 4.9 Sketch or interpret a curve with known stationary points
-- [ ] 5.1 Multiplication of matrices
-- [ ] 5.2 The identity matrix I
-- [ ] 5.3 Transformations of the unit square in the x–y plane
-- [ ] 5.4 Combination of transformations
-- [ ] 6.1 Knowledge of perimeter and area of rectangles, triangles, circles and composite shapes; volume and surface area
-- [ ] 6.2 Understand and construct geometrical proofs, including circle theorems
-- [ ] 6.3 Sine and cosine rules in scalene triangles; area of a triangle = ½ab sin C
-- [ ] 6.4 Use of Pythagoras’ theorem in 2D and 3D
-- [ ] 6.5 Be able to apply trigonometry and Pythagoras’ theorem to 2D and 3D problems, including the angle between a line and a plane
-- [ ] 6.6 Sketch and use graphs of y = sin x, y = cos x and y = tan x for 0° ≤ x ≤ 360°
-- [ ] 6.7 Be able to use the definitions of sin θ, cos θ and tan θ for any angle
-- [ ] 6.8 Knowledge and use of 30°, 60°, 90° triangles and 45°, 45°, 90° triangles (exact values)
-- [ ] 6.9 Use the identities tan θ = sin θ / cos θ and sin²θ + cos²θ = 1
-- [ ] 6.10 Solution of simple trigonometric equations in given intervals
+- [x] 1.1 Knowledge and use of numbers and the number system, including fractions, decimals, percentages, ratio, proportion and order of operations
+- [x] 1.2 The product rule for counting
+- [x] 1.3 Manipulation of surds, including rationalising the denominator
+- [x] 2.1 The basic processes of algebra
+- [x] 2.2 Definition of a function
+- [x] 2.3 Domain and range of a function
+- [x] 2.4 Composite functions
+- [x] 2.5 Inverse functions
+- [x] 2.6 Expanding brackets and collecting like terms
+- [x] 2.7 Expand (a + b)^n for positive integer n (binomial expansion)
+- [x] 2.8 Factorising
+- [x] 2.9 Manipulation of rational expressions: use of + − × ÷ for algebraic fractions with denominators being numeric, linear or quadratic
+- [x] 2.10 Use and manipulation of formulae and expressions
+- [x] 2.11 Use of the factor theorem for integer values of the variable, including cubics
+- [x] 2.12 Completing the square
+- [x] 2.13 Drawing and sketching of functions
+- [x] 2.14 Solution of linear and quadratic equations
+- [x] 2.15 Algebraic and graphical solution of simultaneous equations in two unknowns where the equations could both be linear or one linear and one second order
+- [x] 2.16 Algebraic solution of linear equations in three unknowns
+- [x] 2.17 Solution of linear and quadratic inequalities
+- [x] 2.18 Index laws, including fractional and negative indices
+- [x] 2.19 Algebraic proof
+- [x] 2.20 Using nth terms of sequences
+- [x] 2.21 nth terms of linear sequences
+- [x] 2.22 nth terms of quadratic sequences
+- [x] 3.1 Know and use the definition of a gradient
+- [x] 3.2 Know the relationship between the gradients of parallel and perpendicular lines
+- [x] 3.3 Use Pythagoras’ theorem to calculate the distance between two points
+- [x] 3.4 Use ratio to find the coordinates of a point on a line given the coordinates of two other points
+- [x] 3.5 The equation of a straight line in the forms y = mx + c and y − y1 = m(x − x1)
+- [x] 3.6 Draw a straight line from given information
+- [x] 3.7 Understand that x² + y² = r² is the equation of a circle with centre at the origin and radius r
+- [x] 3.8 Understand that (x − a)² + (y − b)² = r² is the equation of a circle with centre (a, b) and radius r
+- [x] 3.9 The equation of a tangent at a point on a circle
+- [x] 4.1 Know that dy/dx is the rate of change of y with respect to x
+- [x] 4.2 Know that the gradient of a function is the gradient of the tangent at that point
+- [x] 4.3 Differentiation of kxⁿ where n is an integer, and the sum of such functions
+- [x] 4.4 The equation of a tangent and normal at any point on a curve
+- [x] 4.5 Increasing and decreasing functions
+- [x] 4.6 Second derivative d²y/dx² and its use
+- [x] 4.7 Use of differentiation to find maxima and minima (stationary points) and their nature
+- [x] 4.8 Using calculus to find maxima and minima in simple problems
+- [x] 4.9 Sketch or interpret a curve with known stationary points
+- [x] 5.1 Multiplication of matrices
+- [x] 5.2 The identity matrix I
+- [x] 5.3 Transformations of the unit square in the x–y plane
+- [x] 5.4 Combination of transformations
+- [x] 6.1 Knowledge of perimeter and area of rectangles, triangles, circles and composite shapes; volume and surface area
+- [x] 6.2 Understand and construct geometrical proofs, including circle theorems
+- [x] 6.3 Sine and cosine rules in scalene triangles; area of a triangle = ½ab sin C
+- [x] 6.4 Use of Pythagoras’ theorem in 2D and 3D
+- [x] 6.5 Be able to apply trigonometry and Pythagoras’ theorem to 2D and 3D problems, including the angle between a line and a plane
+- [x] 6.6 Sketch and use graphs of y = sin x, y = cos x and y = tan x for 0° ≤ x ≤ 360°
+- [x] 6.7 Be able to use the definitions of sin θ, cos θ and tan θ for any angle
+- [x] 6.8 Knowledge and use of 30°, 60°, 90° triangles and 45°, 45°, 90° triangles (exact values)
+- [x] 6.9 Use the identities tan θ = sin θ / cos θ and sin²θ + cos²θ = 1
+- [x] 6.10 Solution of simple trigonometric equations in given intervals
 
 ## Geography (AQA 8035)
 

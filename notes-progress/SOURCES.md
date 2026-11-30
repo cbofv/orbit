@@ -25,3 +25,8 @@ Vault in November 2026). Other sites were only used to check facts; all wording 
 - AQA GCSE Mathematics specification 8300 (subject content, aqa.org.uk)
 - AQA examiner reports, Higher Papers 1–3, June 2018 – November 2025 (common mistakes)
 - Checked against: BBC Bitesize AQA Maths; Corbettmaths; Physics & Maths Tutor
+
+## Further Maths (8365)
+- AQA Level 2 Certificate in Further Mathematics specification 8365 (PDF, aqa.org.uk)
+- AQA examiner reports, Papers 1 and 2, June 2022 – June 2025
+- Checked against: Physics & Maths Tutor (Further Maths); MathsGenie
