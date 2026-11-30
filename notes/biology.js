@@ -310,4 +310,120 @@
       ],
     },
   });
+  /* ============ 4.5 Homeostasis and response ============ */
+  add('bhom', {
+    'What homeostasis is': {
+      more: [
+        ['In more depth', ['Homeostasis is the regulation of the internal conditions of a cell or organism to maintain optimum conditions for function, in response to internal and external changes.', 'It keeps enzymes working at their best: in the human body it controls blood glucose concentration, body temperature and water levels.', 'Control can be nervous (fast, short-lived, electrical) or hormonal (slower, longer-lasting, chemical).']],
+      ],
+    },
+    'Control systems': {
+      more: [
+        ['In more depth', ['Automatic control systems have receptors (cells that detect stimuli, changes in the environment), coordination centres (such as the brain, spinal cord and pancreas) that receive and process information, and effectors (muscles or glands) that bring about responses to restore optimum levels.', 'Many systems use negative feedback: if a level rises, the response lowers it; if it falls, the response raises it.']],
+      ],
+    },
+    'Structure of the nervous system': {
+      more: [
+        ['In more depth', ['The nervous system lets humans react to their surroundings and coordinate behaviour.', 'Pathway: stimulus → receptor → coordinator (CNS) → effector → response.', 'The central nervous system (CNS) is the brain and spinal cord; sensory neurons carry impulses from receptors to the CNS; motor neurons carry impulses from the CNS to effectors.', 'Effectors: muscles contract, glands secrete hormones.', 'Synapses are gaps between neurons: the electrical impulse triggers the release of a chemical that diffuses across the gap and starts an impulse in the next neuron.']],
+      ],
+    },
+    'Reflex arcs': {
+      more: [
+        ['In more depth', ['Reflex actions are automatic and rapid; they don’t involve the conscious part of the brain, protecting the body from harm.', 'Reflex arc: receptor → sensory neuron → relay neuron (in the spinal cord) → motor neuron → effector.', 'Example: touching a hot object; the hand is pulled away before you feel pain.', 'Required practical: measure reaction time, for example with the ruler drop test, and investigate a factor such as caffeine or practice.']],
+        ['Common mistakes', ['Saying the brain decides in a reflex: the response bypasses conscious thought.', 'Leaving out the relay neuron or the synapses.']],
+      ],
+    },
+    'The brain': {
+      more: [
+        ['In more depth (separate biology)', ['The brain controls complex behaviour; it is made of billions of interconnected neurons and has different regions with different functions.', '<b>Cerebral cortex:</b> consciousness, intelligence, memory and language.', '<b>Cerebellum:</b> coordinates muscular activity and balance.', '<b>Medulla:</b> controls unconscious activities such as heart rate and breathing.', 'Neuroscientists map regions by studying patients with brain damage, electrically stimulating parts of the brain and using MRI scans.', 'The brain is complex and delicate, so investigating and treating disorders is difficult: treatment may damage it further, and some areas are hard to reach.']],
+      ],
+    },
+    'The eye': {
+      more: [
+        ['In more depth (separate biology)', ['The eye is a sense organ with receptors sensitive to light intensity and colour.', 'Retina: contains the receptor cells (rods for dim light, cones for colour). Optic nerve: carries impulses to the brain. Sclera: tough white outer layer. Cornea: transparent front that refracts light. Iris: muscles control pupil size and so how much light enters. Ciliary muscles and suspensory ligaments: change the shape of the lens.', 'In bright light, circular muscles of the iris contract and the pupil gets smaller; in dim light, radial muscles contract and the pupil widens.']],
+      ],
+    },
+    'Focusing and eye defects': {
+      more: [
+        ['In more depth (separate biology)', ['Accommodation is changing the shape of the lens to focus on near or distant objects.', 'Near object: ciliary muscles contract, suspensory ligaments loosen, the lens becomes thicker and refracts light more.', 'Distant object: ciliary muscles relax, suspensory ligaments are pulled tight, the lens is pulled thin and refracts light less.', 'Myopia (short sight): distant objects blurred; corrected with concave (diverging) lenses. Hyperopia (long sight): near objects blurred; corrected with convex (converging) lenses.', 'New technologies include hard and soft contact lenses, laser surgery to change the shape of the cornea, and replacement lenses.']],
+      ],
+    },
+    'Controlling body temperature': {
+      more: [
+        ['In more depth (separate biology)', ['Body temperature is monitored and controlled by the thermoregulatory centre in the brain, which has receptors sensitive to blood temperature; receptors in the skin also send impulses.', 'Too hot: blood vessels supplying skin capillaries dilate (vasodilation), so more blood flows near the surface and more heat is lost; sweat is produced and evaporates, transferring energy from the skin.', 'Too cold: vasoconstriction reduces blood flow near the surface; sweating stops; skeletal muscles contract rapidly (shivering), releasing energy from respiration.']],
+        ['Common mistakes', ['Saying blood vessels “move closer to the skin”: they widen or narrow.']],
+      ],
+    },
+    'The endocrine system': {
+      more: [
+        ['In more depth', ['The endocrine system is made of glands that secrete hormones directly into the bloodstream, which carries them to target organs.', 'Compared with the nervous system, effects are slower but act for longer.', 'The pituitary gland in the brain is a master gland: it secretes several hormones that act on other glands to make them release hormones.', 'Other glands: pancreas (insulin, glucagon), thyroid (thyroxine), adrenal (adrenaline), ovary (oestrogen, progesterone), testes (testosterone).']],
+      ],
+    },
+    'Controlling blood glucose': {
+      more: [
+        ['In more depth', ['Blood glucose concentration is monitored and controlled by the pancreas.', 'If it is too high, the pancreas produces insulin, which causes glucose to move from the blood into cells; in liver and muscle cells excess glucose is converted to glycogen for storage.', '(HT) If it is too low, the pancreas produces glucagon, which causes glycogen to be converted into glucose and released into the blood.', '(HT) Insulin and glucagon interact in negative feedback to keep the level steady.']],
+        ['Common mistakes', ['Spelling and confusing glycogen (storage carbohydrate), glucagon (hormone) and glucose (sugar).']],
+      ],
+    },
+    'Diabetes': {
+      more: [
+        ['In more depth', ['Type 1 diabetes: the pancreas fails to produce enough insulin; blood glucose can rise to dangerous levels. Treated with insulin injections.', 'Type 2 diabetes: body cells no longer respond to insulin. Treated with a carbohydrate-controlled diet and exercise (and sometimes drugs). Obesity is a risk factor.', 'Data on diabetes often show a correlation between BMI or waist size and Type 2 diabetes.']],
+      ],
+    },
+    'Maintaining water balance': {
+      more: [
+        ['In more depth (separate biology)', ['Water leaves the body via the lungs during exhalation; water, ions and urea are lost from the skin in sweat. There is no control over these losses.', 'Excess water, ions and urea are removed via the kidneys in urine.', 'If body cells lose or gain too much water by osmosis they don’t function efficiently.', 'Excess amino acids are deaminated in the liver to form ammonia, which is converted to urea for excretion.', '(HT) ADH (anti-diuretic hormone) from the pituitary gland makes the kidney tubules more permeable, so more water is reabsorbed back into the blood; this is controlled by negative feedback.']],
+      ],
+    },
+    'The kidney': {
+      more: [
+        ['In more depth (separate biology)', ['The kidneys produce urine by filtration of the blood and selective reabsorption of useful substances such as glucose, some ions and water.', 'Filtration: small molecules (water, glucose, ions, urea) are forced out of the blood into the kidney tubule; large molecules (proteins) and cells stay in the blood.', 'Selective reabsorption: all the glucose, and as much water and ions as the body needs, are reabsorbed into the blood.', 'Urea, excess water and excess ions pass to the bladder as urine.']],
+      ],
+    },
+    'Kidney failure': {
+      more: [
+        ['In more depth (separate biology)', ['People with kidney failure may be treated by organ transplant or by dialysis.', 'Dialysis: blood flows next to dialysis fluid across a partially permeable membrane; the fluid has the same concentration of useful substances as normal blood, so glucose and useful ions aren’t lost, but urea and excess ions diffuse out.', 'Dialysis is needed several times a week, is expensive and restricts lifestyle; a transplant is a long-term cure but there is a shortage of donors and a risk of rejection, so patients take immunosuppressants.']],
+      ],
+    },
+    'Adrenaline and thyroxine': {
+      more: [
+        ['In more depth (HT)', ['Adrenaline is produced by the adrenal glands in times of fear or stress. It increases heart rate and boosts the delivery of oxygen and glucose to the brain and muscles, preparing the body for fight or flight.', 'Thyroxine from the thyroid gland stimulates the basal metabolic rate; it is important for growth and development.', 'Thyroxine levels are controlled by negative feedback: if they are low, the pituitary releases TSH, which stimulates the thyroid to release more.']],
+      ],
+    },
+    'Hormones in human reproduction': {
+      more: [
+        ['In more depth', ['During puberty, reproductive hormones cause secondary sex characteristics to develop.', 'Oestrogen is the main female reproductive hormone, produced in the ovary; at puberty eggs begin to mature and one is released about every 28 days (ovulation).', 'Testosterone is the main male reproductive hormone, produced by the testes; it stimulates sperm production.']],
+      ],
+    },
+    'The menstrual cycle': {
+      more: [
+        ['In more depth', ['Several hormones are involved: FSH causes maturation of an egg in the ovary; LH stimulates the release of the egg; oestrogen and progesterone maintain the uterus lining.', '(HT) FSH (from the pituitary) stimulates the ovary to produce oestrogen; oestrogen inhibits FSH and stimulates LH release; LH triggers ovulation; progesterone (from the empty follicle) keeps the lining thick and inhibits FSH and LH.', '(HT) Read hormone-level graphs: the LH surge happens just before ovulation around day 14.']],
+      ],
+    },
+    'Contraception': {
+      more: [
+        ['In more depth', ['Hormonal methods: oral contraceptives contain hormones to inhibit FSH so no eggs mature; an injection, implant or skin patch slowly releases progesterone to inhibit the maturation and release of eggs for months or years.', 'Barrier methods: condoms and diaphragms prevent the sperm reaching an egg; spermicidal agents kill or disable sperm.', 'Intrauterine devices prevent the implantation of an embryo or release a hormone.', 'Abstaining from intercourse when an egg may be in the oviduct; surgical methods of male and female sterilisation.', 'Evaluate methods by effectiveness, side effects, protection from STIs (only condoms) and ease of use.']],
+      ],
+    },
+    'Treating infertility': {
+      more: [
+        ['In more depth (HT)', ['FSH and LH can be given in a fertility drug to help a woman whose own levels are too low to become pregnant naturally.', 'IVF: the mother is given FSH and LH to stimulate the maturation of several eggs; eggs are collected and fertilised by the father’s sperm in the lab; the fertilised eggs develop into embryos; at the stage of tiny balls of cells, one or two are inserted into the uterus.', 'IVF is emotionally and physically stressful, success rates are not high, and it can lead to multiple births, which are a risk to mother and babies. There are ethical issues about unused embryos.']],
+      ],
+    },
+    'Negative feedback': {
+      more: [
+        ['In more depth', ['Negative feedback means a change in a level triggers a response that reverses the change, keeping conditions near a set point.', 'Examples: blood glucose (insulin and glucagon), thyroxine (TSH), water balance (ADH), body temperature.']],
+      ],
+    },
+    'Phototropism and gravitropism': {
+      more: [
+        ['In more depth', ['Plants produce hormones to coordinate and control growth and responses to light (phototropism) and gravity (gravitropism or geotropism).', 'Unequal distribution of auxin causes unequal growth rates in plant roots and shoots.', 'In shoots, light causes auxin to move to the shaded side; cells there elongate more, so the shoot bends towards the light.', 'In shoots, gravity makes auxin collect on the lower side, which grows more, so the shoot bends up. In roots, high auxin inhibits growth, so the lower side grows less and the root bends down.', 'Gibberellins are important in initiating seed germination; ethene controls cell division and ripening of fruits.', 'Required practical: investigate the effect of light or gravity on the growth of newly germinated seedlings.']],
+      ],
+    },
+    'Uses of plant hormones': {
+      more: [
+        ['In more depth', ['Auxins: weed killers (selective: they kill broad-leaved weeds), rooting powders for cuttings, promoting growth in tissue culture.', 'Ethene: controls ripening of fruit during storage and transport (picked unripe, ripened with ethene when needed).', 'Gibberellins: end seed dormancy, promote flowering, and increase fruit size (for example seedless grapes).']],
+      ],
+    },
+  });
 })();

@@ -48,20 +48,20 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.4.2.1 Aerobic and anaerobic respiration
 - [x] 4.4.2.2 Response to exercise
 - [x] 4.4.2.3 Metabolism
-- [ ] 4.5.1 Homeostasis
-- [ ] 4.5.2.1 Structure and function
-- [ ] 4.5.2.2 The brain (biology only)
-- [ ] 4.5.2.3 The eye (biology only)
-- [ ] 4.5.2.4 Control of body temperature (biology only)
-- [ ] 4.5.3.1 Human endocrine system
-- [ ] 4.5.3.2 Control of blood glucose concentration
-- [ ] 4.5.3.3 Maintaining water and nitrogen balance in the body (biology only)
-- [ ] 4.5.3.4 Hormones in human reproduction
-- [ ] 4.5.3.5 Contraception
-- [ ] 4.5.3.6 The use of hormones to treat infertility (HT only)
-- [ ] 4.5.3.7 Feedback systems (HT only)
-- [ ] 4.5.4.1 Control and coordination
-- [ ] 4.5.4.2 Use of plant hormones (HT only)
+- [x] 4.5.1 Homeostasis
+- [x] 4.5.2.1 Structure and function
+- [x] 4.5.2.2 The brain (biology only)
+- [x] 4.5.2.3 The eye (biology only)
+- [x] 4.5.2.4 Control of body temperature (biology only)
+- [x] 4.5.3.1 Human endocrine system
+- [x] 4.5.3.2 Control of blood glucose concentration
+- [x] 4.5.3.3 Maintaining water and nitrogen balance in the body (biology only)
+- [x] 4.5.3.4 Hormones in human reproduction
+- [x] 4.5.3.5 Contraception
+- [x] 4.5.3.6 The use of hormones to treat infertility (HT only)
+- [x] 4.5.3.7 Feedback systems (HT only)
+- [x] 4.5.4.1 Control and coordination
+- [x] 4.5.4.2 Use of plant hormones (HT only)
 - [ ] 4.6.1.1 Sexual and asexual reproduction
 - [ ] 4.6.1.2 Meiosis
 - [ ] 4.6.1.3 Advantages and disadvantages of sexual and asexual reproduction (biology only)
