@@ -35,7 +35,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 | Psychology (8182) | pmem, pper, pdev, prm, psoc, plang, pbrain, pprob, psx (+ Named Studies tab, done) | done |
 | Religious Studies (8062) | cbel, cpra, bbel, bpra, thA, thB, thD, thE, rsx | done |
 | English Literature (8702) | macbeth, acc, aic, pc, unseen | done |
-| Spanish (8692) | spcore, sp1–sp3, spt, spg, spl, sps, spr, spw | not started |
+| Spanish (8692) | spcore, sp1–sp3, spt, spg, spl, sps, spr, spw | done |
 
 ## Log (newest last)
 
@@ -63,6 +63,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - RS Christianity (cbel, cpra) and Buddhism (bbel, bpra): every thinner subtopic given an ‘In more depth’ section with named sources and different views.
 - RS Themes A, B, D and E deepened with named sources, divergent Christian and Buddhist views and examples. RS complete: all 160 checklist lines ticked.
 - English Literature (macbeth, acc, aic, pc, unseen): thinner subtopics deepened with context, analysis, short exact quotations and AO1–AO4 guidance. English Literature complete.
+- Spanish (spt, spg, spl, sps, spr, spw, spcore) deepened with examples, common mistakes and (HT) markers; Spanish complete. Final pass: checklist cleaned of stray web-page lines, full smoke tests pass, phone check of a new subtopic, README updated, summary written.
 
 ## Decisions to review
 
@@ -79,3 +80,25 @@ without changing the site's design. Agreed plan (30 November 2026):
   textbooks: Dorset coast (landforms), Lyme Regis (coastal management), River Tees, Banbury flood scheme, Lake District,
   Nigeria (NEE), Jamaica (tourism), Torr Quarry, Cambridge Science Park, UK rural change. If the school teaches
   different examples, swap them in `notes/geography.js`.
+
+## Summary (end of the first session, 30 November 2026)
+
+**Complete:** all ten subjects. 1,115 of the 1,157 checklist lines are ticked; the 42 unticked lines are the Geography
+options the site doesn't take (hot deserts, water, energy). About 410 KB of new notes (about 110 KB once compressed by
+the browser), and the flashcard total rose from about 7,460 to about 9,440. Smoke tests pass, every extra note matches a
+real subtopic, and sample pages were checked on a computer and a phone.
+
+**Added as new subtopics:** Geography case studies (Dorset coast, Lyme Regis, River Tees, Banbury, Lake District
+landforms, Nigeria, Jamaica, UK rural change, the UK in the wider world, industry and the environment).
+
+**Worth double-checking:**
+- Geography case studies, if the school teaches different ones (see Decisions above).
+- Figures that vary between sources: Penfield’s patient numbers, Kaij’s sample and concordance rates, Gilchrist and
+  Nesberg’s sample, Yuki’s sample (in the Psychology Named Studies tab), and case-study statistics such as Nigeria’s
+  population, Jamaica’s visitor numbers and the Lake District’s visitor numbers, which change year to year.
+- Further Maths relies on the Maths notes for the GCSE-overlap spec points.
+- Spanish theme vocabulary subtopics were left as they were (the vocabulary lists are already there); grammar,
+  tenses and the four papers were deepened.
+
+**Not done on purpose:** exam-style practice questions inside the notes (the Vault, Exam mixer, Blurt and Long answers
+tabs cover these); English Language (not on the site).

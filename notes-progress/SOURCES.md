@@ -52,3 +52,7 @@ Vault in November 2026). Other sites were only used to check facts; all wording 
 - AQA examiner reports, Papers 1 and 2, November 2020 and June 2023 – 2025
 - The set texts themselves (quotations checked against the texts); the AQA Power and Conflict anthology
 - Checked against: BBC Bitesize AQA English Literature; the British Library (Dickens and Victorian context)
+
+## Spanish (8692)
+- AQA GCSE Spanish specification 8692 (PDF, version 1.3), including the grammar lists and vocabulary list
+- Checked against: BBC Bitesize AQA Spanish; SpanishDict (verb forms)

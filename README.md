@@ -232,6 +232,15 @@ The tests ([`tests/smoke.mjs`](tests/smoke.mjs)) open the site in a real browser
 Supabase that lives in memory, and check that every tab opens without an error on a computer and a phone,
 that saving works online, offline and across two devices, and that the Vault's self-marking works.
 
+## Deeper notes (notes/)
+Each subject's notes in `app.js` are extended by `notes/<subject>.js`, loaded just before `app.js`. A file pushes
+`{ topic, groups?, notes }` onto `window.ORCHARD_NOTES`; `app.js` appends the new points and sections to the existing
+notes (nothing is replaced, so ratings and flashcard progress are kept), adds any new subtopics listed in `groups`,
+and new labelled points become flashcards automatically. Maths and Further Maths use `maths: true` to add to their
+method notes. `notes-progress/` holds the spec checklist, progress log and sources. Check a change with
+`node tests/notes-check.mjs` (every note must belong to a real subtopic) and see a page with
+`node tests/notes-shot.mjs <view> <topicId> "<subtopic>" out.png`.
+
 ## Files
 | File | What it is |
 |---|---|
@@ -258,6 +267,8 @@ that saving works online, offline and across two devices, and that the Vault's s
 | `phone.js`, `phone.css` | Phone mode (see above) |
 | `vault.js`, `vault.css` | The Vault: browsing, answering, marking |
 | `vault-ink.js` | The Vault's Apple Pencil writing canvas |
+| `notes/*.js` | Deeper notes for every subject (see Deeper notes above) |
+| `notes-progress/` | Spec checklist, progress log and sources for the notes |
 | `vault/` | The Vault's papers (`vault/papers/…`), figures, catalogue and [format guide](vault/README.md) |
 | `tools/vault_build.py` | Checks every Vault paper and rebuilds `vault/index.json` |
 | `tools/stamp.py` | Fingerprints the files so browsers can cache them (see Speed above); `--check` only checks |

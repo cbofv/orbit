@@ -669,18 +669,9 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 - [x] 3.1.3.4 · the attractions for tourists
 - [x] 3.1.3.4 · social, economic and environmental impacts of tourism
 - [x] 3.1.3.4 · strategies used to manage the impact of tourism.
-- [x] 3.1.3.4 · 3.0 Subject content
 - [x] 3.1.3.4 · 3.2 Challenges in the human environment
-- [x] 3.1.3.4 · === /subjects/geography/gcse/geography-8035/specification/subject-content/challenges-in-the-human-environment
-- [x] 3.1.3.4 · GCSE Geography 8035 | Specification | Subject Content | Challenges In The Human Environment | AQA
 - [x] 3.1.3.4 · Specification 8035
-- [x] 3.1.3.4 · 8035
 - [x] 3.1.3.4 · Specification
-- [x] 3.1.3.4 · Show Index
-- [x] 3.1.3.4 · 4.0 Scheme of assessment
-- [x] 3.1.3.4 · 5.0 General administration
-- [x] 3.1.3.4 · GCSE Geography Specification for first teaching in 2016
-- [x] 3.1.3.4 · 16 Feb 2016 PDF | 846.22 KB
 - [x] 3.2.1 · A growing percentage of the world’s population lives in urban areas.
 - [x] 3.2.1 · The global pattern of urban change.
 - [x] 3.2.1 · Urban trends in different parts of the world including HICs and LICs.
@@ -803,18 +794,7 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 - [ ] 3.2.3.4 · Moving towards a sustainable resource future: *(option the site doesn't cover)*
 - [ ] 3.2.3.4 · individual energy use and carbon footprints. Energy conservation: designing homes, workplaces and transport for sustainability, demand reduction, use of technology to increase efficiency in the use of fossil fuels *(option the site doesn't cover)*
 - [ ] 3.2.3.4 · an example of a local renewable energy scheme in an LIC or NEE to provide sustainable supplies of energy. *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · 3.1 Living with the physical environment *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · 3.3 Geographical applications *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · === /subjects/geography/gcse/geography-8035/specification/subject-content/geographical-applications *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · GCSE Geography 8035 | Specification | Subject Content | Geographical Applications | AQA *(option the site doesn't cover)*
 - [ ] 3.2.3.4 · Specification 8035 *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · 8035 *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · Specification *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · Show Index *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · 4.0 Scheme of assessment *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · 5.0 General administration *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · GCSE Geography Specification for first teaching in 2016 *(option the site doesn't cover)*
-- [ ] 3.2.3.4 · 16 Feb 2016 PDF | 846.22 KB *(option the site doesn't cover)*
 - [x] 3.3.1 · Issue evaluation: the pre-release resources and decision-making
 - [x] 3.3.2 · Fieldwork: two enquiries, physical and human; the enquiry process
 - [x] 3.4.1 · Cartographic skills
@@ -890,7 +870,6 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 - [x] Research methods · Correlation
 - [x] Research methods · An understanding of association between two variables and the use of scatter diagrams to show possible correlational relationships.
 - [x] Research methods · The strengths and weaknesses of correlations.
-- [x] Research methods · Computation of formulae is not required.
 - [x] Research methods · Research procedures
 - [x] Research methods · The use of standardised procedures, instructions to participants, randomisation, allocation to conditions, counterbalancing and extraneous variables (including explaining the effect of extraneous variables and how to control for them).
 - [x] Research methods · Planning and conducting research
@@ -899,7 +878,6 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 - [x] Research methods · experimental designs
 - [x] Research methods · quantitative and qualitative methods.
 - [x] Research methods · Ethical considerations
-- [x] Research methods · Students should demonstrate knowledge and understanding of:
 - [x] Research methods · ethical issues in psychological research as outlined in the British Psychological Society guidelines
 - [x] Research methods · ways of dealing with each of these issues.
 - [x] Research methods · Data handling
@@ -915,7 +893,6 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 - [x] Research methods · Construct and interpret frequency tables and diagrams, bar charts, histograms and scatter diagrams for correlation.
 - [x] Research methods · Normal distributions
 - [x] Research methods · The characteristics of normal distribution.
-- [x] Research methods · 3.0  Subject content
 - [x] Research methods · 3.2  Social context and behaviour
 - [x] Social influence · Conformity
 - [x] Social influence · Identification and explanation of how social factors (group size, anonymity and task difficulty) and dispositional factors (personality, expertise) affect conformity to majority influence.
@@ -1174,51 +1151,51 @@ Set texts on the site: Macbeth, A Christmas Carol, An Inspector Calls, Power and
 
 ## Spanish (AQA 8692, Higher)
 
-- [ ] Theme 1 · Identity and relationships with others
-- [ ] Theme 1 · Healthy living and lifestyle
-- [ ] Theme 1 · Education and work
-- [ ] Theme 2 · Free-time activities
-- [ ] Theme 2 · Customs, festivals and celebrations
-- [ ] Theme 2 · Celebrity culture
-- [ ] Theme 3 · Travel and tourism, including places of interest
-- [ ] Theme 3 · Media and technology
-- [ ] Theme 3 · The environment and where people live
-- [ ] Grammar (Foundation) · Formation of feminine nouns
-- [ ] Grammar (Foundation) · Formation of plural nouns
-- [ ] Grammar (Foundation) · Infinitive used as a noun
-- [ ] Grammar (Foundation) · Articles
-- [ ] Grammar (Foundation) · Other determiners
-- [ ] Grammar (Foundation) · Pronouns
-- [ ] Grammar (Foundation) · Negation
-- [ ] Grammar (Foundation) · Interrogatives
-- [ ] Grammar (Foundation) · Interrogatives expressed through:
-- [ ] Grammar (Foundation) · Inflectional morphology
-- [ ] Grammar (Foundation) · Syntax of interesar-type verbs
-- [ ] Grammar (Foundation) · Modals, for 1st, 2nd and 3rd persons in singular and plural
-- [ ] Grammar (Foundation) · Reflexive use of verbs
-- [ ] Grammar (Foundation) · Impersonal verbs
-- [ ] Grammar (Foundation) · Adjectival phrases
-- [ ] Grammar (Foundation) · Adverbial phrases
-- [ ] Grammar (Foundation) · Prepositions
-- [ ] Grammar (Foundation) · Use of the personal a
-- [ ] Grammar (Foundation) · Para, sin + infinitive
-- [ ] Grammar (Foundation) · Antes de, después de + infinitive
-- [ ] Grammar (Foundation) · Derivational morphology
-- [ ] Grammar (Foundation) · Uniformly applicable derivational morphology that changes meaning
-- [ ] Grammar (Foundation) · Suffixes
-- [ ] Grammar (Foundation) · Other high frequency patterns
-- [ ] Grammar (Foundation) · Morphology that changes the part of speech
-- [ ] Grammar (Higher) · Determiners
-- [ ] Grammar (Higher) · Pronouns
-- [ ] Grammar (Higher) · Negation
-- [ ] Grammar (Higher) · Inflectional morphology
-- [ ] Grammar (Higher) · Plural forms in 1st, 2nd, 3rd persons for:
-- [ ] Grammar (Higher) · Multi-verb expressions
-- [ ] Grammar (Higher) · Impersonal verbs
-- [ ] Grammar (Higher) · Adjectival phrases
-- [ ] Grammar (Higher) · Adverbial phrases
-- [ ] Grammar (Sounds) · When reading words aloud in Spanish:
-- [ ] Paper 1 · Listening, including dictation
-- [ ] Paper 2 · Speaking: role-play, reading aloud, photo card and conversation
-- [ ] Paper 3 · Reading, including translation into English
-- [ ] Paper 4 · Writing, including translation into Spanish, 90-word and 150-word tasks
+- [x] Theme 1 · Identity and relationships with others
+- [x] Theme 1 · Healthy living and lifestyle
+- [x] Theme 1 · Education and work
+- [x] Theme 2 · Free-time activities
+- [x] Theme 2 · Customs, festivals and celebrations
+- [x] Theme 2 · Celebrity culture
+- [x] Theme 3 · Travel and tourism, including places of interest
+- [x] Theme 3 · Media and technology
+- [x] Theme 3 · The environment and where people live
+- [x] Grammar (Foundation) · Formation of feminine nouns
+- [x] Grammar (Foundation) · Formation of plural nouns
+- [x] Grammar (Foundation) · Infinitive used as a noun
+- [x] Grammar (Foundation) · Articles
+- [x] Grammar (Foundation) · Other determiners
+- [x] Grammar (Foundation) · Pronouns
+- [x] Grammar (Foundation) · Negation
+- [x] Grammar (Foundation) · Interrogatives
+- [x] Grammar (Foundation) · Interrogatives expressed through:
+- [x] Grammar (Foundation) · Inflectional morphology
+- [x] Grammar (Foundation) · Syntax of interesar-type verbs
+- [x] Grammar (Foundation) · Modals, for 1st, 2nd and 3rd persons in singular and plural
+- [x] Grammar (Foundation) · Reflexive use of verbs
+- [x] Grammar (Foundation) · Impersonal verbs
+- [x] Grammar (Foundation) · Adjectival phrases
+- [x] Grammar (Foundation) · Adverbial phrases
+- [x] Grammar (Foundation) · Prepositions
+- [x] Grammar (Foundation) · Use of the personal a
+- [x] Grammar (Foundation) · Para, sin + infinitive
+- [x] Grammar (Foundation) · Antes de, después de + infinitive
+- [x] Grammar (Foundation) · Derivational morphology
+- [x] Grammar (Foundation) · Uniformly applicable derivational morphology that changes meaning
+- [x] Grammar (Foundation) · Suffixes
+- [x] Grammar (Foundation) · Other high frequency patterns
+- [x] Grammar (Foundation) · Morphology that changes the part of speech
+- [x] Grammar (Higher) · Determiners
+- [x] Grammar (Higher) · Pronouns
+- [x] Grammar (Higher) · Negation
+- [x] Grammar (Higher) · Inflectional morphology
+- [x] Grammar (Higher) · Plural forms in 1st, 2nd, 3rd persons for:
+- [x] Grammar (Higher) · Multi-verb expressions
+- [x] Grammar (Higher) · Impersonal verbs
+- [x] Grammar (Higher) · Adjectival phrases
+- [x] Grammar (Higher) · Adverbial phrases
+- [x] Grammar (Sounds) · When reading words aloud in Spanish:
+- [x] Paper 1 · Listening, including dictation
+- [x] Paper 2 · Speaking: role-play, reading aloud, photo card and conversation
+- [x] Paper 3 · Reading, including translation into English
+- [x] Paper 4 · Writing, including translation into Spanish, 90-word and 150-word tasks

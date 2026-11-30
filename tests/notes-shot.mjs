@@ -107,7 +107,7 @@ await context.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 await context.routeWebSocket(/supabase\.co/, ws => ws.close());
 
 const errors = [];
-const page = await context.newPage();
+const page = await (process.env.PHONE ? await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" }).then(async c => { await c.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]); await c.route(SB + "/**", fakeSupabase); await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); return c; }) : context).newPage();
 page.on("pageerror", e => errors.push(String(e && e.stack || e)));
 
 let failed = 0;
@@ -128,5 +128,6 @@ await page.waitForTimeout(900);
 await page.waitForTimeout(1500);
 console.log((await page.evaluate(() => [...document.querySelectorAll(".notes h3")].map(h => h.textContent).join(" | "))));
 await page.screenshot({ path: out, fullPage: true });
+console.log("overflow", await page.evaluate(() => document.documentElement.scrollWidth - innerWidth));
 console.log(errors.length ? "ERRORS " + errors.join(" | ") : "no errors");
 await browser.close(); server.close();
