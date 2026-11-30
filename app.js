@@ -1576,7 +1576,12 @@ function addExtraSubtopics(def) {
 }
 function applyExtraNotes() {
   (window.ORCHARD_NOTES || []).forEach(x => {
-    const store = x.maths ? (MXN[x.topic] = MXN[x.topic] || {}) : (NOTES[x.topic] = NOTES[x.topic] || {});
+    let store;
+    if (x.maths) {
+      const def = SUBJECTS.find(d => d.mxn && d.papers.some(p => p.topics.some(t => t.id === x.topic)));
+      if (!def) return;
+      store = def.mxn[x.topic] = def.mxn[x.topic] || {};
+    } else store = NOTES[x.topic] = NOTES[x.topic] || {};
     Object.entries(x.notes || {}).forEach(([name, add]) => {
       const n = store[name] || (store[name] = x.maths ? { s: add.s || '', steps: [] } : { s: add.s || '', p: [] });
       if (!n.s && add.s) n.s = add.s;
@@ -5903,6 +5908,7 @@ function detailBody(s) {
     h += `<div class="notes mx-notes"><p class="note-sum">${n.s}</p>
       <div class="note-sec"><h3>${hasGen ? 'Method' : 'Key points'}</h3><ol class="mx-steps">${n.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
       ${n.facts ? `<div class="note-sec"><h3>Know these</h3><ul class="note-points">${n.facts.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
+      ${moreHTML(n)}
       ${n.tip ? `<div class="g9">${G9}<p>${n.tip}</p></div>` : ''}</div>`;
   }
   if (!hasGen) return h || '<p class="empty">Notes for this are on the way.</p>';
@@ -7106,6 +7112,7 @@ function detailBody(s) {
     h += `<div class="notes mx-notes"><p class="note-sum">${n.s}</p>
       <div class="note-sec"><h3>${hasGen ? 'Method' : 'Key points'}</h3><ol class="mx-steps">${n.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
       ${n.facts ? `<div class="note-sec"><h3>Know these</h3><ul class="note-points">${n.facts.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
+      ${moreHTML(n)}
       ${n.tip ? `<div class="g9">${G9}<p>${n.tip}</p></div>` : ''}</div>`;
   }
   if (!hasGen) return h || '<p class="empty">Notes for this are on the way.</p>';
@@ -11042,6 +11049,7 @@ function plainNotes(s) {
     return `<div class="notes mx-notes"><p class="note-sum">${n.s}</p>
       <div class="note-sec"><h3>Method</h3><ol class="mx-steps">${n.steps.map(x => `<li>${x}</li>`).join("")}</ol></div>
       ${n.facts ? `<div class="note-sec"><h3>Know these</h3><ul class="note-points">${n.facts.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
+      ${moreHTML(n)}
       ${n.tip ? `<div class="g9">${G9}<p>${n.tip}</p></div>` : ""}</div>`;
   }
   const n = (NOTES[s.topic.id] || {})[s.name];

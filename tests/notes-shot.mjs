@@ -125,6 +125,8 @@ await page.waitForFunction(() => typeof ALL_SUBS !== "undefined" && ALL_SUBS.len
 await page.waitForTimeout(500);
 await page.evaluate(([t, n]) => { const s = ALL_SUBS.find(x => x.name === n && x.topic.id === t); openSubjectDetail(s.topic.def, s.key); }, [topicId, subName]);
 await page.waitForTimeout(900);
+await page.waitForTimeout(1500);
+console.log((await page.evaluate(() => [...document.querySelectorAll(".notes h3")].map(h => h.textContent).join(" | "))));
 await page.screenshot({ path: out, fullPage: true });
 console.log(errors.length ? "ERRORS " + errors.join(" | ") : "no errors");
 await browser.close(); server.close();
