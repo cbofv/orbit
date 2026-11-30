@@ -26,7 +26,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 
 | Subject | Site topic ids | Status |
 |---|---|---|
-| Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | in progress: 4.1–4.2 done |
+| Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | in progress: 4.1–4.4 done |
 | Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | not started |
 | Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | not started |
 | Maths (8300) | mnum … mexam (method notes in MXN) | not started |
@@ -42,6 +42,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Set up `notes/` loading, the stamp tool for `notes/*.js`, `SPEC_CHECKLIST.md` (from AQA's specifications) and this file.
 - Biology 4.1 Cell biology (bcell): every subtopic deepened with ‘In more depth’, worked examples, units and common mistakes. Checked in the browser.
 - Biology 4.2 Organisation (borg): digestion, enzymes (with the pH practical), heart, vessels, blood, CHD and treatments, health, cancer, plant tissues and transpiration deepened, with worked examples. Smoke test added: every extra note must match a real subtopic.
+- Biology 4.3 Infection and response (binf) and 4.4 Bioenergetics (bbio): pathogens and named diseases, defences, immune system, vaccination, drugs and trials, monoclonal antibodies, plant disease; photosynthesis and respiration with equations, limiting factors, the light practical, inverse square law (HT), oxygen debt (HT), metabolism. Added tests/notes-check.mjs (quick check that notes match subtopics).
 
 ## Decisions to review
 

@@ -186,4 +186,128 @@
       ],
     },
   });
+  /* ============ 4.3 Infection and response ============ */
+  add('binf', {
+    'Communicable diseases': {
+      more: [
+        ['In more depth', ['Pathogens are microorganisms that cause infectious disease: viruses, bacteria, protists and fungi. They infect plants and animals.', 'Pathogens spread by direct contact, by water, or by air (droplets from coughs and sneezes); some use vectors such as mosquitoes.', 'Bacteria reproduce rapidly inside the body and may produce poisons (toxins) that damage tissues and make us feel ill.', 'Viruses live and reproduce inside cells, causing cell damage when they burst out.', 'Spread can be reduced by hygiene (hand washing, disinfecting surfaces), isolating infected people or animals, destroying or controlling vectors, and vaccination.']],
+        ['Common mistakes', ['Saying antibiotics kill viruses: they only affect bacteria.', 'Calling all microorganisms pathogens: only those that cause disease are.']],
+      ],
+    },
+    'Viral diseases': {
+      more: [
+        ['In more depth', ['Measles: spread by inhalation of droplets from sneezes and coughs; fever and a red skin rash; can be fatal if complications arise; most young children are vaccinated.', 'HIV: initially a flu-like illness; spread by sexual contact or exchange of body fluids such as blood (sharing needles); antiretroviral drugs control it. The virus attacks the immune system’s cells; late-stage HIV infection, or AIDS, occurs when the immune system is so badly damaged it can no longer deal with other infections or cancers.', 'Tobacco mosaic virus (TMV): a plant pathogen giving a mosaic pattern of discoloration on leaves (tomatoes, tobacco); less photosynthesis, so less growth.']],
+      ],
+    },
+    'Bacterial diseases': {
+      more: [
+        ['In more depth', ['Salmonella food poisoning: spread by bacteria ingested in food, or food prepared in unhygienic conditions; fever, abdominal cramps, vomiting and diarrhoea, caused by bacteria and the toxins they secrete. UK poultry is vaccinated against Salmonella to control spread.', 'Gonorrhoea: a sexually transmitted disease; thick yellow or green discharge from the vagina or penis and pain on urinating. It was treated with penicillin until many resistant strains appeared. Spread is reduced by antibiotic treatment and by using a barrier method of contraception such as a condom.']],
+      ],
+    },
+    'Fungal and protist diseases': {
+      more: [
+        ['In more depth', ['Rose black spot (fungus): purple or black spots on leaves, which often turn yellow and drop early; less photosynthesis, so poor growth. Spread by water or wind; treated with fungicides and by removing and destroying affected leaves.', 'Malaria (protist): the pathogens have a life cycle that includes mosquitoes, which act as vectors. Causes recurrent episodes of fever and can be fatal. Spread is reduced by preventing mosquitoes breeding and by using mosquito nets to avoid being bitten.']],
+      ],
+    },
+    'Non-specific defences': {
+      more: [
+        ['In more depth', ['Skin: a physical barrier; also produces antimicrobial secretions and has helpful microorganisms that compete with pathogens.', 'Nose: hairs and mucus trap particles that may contain pathogens.', 'Trachea and bronchi: cells secrete mucus to trap pathogens; ciliated cells waft the mucus up to the back of the throat, where it is swallowed.', 'Stomach: hydrochloric acid kills pathogens in food and drink.']],
+      ],
+    },
+    'The immune system': {
+      more: [
+        ['In more depth', ['If a pathogen gets into the body, the immune system tries to destroy it. White blood cells help in three ways.', '<b>Phagocytosis:</b> phagocytes engulf and digest pathogens.', '<b>Antibodies:</b> lymphocytes produce antibodies specific to the antigens on a pathogen’s surface; antibodies stick pathogens together or label them for destruction.', '<b>Antitoxins:</b> lymphocytes produce antitoxins that neutralise toxins made by bacteria.', 'After an infection, memory cells remain, so if the same pathogen returns, antibodies are made faster and in greater numbers (immunity).']],
+        ['Common mistakes', ['Saying white blood cells “eat” bacteria without naming phagocytosis.', 'Saying antibodies kill pathogens directly: they bind to specific antigens.']],
+      ],
+    },
+    'Vaccination': {
+      more: [
+        ['In more depth', ['A vaccine contains small quantities of dead or inactive forms of a pathogen (or its antigens).', 'This stimulates white blood cells (lymphocytes) to produce antibodies against it; memory cells remain.', 'If the same live pathogen later enters the body, the right antibodies are produced rapidly, so the person doesn’t become ill.', 'Herd immunity: if a large proportion of the population is immune, the spread of the pathogen is very much reduced, protecting those who can’t be vaccinated.']],
+        ['Secondary response', ['Graphs of antibody level show the second response is faster, larger and lasts longer than the first.']],
+      ],
+    },
+    'Antibiotics and painkillers': {
+      more: [
+        ['In more depth', ['Antibiotics, such as penicillin, kill infective bacteria inside the body; specific bacteria need specific antibiotics.', 'Antibiotics have greatly reduced deaths from infectious bacterial diseases, but resistant strains are a growing problem.', 'Antibiotics can’t kill viruses because viruses live inside cells, and it is hard to develop drugs that kill viruses without also damaging the body’s tissues.', 'Painkillers and other medicines treat symptoms but do not kill pathogens.']],
+        ['Common mistakes', ['Saying antibiotics are given for colds or flu.', 'Saying bacteria become resistant “to get used to” antibiotics: resistance arises by mutation and natural selection.']],
+      ],
+    },
+    'Discovering and developing drugs': {
+      more: [
+        ['In more depth', ['Traditionally drugs were extracted from plants and microorganisms: digitalis from foxgloves (heart drug), aspirin from willow, and penicillin discovered by Alexander Fleming from the Penicillium mould.', 'Most new drugs are now synthesised by chemists in the pharmaceutical industry, though the starting point may still be a chemical from a plant.', 'New drugs are tested for toxicity, efficacy and dose.', 'Preclinical testing: in the laboratory using cells, tissues and live animals.', 'Clinical trials use healthy volunteers and patients: very low doses first to test safety; if safe, further trials find the optimum dose.', 'In double-blind trials some patients get a placebo; neither the doctors nor the patients know who has received the drug, which removes bias.', 'Results are published only after peer review, to prevent false claims.']],
+      ],
+    },
+    'Making monoclonal antibodies': {
+      more: [
+        ['In more depth (separate biology)', ['Monoclonal antibodies are produced from a single clone of cells and are specific to one binding site on one protein antigen, so they can target a specific chemical or cell.', 'A mouse is injected with the antigen, so its lymphocytes make the antibody.', 'Lymphocytes are combined with a particular kind of tumour cell to make a hybridoma cell, which both makes the antibody and divides rapidly.', 'A single hybridoma cell is cloned to produce many identical cells that all make the same antibody, which is collected and purified.']],
+      ],
+    },
+    'Uses of monoclonal antibodies': {
+      more: [
+        ['In more depth (separate biology)', ['Pregnancy tests: antibodies bind to the hormone hCG in urine, producing a coloured line.', 'Laboratory use: measuring levels of hormones and chemicals in blood, or detecting pathogens.', 'Research: locating or identifying specific molecules in a cell or tissue by binding to them with a fluorescent dye.', 'Treating diseases such as cancer: the antibody can be bound to a radioactive substance, a toxic drug or a chemical that stops cells dividing, delivering it to cancer cells without harming other cells.', 'Monoclonal antibodies create more side effects than expected, so they are not yet as widely used as everyone hoped.']],
+      ],
+    },
+    'Detecting and identifying plant disease': {
+      more: [
+        ['In more depth (separate biology)', ['Signs of disease: stunted growth, spots on leaves, areas of decay (rot), growths, malformed stems or leaves, discoloration, and pests.', 'Identification: a gardening manual or website, taking infected plants to a laboratory, or testing kits containing monoclonal antibodies.', 'Plants can be damaged by viral (TMV), fungal (black spot) and insect pests (aphids).', 'Ion deficiencies: lack of nitrate ions causes stunted growth (nitrates are needed for protein synthesis); lack of magnesium ions causes chlorosis (yellow leaves), as magnesium is needed to make chlorophyll.']],
+      ],
+    },
+    'Plant defences': {
+      more: [
+        ['In more depth (separate biology)', ['Physical defences: cellulose cell walls; a tough waxy cuticle on leaves; layers of dead cells on stems (bark) that fall off.', 'Chemical defences: antibacterial chemicals (for example mint and witch hazel); poisons to deter herbivores (for example tobacco and foxgloves).', 'Mechanical adaptations: thorns and hairs deter animals; leaves that droop or curl when touched; mimicry to trick animals (for example looking like they already have butterfly eggs).']],
+      ],
+    },
+  });
+
+  /* ============ 4.4 Bioenergetics ============ */
+  add('bbio', {
+    'Photosynthesis': {
+      p: ['<b>Word equation:</b> carbon dioxide + water → glucose + oxygen (light energy absorbed by chlorophyll).', '<b>Symbol equation:</b> 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.'],
+      more: [
+        ['In more depth', ['Photosynthesis is an endothermic reaction: energy is transferred from the environment (light) to the chloroplasts.', 'Chlorophyll in chloroplasts absorbs light, mainly red and blue light.', 'Carbon dioxide diffuses in through stomata; water comes from the roots via the xylem; oxygen diffuses out or is used in respiration.', 'Glucose made in photosynthesis is the starting point for most food chains.']],
+        ['Common mistakes', ['Saying plants photosynthesise “instead of” respiring: they respire all the time, day and night.', 'Saying photosynthesis is exothermic.']],
+      ],
+    },
+    'Rate of photosynthesis': {
+      more: [
+        ['In more depth', ['The rate is affected by temperature, light intensity, carbon dioxide concentration and the amount of chlorophyll.', 'A limiting factor is the factor in shortest supply, which stops the rate increasing. On a graph, while the line rises, the factor on the x-axis is limiting; where it levels off, another factor is limiting.', 'Temperature affects the enzymes; above the optimum they denature and the rate falls.', '(HT) Interpreting graphs with two or three factors: different curves show which factor is limiting at each point.', '(HT) Greenhouse growers control light, temperature and carbon dioxide (paraffin heaters add both heat and CO₂) to maximise the rate of photosynthesis while still making a profit.']],
+        ['Required practical', ['Investigate the effect of light intensity on the rate of photosynthesis using pondweed: count oxygen bubbles (or measure gas volume) in a set time at different distances from a lamp.', 'Control variables: temperature (use a water bath or heat screen), CO₂ concentration (add sodium hydrogencarbonate), the same piece of pondweed.']],
+        ['Common mistakes', ['Saying a factor is limiting when the graph has already levelled off for it.', 'Forgetting that the lamp also heats the water: use an LED or a heat shield.']],
+      ],
+    },
+    'Inverse square law and light': {
+      more: [
+        ['In more depth (HT)', ['Light intensity is inversely proportional to the square of the distance from the light source: light intensity ∝ 1 ÷ distance².', 'Doubling the distance makes the light intensity a quarter (1 ÷ 2² = ¼); tripling it makes it a ninth.']],
+        ['Worked example (HT)', ['A lamp at 10 cm gives intensity 1 (relative). At 20 cm: 1 ÷ (20 ÷ 10)² = 1 ÷ 4 = 0.25.', 'Using 1/d²: at 10 cm, 1/100 = 0.01; at 20 cm, 1/400 = 0.0025: a quarter.']],
+      ],
+    },
+    'Uses of glucose in plants': {
+      more: [
+        ['In more depth', ['Respiration: releases energy for the plant’s processes.', 'Converted into insoluble starch for storage (it doesn’t affect osmosis).', 'Used to produce fat or oil for storage, especially in seeds.', 'Used to produce cellulose, which strengthens the cell wall.', 'Used to produce amino acids for protein synthesis; to do this, plants also use nitrate ions absorbed from the soil.']],
+      ],
+    },
+    'Aerobic respiration': {
+      p: ['<b>Word equation:</b> glucose + oxygen → carbon dioxide + water.', '<b>Symbol equation:</b> C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O.'],
+      more: [
+        ['In more depth', ['Cellular respiration is an exothermic reaction that happens continuously in living cells, supplying the energy they need.', 'Aerobic respiration uses oxygen and happens mostly in mitochondria; it releases much more energy per glucose than anaerobic respiration.', 'Organisms need energy for chemical reactions to build larger molecules, for movement, and to keep warm.']],
+        ['Common mistakes', ['Confusing respiration with breathing (ventilation).', 'Saying respiration “produces” energy: it transfers (releases) energy.']],
+      ],
+    },
+    'Anaerobic respiration': {
+      p: ['<b>In muscles:</b> glucose → lactic acid.', '<b>In plants and yeast:</b> glucose → ethanol + carbon dioxide (fermentation).'],
+      more: [
+        ['In more depth', ['Anaerobic respiration happens when there isn’t enough oxygen; it releases much less energy because glucose is only partly broken down (oxidised).', 'Fermentation in yeast is used to make bread (carbon dioxide makes it rise) and alcoholic drinks (ethanol).']],
+      ],
+    },
+    'Response to exercise': {
+      more: [
+        ['In more depth', ['During exercise, heart rate, breathing rate and breath volume increase to supply the muscles with more oxygenated blood and remove carbon dioxide.', 'During long periods of vigorous activity, muscles become fatigued and stop contracting efficiently.', 'If there isn’t enough oxygen, muscles respire anaerobically, producing lactic acid; this builds up and creates an oxygen debt.', '(HT) Oxygen debt is the amount of extra oxygen the body needs after exercise to react with the accumulated lactic acid and remove it from cells.', '(HT) Blood flowing through the muscles transports lactic acid to the liver, where it is converted back into glucose.']],
+      ],
+    },
+    'Metabolism': {
+      more: [
+        ['In more depth', ['Metabolism is the sum of all the reactions in a cell or the body. Energy from respiration is used for:', 'conversion of glucose to starch, glycogen and cellulose;', 'formation of lipid molecules from a molecule of glycerol and three molecules of fatty acids;', 'use of glucose and nitrate ions to form amino acids, which are used to synthesise proteins;', 'respiration itself;', 'breakdown of excess proteins to form urea for excretion.']],
+      ],
+    },
+  });
 })();

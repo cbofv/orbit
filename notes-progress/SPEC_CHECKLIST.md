@@ -29,25 +29,25 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.2.2.7 Cancer
 - [x] 4.2.3.1 Plant tissues
 - [x] 4.2.3.2 Plant organ system
-- [ ] 4.3.1.1 Communicable (infectious) diseases
-- [ ] 4.3.1.2 Viral diseases
-- [ ] 4.3.1.3 Bacterial diseases
-- [ ] 4.3.1.4 Fungal diseases
-- [ ] 4.3.1.5 Protist diseases
-- [ ] 4.3.1.6 Human defence systems
-- [ ] 4.3.1.7 Vaccination
-- [ ] 4.3.1.8 Antibiotics and painkillers
-- [ ] 4.3.1.9 Discovery and development of drugs
-- [ ] 4.3.2.1 Producing monoclonal antibodies
-- [ ] 4.3.2.2 Uses of monoclonal antibodies
-- [ ] 4.3.3.1 Detection and identification of plant diseases
-- [ ] 4.3.3.2 Plant defence responses
-- [ ] 4.4.1.1 Photosynthetic reaction
-- [ ] 4.4.1.2 Rate of photosynthesis
-- [ ] 4.4.1.3 Uses of glucose from photosynthesis
-- [ ] 4.4.2.1 Aerobic and anaerobic respiration
-- [ ] 4.4.2.2 Response to exercise
-- [ ] 4.4.2.3 Metabolism
+- [x] 4.3.1.1 Communicable (infectious) diseases
+- [x] 4.3.1.2 Viral diseases
+- [x] 4.3.1.3 Bacterial diseases
+- [x] 4.3.1.4 Fungal diseases
+- [x] 4.3.1.5 Protist diseases
+- [x] 4.3.1.6 Human defence systems
+- [x] 4.3.1.7 Vaccination
+- [x] 4.3.1.8 Antibiotics and painkillers
+- [x] 4.3.1.9 Discovery and development of drugs
+- [x] 4.3.2.1 Producing monoclonal antibodies
+- [x] 4.3.2.2 Uses of monoclonal antibodies
+- [x] 4.3.3.1 Detection and identification of plant diseases
+- [x] 4.3.3.2 Plant defence responses
+- [x] 4.4.1.1 Photosynthetic reaction
+- [x] 4.4.1.2 Rate of photosynthesis
+- [x] 4.4.1.3 Uses of glucose from photosynthesis
+- [x] 4.4.2.1 Aerobic and anaerobic respiration
+- [x] 4.4.2.2 Response to exercise
+- [x] 4.4.2.3 Metabolism
 - [ ] 4.5.1 Homeostasis
 - [ ] 4.5.2.1 Structure and function
 - [ ] 4.5.2.2 The brain (biology only)
