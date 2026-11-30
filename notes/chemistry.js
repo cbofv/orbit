@@ -222,4 +222,111 @@
       ],
     },
   });
+  /* ============ 4.4 Chemical changes ============ */
+  add('cchange', {
+    'Metal oxides': {
+      more: [['In more depth', ['Metals react with oxygen to produce metal oxides; these are oxidation reactions because the metals gain oxygen.', 'Reduction is the loss of oxygen.', 'Example: 2Ca + O₂ → 2CaO.']]],
+    },
+    'The reactivity series': {
+      more: [
+        ['In more depth', ['Order (most to least reactive): potassium, sodium, lithium, calcium, magnesium, (carbon), zinc, iron, (hydrogen), copper, silver, gold.', 'When metals react with other substances, the metal atoms form positive ions; the reactivity of a metal is related to its tendency to form positive ions.', 'Potassium, sodium and lithium react with water; calcium reacts slowly; magnesium only reacts with steam. Metals above hydrogen react with dilute acids.', 'A more reactive metal can displace a less reactive metal from a compound: Mg + CuSO₄ → MgSO₄ + Cu.', 'Use results of reactions (how vigorous) to put metals in order.']],
+      ],
+    },
+    'Extracting metals': {
+      more: [
+        ['In more depth', ['Unreactive metals such as gold are found in the Earth as the metal itself; most metals are found as compounds that require chemical reactions to extract the metal.', 'Metals less reactive than carbon can be extracted from their oxides by reduction with carbon: 2Fe₂O₃ + 3C → 4Fe + 3CO₂.', 'Metals more reactive than carbon (such as aluminium) are extracted by electrolysis, which is expensive because of the energy needed.']],
+      ],
+    },
+    'Oxidation and reduction in terms of electrons': {
+      more: [
+        ['In more depth (HT)', ['Oxidation is loss of electrons; reduction is gain of electrons (OIL RIG).', 'Ionic equations show only the particles that change: in Mg + Cu²⁺ → Mg²⁺ + Cu, magnesium is oxidised (loses 2 electrons) and copper ions are reduced (gain 2 electrons).', 'Half equations: Mg → Mg²⁺ + 2e⁻ and Cu²⁺ + 2e⁻ → Cu.']],
+      ],
+    },
+    'Acids and metals': {
+      more: [
+        ['In more depth', ['Acids react with some metals to produce salts and hydrogen: metal + acid → salt + hydrogen. Zn + 2HCl → ZnCl₂ + H₂.', 'Hydrochloric acid makes chlorides, sulfuric acid makes sulfates, nitric acid makes nitrates.', '(HT) These are redox reactions: the metal is oxidised (loses electrons) and hydrogen ions are reduced to hydrogen gas.']],
+      ],
+    },
+    'Neutralisation': {
+      more: [
+        ['In more depth', ['Acids are neutralised by alkalis (soluble metal hydroxides) and bases (insoluble metal hydroxides and metal oxides) to produce salts and water, and by metal carbonates to produce salts, water and carbon dioxide.', 'In neutralisation, hydrogen ions react with hydroxide ions to produce water: H⁺(aq) + OH⁻(aq) → H₂O(l).', 'Work out formulae of salts from the ions: CuO + H₂SO₄ → CuSO₄ + H₂O.']],
+      ],
+    },
+    'Making soluble salts': {
+      more: [
+        ['Method', ['Soluble salts can be made from acids by reacting them with solid insoluble substances such as metals, metal oxides, hydroxides or carbonates.', 'Add the solid to the acid (warmed) until no more reacts (it is in excess); filter off the excess solid; heat the solution to evaporate some water, then leave it to crystallise; dry the crystals.', 'Required practical: make pure, dry copper sulfate crystals from copper oxide and dilute sulfuric acid.']],
+      ],
+    },
+    'The pH scale': {
+      more: [
+        ['In more depth', ['Acids produce hydrogen ions (H⁺) in aqueous solutions; aqueous solutions of alkalis contain hydroxide ions (OH⁻).', 'The pH scale, from 0 to 14, measures acidity or alkalinity; a neutral solution has pH 7; acids below 7; alkalis above 7.', 'pH can be measured using universal indicator (colour) or a pH probe (more precise).']],
+      ],
+    },
+    'Strong and weak acids': {
+      more: [
+        ['In more depth (HT)', ['A strong acid is completely ionised in aqueous solution (hydrochloric, nitric and sulfuric acids); a weak acid is only partially ionised (ethanoic, citric and carbonic acids).', 'For a given concentration, the stronger the acid, the lower the pH.', 'As the pH decreases by one unit, the hydrogen ion concentration increases by a factor of 10.', 'Strength (how ionised) is different from concentration (how much acid per volume): a dilute strong acid can have the same pH as a concentrated weak acid.']],
+      ],
+    },
+    'Titrations': {
+      more: [
+        ['Method (separate chemistry)', ['Use a pipette to put 25.0 cm³ of alkali into a conical flask; add a few drops of indicator (phenolphthalein or methyl orange).', 'Fill a burette with acid; record the starting reading; add acid, swirling, then drop by drop near the end point until the indicator just changes colour.', 'Record the final reading; repeat until you get concordant titres (within 0.10 cm³); calculate the mean.', '(HT) Use the mean titre and moles to calculate the concentration of the unknown solution.']],
+      ],
+    },
+    'The process of electrolysis': {
+      more: [
+        ['In more depth', ['When an ionic compound is melted or dissolved in water, the ions are free to move about within the liquid or solution: these liquids and solutions are electrolytes.', 'Passing an electric current through electrolytes causes the ions to move to the electrodes: positive ions (cations) go to the negative electrode (cathode), negative ions (anions) to the positive electrode (anode).', 'Ions are discharged at the electrodes, producing elements.']],
+      ],
+    },
+    'Electrolysis of molten compounds': {
+      more: [
+        ['In more depth', ['When a simple ionic compound (such as lead bromide) is electrolysed in the molten state using inert electrodes, the metal (lead) is produced at the cathode and the non-metal (bromine) at the anode.', 'Molten lead bromide: Pb²⁺ + 2e⁻ → Pb at the cathode; 2Br⁻ → Br₂ + 2e⁻ at the anode.']],
+      ],
+    },
+    'Extracting aluminium': {
+      more: [
+        ['In more depth', ['Metals more reactive than carbon, such as aluminium, are extracted by electrolysis of molten compounds.', 'Aluminium is made by electrolysis of a molten mixture of aluminium oxide and cryolite; cryolite lowers the melting point, saving energy.', 'Aluminium forms at the cathode (negative electrode); oxygen forms at the anode, which is made of carbon, so the anode reacts to form carbon dioxide and must be replaced regularly.', 'Large amounts of energy are used to melt the compounds and to produce the electric current, so the process is expensive.']],
+      ],
+    },
+    'Electrolysis of solutions': {
+      more: [
+        ['In more depth', ['The ions discharged when an aqueous solution is electrolysed depend on the relative reactivity of the elements involved.', 'At the cathode: hydrogen is produced if the metal is more reactive than hydrogen; otherwise the metal is produced.', 'At the anode: oxygen is produced unless the solution contains halide ions, in which case the halogen is produced.', 'This happens because water contains hydrogen ions and hydroxide ions.', 'Required practical: electrolysis of aqueous solutions (for example copper chloride: copper at the cathode, chlorine at the anode; sodium chloride: hydrogen and chlorine, leaving sodium hydroxide).']],
+        ['Common mistakes', ['Saying sodium is made at the cathode in sodium chloride solution: hydrogen is made because sodium is more reactive.']],
+      ],
+    },
+    'Half equations': {
+      more: [
+        ['In more depth (HT)', ['During electrolysis, at the cathode positive ions gain electrons (reduction); at the anode negative ions lose electrons (oxidation).', 'Cathode: 2H⁺ + 2e⁻ → H₂; Cu²⁺ + 2e⁻ → Cu.', 'Anode: 2Cl⁻ → Cl₂ + 2e⁻ (or 2Cl⁻ − 2e⁻ → Cl₂); 4OH⁻ → O₂ + 2H₂O + 4e⁻.', 'Balance charge as well as atoms: the total charge must be the same on both sides.']],
+      ],
+    },
+  });
+
+  /* ============ 4.5 Energy changes ============ */
+  add('cenergy', {
+    'Exothermic and endothermic reactions': {
+      more: [
+        ['In more depth', ['Energy is conserved in chemical reactions: the amount of energy in the universe at the end of a reaction is the same as before.', 'An exothermic reaction transfers energy to the surroundings, so the temperature of the surroundings increases: combustion, many oxidation reactions and neutralisation. Uses: self-heating cans and hand warmers.', 'An endothermic reaction takes in energy from the surroundings, so the temperature of the surroundings decreases: thermal decompositions, citric acid with sodium hydrogencarbonate. Uses: some sports injury packs.', 'Required practical: investigate the variables that affect temperature changes in reacting solutions, such as acid plus metals, carbonates, neutralisation, or displacement of metals (use a polystyrene cup with a lid to reduce energy loss).']],
+      ],
+    },
+    'Reaction profiles': {
+      more: [
+        ['In more depth', ['Chemical reactions can occur only when reacting particles collide with each other and with sufficient energy; the minimum amount of energy is the activation energy.', 'Reaction profiles show the relative energies of reactants and products, the activation energy and the overall energy change.', 'Exothermic: products lower than reactants (energy given out). Endothermic: products higher than reactants.']],
+      ],
+    },
+    'Bond energies': {
+      more: [
+        ['In more depth (HT)', ['During a chemical reaction, energy must be supplied to break bonds in the reactants, and energy is released when bonds in the products are formed.', 'Overall energy change = energy needed to break bonds − energy released forming bonds.', 'If more energy is released forming bonds than is needed to break bonds, the reaction is exothermic (negative energy change); if less, it is endothermic (positive).']],
+        ['Worked example (HT)', ['H₂ + Cl₂ → 2HCl. Bond energies: H–H 436, Cl–Cl 243, H–Cl 432 kJ/mol.', 'Breaking: 436 + 243 = 679 kJ. Making: 2 × 432 = 864 kJ.', 'Energy change = 679 − 864 = −185 kJ/mol: exothermic.']],
+      ],
+    },
+    'Cells and batteries': {
+      more: [
+        ['In more depth (separate chemistry)', ['Cells contain chemicals that react to produce electricity; the voltage depends on the type of electrode and the electrolyte.', 'A simple cell can be made by connecting two different metals in contact with an electrolyte; the bigger the difference in reactivity, the bigger the voltage.', 'Batteries consist of two or more cells connected in series to provide a greater voltage.', 'In non-rechargeable cells (alkaline batteries) the chemical reactions stop when one of the reactants has been used up; rechargeable cells can be recharged because the reactions are reversed when an external current is supplied.']],
+      ],
+    },
+    'Fuel cells': {
+      more: [
+        ['In more depth (separate chemistry)', ['Fuel cells are supplied by an external source of fuel (such as hydrogen) and oxygen or air; the fuel is oxidised electrochemically within the fuel cell to produce a potential difference.', 'The overall reaction in a hydrogen fuel cell is the oxidation of hydrogen to produce water: 2H₂ + O₂ → 2H₂O.', 'Advantages over rechargeable cells and batteries: only water as a product, don’t need recharging, last longer, fewer disposal problems. Disadvantages: hydrogen is a flammable gas that is hard to store; it is often made from fossil fuels or using electricity.', '(HT) Half equations in a hydrogen fuel cell (acidic electrolyte): at the negative electrode 2H₂ → 4H⁺ + 4e⁻; at the positive electrode O₂ + 4H⁺ + 4e⁻ → 2H₂O.']],
+      ],
+    },
+  });
 })();

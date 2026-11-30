@@ -153,26 +153,26 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.3.3.2 Atom economy
 - [x] 4.3.4 Using concentrations of solutions in mol/dm 3 (chemistry only) (HT only)
 - [x] 4.3.5 Use of amount of substance in relation to volumes of gases (chemistry only) (HT only)
-- [ ] 4.4.1.1 Metal oxides
-- [ ] 4.4.1.2 The reactivity series
-- [ ] 4.4.1.3 Extraction of metals and reduction
-- [ ] 4.4.1.4 Oxidation and reduction in terms of electrons (HT only)
-- [ ] 4.4.2.1 Reactions of acids with metals
-- [ ] 4.4.2.2 Neutralisation of acids and salt production
-- [ ] 4.4.2.3 Soluble salts
-- [ ] 4.4.2.4 The pH scale and neutralisation
-- [ ] 4.4.2.5 Titrations (chemistry only)
-- [ ] 4.4.2.6 Strong and weak acids (HT only)
-- [ ] 4.4.3.1 The process of electrolysis
-- [ ] 4.4.3.2 Electrolysis of molten ionic compounds
-- [ ] 4.4.3.3 Using electrolysis to extract metals
-- [ ] 4.4.3.4 Electrolysis of aqueous solutions
-- [ ] 4.4.3.5 Representation of reactions at electrodes as half equations (HT only)
-- [ ] 4.5.1.1 Energy transfer during exothermic and endothermic reactions
-- [ ] 4.5.1.2 Reaction profiles
-- [ ] 4.5.1.3 The energy change of reactions (HT only)
-- [ ] 4.5.2.1 Cells and batteries
-- [ ] 4.5.2.2 Fuel cells
+- [x] 4.4.1.1 Metal oxides
+- [x] 4.4.1.2 The reactivity series
+- [x] 4.4.1.3 Extraction of metals and reduction
+- [x] 4.4.1.4 Oxidation and reduction in terms of electrons (HT only)
+- [x] 4.4.2.1 Reactions of acids with metals
+- [x] 4.4.2.2 Neutralisation of acids and salt production
+- [x] 4.4.2.3 Soluble salts
+- [x] 4.4.2.4 The pH scale and neutralisation
+- [x] 4.4.2.5 Titrations (chemistry only)
+- [x] 4.4.2.6 Strong and weak acids (HT only)
+- [x] 4.4.3.1 The process of electrolysis
+- [x] 4.4.3.2 Electrolysis of molten ionic compounds
+- [x] 4.4.3.3 Using electrolysis to extract metals
+- [x] 4.4.3.4 Electrolysis of aqueous solutions
+- [x] 4.4.3.5 Representation of reactions at electrodes as half equations (HT only)
+- [x] 4.5.1.1 Energy transfer during exothermic and endothermic reactions
+- [x] 4.5.1.2 Reaction profiles
+- [x] 4.5.1.3 The energy change of reactions (HT only)
+- [x] 4.5.2.1 Cells and batteries
+- [x] 4.5.2.2 Fuel cells
 - [ ] 4.6.1.1 Calculating rates of reactions
 - [ ] 4.6.1.2 Factors which affect the rates of chemical reactions
 - [ ] 4.6.1.3 Collision theory and activation energy
