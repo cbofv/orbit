@@ -107,4 +107,100 @@
       more: [['In more depth', ['Strategies: international agreements (the Antarctic Treaty bans mining and military activity), conservation groups (WWF), government controls on development, use of technology (raised pipelines such as the Trans-Alaska pipeline, built on stilts so warm oil doesn’t melt permafrost and wildlife can pass), careful tourism management.']]],
     },
   });
+  /* ============ 3.1.3 Physical landscapes in the UK ============ */
+  add('gcoast', {
+    'Waves': {
+      more: [['In more depth', ['Waves are formed by wind blowing over the sea; their size depends on wind strength, duration and the fetch (distance of open water the wind blows over).', 'Constructive waves: low, long wavelength, strong swash and weak backwash; they build up beaches.', 'Destructive waves: high, steep, frequent, with a strong backwash; they erode beaches.']]],
+    },
+    'Weathering and mass movement': {
+      more: [['In more depth', ['Mechanical weathering: freeze-thaw breaks rock when water in cracks freezes and expands. Chemical weathering: e.g. carbonation of limestone by weak acid in rainwater.', 'Mass movement: sliding (landslides), slumping (rotational slips, common on clay cliffs when saturated), rockfalls.']]],
+    },
+    'Erosion, transport and deposition': {
+      more: [['In more depth', ['Erosion: hydraulic action (force of water and compressed air in cracks), abrasion (rocks thrown at the cliff), attrition (rocks knock together and become smaller and rounder).', 'Transport: solution, suspension, saltation, traction; longshore drift moves sediment along the coast in the direction of the prevailing wind (swash at an angle, backwash straight down).', 'Deposition happens when the sea loses energy, in sheltered bays or where waves are constructive.']]],
+    },
+    'Landforms of erosion': {
+      more: [['In more depth', ['Headlands and bays form on discordant coastlines, where bands of hard and soft rock meet the coast at right angles; soft rock erodes faster to form bays.', 'Cave → arch → stack → stump: waves erode a crack in a headland into a cave; caves on both sides break through to form an arch; the roof collapses leaving a stack, which erodes into a stump.', 'Wave-cut platforms: erosion between high and low tide forms a notch; the cliff above collapses; repeated, the cliff retreats, leaving a rocky platform.']]],
+    },
+    'Landforms of deposition': {
+      more: [['In more depth', ['Beaches: sand (gently sloping) and shingle (steeper).', 'Sand dunes form where sand is blown inland and trapped by vegetation (marram grass), developing from embryo to mature dunes.', 'Spits: longshore drift carries sediment past a bend in the coastline; it builds out into the sea; the end curves (recurved) when the wind changes; a salt marsh forms behind it.', 'Bars: a spit grows across a bay, cutting off a lagoon.']]],
+    },
+    'Hard engineering': {
+      more: [['In more depth', ['Sea walls: concrete walls that reflect waves; effective but expensive (about £10,000 per metre) and can increase erosion at the base.', 'Groynes: wooden or rock barriers that trap sediment moved by longshore drift, building a wider beach; but starve beaches further down the coast.', 'Rock armour (rip-rap): large boulders absorb wave energy; relatively cheap but can look out of place.', 'Gabions: wire cages of rocks; cheap but ugly and short-lived.']]],
+    },
+    'Soft engineering': {
+      more: [['In more depth', ['Beach nourishment (replenishment): adding sand or shingle to make the beach wider, absorbing wave energy; looks natural but must be repeated.', 'Beach reprofiling: moving sediment from the lower to the upper beach.', 'Dune regeneration: planting marram grass, fencing off areas, creating boardwalks.']]],
+    },
+    'Managed retreat': {
+      more: [['In more depth', ['Allowing the sea to flood low-value land, creating salt marshes that absorb wave energy and provide habitats.', 'Example: the Medmerry managed realignment scheme in West Sussex (2013), the UK’s largest at the time, creating new intertidal habitat while protecting homes behind new embankments.', 'Shoreline Management Plans decide whether to “hold the line”, “advance the line”, carry out “managed realignment” or take “no active intervention”.']]],
+    },
+    'Coastal landforms: the Dorset coast': {
+      s: 'A named UK coastline with landforms of erosion and deposition: the Isle of Purbeck, Dorset (Jurassic Coast).',
+      p: ['<b>Location:</b> the Isle of Purbeck on the Jurassic Coast, a World Heritage Site in Dorset.', '<b>Discordant coast:</b> bands of chalk, clay and limestone meet the coast at right angles, forming headlands (Ballard Point, Durlston Head) and bays (Swanage Bay in soft clay, Studland Bay).', '<b>Erosional landforms:</b> Old Harry Rocks is a chalk stack and stump at Handfast Point; Durdle Door is a limestone arch.', '<b>Concordant coast:</b> further west, Lulworth Cove formed where the sea broke through hard limestone and eroded the softer clay behind.', '<b>Depositional landforms:</b> Studland Bay has sand dunes, and Swanage Bay has a sandy beach.'],
+      g9: 'Name a specific landform, say which rock it is in, and explain the process that formed it. That earns more marks than a general description.',
+    },
+    'Coastal management: Lyme Regis': {
+      s: 'A coastal management scheme in Dorset that protects the town from erosion and landslides.',
+      p: ['<b>Location:</b> Lyme Regis, a small town on the Dorset coast with about 3,500 residents and many tourists.', '<b>Problem:</b> weak clay and limestone cliffs, landslides and erosion threatened homes, roads and the seafront.', '<b>Scheme:</b> a multi-phase Environmental Improvement Scheme run by the council and Environment Agency since the 1990s.', '<b>Hard engineering:</b> new sea walls and promenades, rock armour and a rock revetment.', '<b>Soft engineering:</b> beach nourishment with sand and shingle; a wider beach for tourists.', '<b>Slope stabilisation:</b> drainage and soil nails to stop landslides.', '<b>Phase IV:</b> a new 390 m sea wall completed in 2015 at a cost of about £20 million.'],
+      more: [['Evaluation', ['Benefits: homes and businesses protected; the beach attracts more tourists; better access to the seafront.', 'Problems: very expensive; some people felt the hard engineering looked unnatural; it can affect sediment supply further along the coast.']]],
+    },
+  }, { 'Case studies': ['Coastal landforms: the Dorset coast', 'Coastal management: Lyme Regis'] });
+
+  add('griver', {
+    'River profiles': {
+      more: [['In more depth', ['Long profile: steep in the upper course, getting gentler towards the mouth. Cross profile: a narrow, steep V-shaped valley in the upper course; wider and flatter downstream with a wide floodplain in the lower course.']]],
+    },
+    'River processes': {
+      more: [['In more depth', ['Erosion: hydraulic action, abrasion, attrition and solution (dissolving soluble rock). Vertical erosion deepens the channel in the upper course; lateral erosion widens it further downstream.', 'Transport: traction, saltation, suspension and solution.', 'Deposition happens when the river loses energy: on the inside of meanders, on floodplains during floods, and at the mouth.']]],
+    },
+    'Upper course landforms': {
+      more: [['In more depth', ['Interlocking spurs: the river winds around areas of hard rock, eroding vertically.', 'Waterfalls form where hard rock lies on top of softer rock: the soft rock erodes faster, undercutting the hard rock and forming an overhang, which collapses; a plunge pool forms below and the waterfall retreats upstream, leaving a gorge.']]],
+    },
+    'Middle and lower course landforms': {
+      more: [['In more depth', ['Meanders: fastest flow on the outside bend erodes a river cliff; slower flow on the inside deposits a slip-off slope.', 'Ox-bow lakes: erosion narrows the neck of a meander; during a flood the river cuts through; deposition seals off the old loop.', 'Floodplains are built up by deposition during floods; levées form because the coarsest sediment is dropped first next to the channel.', 'Estuaries: tidal river mouths with mudflats and salt marshes.']]],
+    },
+    'Causes of flooding': {
+      more: [['In more depth', ['Physical: prolonged rainfall saturating the soil, heavy rainfall, steep slopes, impermeable rock, snowmelt.', 'Human: urbanisation (impermeable surfaces and drains increase run-off), deforestation (less interception), agriculture.']]],
+    },
+    'Flood hydrographs': {
+      more: [['In more depth', ['A hydrograph shows rainfall (bars) and discharge (line) over time.', 'Lag time: the time between peak rainfall and peak discharge. A short lag time and high peak mean a “flashy” river with higher flood risk.', 'Factors: steep slopes, impermeable surfaces, saturated ground, small circular drainage basins and lack of vegetation shorten the lag time.']]],
+    },
+    'Hard engineering': {
+      more: [['In more depth', ['Dams and reservoirs: control discharge; also provide water and hydro-electric power; very expensive and flood land.', 'Channel straightening: water flows away faster; can increase flooding downstream.', 'Embankments (artificial levées): raise the banks; can fail catastrophically.', 'Flood relief channels: divert water around a town.']]],
+    },
+    'Soft engineering': {
+      more: [['In more depth', ['Flood warnings and preparation (Environment Agency warnings, sandbags, raising electrics).', 'Floodplain zoning: restricting building on high-risk land.', 'Planting trees (afforestation) increases interception and lag time.', 'River restoration: returning the river to its natural course and wetlands so the floodplain stores water.']]],
+    },
+    'River landforms: the River Tees': {
+      s: 'A named UK river valley showing landforms from source to mouth.',
+      p: ['<b>Location:</b> rises in the North Pennines on Cross Fell and flows about 137 km east to the North Sea at Middlesbrough.', '<b>Upper course:</b> High Force, a waterfall about 21 m high, forms where hard whinstone (dolerite) overlies softer limestone and shale. A gorge about 700 m long has formed below as the waterfall retreated.', '<b>Middle course:</b> meanders and interlocking spurs; near Yarm the river forms large meanders.', '<b>Lower course:</b> ox-bow lakes and floodplains; the Tees estuary has mudflats and salt marshes at Teesmouth.'],
+      g9: 'Name the rock types at High Force: examiners reward explaining why the waterfall formed there.',
+    },
+    'Flood management: Banbury': {
+      s: 'A flood management scheme in Banbury, Oxfordshire.',
+      p: ['<b>Problem:</b> Banbury, on the River Cherwell, flooded in 1998 and 2007. Homes, businesses, roads and the railway were affected.', '<b>Scheme:</b> completed in 2012 at a cost of about £18.5 million.', '<b>Embankment:</b> 2.9 km long; with Hardwick Hill, it creates a flood storage area holding about 3 million m³ of water.', '<b>Other measures:</b> a raised section of the A361 road, a new pumping station, and wildlife habitats such as ponds and hedgerows.'],
+      more: [['Evaluation', ['Social: over 400 homes and 70 businesses better protected; less stress and fewer insurance problems.', 'Economic: cost-benefit analysis showed damage avoided outweighs the cost; the main road and railway stay open.', 'Environmental: the new habitats increased biodiversity; the embankment changes the landscape.']]],
+    },
+  }, { 'Case studies': ['River landforms: the River Tees', 'Flood management: Banbury'] });
+
+  add('gglac', {
+    'Glacial processes': {
+      more: [['In more depth', ['The UK was covered by ice during the last glacial period, ending about 10,000 years ago; ice reached as far south as the Bristol Channel.', 'Erosion: freeze-thaw weathering, abrasion (rocks in the base of the glacier scrape the bedrock), plucking (meltwater freezes onto rock and pulls it away when the glacier moves).', 'Movement: rotational slip in corries, basal sliding. Transport: material carried on, in and under the ice; bulldozing. Deposition: when the ice melts, it drops unsorted till.']]],
+    },
+    'Landforms of erosion': {
+      more: [['In more depth', ['Corrie: an armchair-shaped hollow formed by rotational slip, plucking and abrasion; often contains a tarn.', 'Arête: a knife-edge ridge between two corries. Pyramidal peak: three or more corries form a peak.', 'Glacial trough (U-shaped valley): ice erodes a V-shaped river valley into a wide, steep-sided valley; truncated spurs and hanging valleys form; ribbon lakes fill hollows on the valley floor.']]],
+    },
+    'Landforms of transport and deposition': {
+      more: [['In more depth', ['Erratics: boulders carried far from their source and dropped on different rock.', 'Moraine: lateral (sides), medial (middle, where glaciers join), terminal (end) and ground moraine.', 'Drumlins: egg-shaped hills of till, with the steep end facing the direction the ice came from.']]],
+    },
+    'Land use in glaciated areas': {
+      more: [['In more depth', ['Uses: farming (sheep on the uplands), forestry, quarrying (slate), water supply (reservoirs such as Thirlmere), tourism.', 'Conflicts: tourism v farming (gates left open, dogs worrying sheep), quarrying v conservation, development v the national park.']]],
+    },
+    'Tourism in glaciated areas': {
+      more: [['Example: the Lake District', ['The Lake District National Park in Cumbria attracts over 15 million visitors a year and is a World Heritage Site (2017).', 'Attractions: lakes (Windermere), mountains (Scafell Pike, Helvellyn), walking, water sports, Beatrix Potter heritage.', 'Impacts: tourism supports thousands of jobs, but brings traffic congestion, footpath erosion, litter and high house prices (second homes) that push out local people.', 'Management: the “Fix the Fells” project repairs eroded footpaths; park-and-ride and bus services; speed limits on Windermere; encouraging visitors to spread out across the year.']]],
+    },
+    'Glacial landforms: the Lake District': {
+      s: 'A named UK upland area with landforms of glacial erosion and deposition.',
+      p: ['<b>Helvellyn:</b> Red Tarn sits in a corrie, with arêtes on either side: Striding Edge and Swirral Edge.', '<b>Pyramidal peak:</b> Pike of Stickle and similar sharp peaks.', '<b>Glacial troughs:</b> U-shaped valleys such as Great Langdale.', '<b>Ribbon lakes:</b> Windermere, England’s largest lake, and Wast Water.', '<b>Hanging valleys and waterfalls:</b> Aira Force, for example.', '<b>Deposition:</b> moraines and drumlins in the valley floors.'],
+    },
+  }, { 'Case studies': ['Glacial landforms: the Lake District'] });
 })();

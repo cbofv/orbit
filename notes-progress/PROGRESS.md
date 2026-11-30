@@ -31,7 +31,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 | Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | done |
 | Maths (8300) | mnum … mexam (method notes in MXN) | done |
 | Further Maths (8365) | fnum … fexam (method notes in MXN) | done |
-| Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | in progress: 3.1.1–3.1.2 done |
+| Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | in progress: Paper 1 done |
 | Psychology (8182) | pmem, pper, pdev, prm, psoc, plang, pbrain, pprob, psx (+ Named Studies tab, done) | not started |
 | Religious Studies (8062) | cbel, cpra, bbel, bpra, thA, thB, thD, thE, rsx | not started |
 | English Literature (8702) | macbeth, acc, aic, pc, unseen | not started |
@@ -57,6 +57,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Maths Ratio/proportion (mrat, mprop, mpct, mcomp), Geometry (mang, mcons, mmens, mtri, mcirc, msim, mtrans, mvec), Probability and statistics (mprob, mstat) and exam mistakes done. Maths complete: all 97 spec codes ticked (the site's topics map to AQA’s strands).
 - Further Maths (fnum … fexam) done: worked examples for counting, surds, binomial, factor theorem, cubics, indices, functions and domains, piecewise, sketching, three unknowns, inequalities, limits, coordinate geometry and circles, calculus (stationary points, optimisation), matrices, trig (ambiguous case, 3D, identities, equations), proof, exam mistakes.
 - Geography 3.1.1 Natural hazards (ghaz) and 3.1.2 Living world (gliv): plate margin processes, extra case-study figures (Christchurch, Nepal, Haiyan, UK heatwave 2022), storm formation, climate evidence and causes, ecosystems, rainforest and cold environment depth, Malaysia and Svalbard figures.
+- Geography 3.1.3 UK physical landscapes (gcoast, griver, gglac): processes and landforms deepened; new case-study subtopics Dorset coast, Lyme Regis, River Tees, Banbury, Lake District landforms; Lake District tourism added to the existing tourism note.
 
 ## Decisions to review
 

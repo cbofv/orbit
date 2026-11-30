@@ -496,10 +496,10 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 3.1.2.2 Tropical rainforests
 - [ ] 3.1.2.3 Hot deserts
 - [x] 3.1.2.4 Cold environments
-- [ ] 3.1.3.1 UK physical landscapes
-- [ ] 3.1.3.2 Coastal landscapes in the UK
-- [ ] 3.1.3.3 River landscapes in the UK
-- [ ] 3.1.3.4 Glacial landscapes in the UK
+- [x] 3.1.3.1 UK physical landscapes
+- [x] 3.1.3.2 Coastal landscapes in the UK
+- [x] 3.1.3.3 River landscapes in the UK
+- [x] 3.1.3.4 Glacial landscapes in the UK
 - [ ] 3.2.1 Section A: Urban issues and challenges
 - [ ] 3.2.2 Section B: The changing economic world
 - [ ] 3.2.3.1 Resource management
@@ -606,81 +606,81 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 - [x] 3.1.2.4 · Cold environments are at risk from economic development.
 - [x] 3.1.2.4 · The value of cold environments as wilderness areas and why these fragile environments should be protected.
 - [x] 3.1.2.4 · Strategies used to balance the needs of economic development and conservation in cold environments – use of technology, role of governments, international agreements and conservation groups.
-- [ ] 3.1.3.1 · The UK has a range of diverse landscapes.
-- [ ] 3.1.3.1 · An overview of the location of major upland/lowland areas and river systems.
-- [ ] 3.1.3.2 · The coast is shaped by a number of physical processes.
-- [ ] 3.1.3.2 · Wave types and characteristics.
-- [ ] 3.1.3.2 · Coastal processes:
-- [ ] 3.1.3.2 · weathering processes – mechanical, chemical
-- [ ] 3.1.3.2 · mass movement – sliding, slumping and rock falls
-- [ ] 3.1.3.2 · erosion – hydraulic power, abrasion and attrition
-- [ ] 3.1.3.2 · transportation – longshore drift
-- [ ] 3.1.3.2 · deposition – why sediment is deposited in coastal areas.
-- [ ] 3.1.3.2 · Distinctive coastal landforms are the result of rock type, structure and physical processes.
-- [ ] 3.1.3.2 · How geological structure and rock type influence coastal forms.
-- [ ] 3.1.3.2 · Characteristics and formation of landforms resulting from erosion – headlands and bays, cliffs and wave cut platforms, caves, arches and stacks.
-- [ ] 3.1.3.2 · Characteristics and formation of landforms resulting from deposition – beaches, sand dunes, spits and bars.
-- [ ] 3.1.3.2 · An example of a section of coastline in the UK to identify its major landforms of erosion and deposition.
-- [ ] 3.1.3.2 · Different management strategies can be used to protect coastlines from the effects of physical processes.
-- [ ] 3.1.3.2 · The costs and benefits of the following management strategies:
-- [ ] 3.1.3.2 · hard engineering – sea walls, rock armour, gabions and groynes
-- [ ] 3.1.3.2 · soft engineering – beach nourishment and reprofiling, dune regeneration
-- [ ] 3.1.3.2 · managed retreat – coastal realignment.
-- [ ] 3.1.3.2 · An example of a coastal management scheme in the UK to show:
-- [ ] 3.1.3.2 · the reasons for management
-- [ ] 3.1.3.2 · the management strategy
-- [ ] 3.1.3.2 · the resulting effects and conflicts.
-- [ ] 3.1.3.3 · The shape of river valleys changes as rivers flow downstream.
-- [ ] 3.1.3.3 · The long profile and changing cross profile of a river and its valley.
-- [ ] 3.1.3.3 · Fluvial processes:
-- [ ] 3.1.3.3 · erosion – hydraulic action, abrasion, attrition, solution, vertical and lateral erosion
-- [ ] 3.1.3.3 · transportation – traction, saltation, suspension and solution
-- [ ] 3.1.3.3 · deposition – why rivers deposit sediment.
-- [ ] 3.1.3.3 · Distinctive fluvial landforms result from different physical processes.
-- [ ] 3.1.3.3 · Characteristics and formation of landforms resulting from erosion – interlocking spurs, waterfalls and gorges.
-- [ ] 3.1.3.3 · Characteristics and formation of landforms resulting from erosion and deposition – meanders and ox-bow lakes.
-- [ ] 3.1.3.3 · Characteristics and formation of landforms resulting from deposition – levées, flood plains and estuaries.
-- [ ] 3.1.3.3 · An example of a river valley in the UK to identify its major landforms of erosion and deposition.
-- [ ] 3.1.3.3 · Different management strategies can be used to protect river landscapes from the effects of flooding.
-- [ ] 3.1.3.3 · How physical and human factors affect the flood risk – precipitation, geology, relief and land use.
-- [ ] 3.1.3.3 · The use of hydrographs to show the relationship between precipitation and discharge.
-- [ ] 3.1.3.3 · The costs and benefits of the following management strategies:
-- [ ] 3.1.3.3 · hard engineering – dams and reservoirs, straightening, embankments, flood relief channels
-- [ ] 3.1.3.3 · soft engineering – flood warnings and preparation, flood plain zoning, planting trees and river restoration .
-- [ ] 3.1.3.3 · An example of a flood management scheme in the UK to show:
-- [ ] 3.1.3.3 · why the scheme was required
-- [ ] 3.1.3.3 · the management strategy
-- [ ] 3.1.3.3 · the social, economic and environmental issues.
-- [ ] 3.1.3.4 · Ice was a powerful force in shaping the physical landscape of the UK.
-- [ ] 3.1.3.4 · Maximum extent of ice cover across the UK during the last ice age.
-- [ ] 3.1.3.4 · Glacial processes:
-- [ ] 3.1.3.4 · freeze-thaw weathering
-- [ ] 3.1.3.4 · erosion – abrasion and plucking
-- [ ] 3.1.3.4 · movement and transportation – rotational slip and bulldozing
-- [ ] 3.1.3.4 · deposition – why glaciers deposit sediment (till and outwash).
-- [ ] 3.1.3.4 · Distinctive glacial landforms result from different physical processes.
-- [ ] 3.1.3.4 · Characteristics and formation of landforms resulting from erosion – corries, arêtes, pyramidal peaks, truncated spurs, glacial troughs, ribbon lakes and hanging valleys.
-- [ ] 3.1.3.4 · Characteristics and formation of landforms resulting from transportation and deposition – erratics, drumlins, types of moraine.
-- [ ] 3.1.3.4 · An example of an upland area in the UK affected by glaciation to identify its major landforms of erosion and deposition.
-- [ ] 3.1.3.4 · Glaciated upland areas provide opportunities for different economic activities, and management strategies can be used to reduce land use conflicts.
-- [ ] 3.1.3.4 · An overview of economic activities in glaciated upland areas – tourism, farming, forestry and quarrying.
-- [ ] 3.1.3.4 · Conflicts between different land uses, and between development and conservation.
-- [ ] 3.1.3.4 · An example of a glaciated upland area in the UK used for tourism to show:
-- [ ] 3.1.3.4 · the attractions for tourists
-- [ ] 3.1.3.4 · social, economic and environmental impacts of tourism
-- [ ] 3.1.3.4 · strategies used to manage the impact of tourism.
-- [ ] 3.1.3.4 · 3.0 Subject content
-- [ ] 3.1.3.4 · 3.2 Challenges in the human environment
-- [ ] 3.1.3.4 · === /subjects/geography/gcse/geography-8035/specification/subject-content/challenges-in-the-human-environment
-- [ ] 3.1.3.4 · GCSE Geography 8035 | Specification | Subject Content | Challenges In The Human Environment | AQA
-- [ ] 3.1.3.4 · Specification 8035
-- [ ] 3.1.3.4 · 8035
-- [ ] 3.1.3.4 · Specification
-- [ ] 3.1.3.4 · Show Index
-- [ ] 3.1.3.4 · 4.0 Scheme of assessment
-- [ ] 3.1.3.4 · 5.0 General administration
-- [ ] 3.1.3.4 · GCSE Geography Specification for first teaching in 2016
-- [ ] 3.1.3.4 · 16 Feb 2016 PDF | 846.22 KB
+- [x] 3.1.3.1 · The UK has a range of diverse landscapes.
+- [x] 3.1.3.1 · An overview of the location of major upland/lowland areas and river systems.
+- [x] 3.1.3.2 · The coast is shaped by a number of physical processes.
+- [x] 3.1.3.2 · Wave types and characteristics.
+- [x] 3.1.3.2 · Coastal processes:
+- [x] 3.1.3.2 · weathering processes – mechanical, chemical
+- [x] 3.1.3.2 · mass movement – sliding, slumping and rock falls
+- [x] 3.1.3.2 · erosion – hydraulic power, abrasion and attrition
+- [x] 3.1.3.2 · transportation – longshore drift
+- [x] 3.1.3.2 · deposition – why sediment is deposited in coastal areas.
+- [x] 3.1.3.2 · Distinctive coastal landforms are the result of rock type, structure and physical processes.
+- [x] 3.1.3.2 · How geological structure and rock type influence coastal forms.
+- [x] 3.1.3.2 · Characteristics and formation of landforms resulting from erosion – headlands and bays, cliffs and wave cut platforms, caves, arches and stacks.
+- [x] 3.1.3.2 · Characteristics and formation of landforms resulting from deposition – beaches, sand dunes, spits and bars.
+- [x] 3.1.3.2 · An example of a section of coastline in the UK to identify its major landforms of erosion and deposition.
+- [x] 3.1.3.2 · Different management strategies can be used to protect coastlines from the effects of physical processes.
+- [x] 3.1.3.2 · The costs and benefits of the following management strategies:
+- [x] 3.1.3.2 · hard engineering – sea walls, rock armour, gabions and groynes
+- [x] 3.1.3.2 · soft engineering – beach nourishment and reprofiling, dune regeneration
+- [x] 3.1.3.2 · managed retreat – coastal realignment.
+- [x] 3.1.3.2 · An example of a coastal management scheme in the UK to show:
+- [x] 3.1.3.2 · the reasons for management
+- [x] 3.1.3.2 · the management strategy
+- [x] 3.1.3.2 · the resulting effects and conflicts.
+- [x] 3.1.3.3 · The shape of river valleys changes as rivers flow downstream.
+- [x] 3.1.3.3 · The long profile and changing cross profile of a river and its valley.
+- [x] 3.1.3.3 · Fluvial processes:
+- [x] 3.1.3.3 · erosion – hydraulic action, abrasion, attrition, solution, vertical and lateral erosion
+- [x] 3.1.3.3 · transportation – traction, saltation, suspension and solution
+- [x] 3.1.3.3 · deposition – why rivers deposit sediment.
+- [x] 3.1.3.3 · Distinctive fluvial landforms result from different physical processes.
+- [x] 3.1.3.3 · Characteristics and formation of landforms resulting from erosion – interlocking spurs, waterfalls and gorges.
+- [x] 3.1.3.3 · Characteristics and formation of landforms resulting from erosion and deposition – meanders and ox-bow lakes.
+- [x] 3.1.3.3 · Characteristics and formation of landforms resulting from deposition – levées, flood plains and estuaries.
+- [x] 3.1.3.3 · An example of a river valley in the UK to identify its major landforms of erosion and deposition.
+- [x] 3.1.3.3 · Different management strategies can be used to protect river landscapes from the effects of flooding.
+- [x] 3.1.3.3 · How physical and human factors affect the flood risk – precipitation, geology, relief and land use.
+- [x] 3.1.3.3 · The use of hydrographs to show the relationship between precipitation and discharge.
+- [x] 3.1.3.3 · The costs and benefits of the following management strategies:
+- [x] 3.1.3.3 · hard engineering – dams and reservoirs, straightening, embankments, flood relief channels
+- [x] 3.1.3.3 · soft engineering – flood warnings and preparation, flood plain zoning, planting trees and river restoration .
+- [x] 3.1.3.3 · An example of a flood management scheme in the UK to show:
+- [x] 3.1.3.3 · why the scheme was required
+- [x] 3.1.3.3 · the management strategy
+- [x] 3.1.3.3 · the social, economic and environmental issues.
+- [x] 3.1.3.4 · Ice was a powerful force in shaping the physical landscape of the UK.
+- [x] 3.1.3.4 · Maximum extent of ice cover across the UK during the last ice age.
+- [x] 3.1.3.4 · Glacial processes:
+- [x] 3.1.3.4 · freeze-thaw weathering
+- [x] 3.1.3.4 · erosion – abrasion and plucking
+- [x] 3.1.3.4 · movement and transportation – rotational slip and bulldozing
+- [x] 3.1.3.4 · deposition – why glaciers deposit sediment (till and outwash).
+- [x] 3.1.3.4 · Distinctive glacial landforms result from different physical processes.
+- [x] 3.1.3.4 · Characteristics and formation of landforms resulting from erosion – corries, arêtes, pyramidal peaks, truncated spurs, glacial troughs, ribbon lakes and hanging valleys.
+- [x] 3.1.3.4 · Characteristics and formation of landforms resulting from transportation and deposition – erratics, drumlins, types of moraine.
+- [x] 3.1.3.4 · An example of an upland area in the UK affected by glaciation to identify its major landforms of erosion and deposition.
+- [x] 3.1.3.4 · Glaciated upland areas provide opportunities for different economic activities, and management strategies can be used to reduce land use conflicts.
+- [x] 3.1.3.4 · An overview of economic activities in glaciated upland areas – tourism, farming, forestry and quarrying.
+- [x] 3.1.3.4 · Conflicts between different land uses, and between development and conservation.
+- [x] 3.1.3.4 · An example of a glaciated upland area in the UK used for tourism to show:
+- [x] 3.1.3.4 · the attractions for tourists
+- [x] 3.1.3.4 · social, economic and environmental impacts of tourism
+- [x] 3.1.3.4 · strategies used to manage the impact of tourism.
+- [x] 3.1.3.4 · 3.0 Subject content
+- [x] 3.1.3.4 · 3.2 Challenges in the human environment
+- [x] 3.1.3.4 · === /subjects/geography/gcse/geography-8035/specification/subject-content/challenges-in-the-human-environment
+- [x] 3.1.3.4 · GCSE Geography 8035 | Specification | Subject Content | Challenges In The Human Environment | AQA
+- [x] 3.1.3.4 · Specification 8035
+- [x] 3.1.3.4 · 8035
+- [x] 3.1.3.4 · Specification
+- [x] 3.1.3.4 · Show Index
+- [x] 3.1.3.4 · 4.0 Scheme of assessment
+- [x] 3.1.3.4 · 5.0 General administration
+- [x] 3.1.3.4 · GCSE Geography Specification for first teaching in 2016
+- [x] 3.1.3.4 · 16 Feb 2016 PDF | 846.22 KB
 - [ ] 3.2.1 · A growing percentage of the world’s population lives in urban areas.
 - [ ] 3.2.1 · The global pattern of urban change.
 - [ ] 3.2.1 · Urban trends in different parts of the world including HICs and LICs.
