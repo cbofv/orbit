@@ -173,43 +173,43 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.5.1.3 The energy change of reactions (HT only)
 - [x] 4.5.2.1 Cells and batteries
 - [x] 4.5.2.2 Fuel cells
-- [ ] 4.6.1.1 Calculating rates of reactions
-- [ ] 4.6.1.2 Factors which affect the rates of chemical reactions
-- [ ] 4.6.1.3 Collision theory and activation energy
-- [ ] 4.6.1.4 Catalysts
-- [ ] 4.6.2.1 Reversible reactions
-- [ ] 4.6.2.2 Energy changes and reversible reactions
-- [ ] 4.6.2.3 Equilibrium
-- [ ] 4.6.2.4 The effect of changing conditions on equilibrium (HT only)
-- [ ] 4.6.2.5 The effect of changing concentration (HT only)
-- [ ] 4.6.2.6 The effect of temperature changes on equilibrium (HT only)
-- [ ] 4.6.2.7 The effect of pressure changes on equilibrium (HT only)
-- [ ] 4.7.1.1 Crude oil, hydrocarbons and alkanes
-- [ ] 4.7.1.2 Fractional distillation and petrochemicals
-- [ ] 4.7.1.3 Properties of hydrocarbons
-- [ ] 4.7.1.4 Cracking and alkenes
-- [ ] 4.7.2.1 Structure and formulae of alkenes
-- [ ] 4.7.2.2 Reactions of alkenes
-- [ ] 4.7.2.3 Alcohols
-- [ ] 4.7.2.4 Carboxylic acids
-- [ ] 4.7.3.1 Addition polymerisation
-- [ ] 4.7.3.2 Condensation polymerisation (HT only)
-- [ ] 4.7.3.3 Amino acids (HT only)
-- [ ] 4.7.3.4 DNA (deoxyribonucleic acid) and other naturally occurring polymers
-- [ ] 4.8.1.1 Pure substances
-- [ ] 4.8.1.2 Formulations
-- [ ] 4.8.1.3 Chromatography
-- [ ] 4.8.2.1 Test for hydrogen
-- [ ] 4.8.2.2 Test for oxygen
-- [ ] 4.8.2.3 Test for carbon dioxide
-- [ ] 4.8.2.4 Test for chlorine
-- [ ] 4.8.3.1 Flame tests
-- [ ] 4.8.3.2 Metal hydroxides
-- [ ] 4.8.3.3 Carbonates
-- [ ] 4.8.3.4 Halides
-- [ ] 4.8.3.5 Sulfates
-- [ ] 4.8.3.6 Instrumental methods
-- [ ] 4.8.3.7 Flame emission spectroscopy
+- [x] 4.6.1.1 Calculating rates of reactions
+- [x] 4.6.1.2 Factors which affect the rates of chemical reactions
+- [x] 4.6.1.3 Collision theory and activation energy
+- [x] 4.6.1.4 Catalysts
+- [x] 4.6.2.1 Reversible reactions
+- [x] 4.6.2.2 Energy changes and reversible reactions
+- [x] 4.6.2.3 Equilibrium
+- [x] 4.6.2.4 The effect of changing conditions on equilibrium (HT only)
+- [x] 4.6.2.5 The effect of changing concentration (HT only)
+- [x] 4.6.2.6 The effect of temperature changes on equilibrium (HT only)
+- [x] 4.6.2.7 The effect of pressure changes on equilibrium (HT only)
+- [x] 4.7.1.1 Crude oil, hydrocarbons and alkanes
+- [x] 4.7.1.2 Fractional distillation and petrochemicals
+- [x] 4.7.1.3 Properties of hydrocarbons
+- [x] 4.7.1.4 Cracking and alkenes
+- [x] 4.7.2.1 Structure and formulae of alkenes
+- [x] 4.7.2.2 Reactions of alkenes
+- [x] 4.7.2.3 Alcohols
+- [x] 4.7.2.4 Carboxylic acids
+- [x] 4.7.3.1 Addition polymerisation
+- [x] 4.7.3.2 Condensation polymerisation (HT only)
+- [x] 4.7.3.3 Amino acids (HT only)
+- [x] 4.7.3.4 DNA (deoxyribonucleic acid) and other naturally occurring polymers
+- [x] 4.8.1.1 Pure substances
+- [x] 4.8.1.2 Formulations
+- [x] 4.8.1.3 Chromatography
+- [x] 4.8.2.1 Test for hydrogen
+- [x] 4.8.2.2 Test for oxygen
+- [x] 4.8.2.3 Test for carbon dioxide
+- [x] 4.8.2.4 Test for chlorine
+- [x] 4.8.3.1 Flame tests
+- [x] 4.8.3.2 Metal hydroxides
+- [x] 4.8.3.3 Carbonates
+- [x] 4.8.3.4 Halides
+- [x] 4.8.3.5 Sulfates
+- [x] 4.8.3.6 Instrumental methods
+- [x] 4.8.3.7 Flame emission spectroscopy
 - [ ] 4.9.1.1 The proportions of different gases in the atmosphere
 - [ ] 4.9.1.2 The Earth's early atmosphere
 - [ ] 4.9.1.3 How oxygen increased

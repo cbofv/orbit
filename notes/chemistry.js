@@ -329,4 +329,159 @@
       ],
     },
   });
+  /* ============ 4.6 Rate and extent of chemical change ============ */
+  add('crate', {
+    'Calculating rates': {
+      more: [
+        ['In more depth', ['Mean rate of reaction = quantity of reactant used ÷ time taken, or quantity of product formed ÷ time taken.', 'Quantities can be measured as mass (g) or volume (cm³), giving units g/s or cm³/s; (HT) or in moles, giving mol/s.', 'Draw graphs of product formed (or reactant used) against time; the steeper the gradient, the faster the rate.', '(HT) The rate at a specific time is found by drawing a tangent to the curve and calculating its gradient.']],
+        ['Worked example', ['60 cm³ of gas is collected in 30 s. Mean rate = 60 ÷ 30 = 2 cm³/s.', '(HT) A tangent drawn at 20 s passes through (0, 10) and (40, 70): gradient = (70 − 10) ÷ (40 − 0) = 1.5 cm³/s.']],
+      ],
+    },
+    'Factors affecting rate': {
+      more: [
+        ['In more depth', ['Factors: concentrations of reactants in solution, pressure of reacting gases, surface area of solid reactants, temperature, and the presence of catalysts.', 'Required practical: investigate how changes in concentration affect the rate of reaction, by measuring the volume of gas produced (magnesium and hydrochloric acid) or a change in colour or turbidity (sodium thiosulfate and acid, timing until a cross disappears).']],
+      ],
+    },
+    'Collision theory': {
+      more: [
+        ['In more depth', ['Collision theory: chemical reactions can occur only when reacting particles collide with each other with sufficient energy (at least the activation energy).', 'Increasing the concentration of reactants in solution, the pressure of reacting gases, or the surface area of solid reactants increases the frequency of collisions, so the rate increases.', 'Increasing the temperature makes particles move faster, so they collide more frequently and more of the collisions have energy greater than the activation energy: both increase the rate.']],
+        ['Common mistakes', ['Saying “more collisions”: say “more frequent collisions” or “more collisions per second”.', 'Forgetting the energy part for temperature.']],
+      ],
+    },
+    'Catalysts': {
+      more: [
+        ['In more depth', ['Catalysts change the rate of chemical reactions but are not used up during the reaction; different reactions need different catalysts.', 'Enzymes act as catalysts in biological systems.', 'Catalysts increase the rate by providing a different pathway for the reaction with a lower activation energy.', 'On a reaction profile, a catalysed reaction has a lower peak; the overall energy change is the same.']],
+      ],
+    },
+    'Reversible reactions': {
+      more: [
+        ['In more depth', ['In some reactions the products can react to produce the original reactants: A + B ⇌ C + D.', 'The direction can be changed by changing conditions: ammonium chloride ⇌ ammonia + hydrogen chloride (heat forwards, cool backwards).', 'If a reversible reaction is exothermic in one direction, it is endothermic in the opposite direction, and the same amount of energy is transferred in each case.', 'Example: hydrated copper sulfate (blue) ⇌ anhydrous copper sulfate (white) + water; heating is endothermic; adding water back is exothermic.']],
+      ],
+    },
+    'Equilibrium': {
+      more: [
+        ['In more depth', ['When a reversible reaction occurs in apparatus that prevents the escape of reactants and products (a closed system), equilibrium is reached when the forward and reverse reactions occur at exactly the same rate.', 'At equilibrium the amounts of reactants and products stay constant, but the reactions haven’t stopped (dynamic equilibrium).', '(HT) The relative amounts of all the substances at equilibrium depend on the conditions.', '(HT) Le Chatelier’s Principle: if a system at equilibrium is subjected to a change in conditions, the position of equilibrium shifts to counteract the change.']],
+      ],
+    },
+    'Changing concentration': {
+      more: [['In more depth (HT)', ['If the concentration of a reactant is increased, more products are formed until equilibrium is reached again.', 'If the concentration of a product is decreased, more reactants react until equilibrium is reached again.']]],
+    },
+    'Changing temperature': {
+      more: [['In more depth (HT)', ['If the temperature of a system at equilibrium is increased, the relative amount of products increases for an endothermic reaction and decreases for an exothermic reaction.', 'If the temperature is decreased, the relative amount of products increases for an exothermic reaction and decreases for an endothermic reaction.']]],
+    },
+    'Changing pressure': {
+      more: [['In more depth (HT)', ['For gaseous reactions, an increase in pressure shifts the equilibrium towards the side with fewer molecules (as shown by the balanced equation); a decrease shifts it towards the side with more molecules.', 'Example: N₂ + 3H₂ ⇌ 2NH₃: 4 molecules on the left, 2 on the right, so higher pressure gives more ammonia.']]],
+    },
+  });
+
+  /* ============ 4.7 Organic chemistry ============ */
+  add('corg', {
+    'Crude oil and alkanes': {
+      more: [
+        ['In more depth', ['Crude oil is a finite resource found in rocks; it is the remains of an ancient biomass consisting mainly of plankton that was buried in mud.', 'Crude oil is a mixture of a very large number of compounds, most of them hydrocarbons (compounds of hydrogen and carbon only).', 'Most of the hydrocarbons are alkanes, with the general formula CₙH₂ₙ₊₂: methane CH₄, ethane C₂H₆, propane C₃H₈, butane C₄H₁₀.', 'Alkanes are saturated: they have only single C–C bonds.']],
+      ],
+    },
+    'Fractional distillation': {
+      more: [
+        ['In more depth', ['The many hydrocarbons in crude oil may be separated into fractions, each containing molecules with a similar number of carbon atoms, by fractional distillation.', 'Crude oil is heated until it evaporates; the vapour rises up a column that is hot at the bottom and cooler at the top; each fraction condenses at its own boiling point and is collected.', 'Fractions (top to bottom): refinery gases, petrol, kerosene, diesel oil, heavy fuel oil, bitumen.', 'Fractions are processed to produce fuels and feedstock for the petrochemical industry: solvents, lubricants, polymers, detergents.', 'The vast array of natural and synthetic carbon compounds occurs because carbon atoms can form families of similar compounds.']],
+      ],
+    },
+    'Properties of hydrocarbons': {
+      more: [
+        ['In more depth', ['As molecule size increases: boiling point increases, viscosity increases, and flammability decreases.', 'Complete combustion of hydrocarbons releases energy: the carbon and hydrogen are oxidised to carbon dioxide and water. CH₄ + 2O₂ → CO₂ + 2H₂O.', 'Short-chain hydrocarbons make better fuels: they ignite easily, flow easily and burn cleanly.']],
+      ],
+    },
+    'Cracking': {
+      more: [
+        ['In more depth', ['Hydrocarbons can be broken down (cracked) to produce smaller, more useful molecules.', 'Catalytic cracking: vapour passed over a hot catalyst. Steam cracking: vapour mixed with steam at a very high temperature.', 'The products are alkanes and alkenes: C₁₀H₂₂ → C₈H₁₈ + C₂H₄.', 'There is a high demand for fuels with small molecules, so cracking helps match supply and demand; alkenes are used to produce polymers and as starting materials for other chemicals.', 'Alkenes are more reactive than alkanes and react with bromine water, which is used as a test: orange to colourless.']],
+      ],
+    },
+    'Alkenes': {
+      more: [
+        ['In more depth (separate chemistry)', ['Alkenes are hydrocarbons with a double carbon–carbon bond; general formula CₙH₂ₙ.', 'Alkenes are unsaturated because they contain two fewer hydrogen atoms than the alkane with the same number of carbon atoms.', 'The first four: ethene C₂H₄, propene C₃H₆, butene C₄H₈, pentene C₅H₁₀.', 'Draw displayed formulae showing the C=C bond.']],
+      ],
+    },
+    'Reactions of alkenes': {
+      more: [
+        ['In more depth (separate chemistry)', ['Alkenes burn with a smoky flame because of incomplete combustion.', 'Alkenes react with hydrogen (with a catalyst, giving an alkane), water (as steam with a catalyst, giving an alcohol) and halogens (giving a dihaloalkane): addition reactions, in which the C=C double bond opens.', 'Ethene + bromine → 1,2-dibromoethane, which is why bromine water is decolourised.']],
+      ],
+    },
+    'Alcohols': {
+      more: [
+        ['In more depth (separate chemistry)', ['Alcohols contain the functional group –OH: methanol, ethanol, propanol, butanol.', 'Properties: they dissolve in water to form a neutral solution; react with sodium to give hydrogen; burn in air; are oxidised to carboxylic acids (for example by acidified potassium dichromate).', 'Uses: fuels and solvents; ethanol is the main alcohol in alcoholic drinks.', 'Aqueous solutions of ethanol are produced when sugar solutions are fermented using yeast (at about 30 °C, anaerobic).']],
+      ],
+    },
+    'Carboxylic acids': {
+      more: [
+        ['In more depth (separate chemistry)', ['Carboxylic acids have the functional group –COOH: methanoic, ethanoic, propanoic and butanoic acids.', 'They dissolve in water to produce acidic solutions; react with carbonates to give carbon dioxide; react with alcohols (with an acid catalyst) to produce esters, such as ethyl ethanoate.', '(HT) Carboxylic acids are weak acids because they only partially ionise in water, so their solutions have a higher pH than strong acids of the same concentration.']],
+      ],
+    },
+    'Addition polymerisation': {
+      more: [
+        ['In more depth (separate chemistry)', ['Alkenes can be used to make polymers such as poly(ethene) and poly(propene) by addition polymerisation.', 'Many small molecules (monomers) join together to form very large molecules (polymers); the C=C bond opens and links to the next monomer.', 'In addition polymers the repeating unit has the same atoms as the monomer, because no other molecule is formed.', 'Draw the repeating unit in brackets with an n, and bonds extending out of the brackets.']],
+      ],
+    },
+    'Condensation polymerisation': {
+      more: [
+        ['In more depth (separate chemistry, HT)', ['Condensation polymerisation involves monomers with two functional groups.', 'When these types of monomers react they join together, usually losing small molecules such as water, so the reactions are called condensation reactions.', 'The simplest polymers are produced from two different monomers, each with two of the same functional groups: for example a diol and a dicarboxylic acid make a polyester and water.']],
+      ],
+    },
+    'Amino acids and proteins': {
+      more: [
+        ['In more depth (separate chemistry, HT)', ['Amino acids have two different functional groups in a molecule: an amine group (–NH₂) and a carboxylic acid group (–COOH).', 'Amino acids react by condensation polymerisation to produce polypeptides; different amino acids can be combined in the same chain to produce proteins.', 'Glycine is the simplest amino acid.']],
+      ],
+    },
+    'DNA and natural polymers': {
+      more: [
+        ['In more depth (separate chemistry)', ['DNA is a large molecule essential for life; it encodes genetic instructions for the development and functioning of living organisms and viruses.', 'Most DNA molecules are two polymer chains, made from four different monomers called nucleotides, in the form of a double helix.', 'Other naturally occurring polymers important for life: proteins (from amino acids), starch and cellulose (from glucose).']],
+      ],
+    },
+  });
+
+  /* ============ 4.8 Chemical analysis ============ */
+  add('canal', {
+    'Pure substances': {
+      more: [
+        ['In more depth', ['In chemistry, a pure substance is a single element or compound, not mixed with any other substance.', 'Pure elements and compounds melt and boil at specific temperatures; impurities lower the melting point and widen the range, and raise the boiling point.', 'In everyday language “pure” can mean a substance that has had nothing added to it, so it is unadulterated and in its natural state, such as pure milk.']],
+      ],
+    },
+    'Formulations': {
+      more: [
+        ['In more depth', ['A formulation is a mixture designed as a useful product, made by mixing components in carefully measured quantities so the product has the required properties.', 'Examples: fuels, cleaning agents, paints, medicines, alloys, fertilisers and foods.']],
+      ],
+    },
+    'Chromatography': {
+      more: [
+        ['In more depth', ['Chromatography can be used to separate mixtures and help identify substances. It involves a stationary phase (paper) and a mobile phase (the solvent).', 'Rf = distance moved by substance ÷ distance moved by solvent.', 'Different compounds have different Rf values in different solvents, which can be used to help identify them; a pure compound produces a single spot in all solvents.', 'Required practical: draw a pencil start line, spot the samples, place in solvent below the line, cover, remove before the solvent reaches the top, mark the solvent front.']],
+        ['Worked example', ['A spot moves 3.6 cm while the solvent moves 9.0 cm. Rf = 3.6 ÷ 9.0 = 0.40.']],
+        ['Common mistakes', ['Drawing the start line in pen: the ink would separate too.', 'Putting the start line below the solvent level: the samples would dissolve into the solvent.']],
+      ],
+    },
+    'Tests for gases': {
+      more: [
+        ['In more depth', ['Hydrogen: a burning splint held at the open end of a test tube of the gas burns rapidly with a pop sound.', 'Oxygen: a glowing splint inserted into a test tube of the gas relights.', 'Carbon dioxide: bubbled through limewater (calcium hydroxide solution), it turns the limewater milky (cloudy).', 'Chlorine: damp litmus paper is bleached and turns white (blue litmus may turn red first).']],
+      ],
+    },
+    'Flame tests': {
+      more: [
+        ['In more depth (separate chemistry)', ['Flame tests identify some metal ions: lithium crimson, sodium yellow, potassium lilac, calcium orange-red, copper green.', 'If a sample contains a mixture of ions, some flame colours can be masked.']],
+      ],
+    },
+    'Metal hydroxides': {
+      more: [
+        ['In more depth (separate chemistry)', ['Sodium hydroxide solution identifies some metal ions by the colour of the precipitate (insoluble hydroxide) formed.', 'Aluminium, calcium and magnesium ions form white precipitates; only the aluminium hydroxide precipitate dissolves in excess sodium hydroxide.', 'Copper(II) gives a blue precipitate; iron(II) a green precipitate; iron(III) a brown precipitate.', 'Write balanced equations: Cu²⁺(aq) + 2OH⁻(aq) → Cu(OH)₂(s).']],
+      ],
+    },
+    'Testing for negative ions': {
+      more: [
+        ['In more depth (separate chemistry)', ['Carbonates react with dilute acids to form carbon dioxide gas, identified with limewater.', 'Halide ions in solution give precipitates with silver nitrate solution in the presence of dilute nitric acid: chloride white, bromide cream, iodide yellow.', 'Sulfate ions in solution give a white precipitate with barium chloride solution in the presence of dilute hydrochloric acid.', 'Required practical: use chemical tests to identify the ions in unknown single ionic compounds.']],
+        ['Common mistakes', ['Using hydrochloric acid in the halide test: it adds chloride ions; use nitric acid.']],
+      ],
+    },
+    'Instrumental methods': {
+      more: [
+        ['In more depth (separate chemistry)', ['Elements and compounds can be detected and identified using instrumental methods, which are accurate, sensitive and rapid.', 'Flame emission spectroscopy: a sample is put into a flame and the light given out is passed through a spectroscope; the output is a line spectrum that can be analysed to identify the metal ions in solution and measure their concentrations.', 'Compare the spectrum with reference spectra to identify ions, even in a mixture.']],
+      ],
+    },
+  });
 })();

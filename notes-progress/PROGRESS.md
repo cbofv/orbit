@@ -27,7 +27,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 | Subject | Site topic ids | Status |
 |---|---|---|
 | Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | done |
-| Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | in progress: 4.1–4.5 done |
+| Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | in progress: 4.1–4.8 done |
 | Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | not started |
 | Maths (8300) | mnum … mexam (method notes in MXN) | not started |
 | Further Maths (8365) | fnum … fexam (method notes in MXN) | not started |
@@ -48,6 +48,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Biology 4.7 Ecology (beco), required practicals (brp) and exam skills (bsk) done. Biology complete: all 97 spec points ticked; full smoke tests pass; checked a notes page in the browser (tests/notes-shot.mjs). Sources in notes-progress/SOURCES.md.
 - Chemistry 4.1 Atomic structure (catom), 4.2 Bonding (cbond), 4.3 Quantitative chemistry (cquant): atomic model history, isotopes and Ar, groups 0/1/7, transition metals; ionic, covalent, metallic bonding and properties, state symbols, carbon allotropes, nanoparticles; moles, limiting reactants, concentration, yield, atom economy, titration and gas volume calculations (HT), each with worked examples.
 - Chemistry 4.4 Chemical changes (cchange) and 4.5 Energy changes (cenergy): reactivity, extraction, redox and ionic equations (HT), acids, salts, pH, strong/weak acids (HT), titration method, electrolysis (molten, aluminium, solutions, half equations HT); exo/endothermic, profiles, bond energy calculation (HT), cells, fuel cells.
+- Chemistry 4.6 Rates and equilibrium (crate), 4.7 Organic (corg), 4.8 Analysis (canal): rate calculations and tangents (HT), collision theory, catalysts, reversible reactions, Le Chatelier (HT); crude oil, fractional distillation, cracking, alkenes, alcohols, carboxylic acids, addition/condensation polymers, amino acids, DNA; purity, formulations, chromatography with Rf, gas tests, flame tests, hydroxides, anion tests, flame emission spectroscopy.
 
 ## Decisions to review
 
