@@ -79,4 +79,95 @@
     'Distance-time and velocity-time graphs': { more: [sec('Worked example', ['Velocity–time: from 0 to 12 m/s in 4 s then constant for 6 s: acceleration = 3 m/s²; distance = ½ × 4 × 12 + 6 × 12 = 24 + 72 = 96 m.'])] },
     'Gradients and areas under curves': { more: [sec('Worked example', ['Estimate the area under a curve with the trapezium rule: split into strips, area of each = ½(a + b)h, then add. State whether it is an over- or underestimate (curve concave up → overestimate).', 'Instantaneous rate of change: draw a tangent and find its gradient; give units (m/s², for example).'])] },
   });
+  /* ============ Ratio, proportion and rates of change ============ */
+  add('mrat', {
+    'Simplifying ratios': { more: [sec('Worked example', ['45 : 60 : 75 = 3 : 4 : 5 (divide by 15).', '2.5 m : 75 cm = 250 : 75 = 10 : 3 (same units first).', 'Write 4 : 5 in the form 1 : n → 1 : 1.25.'])] },
+    'Sharing in a ratio': { more: [sec('Worked example', ['Share £360 in the ratio 2 : 3 : 7: 12 parts, 1 part = £30 → £60, £90, £210.', 'The difference between two shares in 3 : 8 is £45: 5 parts = £45, 1 part = £9, total = 11 × 9 = £99.'])] },
+    'Ratio problems': { more: [sec('Worked example', ['Red : blue = 3 : 5 and blue : green = 2 : 7. Make blue the same (10): red : blue : green = 6 : 10 : 35.', 'Ratio and fractions: if boys : girls = 4 : 5, the fraction of girls is 5/9.']), sec('Common mistakes', ['Giving a ratio part as a fraction of the other part rather than of the total.'])] },
+    'Scale drawings and maps': { more: [sec('Worked example', ['Scale 1 : 25 000: 6 cm on the map = 150 000 cm = 1.5 km.', 'Area scale: 1 cm² on a 1 : 100 plan represents 100² = 10 000 cm² = 1 m².'])] },
+  });
+  add('mprop', {
+    'Direct proportion': { more: [sec('Worked example', ['y ∝ x², y = 48 when x = 4: y = kx², 48 = 16k, k = 3, so y = 3x². When x = 5, y = 75.']), sec('Facts', ['Direct proportion graph: a straight line through the origin (y = kx).'])] },
+    'Inverse proportion': { more: [sec('Worked example', ['y ∝ 1/√x, y = 6 when x = 9: y = k/√x → 6 = k/3 → k = 18. When x = 36, y = 18/6 = 3.', '4 workers take 9 days; 6 workers take 4 × 9 ÷ 6 = 6 days (same total work).'])] },
+    'Best buys and unit conversions': { more: [sec('Worked example', ['500 g for £1.80 or 750 g for £2.55: 0.36p/g v 0.34p/g → 750 g is better value.', 'Convert 72 km/h to m/s: 72 000 m ÷ 3600 s = 20 m/s.', 'Area: 1 m² = 10 000 cm². Volume: 1 m³ = 1 000 000 cm³; 1 litre = 1000 cm³.']), sec('Common mistakes', ['Converting cm² to m² by dividing by 100 instead of 10 000.'])] },
+  });
+  add('mpct', {
+    'Percentage of an amount': { more: [sec('Worked example', ['17.5% of £240 = 0.175 × 240 = £42.', 'Express 36 as a percentage of 150: 36 ÷ 150 × 100 = 24%.'])] },
+    'Percentage change': { more: [sec('Worked example', ['Increase £80 by 15%: × 1.15 = £92.', 'A price falls from £250 to £215: change = 35; 35 ÷ 250 × 100 = 14% decrease.', 'Profit as a percentage of cost: (selling price − cost) ÷ cost × 100.'])] },
+    'Reverse percentages': { more: [sec('Worked example', ['After a 20% reduction a coat costs £56: 0.8 × original = 56 → original = £70.', 'A price including 20% VAT is £96: original = 96 ÷ 1.2 = £80.']), sec('Common mistakes', ['Taking 20% of the new price and adding it on: always divide by the multiplier.'])] },
+    'Compound interest and depreciation': { more: [sec('Worked example', ['£4000 at 3% compound interest for 5 years: 4000 × 1.03⁵ = £4637.10.', 'A car worth £18 000 depreciates 12% a year: after 3 years 18 000 × 0.88³ = £12 266.50.', 'Simple interest: 3% of £4000 = £120 a year, so £600 over 5 years.'])] },
+    'Exponential growth and decay': { more: [sec('Worked example', ['Bacteria double every hour: N = 200 × 2ᵗ; after 6 hours, N = 12 800.', 'How many years for £1000 at 5% to exceed £1500? Try: 1.05⁸ = 1.477, 1.05⁹ = 1.551 → 9 years.'])] },
+  });
+  add('mcomp', {
+    'Speed, distance and time': { more: [sec('Worked example', ['A train travels 210 km in 2 h 20 min: 2 h 20 min = 2⅓ h; speed = 210 ÷ 2⅓ = 90 km/h.', 'Average speed for a whole journey = total distance ÷ total time (not the mean of the speeds).']), sec('Common mistakes', ['Writing 2 h 20 min as 2.2 hours.'])] },
+    'Density and pressure': { more: [sec('Worked example', ['Density = mass ÷ volume: 540 g with volume 200 cm³ → 2.7 g/cm³.', 'Pressure = force ÷ area: 600 N on 0.25 m² → 2400 N/m² (Pa).', 'Mixing: 300 cm³ of liquid A (density 1.2) and 200 cm³ of B (0.9): mass = 360 + 180 = 540 g; density = 540 ÷ 500 = 1.08 g/cm³.'])] },
+  });
+
+  /* ============ Geometry and measures ============ */
+  add('mang', {
+    'Angle facts': { more: [sec('Facts', ['Angles on a straight line add to 180°; around a point 360°; vertically opposite angles are equal; angles in a triangle add to 180°; in a quadrilateral 360°.', 'Exam answers need reasons written in full: “angles on a straight line add up to 180°”.'])] },
+    'Angles in parallel lines': { more: [sec('Facts', ['Alternate angles are equal (Z shape); corresponding angles are equal (F shape); co-interior angles add up to 180° (C shape).']), sec('Common mistakes', ['Calling alternate angles “Z angles” in a reason: use the proper words.'])] },
+    'Angles in polygons': { more: [sec('Worked example', ['Sum of interior angles of an n-sided polygon = (n − 2) × 180°. Hexagon: 720°.', 'Regular polygon with exterior angle 24°: n = 360 ÷ 24 = 15 sides; interior angle 156°.'])] },
+    'Bearings': { more: [sec('Worked example', ['The bearing of B from A is 065°. The bearing of A from B is 065 + 180 = 245°.']), sec('Facts', ['Bearings are measured clockwise from north and written with three figures (e.g. 045°).'])] },
+  });
+  add('mcons', {
+    'Constructions': { more: [sec('Facts', ['Perpendicular bisector: arcs of equal radius from each end above and below the line, join the crossings.', 'Angle bisector: arc from the vertex, then equal arcs from where it crosses each arm; join to the vertex.', 'Perpendicular from a point to a line: arc from the point to cut the line twice, then bisect.', 'Leave construction arcs showing: they earn the marks.'])] },
+    'Loci': { more: [sec('Facts', ['Points a fixed distance from a point: a circle. From a line: a sausage shape (two parallel lines with semicircular ends).', 'Equidistant from two points: the perpendicular bisector. Equidistant from two lines: the angle bisector.'])] },
+    'Plans and elevations': { more: [sec('Facts', ['Plan: view from above. Front elevation: view from the front. Side elevation: view from the side.'])] },
+  });
+  add('mmens', {
+    'Area of 2D shapes': { more: [sec('Worked example', ['Trapezium with parallel sides 6 cm and 10 cm, height 4 cm: ½(6 + 10) × 4 = 32 cm².', 'Composite shapes: split into rectangles and triangles, or subtract a cut-out.'])] },
+    'Circles, arcs and sectors': { more: [sec('Worked example', ['Sector with radius 9 cm and angle 80°: area = 80/360 × π × 81 = 56.5 cm²; arc length = 80/360 × 2π × 9 = 12.6 cm; perimeter = 12.6 + 18 = 30.6 cm.', 'Exact answers: leave in terms of π, e.g. 18π cm².']), sec('Common mistakes', ['Forgetting the two radii when asked for the perimeter of a sector.'])] },
+    'Volume and surface area of prisms': { more: [sec('Worked example', ['Cylinder r = 4 cm, h = 10 cm: volume = π × 16 × 10 = 160π = 503 cm³; total surface area = 2π × 16 + 2π × 4 × 10 = 112π = 352 cm².'])] },
+    'Cones, spheres and pyramids': { more: [sec('Worked example', ['Cone r = 6, h = 8: slant height l = √(36 + 64) = 10; volume = ⅓π × 36 × 8 = 96π; curved surface area = π × 6 × 10 = 60π.', 'Hemisphere r = 3: volume = ⅔π × 27 = 18π; total surface area = 2π × 9 + π × 9 = 27π.', 'Frustum: volume of the large cone minus the small cone cut off.'])] },
+  });
+  add('mtri', {
+    'Pythagoras’ theorem': { more: [sec('Worked example', ['Hypotenuse with legs 7 and 24: √(49 + 576) = √625 = 25.', 'Shorter side: hypotenuse 13, other side 5: √(169 − 25) = 12.', 'Distance between (1, 2) and (7, 10): √(6² + 8²) = 10.'])] },
+    'Trigonometry (SOHCAHTOA)': { more: [sec('Worked example', ['Opposite 7, hypotenuse 12: sin θ = 7/12, θ = sin⁻¹(0.5833) = 35.7°.', 'Angle 40°, adjacent 15: opposite = 15 tan 40° = 12.6.']), sec('Common mistakes', ['Calculator in radians mode: check it shows D.'])] },
+    'Exact trig values': { more: [sec('Facts', ['sin 30 = ½, sin 45 = √2/2, sin 60 = √3/2; cos 30 = √3/2, cos 45 = √2/2, cos 60 = ½; tan 30 = 1/√3 = √3/3, tan 45 = 1, tan 60 = √3; sin 0 = 0, cos 0 = 1, sin 90 = 1, cos 90 = 0, tan 0 = 0.'])] },
+    '3D Pythagoras and trigonometry': { more: [sec('Worked example', ['Cuboid 3 × 4 × 12: diagonal = √(9 + 16 + 144) = 13.', 'Angle between the diagonal and the base: base diagonal = 5, so tan θ = 12/5, θ = 67.4°.'])] },
+    'Sine rule': { more: [sec('Worked example', ['A = 40°, B = 65°, a = 8: b = 8 sin 65 / sin 40 = 11.3.']), sec('Facts', ['Use the sine rule when you know a side and its opposite angle.'])] },
+    'Cosine rule': { more: [sec('Worked example', ['Sides 7 and 9 with included angle 50°: c² = 49 + 81 − 2 × 7 × 9 × cos 50 = 49.0, c = 7.0.', 'Angle from three sides 5, 7, 9: cos C = (25 + 49 − 81)/(2 × 5 × 7) = −0.1, C = 95.7°.'])] },
+    'Area of a triangle (½ab sin C)': { more: [sec('Worked example', ['Sides 8 and 11 with included angle 35°: area = ½ × 8 × 11 × sin 35 = 25.2 units².'])] },
+  });
+  add('mcirc', {
+    'Angle theorems': { more: [sec('Facts', ['The angle at the centre is twice the angle at the circumference.', 'The angle in a semicircle is 90°.', 'Angles in the same segment are equal.', 'Opposite angles of a cyclic quadrilateral add up to 180°.', 'Give reasons in full words for each step.'])] },
+    'Tangent and chord theorems': { more: [sec('Facts', ['A tangent meets a radius at 90°.', 'Two tangents from a point outside a circle are equal in length.', 'The perpendicular from the centre to a chord bisects the chord.', 'Alternate segment theorem: the angle between a tangent and a chord equals the angle in the alternate segment.'])] },
+  });
+  add('msim', {
+    'Congruent triangles': { more: [sec('Facts', ['Conditions: SSS, SAS, ASA (or AAS), RHS. In a proof, state which sides and angles are equal and why, then the condition.'])] },
+    'Similar shapes: lengths': { more: [sec('Worked example', ['Two similar triangles with corresponding sides 6 and 15: scale factor 2.5; a side of 4 in the small triangle is 10 in the large.'])] },
+    'Similar shapes: area and volume': { more: [sec('Worked example', ['Length scale factor 3 → area factor 9 → volume factor 27.', 'Two similar cylinders have volumes 54 and 250 cm³: volume factor 125/27, length factor 5/3; if the small one has surface area 36 cm², the large has 36 × 25/9 = 100 cm².'])] },
+  });
+  add('mtrans', {
+    'Reflection, rotation and translation': { more: [sec('Facts', ['Describe a reflection with the mirror line (e.g. y = −x); a rotation with angle, direction and centre; a translation with a column vector.', 'Only give one transformation unless asked for a combination.'])] },
+    'Enlargement': { more: [sec('Worked example', ['Enlargement scale factor −2 about (1, 1): the image is on the other side of the centre, twice as far, and upside down.', 'Fractional scale factor ½ makes the shape smaller.'])] },
+  });
+  add('mvec', {
+    'Column vectors': { more: [sec('Worked example', ['a = (3, −1), b = (−2, 4): 2a − b = (6 + 2, −2 − 4) = (8, −6).'])] },
+    'Vector geometry and proof': { more: [sec('Worked example', ['OA = a, OB = b, M is the midpoint of AB: AB = b − a; OM = a + ½(b − a) = ½(a + b).', 'To prove points are on a straight line, show one vector is a multiple of the other and they share a point.']), sec('Common mistakes', ['Going the wrong way along a vector without changing its sign.'])] },
+  });
+
+  /* ============ Probability and statistics ============ */
+  add('mprob', {
+    'Probability basics': { more: [sec('Facts', ['Probabilities of all outcomes add to 1; P(not A) = 1 − P(A).', 'Mutually exclusive events: P(A or B) = P(A) + P(B).'])] },
+    'Relative frequency and expected outcomes': { more: [sec('Worked example', ['A spinner lands on red 36 times in 120 spins: relative frequency 0.3; expected reds in 500 spins = 150.', 'More trials give a more reliable estimate.'])] },
+    'Sample spaces and two-way tables': { more: [sec('Worked example', ['Two dice: 36 outcomes; P(sum of 7) = 6/36 = 1/6.'])] },
+    'Venn diagrams and set notation': { more: [sec('Facts', ['A ∩ B: in both. A ∪ B: in either or both. A′: not in A. ξ: the universal set.']), sec('Worked example', ['ξ has 30 students; 18 play football, 12 tennis, 5 both: football only 13, tennis only 7, neither 5. P(F | T) = 5/12.'])] },
+    'Tree diagrams': { more: [sec('Worked example', ['Bag with 4 red and 6 blue, two taken without replacement: P(both red) = 4/10 × 3/9 = 12/90 = 2/15.', 'P(one of each) = 4/10 × 6/9 + 6/10 × 4/9 = 48/90 = 8/15.']), sec('Common mistakes', ['Forgetting to reduce both the numerator and denominator on the second pick without replacement.'])] },
+    'Conditional probability': { more: [sec('Facts', ['P(A | B) = P(A and B) ÷ P(B).', 'Independent events: P(A and B) = P(A) × P(B).'])] },
+  });
+  add('mstat', {
+    'Averages from lists': { more: [sec('Worked example', ['Five numbers have a mean of 8; four are 5, 7, 9, 11. The fifth = 40 − 32 = 8.'])] },
+    'Averages from frequency tables': { more: [sec('Worked example', ['Grouped data: use midpoints; estimated mean = Σ(f × midpoint) ÷ Σf.', 'The modal class has the highest frequency; the median is in the class containing the (n + 1)/2 th value.']), sec('Facts', ['It is an estimate because the exact values within each group are unknown.'])] },
+    'Scatter graphs and correlation': { more: [sec('Facts', ['Positive, negative or no correlation; correlation doesn’t prove causation.', 'Draw a line of best fit through the middle of the points; use it to estimate within the data range (interpolation) — extrapolating beyond it is unreliable.'])] },
+    'Pie charts and other charts': { more: [sec('Worked example', ['Pie chart: 360 ÷ total frequency = degrees per item. 45 out of 120 → 45 × 3 = 135°.', 'Frequency polygons: plot at the midpoints of the classes and join with straight lines.', 'Time series: plot against time to show trends and seasonal patterns.'])] },
+    'Cumulative frequency': { more: [sec('Facts', ['Plot at the upper class boundaries; join with a smooth curve.', 'Median at n/2; quartiles at n/4 and 3n/4; IQR = UQ − LQ.'])] },
+    'Box plots': { more: [sec('Facts', ['Compare distributions using a measure of average (median) and a measure of spread (IQR or range), in context: “On average the boys were faster, and their times were more consistent.”'])] },
+    'Histograms': { more: [sec('Worked example', ['Frequency density = frequency ÷ class width. A class 20 < t ≤ 30 with frequency 15 has density 1.5.', 'Frequency = frequency density × class width (the area of the bar).']), sec('Common mistakes', ['Plotting frequency instead of frequency density when class widths are unequal.'])] },
+    'Sampling and capture-recapture': { more: [sec('Worked example', ['Capture-recapture: 40 fish tagged; later 50 caught, 8 tagged. Population ≈ 40 × 50 ÷ 8 = 250.', 'Assumptions: the population doesn’t change, tags aren’t lost, tagged fish mix randomly.', 'Stratified sampling: sample in proportion to group sizes.'])] },
+  });
+  add('mexam', {
+    'Common mistakes': { more: [sec('From AQA examiner reports', ['Not showing working: method marks can’t be given for an answer alone.', 'Premature rounding in multi-step questions.', 'Not giving units, or not answering the actual question (e.g. finding a value but not saying “yes, it is enough”).', 'Using a ruler-free sketch for construction questions; not leaving construction arcs.', 'Copying numbers wrongly from the question.'])] },
+  });
 })();

@@ -328,103 +328,103 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 
 ## Maths (AQA 8300, Higher)
 
-- [ ] N1 order positive and negative integers, decimals and fractions
-- [ ] N2 apply the four operations, including formal written methods, to integers, decimals and simple fractions (proper and improper), and mixed numbers – all both positive and negative
-- [ ] N3 recognise and use relationships between operations, including inverse operations (eg cancellation to simplify calculations and expressions)
-- [ ] N4 use the concepts and vocabulary of prime numbers, factors (divisors), multiples, common factors, common multiples, highest common factor, lowest common multiple, prime factorisation, including using product notation and the unique factorisation theorem
-- [ ] N5 apply systematic listing strategies
-- [ ] N6 use positive integer powers and associated real roots (square, cube and higher), recognise powers of 2, 3, 4, 5
-- [ ] N7 calculate with roots, and with integer indices
-- [ ] N8 calculate exactly with fractions
-- [ ] N9 calculate with and interpret standard form A × 10 n
-- [ ] N10 work interchangeably with terminating decimals and their corresponding fractions (such as 3.5 and 7 2
-- [ ] N11 identify and work with fractions in ratio problems
-- [ ] N12 interpret fractions and percentages as operators
-- [ ] N13 use standard units of mass, length, time, money and other measures (including standard compound measures) using decimal quantities where appropriate
-- [ ] N14 estimate answers
-- [ ] N15 round numbers and measures to an appropriate degree of accuracy (eg to a specified number of decimal places or significant figures)
-- [ ] N16 apply and interpret limits of accuracy
-- [ ] A1 use and interpret algebraic notation, including:
-- [ ] A2 substitute numerical values into formulae and expressions, including scientific formulae
-- [ ] A3 understand and use the concepts and vocabulary of expressions, equations, formulae, inequalities, terms and factors
-- [ ] A4 simplify and manipulate algebraic expressions by:
-- [ ] A5 understand and use standard mathematical formulae
-- [ ] A6 know the difference between an equation and an identity
-- [ ] A7 where appropriate, interpret simple expressions as functions with inputs and outputs
-- [ ] A8 work with coordinates in all four quadrants
-- [ ] A9 plot graphs of equations that correspond to straight-line graphs in the coordinate plane
-- [ ] A10 identify and interpret gradients and intercepts of linear functions graphically and algebraically
-- [ ] A11 identify and interpret roots, intercepts and turning points of quadratic functions graphically
-- [ ] A12 recognise, sketch and interpret graphs of linear functions and quadratic functions
-- [ ] A13 sketch translations and reflections of a given function
-- [ ] A14 plot and interpret graphs, and graphs of non-standard functions in real contexts, to find approximate solutions to problems such as simple kinematic problems involving distance, speed and acceleration
-- [ ] A15 calculate or estimate gradients of graphs and areas under graphs (including quadratic and other non-linear graphs), and interpret results in cases such as distance-time graphs, velocity-time graphs and graphs in financial contexts
-- [ ] A16 recognise and use the equation of a circle with centre at the origin
-- [ ] A17 solve linear equations in one unknown algebraically
-- [ ] A18 solve quadratic equations algebraically by factorising
-- [ ] A19 solve two simultaneous equations in two variables (linear/linear) algebraically
-- [ ] A20 find approximate solutions to equations numerically using iteration
-- [ ] A21 translate simple situations or procedures into algebraic expressions or formulae
-- [ ] A22 solve linear inequalities in one variable
-- [ ] A23 generate terms of a sequence from either a term-to-term or a position-to-term rule
-- [ ] A24 recognise and use sequences of triangular, square and cube numbers and simple arithmetic progressions
-- [ ] A25 deduce expressions to calculate the n th
-- [ ] R1 change freely between related standard units (eg time, length, area, volume/capacity, mass) and compound units (eg speed, rates of pay, prices) in numerical contexts
-- [ ] R2 use scale factors, scale diagrams and maps
-- [ ] R3 express one quantity as a fraction of another, where the fraction is less than 1 or greater than 1
-- [ ] R4 use ratio notation, including reduction to simplest form
-- [ ] R5 divide a given quantity into two parts in a given part : part or part : whole ratio
-- [ ] R6 express a multiplicative relationship between two quantities as a ratio or a fraction
-- [ ] R7 understand and use proportion as equality of ratios
-- [ ] R8 relate ratios to fractions and to linear functions
-- [ ] R9 define percentage as ‘number of parts per hundred’
-- [ ] R10 solve problems involving direct and inverse proportion, including graphical and algebraic representations
-- [ ] R11 use compound units such as speed, rates of pay, unit pricing
-- [ ] R12 compare lengths, areas and volumes using ratio notation
-- [ ] R13 understand that X
-- [ ] R14 interpret the gradient of a straight-line graph as a rate of change
-- [ ] R15 interpret the gradient at a point on a curve as the instantaneous rate of change
-- [ ] R16 set up, solve and interpret the answers in growth and decay problems, including compound interest
-- [ ] G1 use conventional terms and notations: points, lines, vertices, edges, planes, parallel lines, perpendicular lines, right angles, polygons, regular polygons and polygons with reflection and/or rotation symmetries
-- [ ] G2 use the standard ruler and compass constructions (perpendicular bisector of a line segment, constructing a perpendicular to a given line from/at a given point, bisecting a given angle)
-- [ ] G3 apply the properties of angles at a point, angles at a point on a straight line, vertically opposite angles
-- [ ] G4 derive and apply the properties and definitions of: special types of quadrilaterals, including square, rectangle, parallelogram, trapezium, kite and rhombus
-- [ ] G5 use the basic congruence criteria for triangles (SSS, SAS, ASA, RHS)
-- [ ] G6 apply angle facts, triangle congruence, similarity and properties of quadrilaterals to conjecture and derive results about angles and sides, including Pythagoras’ theorem and the fact that the base angles of an isosceles triangle are equal, and use known results to obtain simple proofs
-- [ ] G7 identify, describe and construct congruent and similar shapes, including on coordinate axes, by considering rotation, reflection, translation and enlargement
-- [ ] G8 describe the changes and invariance achieved by combinations of rotations, reflections and translations
-- [ ] G9 identify and apply circle definitions and properties, including: centre, radius, chord, diameter, circumference
-- [ ] G10 apply and prove the standard circle theorems concerning angles, radii, tangents and chords, and use them to prove related results
-- [ ] G11 solve geometrical problems on coordinate axes
-- [ ] G12 identify properties of the faces, surfaces, edges and vertices of: cubes, cuboids, prisms, cylinders, pyramids, cones and spheres
-- [ ] G13 interpret plans and elevations of 3D shapes
-- [ ] G14 use standard units of measure and related concepts (length, area, volume/capacity, mass, time, money etc.)
-- [ ] G15 measure line segments and angles in geometric figures, including interpreting maps and scale drawings and use of bearings
-- [ ] G16 know and apply formulae to calculate: area of triangles, parallelograms, trapezia;
-- [ ] G17 know the formulae: circumference of a circle = 2 π r = π d
-- [ ] G18 calculate arc lengths, angles and areas of sectors of circles
-- [ ] G19 apply the concepts of congruence and similarity, including the relationships between lengths in similar figures
-- [ ] G20 know the formulae for: Pythagoras’ theorem, a 2 + b 2 = c 2
-- [ ] G21 know the exact values of sin θ
-- [ ] G22 know and apply the sine rule, a sin ⁡ A = b sin ⁡ B = c sin ⁡ C
-- [ ] G23 know and apply
-- [ ] G24 describe translations as 2D vectors
-- [ ] G25 apply addition and subtraction of vectors, multiplication of vectors by a scalar, and diagrammatic and column representations of vectors
-- [ ] P1 record, describe and analyse the frequency of outcomes of probability experiments using tables and frequency trees
-- [ ] P2 apply ideas of randomness, fairness and equally likely events to calculate expected outcomes of multiple future experiments
-- [ ] P3 relate relative expected frequencies to theoretical probability, using appropriate language and the 0 to 1 probability scale
-- [ ] P4 apply the property that the probabilities of an exhaustive set of outcomes sum to 1
-- [ ] P5 understand that empirical unbiased samples tend towards theoretical probability distributions, with increasing sample size
-- [ ] P6 enumerate sets and combinations of sets systematically, using tables, grids, Venn diagrams
-- [ ] P7 construct theoretical possibility spaces for single and combined experiments with equally likely outcomes and use these to calculate theoretical probabilities
-- [ ] P8 calculate the probability of independent and dependent combined events, including using tree diagrams and other representations, and know the underlying assumptions
-- [ ] P9 calculate and interpret conditional probabilities through representation using expected frequencies with two-way tables, tree diagrams and Venn diagrams
-- [ ] S1 infer properties of populations or distributions from a sample, whilst knowing the limitations of sampling
-- [ ] S2 interpret and construct tables, charts and diagrams, including frequency tables, bar charts, pie charts and pictograms for categorical data, vertical line charts for ungrouped discrete numerical data, and know their appropriate use
-- [ ] S3 construct and interpret diagrams for grouped discrete data and continuous data, ie histograms with equal and unequal class intervals and cumulative frequency graphs, and know their appropriate use
-- [ ] S4 interpret, analyse and compare the distributions of data sets from univariate empirical distributions through:
-- [ ] S5 apply statistics to describe a population
-- [ ] S6 use and interpret scatter graphs of bivariate data
+- [x] N1 order positive and negative integers, decimals and fractions
+- [x] N2 apply the four operations, including formal written methods, to integers, decimals and simple fractions (proper and improper), and mixed numbers – all both positive and negative
+- [x] N3 recognise and use relationships between operations, including inverse operations (eg cancellation to simplify calculations and expressions)
+- [x] N4 use the concepts and vocabulary of prime numbers, factors (divisors), multiples, common factors, common multiples, highest common factor, lowest common multiple, prime factorisation, including using product notation and the unique factorisation theorem
+- [x] N5 apply systematic listing strategies
+- [x] N6 use positive integer powers and associated real roots (square, cube and higher), recognise powers of 2, 3, 4, 5
+- [x] N7 calculate with roots, and with integer indices
+- [x] N8 calculate exactly with fractions
+- [x] N9 calculate with and interpret standard form A × 10 n
+- [x] N10 work interchangeably with terminating decimals and their corresponding fractions (such as 3.5 and 7 2
+- [x] N11 identify and work with fractions in ratio problems
+- [x] N12 interpret fractions and percentages as operators
+- [x] N13 use standard units of mass, length, time, money and other measures (including standard compound measures) using decimal quantities where appropriate
+- [x] N14 estimate answers
+- [x] N15 round numbers and measures to an appropriate degree of accuracy (eg to a specified number of decimal places or significant figures)
+- [x] N16 apply and interpret limits of accuracy
+- [x] A1 use and interpret algebraic notation, including:
+- [x] A2 substitute numerical values into formulae and expressions, including scientific formulae
+- [x] A3 understand and use the concepts and vocabulary of expressions, equations, formulae, inequalities, terms and factors
+- [x] A4 simplify and manipulate algebraic expressions by:
+- [x] A5 understand and use standard mathematical formulae
+- [x] A6 know the difference between an equation and an identity
+- [x] A7 where appropriate, interpret simple expressions as functions with inputs and outputs
+- [x] A8 work with coordinates in all four quadrants
+- [x] A9 plot graphs of equations that correspond to straight-line graphs in the coordinate plane
+- [x] A10 identify and interpret gradients and intercepts of linear functions graphically and algebraically
+- [x] A11 identify and interpret roots, intercepts and turning points of quadratic functions graphically
+- [x] A12 recognise, sketch and interpret graphs of linear functions and quadratic functions
+- [x] A13 sketch translations and reflections of a given function
+- [x] A14 plot and interpret graphs, and graphs of non-standard functions in real contexts, to find approximate solutions to problems such as simple kinematic problems involving distance, speed and acceleration
+- [x] A15 calculate or estimate gradients of graphs and areas under graphs (including quadratic and other non-linear graphs), and interpret results in cases such as distance-time graphs, velocity-time graphs and graphs in financial contexts
+- [x] A16 recognise and use the equation of a circle with centre at the origin
+- [x] A17 solve linear equations in one unknown algebraically
+- [x] A18 solve quadratic equations algebraically by factorising
+- [x] A19 solve two simultaneous equations in two variables (linear/linear) algebraically
+- [x] A20 find approximate solutions to equations numerically using iteration
+- [x] A21 translate simple situations or procedures into algebraic expressions or formulae
+- [x] A22 solve linear inequalities in one variable
+- [x] A23 generate terms of a sequence from either a term-to-term or a position-to-term rule
+- [x] A24 recognise and use sequences of triangular, square and cube numbers and simple arithmetic progressions
+- [x] A25 deduce expressions to calculate the n th
+- [x] R1 change freely between related standard units (eg time, length, area, volume/capacity, mass) and compound units (eg speed, rates of pay, prices) in numerical contexts
+- [x] R2 use scale factors, scale diagrams and maps
+- [x] R3 express one quantity as a fraction of another, where the fraction is less than 1 or greater than 1
+- [x] R4 use ratio notation, including reduction to simplest form
+- [x] R5 divide a given quantity into two parts in a given part : part or part : whole ratio
+- [x] R6 express a multiplicative relationship between two quantities as a ratio or a fraction
+- [x] R7 understand and use proportion as equality of ratios
+- [x] R8 relate ratios to fractions and to linear functions
+- [x] R9 define percentage as ‘number of parts per hundred’
+- [x] R10 solve problems involving direct and inverse proportion, including graphical and algebraic representations
+- [x] R11 use compound units such as speed, rates of pay, unit pricing
+- [x] R12 compare lengths, areas and volumes using ratio notation
+- [x] R13 understand that X
+- [x] R14 interpret the gradient of a straight-line graph as a rate of change
+- [x] R15 interpret the gradient at a point on a curve as the instantaneous rate of change
+- [x] R16 set up, solve and interpret the answers in growth and decay problems, including compound interest
+- [x] G1 use conventional terms and notations: points, lines, vertices, edges, planes, parallel lines, perpendicular lines, right angles, polygons, regular polygons and polygons with reflection and/or rotation symmetries
+- [x] G2 use the standard ruler and compass constructions (perpendicular bisector of a line segment, constructing a perpendicular to a given line from/at a given point, bisecting a given angle)
+- [x] G3 apply the properties of angles at a point, angles at a point on a straight line, vertically opposite angles
+- [x] G4 derive and apply the properties and definitions of: special types of quadrilaterals, including square, rectangle, parallelogram, trapezium, kite and rhombus
+- [x] G5 use the basic congruence criteria for triangles (SSS, SAS, ASA, RHS)
+- [x] G6 apply angle facts, triangle congruence, similarity and properties of quadrilaterals to conjecture and derive results about angles and sides, including Pythagoras’ theorem and the fact that the base angles of an isosceles triangle are equal, and use known results to obtain simple proofs
+- [x] G7 identify, describe and construct congruent and similar shapes, including on coordinate axes, by considering rotation, reflection, translation and enlargement
+- [x] G8 describe the changes and invariance achieved by combinations of rotations, reflections and translations
+- [x] G9 identify and apply circle definitions and properties, including: centre, radius, chord, diameter, circumference
+- [x] G10 apply and prove the standard circle theorems concerning angles, radii, tangents and chords, and use them to prove related results
+- [x] G11 solve geometrical problems on coordinate axes
+- [x] G12 identify properties of the faces, surfaces, edges and vertices of: cubes, cuboids, prisms, cylinders, pyramids, cones and spheres
+- [x] G13 interpret plans and elevations of 3D shapes
+- [x] G14 use standard units of measure and related concepts (length, area, volume/capacity, mass, time, money etc.)
+- [x] G15 measure line segments and angles in geometric figures, including interpreting maps and scale drawings and use of bearings
+- [x] G16 know and apply formulae to calculate: area of triangles, parallelograms, trapezia;
+- [x] G17 know the formulae: circumference of a circle = 2 π r = π d
+- [x] G18 calculate arc lengths, angles and areas of sectors of circles
+- [x] G19 apply the concepts of congruence and similarity, including the relationships between lengths in similar figures
+- [x] G20 know the formulae for: Pythagoras’ theorem, a 2 + b 2 = c 2
+- [x] G21 know the exact values of sin θ
+- [x] G22 know and apply the sine rule, a sin ⁡ A = b sin ⁡ B = c sin ⁡ C
+- [x] G23 know and apply
+- [x] G24 describe translations as 2D vectors
+- [x] G25 apply addition and subtraction of vectors, multiplication of vectors by a scalar, and diagrammatic and column representations of vectors
+- [x] P1 record, describe and analyse the frequency of outcomes of probability experiments using tables and frequency trees
+- [x] P2 apply ideas of randomness, fairness and equally likely events to calculate expected outcomes of multiple future experiments
+- [x] P3 relate relative expected frequencies to theoretical probability, using appropriate language and the 0 to 1 probability scale
+- [x] P4 apply the property that the probabilities of an exhaustive set of outcomes sum to 1
+- [x] P5 understand that empirical unbiased samples tend towards theoretical probability distributions, with increasing sample size
+- [x] P6 enumerate sets and combinations of sets systematically, using tables, grids, Venn diagrams
+- [x] P7 construct theoretical possibility spaces for single and combined experiments with equally likely outcomes and use these to calculate theoretical probabilities
+- [x] P8 calculate the probability of independent and dependent combined events, including using tree diagrams and other representations, and know the underlying assumptions
+- [x] P9 calculate and interpret conditional probabilities through representation using expected frequencies with two-way tables, tree diagrams and Venn diagrams
+- [x] S1 infer properties of populations or distributions from a sample, whilst knowing the limitations of sampling
+- [x] S2 interpret and construct tables, charts and diagrams, including frequency tables, bar charts, pie charts and pictograms for categorical data, vertical line charts for ungrouped discrete numerical data, and know their appropriate use
+- [x] S3 construct and interpret diagrams for grouped discrete data and continuous data, ie histograms with equal and unequal class intervals and cumulative frequency graphs, and know their appropriate use
+- [x] S4 interpret, analyse and compare the distributions of data sets from univariate empirical distributions through:
+- [x] S5 apply statistics to describe a population
+- [x] S6 use and interpret scatter graphs of bivariate data
 
 ## Further Maths (AQA Level 2 Certificate 8365)
 

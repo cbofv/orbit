@@ -29,7 +29,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 | Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | done |
 | Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | done |
 | Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | done |
-| Maths (8300) | mnum … mexam (method notes in MXN) | in progress: Number and Algebra done |
+| Maths (8300) | mnum … mexam (method notes in MXN) | done |
 | Further Maths (8365) | fnum … fexam (method notes in MXN) | not started |
 | Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | not started |
 | Psychology (8182) | pmem, pper, pdev, prm, psoc, plang, pbrain, pprob, psx (+ Named Studies tab, done) | not started |
@@ -54,6 +54,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Physics 4.4 Atomic structure (fatom) and 4.5 Forces (fforce): atom and model history, decay types, nuclear equations, half-life with worked examples and ratios (HT), contamination, background, medical uses, fission, fusion; vectors, weight, resultants (HT), work, Hooke’s law practical, moments, gears, fluid pressure and upthrust (HT), motion equations and graphs (HT areas/tangents), terminal velocity, Newton’s laws with the acceleration practical, stopping distances, momentum (HT) with worked examples.
 - Physics 4.6 Waves (fwave), 4.7 Magnetism (fmag), 4.8 Space (fspace), equation sheet, practicals and skills done. Physics complete: all 91 spec points ticked; full smoke tests pass.
 - Maths (MXN, maths:true): app.js now shows extra sections on maths pages (moreHTML in the three maths renderers) and finds each subject's MXN through its definition. Number (mnum, mpow, macc, mfdp) and Algebra (malg, meq, mseq, mgr) done: written worked examples, facts and common mistakes.
+- Maths Ratio/proportion (mrat, mprop, mpct, mcomp), Geometry (mang, mcons, mmens, mtri, mcirc, msim, mtrans, mvec), Probability and statistics (mprob, mstat) and exam mistakes done. Maths complete: all 97 spec codes ticked (the site's topics map to AQA’s strands).
 
 ## Decisions to review
 

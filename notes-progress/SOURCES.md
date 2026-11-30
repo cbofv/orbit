@@ -20,3 +20,8 @@ Vault in November 2026). Other sites were only used to check facts; all wording 
 - AQA examiner reports, Physics Higher Papers 1 and 2, June 2018 – June 2025
 - AQA Physics required practicals handbook
 - Checked against: BBC Bitesize AQA Physics; Physics & Maths Tutor; Save My Exams AQA GCSE Physics
+
+## Maths (8300)
+- AQA GCSE Mathematics specification 8300 (subject content, aqa.org.uk)
+- AQA examiner reports, Higher Papers 1–3, June 2018 – November 2025 (common mistakes)
+- Checked against: BBC Bitesize AQA Maths; Corbettmaths; Physics & Maths Tutor
