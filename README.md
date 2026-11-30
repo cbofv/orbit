@@ -167,6 +167,10 @@ A timetable from today to your last exam, rebuilt from today every time you open
 - **Revision sheet** (on each topic): that part, or the whole topic, laid out to print or save as a PDF.
 - **Mind maps** tab: build maps from scratch or start from one of your topics. Drag to move, double-tap to rename, Tab to add.
 - Physics has an **Equation sheet** tab, with a cover-up mode for testing yourself.
+- Psychology has a **Named Studies** tab: every named study in the AQA specification (aim, procedure, results and conclusion,
+  key facts and a full evaluation) and every named theory, each with its own flashcards and a 9-mark question with a plan
+  and a model answer. Cards you know and your 9-mark drafts are saved to your account. The content is in
+  `psy-studies-data.js` (Paper 1) and `psy-studies-data2.js` (Paper 2).
 
 ## Play
 - **Games** open full screen, each with a start screen, the game and a results screen, and pay cash into My Empire:
@@ -249,6 +253,7 @@ that saving works online, offline and across two devices, and that the Vault's s
 | `game.js`, `game.css`, `game-prompts.js` | The Long Shot game and its prompts |
 | `plan.js`, `plan.css` | The Revision plan and its calendar file |
 | `revision.js`, `revision.css`, `revision-data.js` | Equation drill, Exam mixer, Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
+| `psy-studies.js`, `psy-studies.css`, `psy-studies-data*.js` | Psychology’s Named Studies tab and its content |
 | `fun.js`, `fun.css` | Games, My Empire and focus sounds |
 | `phone.js`, `phone.css` | Phone mode (see above) |
 | `vault.js`, `vault.css` | The Vault: browsing, answering, marking |

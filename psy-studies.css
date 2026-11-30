@@ -1,0 +1,96 @@
+/* The Orchard: Psychology → Named Studies (psy-studies.js) */
+.ns { display: grid; gap: 18px; }
+.ns .muted { color: var(--ink-soft); margin: 0; line-height: 1.55; }
+.ns-head { display: grid; gap: 12px; }
+.ns-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ns-search { flex: 1 1 220px; min-width: 0; max-width: 360px; }
+.ns-allcards { justify-self: start; }
+
+/* The list */
+.ns-topic h3 { margin: 6px 0 10px; font: 600 1.05rem var(--display); display: flex; align-items: baseline; gap: 10px; }
+.ns-topic h3 span { font: 500 .75rem var(--body, inherit); color: var(--ink-faint); }
+.ns-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.ns-card { display: grid; gap: 4px; text-align: left; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--glass-edge, var(--line)); color: inherit; font: inherit; cursor: pointer; }
+.ns-card:hover { border-color: var(--acc); }
+.ns-card b { font-family: var(--display); font-weight: 600; font-size: 1rem; }
+.ns-card small { color: var(--ink-soft); font-size: .83rem; }
+.ns-kind { justify-self: start; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: var(--acc-soft); color: var(--ink); }
+.ns-kind[data-k="theory"] { background: transparent; border: 1px solid var(--line); color: var(--ink-soft); }
+.ns-meter { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.ns-meter i { display: block; height: 100%; background: var(--acc); border-radius: 99px; }
+.ns-prog { font-size: .75rem; color: var(--ink-faint); }
+
+/* One study */
+.ns-back { justify-self: start; background: none; border: 0; padding: 0; color: var(--ink-soft); font: inherit; cursor: pointer; }
+.ns-back:hover { color: var(--ink); }
+.ns-top { padding: 20px 22px; border-radius: 20px; border: 1px solid var(--glass-edge, var(--line)); }
+.ns-top .eyebrow { margin: 0 0 4px; }
+.ns-top h2 { margin: 0; font: 600 clamp(1.4rem, 3vw, 1.9rem)/1.15 var(--display); }
+.ns-title { margin: 4px 0 10px; color: var(--ink-soft); }
+.ns-one { margin: 0; font-size: 1.02rem; line-height: 1.5; }
+.ns-jump { display: flex; gap: 14px; margin-top: 12px; font-size: .85rem; }
+.ns-jump a { color: var(--ink-soft); }
+.ns-sec { min-width: 0; }
+.ns-sec > h3 { margin: 0 0 10px; font: 600 1.1rem var(--display); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ns-sec p, .ns-sec li { line-height: 1.6; }
+.ns-sec ul, .ns-sec ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.ns-k { margin: 0 0 4px; font-size: .74rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-faint); }
+.ns-facts { padding: 16px 18px; border-radius: 18px; border: 1px solid var(--glass-edge, var(--line)); }
+.ns-facts dl { margin: 0; display: grid; gap: 8px; }
+.ns-facts dl > div { display: grid; grid-template-columns: minmax(110px, 180px) 1fr; gap: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.ns-facts dl > div:first-child { border-top: 0; padding-top: 0; }
+.ns-facts dt { font-weight: 600; font-size: .88rem; color: var(--ink-soft); }
+.ns-facts dd { margin: 0; }
+@media (max-width: 560px) { .ns-facts dl > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* APRC */
+.ns-aprc { display: grid; gap: 12px; }
+.ns-a { padding: 14px 16px 14px 18px; border-radius: 16px; border: 1px solid var(--line); border-left: 4px solid var(--acc); }
+.ns-a h3 { margin: 0 0 8px; font: 600 1rem var(--display); display: flex; align-items: center; gap: 10px; }
+.ns-a h3 i { font-style: normal; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--acc-soft); font-weight: 700; }
+.ns-a p { margin: 0 0 6px; }
+.ns-pt { padding: 12px 0; border-top: 1px solid var(--line); }
+.ns-pt:first-of-type { border-top: 0; padding-top: 0; }
+.ns-pt p { margin: 0; }
+
+/* Evaluation */
+.ns-eval { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.ns-ev { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); }
+.ns-ev[data-t="plus"] .ns-k::before { content: "+ "; }
+.ns-ev[data-t="minus"] .ns-k::before { content: "− "; }
+.ns-ev[data-t="plus"] { border-top: 3px solid var(--good, #3fae62); }
+.ns-ev[data-t="minus"] { border-top: 3px solid var(--bad, #e2504f); }
+.ns-note { color: var(--ink-soft); font-size: .9rem; }
+.ns-tips ul { padding-left: 1.2em; }
+
+/* Flashcards */
+.ns-count { font: 500 .8rem var(--body, inherit); color: var(--ink-faint); }
+.ns-deck { display: grid; gap: 10px; }
+.ns-fc { perspective: 1200px; cursor: pointer; outline: none; }
+.ns-fc-in { position: relative; display: grid; min-height: 190px; transition: transform .45s cubic-bezier(.2, .7, .2, 1); transform-style: preserve-3d; }
+.ns-fc.flipped .ns-fc-in { transform: rotateY(180deg); }
+.ns-fc-face { grid-area: 1 / 1; display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center; padding: 22px; border-radius: 18px; border: 1px solid var(--glass-edge, var(--line)); background: var(--o-surface, var(--glass)); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ns-fc-face p { margin: 0; font-size: 1.08rem; line-height: 1.5; max-width: 52ch; }
+.ns-fc-face small { color: var(--ink-faint); font-size: .75rem; }
+.ns-fc-face span { color: var(--ink-faint); font-size: .75rem; }
+.ns-fc-back { transform: rotateY(180deg); border-color: var(--acc); }
+.ns-fc:focus-visible .ns-fc-face { box-shadow: 0 0 0 3px var(--acc-soft); }
+.ns-fc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ns-fc-bar > span { color: var(--ink-soft); font-size: .85rem; min-width: 70px; text-align: center; }
+:root.reduce-motion .ns-fc-in { transition: none; }
+
+/* 9-marker */
+.ns-nine { padding: 18px 20px; border-radius: 20px; border: 1px solid var(--acc); }
+.ns-q { margin: 0 0 12px; font: 600 1.08rem/1.45 var(--display); }
+.ns-how ul { margin-bottom: 10px; }
+.ns-levels { display: grid; gap: 4px; font-size: .86rem; color: var(--ink-soft); margin: 8px 0 14px; }
+.ns-draft { display: grid; gap: 6px; margin-bottom: 12px; }
+.ns-draft em { font-style: normal; font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.ns-draft textarea { width: 100%; min-height: 180px; resize: vertical; line-height: 1.55; }
+.ns-model summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.ns-model[open] summary { margin-bottom: 8px; }
+.ns-model-a p { margin: 0 0 10px; }
+.ns-model ul { margin-bottom: 12px; }
+.ns-pn { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+@media print { .ns-fc-bar, .ns-draft, .ns-jump, .ns-pn, .ns-back { display: none; } }

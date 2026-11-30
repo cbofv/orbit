@@ -15,7 +15,8 @@
      6. The Vault: a written answer asks the student to mark it themselves.
      7. Nothing is sent anywhere but this site and Supabase.
      8. Saving still works on a database that hasn't been updated yet.
-     9. The Vault: questions to redo, grades over time, automatic ratings and examiner reports. */
+     9. Psychology Named Studies open and save.
+    10. The Vault: questions to redo, grades over time, automatic ratings and examiner reports. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -229,6 +230,19 @@ await check("the Vault: examiner reports show on the cover and under the mark sc
   await page.locator(".vt-report").first().waitFor({ timeout: 5000 });
   const txt = await page.locator(".vt-report").first().innerText();
   if (!/Most students did well/.test(txt) || !/full report/i.test(txt)) throw new Error("Report box says: " + txt);
+});
+
+await check("Psychology Named Studies: a study opens, a card flips and a 9-mark draft saves", async () => {
+  await page.evaluate(() => { location.hash = "#psychology"; });
+  await page.click('#view-psychology [data-seg="studies"]');
+  await page.locator('[data-ns-open="asch"]').click();
+  await page.locator(".ns-aprc").waitFor({ timeout: 5000 });
+  await page.locator(".ns-fc").click();
+  await page.locator('[data-ns="know"]').click();
+  await page.locator(".ns-draft textarea").fill("Asch tested conformity.");
+  await page.waitForTimeout(900);
+  const saved = [...docs.entries()].find(([k]) => /psy-studies/.test(k));
+  if (!saved || !saved[1].data.known["asch:0"] || !/conformity/.test(saved[1].data.drafts.asch)) throw new Error("Not saved: " + JSON.stringify(saved));
 });
 
 await check("no request goes anywhere but this site and Supabase", async () => {

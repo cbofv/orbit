@@ -1578,6 +1578,7 @@ function registerSubject(def) {
   if (ESSAY_TABS[def.subject]) segs.push(['essays', ESSAY_TABS[def.subject]]);
   /* Tabs drawn by revision.js through window.orchardPanes */
   if (def.id === 'phys') segs.push(['eqsheet', 'Equation sheet']);
+  if (def.id === 'psy') segs.splice(1, 0, ['studies', 'Named Studies']);
   segs.push(['maps', 'Mind maps']);
   root.innerHTML = `<div class="s-main">
       <div class="page-head"><p class="eyebrow">${def.eyebrow}</p><h1 class="page-title">${def.title}</h1><p class="page-sub" data-r="sub"></p></div>
