@@ -203,4 +203,132 @@
       p: ['<b>Helvellyn:</b> Red Tarn sits in a corrie, with arêtes on either side: Striding Edge and Swirral Edge.', '<b>Pyramidal peak:</b> Pike of Stickle and similar sharp peaks.', '<b>Glacial troughs:</b> U-shaped valleys such as Great Langdale.', '<b>Ribbon lakes:</b> Windermere, England’s largest lake, and Wast Water.', '<b>Hanging valleys and waterfalls:</b> Aira Force, for example.', '<b>Deposition:</b> moraines and drumlins in the valley floors.'],
     },
   }, { 'Case studies': ['Glacial landforms: the Lake District'] });
+  /* ============ 3.2.1 Urban issues and challenges ============ */
+  add('gurb', {
+    'Urbanisation': {
+      more: [['In more depth', ['Urbanisation is the increase in the proportion of people living in towns and cities. Over half the world’s population is now urban.', 'Rates are fastest in LICs and NEEs, driven by rural–urban migration (push factors: poverty, lack of services, conflict; pull factors: jobs, services, safety) and natural increase (young migrants have children).', 'Megacities have over 10 million people; most are in LICs and NEEs (e.g. Lagos, Mumbai).']]],
+    },
+    'Rio de Janeiro': {
+      more: [['More facts and figures', ['Rio is Brazil’s second-largest city (about 6.7 million in the city, about 13 million in the metropolitan area), in the south-east of Brazil.', 'Importance: a major port; tourism (Christ the Redeemer, Copacabana); offshore oil; hosted the 2014 World Cup final and 2016 Olympics.', 'Growth: migration from poorer north-east Brazil and natural increase.', 'Opportunities: better healthcare and education, jobs in industry and services, water and electricity supplies improved.', 'Challenges: around 1.4 million people live in favelas such as Rocinha; lack of sanitation; unemployment and informal work; crime and drug gangs; traffic congestion and air and water pollution (Guanabara Bay).']]],
+    },
+    'Favela Bairro Project': {
+      more: [['More facts and figures', ['A site-and-service scheme from 1995 to 2008, improving about 250 favelas and helping around 250,000 people.', 'Improvements: paved roads, sanitation and water, electricity, health and education centres, legal land rights so people could improve their homes.', 'Evaluation: living conditions improved, but the money ran out, the scheme didn’t reach every favela, and rents rose in improved areas, pushing some poorer residents out.']]],
+    },
+    'UK population and cities': {
+      more: [['In more depth', ['The UK population (about 67 million) is unevenly distributed: dense in the south-east and major cities, sparse in upland Scotland and Wales.', 'Major cities: London, Birmingham, Manchester, Leeds, Glasgow.']]],
+    },
+    'London': {
+      more: [['More facts and figures', ['London is the UK capital, with about 9 million people; a global financial centre with major airports and ports.', 'Migration: national (young people for jobs and university) and international (London is one of the world’s most diverse cities).', 'Opportunities: culture (museums, theatres), jobs, transport (the Elizabeth line opened 2022), green spaces (Queen Elizabeth Olympic Park).', 'Challenges: urban deprivation and inequality (e.g. between Kensington and Newham), high house prices, brownfield v greenfield development, waste disposal, traffic and air pollution.', 'Urban regeneration: the Lower Lea Valley and Stratford were regenerated for the 2012 Olympics, creating housing, jobs, parks and transport links.']]],
+    },
+    'Brick Lane regeneration': {
+      more: [['In more depth', ['Brick Lane in Tower Hamlets (east London) declined after the docks and factories closed; it was revitalised through the Bangladeshi community’s “Banglatown” curry houses, markets, art and creative industries.', 'Effects: more tourists and jobs, but rising rents and gentrification may push out long-standing residents and businesses.']]],
+    },
+    'Sustainable urban living': {
+      more: [['In more depth', ['Features: water conservation (rainwater harvesting), energy conservation (insulation, renewable energy), green spaces, waste recycling, sustainable transport.', 'Example: BedZED in Sutton, a sustainable housing development.']]],
+    },
+    'Curitiba': {
+      more: [['More facts and figures', ['Curitiba in southern Brazil is often called one of the world’s greenest cities.', 'Bus Rapid Transit (BRT) system since 1974, with dedicated lanes and tube stations; carries over a million passengers a day, reducing car use.', 'Over 50 m² of green space per person; parks double as flood control areas.', 'Green Exchange: people swap recyclable waste for food or bus tickets; about 70% of waste is recycled.']]],
+    },
+    'Managing traffic': {
+      more: [['In more depth', ['Problems: congestion, air pollution, accidents, longer journey times.', 'Strategies: the London Congestion Charge (2003) and ULEZ; park and ride; cycle lanes (Santander Cycles); improved public transport (Crossrail, trams); bus lanes.']]],
+    },
+  });
+
+  /* ============ 3.2.2 The changing economic world ============ */
+  add('geco', {
+    'Development indicators': {
+      more: [['In more depth', ['Economic: GNI per head. Social: birth rate, death rate, infant mortality, life expectancy, people per doctor, literacy rate, access to safe water. The HDI combines income, education and life expectancy.', 'Limitations: one indicator can be misleading; averages hide inequality within countries.', 'Countries are classified as HICs, NEEs (e.g. Brazil, China, India, Nigeria) and LICs.']]],
+    },
+    'Demographic Transition Model': {
+      more: [['In more depth', ['Stage 1: high birth and death rates, low population. Stage 2: death rate falls (better healthcare, clean water), population grows rapidly. Stage 3: birth rate falls (contraception, women in work), growth slows. Stage 4: both low, stable. Stage 5: birth rate below death rate, population declines (ageing).', 'LICs are often in stages 2–3; HICs in stages 4–5.']]],
+    },
+    'Causes of uneven development': {
+      more: [['In more depth', ['Physical: extreme climate, natural hazards, landlocked location, poor soils, disease (malaria).', 'Economic: poor trade links, reliance on primary products, debt.', 'Historical: colonialism exploited resources and left weak economies; conflict.']]],
+    },
+    'Consequences of uneven development': {
+      more: [['In more depth', ['Disparities in wealth and health between and within countries.', 'International migration from poorer to richer countries (economic migrants and refugees).']]],
+    },
+    'Reducing the gap': {
+      more: [['In more depth', ['Strategies: investment (TNCs), industrial development, tourism, aid, intermediate technology, fairtrade, debt relief, microfinance loans.']]],
+    },
+    'Changes in the UK economy': {
+      more: [['In more depth', ['Causes: deindustrialisation and the decline of traditional manufacturing (coal, steel, shipbuilding), globalisation (manufacturing moved to cheaper countries), government policies.', 'The UK moved to a post-industrial economy based on services, information technology, finance, research and science and business parks.']]],
+    },
+    'Post-industrial economy': {
+      more: [['In more depth', ['Development of IT, service industries, finance, research and science and business parks.', 'Science park example: Cambridge Science Park, founded by Trinity College in 1970, with about 100 companies and 7,000 workers in high-tech industries, near the university, the M11 and A14.']]],
+    },
+    'Regional differences and transport': {
+      more: [['In more depth', ['North–south divide: higher wages, house prices and life expectancy in the south-east; strategies to reduce it include the Northern Powerhouse, enterprise zones and better transport.', 'Transport improvements: road schemes, rail (HS2, Crossrail), port and airport expansion (Liverpool2 port, Heathrow third runway debate).']]],
+    },
+    'Nigeria: a newly emerging economy': {
+      s: 'The case study of an NEE experiencing rapid economic development and change.',
+      p: ['<b>Location and importance:</b> West Africa, on the Gulf of Guinea. Africa’s most populous country, with over 200 million people. One of Africa’s largest economies since its GDP was recalculated in 2014.', '<b>Context:</b> a former British colony, independent since 1960; many ethnic groups and religions; the north is mainly Muslim and drier, the south mainly Christian with more oil and industry.', '<b>Changing economy:</b> oil and gas make up about 90% of exports. Manufacturing is growing, and services such as telecoms, banking and the Nollywood film industry are expanding.', '<b>TNCs:</b> Shell has invested in the Niger Delta, bringing jobs and tax but also oil spills and pollution. Unilever has factories in Lagos. Chinese firms are investing in railways and roads.', '<b>Aid:</b> it targets health (polio and malaria programmes), education and food, including UK aid and NGOs such as Nets for Life. Corruption can divert some of it.', '<b>Environmental impacts:</b> oil spills, gas flaring, deforestation, and air and water pollution in Lagos.', '<b>Quality of life:</b> rising incomes, better healthcare and more phones for many. But wealth is unequal and many people live in poverty, especially in the north.'],
+      g9: 'Balance positive and negative effects, and link each one to a specific cause such as TNCs, aid or oil.',
+    },
+    'Tourism in Jamaica': {
+      s: 'An example of tourism reducing the development gap.',
+      p: ['<b>Jamaica:</b> a Caribbean island country with beaches, warm climate, coral reefs and culture (Bob Marley, Blue Mountains).', '<b>Economy:</b> tourism is the main industry and brings in over 4 million visitors a year; it provides a large share of GDP and jobs.', '<b>Benefits:</b> jobs in hotels and tours, multiplier effect, foreign currency, and better infrastructure (airports, roads).', '<b>Problems:</b> many jobs are seasonal or low-paid; profits leak to foreign-owned resorts; environmental damage to reefs; all-inclusive resorts keep tourists (and their spending) inside.'],
+    },
+    'Rural change in the UK': {
+      s: 'Social and economic changes in the rural landscape.',
+      p: ['<b>Population growth:</b> south Cambridgeshire has grown because of commuters, new housing and high-tech jobs. Pressure on services and house prices has followed.', '<b>Population decline:</b> remote areas such as the Outer Hebrides (Isle of Lewis) are losing young people. Services close and the population is ageing; tourism, renewable energy and crofting support the economy.'],
+    },
+    'The UK in the wider world': {
+      s: 'The UK’s links with the rest of the world.',
+      p: ['<b>Trade:</b> trade with Europe, the USA and China.', '<b>Culture:</b> music, film, TV and the Premier League.', '<b>Transport:</b> Heathrow is one of the world’s busiest airports, and the Channel Tunnel links the UK to Europe.', '<b>Electronic communication:</b> undersea internet cables, and London as a global hub.', '<b>Political links:</b> the Commonwealth, the UN and NATO. The UK left the EU in 2020, which changed its trade and migration links.'],
+    },
+    'Industry and the environment': {
+      s: 'Making industry more environmentally sustainable.',
+      p: ['<b>Torr Quarry, Somerset:</b> one of the UK’s largest limestone quarries. Stone travels by rail to reduce lorry traffic, and landscaping, tree planting and a planned lake and nature reserve will restore the site after quarrying ends.', '<b>Wider strategies:</b> cleaner technology, renewable energy and tighter environmental laws.'],
+    },
+  }, { 'Case studies': ['Nigeria: a newly emerging economy', 'Tourism in Jamaica'], 'The UK economy': ['Rural change in the UK', 'The UK in the wider world', 'Industry and the environment'] });
+
+  /* ============ 3.2.3 The challenge of resource management ============ */
+  add('gres', {
+    'Global resources': {
+      more: [['In more depth', ['Food, water and energy are fundamental to human development; their consumption is uneven: HICs consume far more per person.', 'Supply is uneven because of climate, geology, wealth and technology; demand rises with population and economic development.']]],
+    },
+    'Food in the UK': {
+      more: [['In more depth', ['Growing demand for high-value foods all year (exotic fruit, out-of-season vegetables); about half the UK’s food is imported, increasing food miles and the carbon footprint.', 'Trends: organic produce, local sourcing (farmers’ markets), agribusiness (large-scale intensive farming).']]],
+    },
+    'Water in the UK': {
+      more: [['In more depth', ['Water surplus in the north and west (high rainfall, low population); deficit in the south and east (lower rainfall, high population).', 'Water transfer schemes move water from surplus to deficit areas, but are expensive and can affect ecosystems; water quality is managed to reduce pollution.']]],
+    },
+    'Energy in the UK': {
+      more: [['In more depth', ['The energy mix has shifted from coal (the last coal power station, Ratcliffe-on-Soar, closed in 2024) to gas, nuclear and renewables; renewables (especially wind) now provide a large share of electricity.', 'Issues: reliance on imported gas; nuclear power is low-carbon but costly (Hinkley Point C); onshore wind and fracking are controversial.']]],
+    },
+    'Global food security': {
+      more: [['In more depth', ['Food security: when all people have access to enough safe, nutritious food. Food insecurity is common in parts of Africa and South Asia.', 'Factors: climate, technology, pests and disease, water stress, conflict, poverty.', 'Impacts of food insecurity: famine, undernutrition, soil erosion from overgrazing, rising prices, social unrest.']]],
+    },
+    'Increasing food supply': {
+      more: [['In more depth', ['Irrigation, aeroponics and hydroponics, the new green revolution (higher-yield crops, GM crops), biotechnology, appropriate technology (e.g. small-scale irrigation).']]],
+    },
+    'Indus Basin Irrigation System': {
+      more: [['In more depth', ['A large-scale agricultural development in Pakistan: dams (Tarbela, Mangla), barrages and thousands of kilometres of canals, irrigating much of Pakistan’s farmland.', 'Advantages: increased crop yields, hydro-electric power, water for millions of people.', 'Disadvantages: waterlogging and salinisation of soil, high costs, disputes with India over water, displacement of people by dams.']]],
+    },
+    'Rice-fish farming': {
+      more: [['In more depth', ['A sustainable food supply example: fish are raised in flooded rice fields, eating weeds and pests and fertilising the rice with their waste; farmers get two products from the same land and use fewer chemicals.']]],
+    },
+    'Sustainable food supply': {
+      more: [['In more depth', ['Strategies: organic farming, permaculture, urban farming initiatives, sustainable fishing, seasonal and local food, reducing food waste.']]],
+    },
+  });
+
+  /* ============ Paper 3 and skills ============ */
+  add('gissue', {
+    'How it works': { more: [['In more depth', ['The pre-release resource booklet is published 12 weeks before Paper 3; it introduces a geographical issue (often linking physical and human geography) and a decision to make.', 'Section A questions test understanding of the resources; the final question asks you to choose an option and justify it (9 marks + 3 SPaG).']]] },
+    'Using the resource booklet': { more: [['Tips', ['Annotate every figure; learn the key data; consider social, economic and environmental impacts; be ready to argue both for and against each option.']]] },
+  });
+  add('gfield', {
+    'Enquiry questions and risk': { more: [['In more depth', ['Two enquiries in contrasting environments, one physical and one human, each linked to a question or hypothesis that can be tested.', 'Explain why the location was suitable and how risks (tides, traffic, weather) were managed.']]] },
+    'Collecting data': { more: [['In more depth', ['Primary data (measured yourself) and secondary data (census, maps, Environment Agency data); quantitative and qualitative.', 'Sampling: random, systematic, stratified; justify your choice.']]] },
+    'Presenting and analysing data': { more: [['In more depth', ['Choose appropriate graphs (scatter graphs for relationships, bar charts, maps); describe patterns with data; identify anomalies.']]] },
+    'Conclusions and evaluation': { more: [['In more depth', ['Answer the enquiry question; say whether the hypothesis is supported, with data; evaluate reliability (sample size, timing, equipment errors) and suggest improvements.']]] },
+  });
+  add('gskill', {
+    'Map skills': { more: [['In more depth', ['Four- and six-figure grid references, scale and distance, contour lines and spot heights, compass directions, map symbols, describing location and relief.']]] },
+    'Graphs and charts': { more: [['In more depth', ['Line, bar, pie, scatter, population pyramids, climate graphs, choropleth maps, flow lines. Describe trends with figures (“rose from 20% to 45% between 2000 and 2020”).']]] },
+    'Statistics': { more: [['In more depth', ['Mean, median, mode, range, interquartile range, percentage change; lines of best fit; identify correlation.']]] },
+    'The 9-mark question': { more: [['How to score well', ['Use specific case-study detail; consider both sides; reach a clear conclusion that answers the question; check spelling, punctuation and grammar (SPaG marks on some questions).']]] },
+  });
 })();

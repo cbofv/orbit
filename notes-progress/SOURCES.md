@@ -30,3 +30,8 @@ Vault in November 2026). Other sites were only used to check facts; all wording 
 - AQA Level 2 Certificate in Further Mathematics specification 8365 (PDF, aqa.org.uk)
 - AQA examiner reports, Papers 1 and 2, June 2022 – June 2025
 - Checked against: Physics & Maths Tutor (Further Maths); MathsGenie
+
+## Geography (8035)
+- AQA GCSE Geography specification 8035 (subject content pages, aqa.org.uk)
+- AQA examiner reports, Papers 1–3, November 2020 – June 2025
+- Case-study facts checked against: BBC Bitesize AQA Geography; Internet Geography; Cool Geography; the Environment Agency (Banbury scheme); Met Office (2022 heatwave); Lake District National Park Authority

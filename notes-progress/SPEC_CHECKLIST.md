@@ -500,21 +500,21 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 3.1.3.2 Coastal landscapes in the UK
 - [x] 3.1.3.3 River landscapes in the UK
 - [x] 3.1.3.4 Glacial landscapes in the UK
-- [ ] 3.2.1 Section A: Urban issues and challenges
-- [ ] 3.2.2 Section B: The changing economic world
-- [ ] 3.2.3.1 Resource management
-- [ ] 3.2.3.2 Food
+- [x] 3.2.1 Section A: Urban issues and challenges
+- [x] 3.2.2 Section B: The changing economic world
+- [x] 3.2.3.1 Resource management
+- [x] 3.2.3.2 Food
 - [ ] 3.2.3.3 Water
 - [ ] 3.2.3.4 Energy
-- [ ] 3.3.1 Section A: Issue evaluation
-- [ ] 3.3.2 Section B: Fieldwork
-- [ ] 3.4.1 Cartographic skills
-- [ ] 3.4.2 Graphical skills
-- [ ] 3.4.3 Numerical skills
-- [ ] 3.4.4 Statistical skills
-- [ ] 3.4.5 Use of qualitative and quantitative data
-- [ ] 3.4.6 Formulate enquiry and argument
-- [ ] 3.4.7 Literacy
+- [x] 3.3.1 Section A: Issue evaluation
+- [x] 3.3.2 Section B: Fieldwork
+- [x] 3.4.1 Cartographic skills
+- [x] 3.4.2 Graphical skills
+- [x] 3.4.3 Numerical skills
+- [x] 3.4.4 Statistical skills
+- [x] 3.4.5 Use of qualitative and quantitative data
+- [x] 3.4.6 Formulate enquiry and argument
+- [x] 3.4.7 Literacy
 ## Geography (AQA 8035)
 
 Options on the site: Living world = tropical rainforests + cold environments; UK landscapes = coasts, rivers and glacial (students answer two of three); Resources = food.
@@ -681,102 +681,102 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 - [x] 3.1.3.4 · 5.0 General administration
 - [x] 3.1.3.4 · GCSE Geography Specification for first teaching in 2016
 - [x] 3.1.3.4 · 16 Feb 2016 PDF | 846.22 KB
-- [ ] 3.2.1 · A growing percentage of the world’s population lives in urban areas.
-- [ ] 3.2.1 · The global pattern of urban change.
-- [ ] 3.2.1 · Urban trends in different parts of the world including HICs and LICs.
-- [ ] 3.2.1 · Factors affecting the rate of urbanisation – migration (push–pull theory), natural increase.
-- [ ] 3.2.1 · The emergence of megacities.
-- [ ] 3.2.1 · Urban growth creates opportunities and challenges for cities in LICs and NEEs .
-- [ ] 3.2.1 · A case study of a major city in an LIC or NEE to illustrate:
-- [ ] 3.2.1 · the location and importance of the city, regionally , nationally and internationally
-- [ ] 3.2.1 · causes of growth: natural increase and migration
-- [ ] 3.2.1 · how urban growth has created opportunities: social: access to services – health and education; access to resources – water supply, energy
-- [ ] 3.2.1 · economic: how urban industrial areas can be a stimulus for economic development
-- [ ] 3.2.1 · how urban growth has created challenges: managing urban growth – slums, squatter settlements
-- [ ] 3.2.1 · providing clean water, sanitation systems and energy
-- [ ] 3.2.1 · providing access to services – health and education
-- [ ] 3.2.1 · reducing unemployment and crime
-- [ ] 3.2.1 · managing environmental issues – waste disposal, air and water pollution, traffic congestion.
-- [ ] 3.2.1 · An example of how urban planning is improving the quality of life for the urban poor.
-- [ ] 3.2.1 · Urban change in cities in the UK leads to a variety of social, economic and environmental opportunities and challenges.
-- [ ] 3.2.1 · Overview of the distribution of population and the major cities in the UK.
-- [ ] 3.2.1 · A case study of a major city in the UK to illustrate:
-- [ ] 3.2.1 · the location and importance of the city in the UK and the wider world
-- [ ] 3.2.1 · impacts of national and international migration on the growth and character of the city
-- [ ] 3.2.1 · how urban change has created opportunities: social and economic: cultural mix, recreation and entertainment, employment, integrated transport systems
-- [ ] 3.2.1 · environmental: urban greening
-- [ ] 3.2.1 · how urban change has created challenges: social and economic: urban deprivation , inequalities in housing, education, health and employment
-- [ ] 3.2.1 · environmental: dereliction, building on brownfield and greenfield sites, waste disposal
-- [ ] 3.2.1 · the impact of urban sprawl on the rural–urban fringe, and the growth of commuter settlements.
-- [ ] 3.2.1 · An example of an urban regeneration project to show:
-- [ ] 3.2.1 · reasons why the area needed regeneration
-- [ ] 3.2.1 · the main features of the project.
-- [ ] 3.2.1 · Urban sustainability requires management of resources and transport.
-- [ ] 3.2.1 · Features of sustainable urban living:
-- [ ] 3.2.1 · water and energy conservation
-- [ ] 3.2.1 · waste recycling
-- [ ] 3.2.1 · creating green space.
-- [ ] 3.2.1 · How urban transport strategies are used to reduce traffic congestion.
-- [ ] 3.2.2 · There are global variations in economic development and quality of life.
-- [ ] 3.2.2 · Different ways of classifying parts of the world according to their level of economic development and quality of life.
-- [ ] 3.2.2 · Different economic and social measures of development: gross national income (GNI) per head, birth and death rates, infant mortality, life expectancy, people per doctor, literacy rates, access to safe water, Human Development Index (HDI).
-- [ ] 3.2.2 · Limitations of economic and social measures.
-- [ ] 3.2.2 · Link between stages of the Demographic Transition Model and the level of development.
-- [ ] 3.2.2 · Causes of uneven development: physical, economic and historical.
-- [ ] 3.2.2 · Consequences of uneven development: disparities in wealth and health, international migration .
-- [ ] 3.2.2 · Various strategies exist for reducing the global development gap.
-- [ ] 3.2.2 · An overview of the strategies used to reduce the development gap: investment, industrial development and tourism, aid, using intermediate technology, fairtrade, debt relief, microfinance loans.
-- [ ] 3.2.2 · An example of how the growth of tourism in an LIC or NEE helps to reduce the development gap.
-- [ ] 3.2.2 · Some LICs and NEEs are experiencing rapid economic development which leads to significant social, environmental and cultural change.
-- [ ] 3.2.2 · A case study of one LIC or NEE to illustrate:
-- [ ] 3.2.2 · the location and importance of the country, regionally and globally
-- [ ] 3.2.2 · the wider political, social, cultural and environmental context within which the country is placed
-- [ ] 3.2.2 · the changing industrial structure. The balance between different sectors of the economy. How manufacturing industry can stimulate economic development
-- [ ] 3.2.2 · the role of transnational corporations (TNCs) in relation to industrial development. Advantages and disadvantages of TNC(s) to the host country
-- [ ] 3.2.2 · the changing political and trading relationships with the wider world
-- [ ] 3.2.2 · international aid: types of aid, impacts of aid on the receiving country
-- [ ] 3.2.2 · the environmental impacts of economic development
-- [ ] 3.2.2 · the effects of economic development on quality of life for the population.
-- [ ] 3.2.2 · Major changes in the economy of the UK have affected, and will continue to affect, employment patterns and regional growth.
-- [ ] 3.2.2 · Economic futures in the UK:
-- [ ] 3.2.2 · causes of economic change: de-industrialisation and decline of traditional industrial base, globalisation and government policies
-- [ ] 3.2.2 · moving towards a post-industrial economy: development of information technology, service industries, finance, research, science and business parks
-- [ ] 3.2.2 · impacts of industry on the physical environment. An example of how modern industrial development can be more environmentally sustainable
-- [ ] 3.2.2 · social and economic changes in the rural landscape in one area of population growth and one area of population decline
-- [ ] 3.2.2 · improvements and new developments in road and rail infrastructure, port and airport capacity
-- [ ] 3.2.2 · the north–south divide. Strategies used in an attempt to resolve regional differences
-- [ ] 3.2.2 · the place of the UK in the wider world. Links through trade, culture, transport, and electronic communication. Economic and political links: the European Union (EU) and Commonwealth.
-- [ ] 3.2.3.1 · Food, water and energy are fundamental to human development.
-- [ ] 3.2.3.1 · The significance of food, water and energy to economic and social well-being.
-- [ ] 3.2.3.1 · An overview of global inequalities in the supply and consumption of resources.
-- [ ] 3.2.3.1 · The changing demand and provision of resources in the UK create opportunities and challenges.
-- [ ] 3.2.3.1 · An overview of resources in relation to the UK.
-- [ ] 3.2.3.1 · Food:
-- [ ] 3.2.3.1 · the growing demand for high-value food exports from low income countries and all-year demand for seasonal food and organic produce
-- [ ] 3.2.3.1 · larger carbon footprints due to the increasing number of ‘food miles’ travelled, and moves towards local sourcing of food
-- [ ] 3.2.3.1 · the trend towards agribusiness.
-- [ ] 3.2.3.1 · Water:
-- [ ] 3.2.3.1 · the changing demand for water
-- [ ] 3.2.3.1 · water quality and pollution management
-- [ ] 3.2.3.1 · matching supply and demand – areas of deficit and surplus
-- [ ] 3.2.3.1 · the need for transfer to maintain supplies.
-- [ ] 3.2.3.1 · Energy:
-- [ ] 3.2.3.1 · the changing energy mix – reliance on fossil fuels, growing significance of renewables
-- [ ] 3.2.3.1 · reduced domestic supplies of coal, gas and oil
-- [ ] 3.2.3.1 · economic and environmental issues associated with exploitation of energy sources.
-- [ ] 3.2.3.2 · Demand for food resources is rising globally but supply can be insecure, which may lead to conflict.
-- [ ] 3.2.3.2 · Areas of surplus (security) and deficit (insecurity):
-- [ ] 3.2.3.2 · global patterns of calorie intake and food supply
-- [ ] 3.2.3.2 · reasons for increasing food consumption: economic development, rising population
-- [ ] 3.2.3.2 · factors affecting food supply: climate, technology, pests and disease, water stress, conflict, poverty.
-- [ ] 3.2.3.2 · Impacts of food insecurity – famine, undernutrition, soil erosion, rising prices, social unrest.
-- [ ] 3.2.3.2 · Different strategies can be used to increase food supply.
-- [ ] 3.2.3.2 · Overview of strategies to increase food supply:
-- [ ] 3.2.3.2 · irrigation, aeroponics and hydroponics, the new green revolution and use of biotechnology, appropriate technology
-- [ ] 3.2.3.2 · an example of a large scale agricultural development to show how it has both advantages and disadvantages.
-- [ ] 3.2.3.2 · Moving towards a sustainable resource future:
-- [ ] 3.2.3.2 · the potential for sustainable food supplies: organic farming, permaculture , urban farming initiatives, fish and meat from sustainable sources, seasonal food consumption, reduced waste and losses
-- [ ] 3.2.3.2 · an example of a local scheme in an LIC or NEE to increase sustainable supplies of food.
+- [x] 3.2.1 · A growing percentage of the world’s population lives in urban areas.
+- [x] 3.2.1 · The global pattern of urban change.
+- [x] 3.2.1 · Urban trends in different parts of the world including HICs and LICs.
+- [x] 3.2.1 · Factors affecting the rate of urbanisation – migration (push–pull theory), natural increase.
+- [x] 3.2.1 · The emergence of megacities.
+- [x] 3.2.1 · Urban growth creates opportunities and challenges for cities in LICs and NEEs .
+- [x] 3.2.1 · A case study of a major city in an LIC or NEE to illustrate:
+- [x] 3.2.1 · the location and importance of the city, regionally , nationally and internationally
+- [x] 3.2.1 · causes of growth: natural increase and migration
+- [x] 3.2.1 · how urban growth has created opportunities: social: access to services – health and education; access to resources – water supply, energy
+- [x] 3.2.1 · economic: how urban industrial areas can be a stimulus for economic development
+- [x] 3.2.1 · how urban growth has created challenges: managing urban growth – slums, squatter settlements
+- [x] 3.2.1 · providing clean water, sanitation systems and energy
+- [x] 3.2.1 · providing access to services – health and education
+- [x] 3.2.1 · reducing unemployment and crime
+- [x] 3.2.1 · managing environmental issues – waste disposal, air and water pollution, traffic congestion.
+- [x] 3.2.1 · An example of how urban planning is improving the quality of life for the urban poor.
+- [x] 3.2.1 · Urban change in cities in the UK leads to a variety of social, economic and environmental opportunities and challenges.
+- [x] 3.2.1 · Overview of the distribution of population and the major cities in the UK.
+- [x] 3.2.1 · A case study of a major city in the UK to illustrate:
+- [x] 3.2.1 · the location and importance of the city in the UK and the wider world
+- [x] 3.2.1 · impacts of national and international migration on the growth and character of the city
+- [x] 3.2.1 · how urban change has created opportunities: social and economic: cultural mix, recreation and entertainment, employment, integrated transport systems
+- [x] 3.2.1 · environmental: urban greening
+- [x] 3.2.1 · how urban change has created challenges: social and economic: urban deprivation , inequalities in housing, education, health and employment
+- [x] 3.2.1 · environmental: dereliction, building on brownfield and greenfield sites, waste disposal
+- [x] 3.2.1 · the impact of urban sprawl on the rural–urban fringe, and the growth of commuter settlements.
+- [x] 3.2.1 · An example of an urban regeneration project to show:
+- [x] 3.2.1 · reasons why the area needed regeneration
+- [x] 3.2.1 · the main features of the project.
+- [x] 3.2.1 · Urban sustainability requires management of resources and transport.
+- [x] 3.2.1 · Features of sustainable urban living:
+- [x] 3.2.1 · water and energy conservation
+- [x] 3.2.1 · waste recycling
+- [x] 3.2.1 · creating green space.
+- [x] 3.2.1 · How urban transport strategies are used to reduce traffic congestion.
+- [x] 3.2.2 · There are global variations in economic development and quality of life.
+- [x] 3.2.2 · Different ways of classifying parts of the world according to their level of economic development and quality of life.
+- [x] 3.2.2 · Different economic and social measures of development: gross national income (GNI) per head, birth and death rates, infant mortality, life expectancy, people per doctor, literacy rates, access to safe water, Human Development Index (HDI).
+- [x] 3.2.2 · Limitations of economic and social measures.
+- [x] 3.2.2 · Link between stages of the Demographic Transition Model and the level of development.
+- [x] 3.2.2 · Causes of uneven development: physical, economic and historical.
+- [x] 3.2.2 · Consequences of uneven development: disparities in wealth and health, international migration .
+- [x] 3.2.2 · Various strategies exist for reducing the global development gap.
+- [x] 3.2.2 · An overview of the strategies used to reduce the development gap: investment, industrial development and tourism, aid, using intermediate technology, fairtrade, debt relief, microfinance loans.
+- [x] 3.2.2 · An example of how the growth of tourism in an LIC or NEE helps to reduce the development gap.
+- [x] 3.2.2 · Some LICs and NEEs are experiencing rapid economic development which leads to significant social, environmental and cultural change.
+- [x] 3.2.2 · A case study of one LIC or NEE to illustrate:
+- [x] 3.2.2 · the location and importance of the country, regionally and globally
+- [x] 3.2.2 · the wider political, social, cultural and environmental context within which the country is placed
+- [x] 3.2.2 · the changing industrial structure. The balance between different sectors of the economy. How manufacturing industry can stimulate economic development
+- [x] 3.2.2 · the role of transnational corporations (TNCs) in relation to industrial development. Advantages and disadvantages of TNC(s) to the host country
+- [x] 3.2.2 · the changing political and trading relationships with the wider world
+- [x] 3.2.2 · international aid: types of aid, impacts of aid on the receiving country
+- [x] 3.2.2 · the environmental impacts of economic development
+- [x] 3.2.2 · the effects of economic development on quality of life for the population.
+- [x] 3.2.2 · Major changes in the economy of the UK have affected, and will continue to affect, employment patterns and regional growth.
+- [x] 3.2.2 · Economic futures in the UK:
+- [x] 3.2.2 · causes of economic change: de-industrialisation and decline of traditional industrial base, globalisation and government policies
+- [x] 3.2.2 · moving towards a post-industrial economy: development of information technology, service industries, finance, research, science and business parks
+- [x] 3.2.2 · impacts of industry on the physical environment. An example of how modern industrial development can be more environmentally sustainable
+- [x] 3.2.2 · social and economic changes in the rural landscape in one area of population growth and one area of population decline
+- [x] 3.2.2 · improvements and new developments in road and rail infrastructure, port and airport capacity
+- [x] 3.2.2 · the north–south divide. Strategies used in an attempt to resolve regional differences
+- [x] 3.2.2 · the place of the UK in the wider world. Links through trade, culture, transport, and electronic communication. Economic and political links: the European Union (EU) and Commonwealth.
+- [x] 3.2.3.1 · Food, water and energy are fundamental to human development.
+- [x] 3.2.3.1 · The significance of food, water and energy to economic and social well-being.
+- [x] 3.2.3.1 · An overview of global inequalities in the supply and consumption of resources.
+- [x] 3.2.3.1 · The changing demand and provision of resources in the UK create opportunities and challenges.
+- [x] 3.2.3.1 · An overview of resources in relation to the UK.
+- [x] 3.2.3.1 · Food:
+- [x] 3.2.3.1 · the growing demand for high-value food exports from low income countries and all-year demand for seasonal food and organic produce
+- [x] 3.2.3.1 · larger carbon footprints due to the increasing number of ‘food miles’ travelled, and moves towards local sourcing of food
+- [x] 3.2.3.1 · the trend towards agribusiness.
+- [x] 3.2.3.1 · Water:
+- [x] 3.2.3.1 · the changing demand for water
+- [x] 3.2.3.1 · water quality and pollution management
+- [x] 3.2.3.1 · matching supply and demand – areas of deficit and surplus
+- [x] 3.2.3.1 · the need for transfer to maintain supplies.
+- [x] 3.2.3.1 · Energy:
+- [x] 3.2.3.1 · the changing energy mix – reliance on fossil fuels, growing significance of renewables
+- [x] 3.2.3.1 · reduced domestic supplies of coal, gas and oil
+- [x] 3.2.3.1 · economic and environmental issues associated with exploitation of energy sources.
+- [x] 3.2.3.2 · Demand for food resources is rising globally but supply can be insecure, which may lead to conflict.
+- [x] 3.2.3.2 · Areas of surplus (security) and deficit (insecurity):
+- [x] 3.2.3.2 · global patterns of calorie intake and food supply
+- [x] 3.2.3.2 · reasons for increasing food consumption: economic development, rising population
+- [x] 3.2.3.2 · factors affecting food supply: climate, technology, pests and disease, water stress, conflict, poverty.
+- [x] 3.2.3.2 · Impacts of food insecurity – famine, undernutrition, soil erosion, rising prices, social unrest.
+- [x] 3.2.3.2 · Different strategies can be used to increase food supply.
+- [x] 3.2.3.2 · Overview of strategies to increase food supply:
+- [x] 3.2.3.2 · irrigation, aeroponics and hydroponics, the new green revolution and use of biotechnology, appropriate technology
+- [x] 3.2.3.2 · an example of a large scale agricultural development to show how it has both advantages and disadvantages.
+- [x] 3.2.3.2 · Moving towards a sustainable resource future:
+- [x] 3.2.3.2 · the potential for sustainable food supplies: organic farming, permaculture , urban farming initiatives, fish and meat from sustainable sources, seasonal food consumption, reduced waste and losses
+- [x] 3.2.3.2 · an example of a local scheme in an LIC or NEE to increase sustainable supplies of food.
 - [ ] 3.2.3.3 · Demand for water resources is rising globally but supply can be insecure, which may lead to conflict. *(option the site doesn't cover)*
 - [ ] 3.2.3.3 · Areas of surplus (security) and deficit (insecurity): *(option the site doesn't cover)*
 - [ ] 3.2.3.3 · global patterns of water surplus and deficit *(option the site doesn't cover)*
@@ -815,15 +815,15 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 - [ ] 3.2.3.4 · 5.0 General administration *(option the site doesn't cover)*
 - [ ] 3.2.3.4 · GCSE Geography Specification for first teaching in 2016 *(option the site doesn't cover)*
 - [ ] 3.2.3.4 · 16 Feb 2016 PDF | 846.22 KB *(option the site doesn't cover)*
-- [ ] 3.3.1 · Issue evaluation: the pre-release resources and decision-making
-- [ ] 3.3.2 · Fieldwork: two enquiries, physical and human; the enquiry process
-- [ ] 3.4.1 · Cartographic skills
-- [ ] 3.4.2 · Graphical skills
-- [ ] 3.4.3 · Numerical skills
-- [ ] 3.4.4 · Statistical skills
-- [ ] 3.4.5 · Use of qualitative and quantitative data
-- [ ] 3.4.6 · Formulate enquiry and argument
-- [ ] 3.4.7 · Literacy
+- [x] 3.3.1 · Issue evaluation: the pre-release resources and decision-making
+- [x] 3.3.2 · Fieldwork: two enquiries, physical and human; the enquiry process
+- [x] 3.4.1 · Cartographic skills
+- [x] 3.4.2 · Graphical skills
+- [x] 3.4.3 · Numerical skills
+- [x] 3.4.4 · Statistical skills
+- [x] 3.4.5 · Use of qualitative and quantitative data
+- [x] 3.4.6 · Formulate enquiry and argument
+- [x] 3.4.7 · Literacy
 
 ## Psychology (AQA 8182)
 
