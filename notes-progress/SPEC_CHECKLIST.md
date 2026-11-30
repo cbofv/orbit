@@ -234,33 +234,33 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 
 ## Physics (AQA 8463, Higher)
 
-- [ ] 4.1.1.1 Energy stores and systems
-- [ ] 4.1.1.2 Changes in energy
-- [ ] 4.1.1.3 Energy changes in systems
-- [ ] 4.1.1.4 Power
-- [ ] 4.1.2.1 Energy transfers in a system
-- [ ] 4.1.2.2 Efficiency
-- [ ] 4.1.3 National and global energy resources
-- [ ] 4.2.1.1 Standard circuit diagram symbols
-- [ ] 4.2.1.2 Electrical charge and current
-- [ ] 4.2.1.3 Current, resistance and potential difference
-- [ ] 4.2.1.4 Resistors
-- [ ] 4.2.2 Series and parallel circuits
-- [ ] 4.2.3.1 Direct and alternating potential difference
-- [ ] 4.2.3.2 Mains electricity
-- [ ] 4.2.4.1 Power
-- [ ] 4.2.4.2 Energy transfers in everyday appliances
-- [ ] 4.2.4.3 The National Grid
-- [ ] 4.2.5.1 Static charge
-- [ ] 4.2.5.2 Electric fields
-- [ ] 4.3.1.1 Density of materials
-- [ ] 4.3.1.2 Changes of state
-- [ ] 4.3.2.1 Internal energy
-- [ ] 4.3.2.2 Temperature changes in a system and specific heat capacity
-- [ ] 4.3.2.3 Changes of state and specific latent heat
-- [ ] 4.3.3.1 Particle motion in gases
-- [ ] 4.3.3.2 Pressure in gases (physics only)
-- [ ] 4.3.3.3 Increasing the pressure of a gas (physics only) (HT only)
+- [x] 4.1.1.1 Energy stores and systems
+- [x] 4.1.1.2 Changes in energy
+- [x] 4.1.1.3 Energy changes in systems
+- [x] 4.1.1.4 Power
+- [x] 4.1.2.1 Energy transfers in a system
+- [x] 4.1.2.2 Efficiency
+- [x] 4.1.3 National and global energy resources
+- [x] 4.2.1.1 Standard circuit diagram symbols
+- [x] 4.2.1.2 Electrical charge and current
+- [x] 4.2.1.3 Current, resistance and potential difference
+- [x] 4.2.1.4 Resistors
+- [x] 4.2.2 Series and parallel circuits
+- [x] 4.2.3.1 Direct and alternating potential difference
+- [x] 4.2.3.2 Mains electricity
+- [x] 4.2.4.1 Power
+- [x] 4.2.4.2 Energy transfers in everyday appliances
+- [x] 4.2.4.3 The National Grid
+- [x] 4.2.5.1 Static charge
+- [x] 4.2.5.2 Electric fields
+- [x] 4.3.1.1 Density of materials
+- [x] 4.3.1.2 Changes of state
+- [x] 4.3.2.1 Internal energy
+- [x] 4.3.2.2 Temperature changes in a system and specific heat capacity
+- [x] 4.3.2.3 Changes of state and specific latent heat
+- [x] 4.3.3.1 Particle motion in gases
+- [x] 4.3.3.2 Pressure in gases (physics only)
+- [x] 4.3.3.3 Increasing the pressure of a gas (physics only) (HT only)
 - [ ] 4.4.1.1 The structure of an atom
 - [ ] 4.4.1.2 Mass number, atomic number and isotopes
 - [ ] 4.4.1.3 The development of the model of the atom (common content with chemistry)

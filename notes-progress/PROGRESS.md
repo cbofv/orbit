@@ -28,7 +28,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 |---|---|---|
 | Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | done |
 | Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | done |
-| Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | not started |
+| Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | in progress: 4.1–4.3 done |
 | Maths (8300) | mnum … mexam (method notes in MXN) | not started |
 | Further Maths (8365) | fnum … fexam (method notes in MXN) | not started |
 | Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | not started |
@@ -50,6 +50,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Chemistry 4.4 Chemical changes (cchange) and 4.5 Energy changes (cenergy): reactivity, extraction, redox and ionic equations (HT), acids, salts, pH, strong/weak acids (HT), titration method, electrolysis (molten, aluminium, solutions, half equations HT); exo/endothermic, profiles, bond energy calculation (HT), cells, fuel cells.
 - Chemistry 4.6 Rates and equilibrium (crate), 4.7 Organic (corg), 4.8 Analysis (canal): rate calculations and tangents (HT), collision theory, catalysts, reversible reactions, Le Chatelier (HT); crude oil, fractional distillation, cracking, alkenes, alcohols, carboxylic acids, addition/condensation polymers, amino acids, DNA; purity, formulations, chromatography with Rf, gas tests, flame tests, hydroxides, anion tests, flame emission spectroscopy.
 - Chemistry 4.9 Atmosphere (catmo), 4.10 Using resources (cres), practicals (crp), exam skills (csk) done. Chemistry complete: all 124 spec points ticked; full smoke tests pass.
+- Physics 4.1 Energy (fen), 4.2 Electricity (felec), 4.3 Particle model (fpart): equations with units and worked examples for every calculation (Ek, Ep, Ee, mcΔθ, P, efficiency, Q=It, V=IR, P=VI, P=I²R, E=Pt, E=QV, density, E=mL, pV), the SHC, resistance, I–V and density practicals, resources, mains, National Grid, static and fields.
 
 ## Decisions to review
 
