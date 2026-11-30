@@ -8,3 +8,9 @@ Vault in November 2026). Other sites were only used to check facts; all wording 
 - AQA examiner reports, Biology Higher Papers 1 and 2, June 2018 – June 2025 (common mistakes)
 - AQA Biology required practicals handbook (methods)
 - Checked against: BBC Bitesize AQA Biology; Save My Exams AQA GCSE Biology
+
+## Chemistry (8462)
+- AQA GCSE Chemistry specification 8462 (subject content pages, aqa.org.uk)
+- AQA examiner reports, Chemistry Higher Papers 1 and 2, June 2018 – June 2025
+- AQA Chemistry required practicals handbook
+- Checked against: BBC Bitesize AQA Chemistry; Save My Exams AQA GCSE Chemistry

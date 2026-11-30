@@ -210,27 +210,27 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 - [x] 4.8.3.5 Sulfates
 - [x] 4.8.3.6 Instrumental methods
 - [x] 4.8.3.7 Flame emission spectroscopy
-- [ ] 4.9.1.1 The proportions of different gases in the atmosphere
-- [ ] 4.9.1.2 The Earth's early atmosphere
-- [ ] 4.9.1.3 How oxygen increased
-- [ ] 4.9.1.4 How carbon dioxide decreased
-- [ ] 4.9.2.1 Greenhouse gases
-- [ ] 4.9.2.2 Human activities which contribute to an increase in greenhouse gases in the atmosphere
-- [ ] 4.9.2.3 Global climate change
-- [ ] 4.9.2.4 The carbon footprint and its reduction
-- [ ] 4.9.3.1 Atmospheric pollutants from fuels
-- [ ] 4.9.3.2 Properties and effects of atmospheric pollutants
-- [ ] 4.10.1.1 Using the Earth's resources and sustainable development
-- [ ] 4.10.1.2 Potable water
-- [ ] 4.10.1.3 Waste water treatment
-- [ ] 4.10.1.4 Alternative methods of extracting metals (HT only)
-- [ ] 4.10.2.1 Life cycle assessment
-- [ ] 4.10.2.2 Ways of reducing the use of resources
-- [ ] 4.10.3.1 Corrosion and its prevention
-- [ ] 4.10.3.2 Alloys as useful materials
-- [ ] 4.10.3.3 Ceramics, polymers and composites
-- [ ] 4.10.4.1 The Haber process
-- [ ] 4.10.4.2 Production and uses of NPK fertilisers
+- [x] 4.9.1.1 The proportions of different gases in the atmosphere
+- [x] 4.9.1.2 The Earth's early atmosphere
+- [x] 4.9.1.3 How oxygen increased
+- [x] 4.9.1.4 How carbon dioxide decreased
+- [x] 4.9.2.1 Greenhouse gases
+- [x] 4.9.2.2 Human activities which contribute to an increase in greenhouse gases in the atmosphere
+- [x] 4.9.2.3 Global climate change
+- [x] 4.9.2.4 The carbon footprint and its reduction
+- [x] 4.9.3.1 Atmospheric pollutants from fuels
+- [x] 4.9.3.2 Properties and effects of atmospheric pollutants
+- [x] 4.10.1.1 Using the Earth's resources and sustainable development
+- [x] 4.10.1.2 Potable water
+- [x] 4.10.1.3 Waste water treatment
+- [x] 4.10.1.4 Alternative methods of extracting metals (HT only)
+- [x] 4.10.2.1 Life cycle assessment
+- [x] 4.10.2.2 Ways of reducing the use of resources
+- [x] 4.10.3.1 Corrosion and its prevention
+- [x] 4.10.3.2 Alloys as useful materials
+- [x] 4.10.3.3 Ceramics, polymers and composites
+- [x] 4.10.4.1 The Haber process
+- [x] 4.10.4.2 Production and uses of NPK fertilisers
 
 ## Physics (AQA 8463, Higher)
 
