@@ -84,7 +84,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 ## Summary (end of the first session, 30 November 2026)
 
 **Complete:** all ten subjects. 1,115 of the 1,157 checklist lines are ticked; the 42 unticked lines are the Geography
-options the site doesn't take (hot deserts, water, energy). About 410 KB of new notes (about 110 KB once compressed by
+options the site doesn't take (hot deserts, water, energy). About 410 KB of new notes (about 140 KB once compressed by
 the browser), and the flashcard total rose from about 7,460 to about 9,440. Smoke tests pass, every extra note matches a
 real subtopic, and sample pages were checked on a computer and a phone.
 
