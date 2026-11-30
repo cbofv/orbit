@@ -31,7 +31,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 | Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | done |
 | Maths (8300) | mnum … mexam (method notes in MXN) | done |
 | Further Maths (8365) | fnum … fexam (method notes in MXN) | done |
-| Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | not started |
+| Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | in progress: 3.1.1–3.1.2 done |
 | Psychology (8182) | pmem, pper, pdev, prm, psoc, plang, pbrain, pprob, psx (+ Named Studies tab, done) | not started |
 | Religious Studies (8062) | cbel, cpra, bbel, bpra, thA, thB, thD, thE, rsx | not started |
 | English Literature (8702) | macbeth, acc, aic, pc, unseen | not started |
@@ -56,6 +56,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - Maths (MXN, maths:true): app.js now shows extra sections on maths pages (moreHTML in the three maths renderers) and finds each subject's MXN through its definition. Number (mnum, mpow, macc, mfdp) and Algebra (malg, meq, mseq, mgr) done: written worked examples, facts and common mistakes.
 - Maths Ratio/proportion (mrat, mprop, mpct, mcomp), Geometry (mang, mcons, mmens, mtri, mcirc, msim, mtrans, mvec), Probability and statistics (mprob, mstat) and exam mistakes done. Maths complete: all 97 spec codes ticked (the site's topics map to AQA’s strands).
 - Further Maths (fnum … fexam) done: worked examples for counting, surds, binomial, factor theorem, cubics, indices, functions and domains, piecewise, sketching, three unknowns, inequalities, limits, coordinate geometry and circles, calculus (stationary points, optimisation), matrices, trig (ambiguous case, 3D, identities, equations), proof, exam mistakes.
+- Geography 3.1.1 Natural hazards (ghaz) and 3.1.2 Living world (gliv): plate margin processes, extra case-study figures (Christchurch, Nepal, Haiyan, UK heatwave 2022), storm formation, climate evidence and causes, ecosystems, rainforest and cold environment depth, Malaysia and Svalbard figures.
 
 ## Decisions to review
 
@@ -68,3 +69,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - **Further Maths overlap:** spec points shared with GCSE Maths (1.1, 2.1, 2.6, 2.8, 2.10, 2.14, 2.18–2.22, 3.1–3.6,
   6.1, 6.3–6.4, 6.6, 6.8) are covered by the Maths notes; the Further Maths page only adds the Further-only content.
   Ticked on that basis.
+- **Geography case studies:** the spec needs named examples that weren’t on the site. Added the ones most used with AQA
+  textbooks: Dorset coast (landforms), Lyme Regis (coastal management), River Tees, Banbury flood scheme, Lake District,
+  Nigeria (NEE), Jamaica (tourism), Torr Quarry, Cambridge Science Park, UK rural change. If the school teaches
+  different examples, swap them in `notes/geography.js`.

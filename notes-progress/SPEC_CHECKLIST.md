@@ -488,14 +488,14 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 
 ## Geography (AQA 8035)
 
-- [ ] 3.1.1.1 Natural hazards
-- [ ] 3.1.1.2 Tectonic hazards
-- [ ] 3.1.1.3 Weather hazards
-- [ ] 3.1.1.4 Climate change
-- [ ] 3.1.2.1 Ecosystems
-- [ ] 3.1.2.2 Tropical rainforests
+- [x] 3.1.1.1 Natural hazards
+- [x] 3.1.1.2 Tectonic hazards
+- [x] 3.1.1.3 Weather hazards
+- [x] 3.1.1.4 Climate change
+- [x] 3.1.2.1 Ecosystems
+- [x] 3.1.2.2 Tropical rainforests
 - [ ] 3.1.2.3 Hot deserts
-- [ ] 3.1.2.4 Cold environments
+- [x] 3.1.2.4 Cold environments
 - [ ] 3.1.3.1 UK physical landscapes
 - [ ] 3.1.3.2 Coastal landscapes in the UK
 - [ ] 3.1.3.3 River landscapes in the UK
@@ -519,69 +519,69 @@ points marked *(biology/chemistry/physics only)* are in, because the site follow
 
 Options on the site: Living world = tropical rainforests + cold environments; UK landscapes = coasts, rivers and glacial (students answer two of three); Resources = food.
 
-- [ ] 3.1.1.1 · Natural hazards pose major risks to people and property.
-- [ ] 3.1.1.1 · Definition of a natural hazard.
-- [ ] 3.1.1.1 · Types of natural hazard.
-- [ ] 3.1.1.1 · Factors affecting hazard risk.
-- [ ] 3.1.1.2 · Earthquakes and volcanic eruptions are the result of physical processes.
-- [ ] 3.1.1.2 · Plate tectonics theory.
-- [ ] 3.1.1.2 · Global distribution of earthquakes and volcanic eruptions and their relationship to plate margins .
-- [ ] 3.1.1.2 · Physical processes taking place at different types of plate margin (constructive, destructive and conservative) that lead to earthquakes and volcanic activity.
-- [ ] 3.1.1.2 · The effects of, and responses to, a tectonic hazard vary between areas of contrasting levels of wealth.
-- [ ] 3.1.1.2 · Primary and secondary effects of a tectonic hazard.
-- [ ] 3.1.1.2 · Immediate and long-term responses to a tectonic hazard.
-- [ ] 3.1.1.2 · Use named examples to show how the effects and responses to a tectonic hazard vary between two areas of contrasting levels of wealth.
-- [ ] 3.1.1.2 · Management can reduce the effects of a tectonic hazard .
-- [ ] 3.1.1.2 · Reasons why people continue to live in areas at risk from a tectonic hazard .
-- [ ] 3.1.1.2 · How monitoring, prediction, protection and planning can reduce the risks from a tectonic hazard.
-- [ ] 3.1.1.3 · Global atmospheric circulation helps to determine patterns of weather and climate.
-- [ ] 3.1.1.3 · General atmospheric circulation model: pressure belts and surface winds.
-- [ ] 3.1.1.3 · Tropical storms (hurricanes, cyclones, typhoons) develop as a result of particular physical conditions.
-- [ ] 3.1.1.3 · Global distribution of tropical storms (hurricanes, cyclones, typhoons).
-- [ ] 3.1.1.3 · An understanding of the relationship between tropical storms and general atmospheric circulation.
-- [ ] 3.1.1.3 · Causes of tropical storms and the sequence of their formation and development.
-- [ ] 3.1.1.3 · The structure and features of a tropical storm.
-- [ ] 3.1.1.3 · How climate change might affect the distribution, frequency and intensity of tropical storms.
-- [ ] 3.1.1.3 · Tropical storms have significant effects on people and the environment .
-- [ ] 3.1.1.3 · Primary and secondary effects of tropical storms.
-- [ ] 3.1.1.3 · Immediate and long-term responses to tropical storms.
-- [ ] 3.1.1.3 · Use a named example of a tropical storm to show its effects and responses.
-- [ ] 3.1.1.3 · How monitoring, prediction, protection and planning can reduce the effects of tropical storms.
-- [ ] 3.1.1.3 · The UK is affected by a number of weather hazards.
-- [ ] 3.1.1.3 · An overview of types of weather hazard experienced in the UK.
-- [ ] 3.1.1.3 · Extreme weather events in the UK have impacts on human activity.
-- [ ] 3.1.1.3 · An example of a recent extreme weather event in the UK to illustrate:
-- [ ] 3.1.1.3 · causes
-- [ ] 3.1.1.3 · social, economic and environmental impacts
-- [ ] 3.1.1.3 · how management strategies can reduce risk.
-- [ ] 3.1.1.3 · Evidence that weather is becoming more extreme in the UK.
-- [ ] 3.1.1.4 · Climate change is the result of natural and human factors, and has a range of effects .
-- [ ] 3.1.1.4 · Evidence for climate change from the beginning of the Quaternary period to the present day.
-- [ ] 3.1.1.4 · Possible causes of climate change:
-- [ ] 3.1.1.4 · natural factors – orbital changes, volcanic activity and solar output
-- [ ] 3.1.1.4 · human factors – use of fossil fuels, agriculture and deforestation.
-- [ ] 3.1.1.4 · Overview of the effects of climate change on people and the environment.
-- [ ] 3.1.1.4 · Managing climate change involves both mitigation (reducing causes) and adaptation (responding to change).
-- [ ] 3.1.1.4 · Managing climate change:
-- [ ] 3.1.1.4 · mitigation – alternative energy production, carbon capture, planting trees, international agreements
-- [ ] 3.1.1.4 · adaptation – change in agricultural systems, managing water supply, reducing risk from rising sea levels.
-- [ ] 3.1.2.1 · Ecosystems exist at a range of scales and involve the interaction between biotic and abiotic components.
-- [ ] 3.1.2.1 · An example of a small scale UK ecosystem to illustrate the concept of interrelationships within a natural system, an understanding of producers, consumers, decomposers, food chain, food web and nutrient cycling.
-- [ ] 3.1.2.1 · The balance between components. The impact on the ecosystem of changing one component.
-- [ ] 3.1.2.1 · An overview of the distribution and characteristics of large scale natural global ecosystems.
-- [ ] 3.1.2.2 · Tropical rainforest ecosystems have a range of distinctive characteristics.
-- [ ] 3.1.2.2 · The physical characteristics of a tropical rainforest.
-- [ ] 3.1.2.2 · The interdependence of climate, water, soils, plants, animals and people.
-- [ ] 3.1.2.2 · How plants and animals adapt to the physical conditions.
-- [ ] 3.1.2.2 · Issues related to biodiversity.
-- [ ] 3.1.2.2 · Deforestation has economic and environmental impacts.
-- [ ] 3.1.2.2 · Changing rates of deforestation.
-- [ ] 3.1.2.2 · A case study of a tropical rainforest to illustrate:
-- [ ] 3.1.2.2 · causes of deforestation – subsistence and commercial farming, logging, road building, mineral extraction, energy development, settlement, population growth
-- [ ] 3.1.2.2 · impacts of deforestation – economic development , soil erosion, contribution to climate change.
-- [ ] 3.1.2.2 · Tropical rainforests need to be managed to be sustainable.
-- [ ] 3.1.2.2 · Value of tropical rainforests to people and the environment.
-- [ ] 3.1.2.2 · Strategies used to manage the rainforest sustainably – selective logging and replanting, conservation and education, ecotourism and international agreements about the use of tropical hardwoods, debt reduction.
+- [x] 3.1.1.1 · Natural hazards pose major risks to people and property.
+- [x] 3.1.1.1 · Definition of a natural hazard.
+- [x] 3.1.1.1 · Types of natural hazard.
+- [x] 3.1.1.1 · Factors affecting hazard risk.
+- [x] 3.1.1.2 · Earthquakes and volcanic eruptions are the result of physical processes.
+- [x] 3.1.1.2 · Plate tectonics theory.
+- [x] 3.1.1.2 · Global distribution of earthquakes and volcanic eruptions and their relationship to plate margins .
+- [x] 3.1.1.2 · Physical processes taking place at different types of plate margin (constructive, destructive and conservative) that lead to earthquakes and volcanic activity.
+- [x] 3.1.1.2 · The effects of, and responses to, a tectonic hazard vary between areas of contrasting levels of wealth.
+- [x] 3.1.1.2 · Primary and secondary effects of a tectonic hazard.
+- [x] 3.1.1.2 · Immediate and long-term responses to a tectonic hazard.
+- [x] 3.1.1.2 · Use named examples to show how the effects and responses to a tectonic hazard vary between two areas of contrasting levels of wealth.
+- [x] 3.1.1.2 · Management can reduce the effects of a tectonic hazard .
+- [x] 3.1.1.2 · Reasons why people continue to live in areas at risk from a tectonic hazard .
+- [x] 3.1.1.2 · How monitoring, prediction, protection and planning can reduce the risks from a tectonic hazard.
+- [x] 3.1.1.3 · Global atmospheric circulation helps to determine patterns of weather and climate.
+- [x] 3.1.1.3 · General atmospheric circulation model: pressure belts and surface winds.
+- [x] 3.1.1.3 · Tropical storms (hurricanes, cyclones, typhoons) develop as a result of particular physical conditions.
+- [x] 3.1.1.3 · Global distribution of tropical storms (hurricanes, cyclones, typhoons).
+- [x] 3.1.1.3 · An understanding of the relationship between tropical storms and general atmospheric circulation.
+- [x] 3.1.1.3 · Causes of tropical storms and the sequence of their formation and development.
+- [x] 3.1.1.3 · The structure and features of a tropical storm.
+- [x] 3.1.1.3 · How climate change might affect the distribution, frequency and intensity of tropical storms.
+- [x] 3.1.1.3 · Tropical storms have significant effects on people and the environment .
+- [x] 3.1.1.3 · Primary and secondary effects of tropical storms.
+- [x] 3.1.1.3 · Immediate and long-term responses to tropical storms.
+- [x] 3.1.1.3 · Use a named example of a tropical storm to show its effects and responses.
+- [x] 3.1.1.3 · How monitoring, prediction, protection and planning can reduce the effects of tropical storms.
+- [x] 3.1.1.3 · The UK is affected by a number of weather hazards.
+- [x] 3.1.1.3 · An overview of types of weather hazard experienced in the UK.
+- [x] 3.1.1.3 · Extreme weather events in the UK have impacts on human activity.
+- [x] 3.1.1.3 · An example of a recent extreme weather event in the UK to illustrate:
+- [x] 3.1.1.3 · causes
+- [x] 3.1.1.3 · social, economic and environmental impacts
+- [x] 3.1.1.3 · how management strategies can reduce risk.
+- [x] 3.1.1.3 · Evidence that weather is becoming more extreme in the UK.
+- [x] 3.1.1.4 · Climate change is the result of natural and human factors, and has a range of effects .
+- [x] 3.1.1.4 · Evidence for climate change from the beginning of the Quaternary period to the present day.
+- [x] 3.1.1.4 · Possible causes of climate change:
+- [x] 3.1.1.4 · natural factors – orbital changes, volcanic activity and solar output
+- [x] 3.1.1.4 · human factors – use of fossil fuels, agriculture and deforestation.
+- [x] 3.1.1.4 · Overview of the effects of climate change on people and the environment.
+- [x] 3.1.1.4 · Managing climate change involves both mitigation (reducing causes) and adaptation (responding to change).
+- [x] 3.1.1.4 · Managing climate change:
+- [x] 3.1.1.4 · mitigation – alternative energy production, carbon capture, planting trees, international agreements
+- [x] 3.1.1.4 · adaptation – change in agricultural systems, managing water supply, reducing risk from rising sea levels.
+- [x] 3.1.2.1 · Ecosystems exist at a range of scales and involve the interaction between biotic and abiotic components.
+- [x] 3.1.2.1 · An example of a small scale UK ecosystem to illustrate the concept of interrelationships within a natural system, an understanding of producers, consumers, decomposers, food chain, food web and nutrient cycling.
+- [x] 3.1.2.1 · The balance between components. The impact on the ecosystem of changing one component.
+- [x] 3.1.2.1 · An overview of the distribution and characteristics of large scale natural global ecosystems.
+- [x] 3.1.2.2 · Tropical rainforest ecosystems have a range of distinctive characteristics.
+- [x] 3.1.2.2 · The physical characteristics of a tropical rainforest.
+- [x] 3.1.2.2 · The interdependence of climate, water, soils, plants, animals and people.
+- [x] 3.1.2.2 · How plants and animals adapt to the physical conditions.
+- [x] 3.1.2.2 · Issues related to biodiversity.
+- [x] 3.1.2.2 · Deforestation has economic and environmental impacts.
+- [x] 3.1.2.2 · Changing rates of deforestation.
+- [x] 3.1.2.2 · A case study of a tropical rainforest to illustrate:
+- [x] 3.1.2.2 · causes of deforestation – subsistence and commercial farming, logging, road building, mineral extraction, energy development, settlement, population growth
+- [x] 3.1.2.2 · impacts of deforestation – economic development , soil erosion, contribution to climate change.
+- [x] 3.1.2.2 · Tropical rainforests need to be managed to be sustainable.
+- [x] 3.1.2.2 · Value of tropical rainforests to people and the environment.
+- [x] 3.1.2.2 · Strategies used to manage the rainforest sustainably – selective logging and replanting, conservation and education, ecotourism and international agreements about the use of tropical hardwoods, debt reduction.
 - [ ] 3.1.2.3 · Hot desert ecosystems have a range of distinctive characteristics. *(option the site doesn't cover)*
 - [ ] 3.1.2.3 · The physical characteristics of a hot desert. *(option the site doesn't cover)*
 - [ ] 3.1.2.3 · The interdependence of climate, water, soils, plants, animals and people. *(option the site doesn't cover)*
@@ -594,18 +594,18 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 - [ ] 3.1.2.3 · Areas on the fringe of hot deserts are at risk of desertification. *(option the site doesn't cover)*
 - [ ] 3.1.2.3 · Causes of desertification – climate change, population growth, removal of fuel wood, overgrazing, over-cultivation and soil erosion. *(option the site doesn't cover)*
 - [ ] 3.1.2.3 · Strategies used to reduce the risk of desertification – water and soil management, tree planting and use of appropriate technology. *(option the site doesn't cover)*
-- [ ] 3.1.2.4 · Cold environments (polar and tundra) have a range of distinctive characteristics.
-- [ ] 3.1.2.4 · The physical characteristics of a cold environment.
-- [ ] 3.1.2.4 · The interdependence of climate, permafrost, soils, plants, animals and people.
-- [ ] 3.1.2.4 · How plants and animals adapt to the physical conditions.
-- [ ] 3.1.2.4 · Issues related to biodiversity.
-- [ ] 3.1.2.4 · Development of cold environments creates opportunities and challenges.
-- [ ] 3.1.2.4 · A case study of a cold environment to illustrate:
-- [ ] 3.1.2.4 · development opportunities in cold environments: mineral extraction, energy, fishing and tourism
-- [ ] 3.1.2.4 · challenges of developing cold environments: extreme temperature, inaccessibility, provision of buildings and infrastructure.
-- [ ] 3.1.2.4 · Cold environments are at risk from economic development.
-- [ ] 3.1.2.4 · The value of cold environments as wilderness areas and why these fragile environments should be protected.
-- [ ] 3.1.2.4 · Strategies used to balance the needs of economic development and conservation in cold environments – use of technology, role of governments, international agreements and conservation groups.
+- [x] 3.1.2.4 · Cold environments (polar and tundra) have a range of distinctive characteristics.
+- [x] 3.1.2.4 · The physical characteristics of a cold environment.
+- [x] 3.1.2.4 · The interdependence of climate, permafrost, soils, plants, animals and people.
+- [x] 3.1.2.4 · How plants and animals adapt to the physical conditions.
+- [x] 3.1.2.4 · Issues related to biodiversity.
+- [x] 3.1.2.4 · Development of cold environments creates opportunities and challenges.
+- [x] 3.1.2.4 · A case study of a cold environment to illustrate:
+- [x] 3.1.2.4 · development opportunities in cold environments: mineral extraction, energy, fishing and tourism
+- [x] 3.1.2.4 · challenges of developing cold environments: extreme temperature, inaccessibility, provision of buildings and infrastructure.
+- [x] 3.1.2.4 · Cold environments are at risk from economic development.
+- [x] 3.1.2.4 · The value of cold environments as wilderness areas and why these fragile environments should be protected.
+- [x] 3.1.2.4 · Strategies used to balance the needs of economic development and conservation in cold environments – use of technology, role of governments, international agreements and conservation groups.
 - [ ] 3.1.3.1 · The UK has a range of diverse landscapes.
 - [ ] 3.1.3.1 · An overview of the location of major upland/lowland areas and river systems.
 - [ ] 3.1.3.2 · The coast is shaped by a number of physical processes.
