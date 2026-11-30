@@ -15,8 +15,7 @@
      6. The Vault: a written answer asks the student to mark it themselves.
      7. Nothing is sent anywhere but this site and Supabase.
      8. Saving still works on a database that hasn't been updated yet.
-     9. The Vault: questions to redo, grades over time, automatic ratings and examiner reports.
-    10. Friends: challenges and shared decks show up, and the friend picker opens. */
+     9. The Vault: questions to redo, grades over time, automatic ratings and examiner reports. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -47,8 +46,7 @@ const SITE = `http://127.0.0.1:${server.address().port}/`;
 
 /* ---------- a fake Supabase ---------- */
 const docs = new Map(); // path -> { data, version }
-let offline = false, oldDatabase = false, shareRows = null;
-const FRIEND = { id: "00000000-0000-4000-8000-000000000002", display_name: "Sam Friend", handle: "sam", avatar: null, share_stats: true };
+let offline = false, oldDatabase = false;
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 function docsQuery(url) {
   let rows = [...docs.entries()].map(([p, d]) => ({ path: p, data: d.data, version: d.version }));
@@ -89,11 +87,6 @@ async function fakeSupabase(route) {
     const cur = docs.get(body.p_path) || { data: {}, version: 0 };
     const next = { data: { ...cur.data, ...body.p_patch }, version: cur.version + 1 };
     docs.set(body.p_path, next); return json(route, next);
-  }
-  if (shareRows && method === "GET") {
-    if (p === "/rest/v1/friend_shares") return json(route, shareRows);
-    if (p === "/rest/v1/friend_requests") return json(route, [{ id: 1, from_id: UID, to_id: FRIEND.id, status: "accepted", created_at: "2026-01-01T00:00:00Z" }]);
-    if (p === "/rest/v1/profiles") return json(route, [FRIEND]);
   }
   if (p.startsWith("/rest/v1/rpc/")) return json(route, null);
   if (p.startsWith("/rest/v1/")) return json(route, []);
@@ -236,26 +229,6 @@ await check("the Vault: examiner reports show on the cover and under the mark sc
   await page.locator(".vt-report").first().waitFor({ timeout: 5000 });
   const txt = await page.locator(".vt-report").first().innerText();
   if (!/Most students did well/.test(txt) || !/full report/i.test(txt)) throw new Error("Report box says: " + txt);
-});
-
-await check("friends: challenges and shared decks show up, and the picker opens", async () => {
-  shareRows = [
-    { id: 11, kind: "deck", from_id: FRIEND.id, to_id: UID, data: { key: "subject:maths", title: "Maths", sub: "Everything", n: 40, note: "" }, from_result: null, to_result: null, created_at: new Date().toISOString(), seen_at: null },
-    { id: 12, kind: "challenge", from_id: FRIEND.id, to_id: UID, data: { paper: "orchard-bio-p1h-a", name: "Biology Paper 1, Orchard practice set A", subject: "Biology", total: 30, note: "" }, from_result: { score: 20, total: 30, pct: 67, grade: 6 }, to_result: null, created_at: new Date().toISOString(), seen_at: null },
-  ];
-  await page.evaluate(() => window.orchardShares.refresh());
-  await page.evaluate(() => { location.hash = "#home"; });
-  await page.locator("#from-friends .fr-item").nth(1).waitFor({ timeout: 8000 });
-  await page.evaluate(() => { location.hash = "#vault"; });
-  await page.locator(".vt-chs").waitFor({ timeout: 8000 });
-  const ch = await page.locator(".vt-chs").innerText();
-  if (/20\/30/.test(ch)) throw new Error("Showed the friend’s score before you’d done the paper: " + ch);
-  await page.evaluate(() => { location.hash = "#vault/paper/orchard-bio-p1h-a"; });
-  await page.locator('[data-vt="challenge"]').click();
-  await page.locator(".fr-pick").waitFor({ timeout: 5000 });
-  if (!/Sam Friend/.test(await page.locator(".fr-pick").innerText())) throw new Error("Friend not in the picker");
-  await page.locator('.fr-pick [data-fr="cancel"]').click();
-  shareRows = null;
 });
 
 await check("no request goes anywhere but this site and Supabase", async () => {

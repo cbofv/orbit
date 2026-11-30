@@ -8225,7 +8225,7 @@ function openLauncher(key, mode) {
   const [title, sub] = deckTitle(key), cards = deckCards(key);
   const st = srsStats(cards);
   $('sheet-sub').textContent = sub; $('sheet-title').textContent = title;
-  $('sheet-stats').innerHTML = `<div class="stats four"><div class="stat"><span class="v">${st.due}</span><span class="k">Due now</span></div><div class="stat"><span class="v">${st.fresh}</span><span class="k">New</span></div><div class="stat"><span class="v">${st.learning}</span><span class="k">Learning</span></div><div class="stat"><span class="v">${st.mastered}</span><span class="k">Mastered</span></div></div>${bar3(st)}${window.orchardShares && window.orchardShares.ready() ? `<p class="sheet-share"><button type="button" class="chip sm" data-share-deck>Send this deck to a friend</button></p>` : ''}`;
+  $('sheet-stats').innerHTML = `<div class="stats four"><div class="stat"><span class="v">${st.due}</span><span class="k">Due now</span></div><div class="stat"><span class="v">${st.fresh}</span><span class="k">New</span></div><div class="stat"><span class="v">${st.learning}</span><span class="k">Learning</span></div><div class="stat"><span class="v">${st.mastered}</span><span class="k">Mastered</span></div></div>${bar3(st)}`;
   renderOpts();
   $('sheet').hidden = false;
   setTimeout(() => document.querySelector('#sheet .mode-card').focus({ preventScroll: true }), 60);
@@ -8233,7 +8233,6 @@ function openLauncher(key, mode) {
 function closeSheet() { $('sheet').hidden = true; if (sheetFocus) sheetFocus.focus({ preventScroll: true }); }
 $('sheet').addEventListener('click', e => {
   if (e.target.closest('[data-sclose]')) { closeSheet(); return; }
-  if (e.target.closest('[data-share-deck]')) { window.orchardShares.sendDeck(sheetKey); return; }
   const st = e.target.closest('[data-start]');
   if (st) { $('sheet').hidden = true; startStudy(sheetKey, st.dataset.start); return; }
   const v = e.target.closest('[data-optv]');

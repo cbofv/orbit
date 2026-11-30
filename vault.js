@@ -365,7 +365,6 @@
         </div>
       </div>
       ${continueHTML()}
-      ${challengesHTML()}
       ${redoHTML()}
       ${gradesHTML()}
       <div id="vt-list" aria-live="polite">${listHTML(found)}</div>
@@ -545,9 +544,8 @@
         <h1 class="vt-title"><i class="vt-dot" aria-hidden="true"></i>${H(d.subject)} ${H(d.paper)}</h1>
         <p class="vt-subtitle">${H(d.title)}</p>
         <div class="paper-meta">${facts.map(f => `<span class="tag">${H(f)}</span>`).join("")}<span class="tag">${H(d.series)}${d.year && !d.series.includes(String(d.year)) ? " " + d.year : ""}</span>${d.official ? "" : `<span class="tag">Practice paper</span>`}</div>
-        <div class="vt-cover-foot">${statusPill(st)}<span class="vt-cover-acts">${!d.virtual && S.mode === "db" ? `<button type="button" class="chip" data-vt="challenge">Challenge a friend</button>` : ""}${st.key !== "new" ? `<button type="button" class="chip" data-vt="clear-one">Clear my answers</button>` : ""}<button type="button" class="primary" data-vt="start">${action}</button></span></div>
+        <div class="vt-cover-foot">${statusPill(st)}<span class="vt-cover-acts">${st.key !== "new" ? `<button type="button" class="chip" data-vt="clear-one">Clear my answers</button>` : ""}<button type="button" class="primary" data-vt="start">${action}</button></span></div>
       </header>
-      ${challengesHTML(d.id)}
       <div class="vt-cols">
         <div class="vt-info glass">
           <p class="vt-k">Instructions</p>
@@ -923,7 +921,6 @@
     await logResult(A.id, A.d, A.att);
     afterMarks(A.d, A.att);
     if (isRedoId(A.id)) redoReady.delete(A.id);
-    if (!A.d.virtual && window.orchardShares) window.orchardShares.recordResult(A.id, { score: res.got, total: res.total, pct: res.pct, grade: res.grade, at: Date.now() }).catch(() => {});
     await flushAttempt();
     location.hash = `#vault/paper/${encodeURIComponent(A.id)}/review`;
   }
@@ -1311,28 +1308,6 @@
     </section>`;
   }
 
-  /* ---------- challenges with friends (shares.js does the sending) ----------
-     A friend's score stays hidden until you've done the paper yourself. */
-  function challengesHTML(paperId) {
-    const sh = window.orchardShares;
-    if (!sh || !sh.ready() || ui.q && !paperId) return "";
-    const me = sh.uid();
-    let list = sh.list().filter(x => x.kind === "challenge" && x.data && (!paperId || x.data.paper === paperId));
-    if (!paperId) list = list.filter(x => Date.now() - new Date(x.created_at).getTime() < 30 * 864e5 || !(x.from_id === me ? x.from_result : x.to_result)).slice(0, 8);
-    if (!list.length) return "";
-    const row = x => {
-      const mineFirst = x.from_id === me, them = sh.person(mineFirst ? x.to_id : x.from_id);
-      const mine = mineFirst ? x.from_result : x.to_result, theirs = mineFirst ? x.to_result : x.from_result;
-      const verdict = mine && theirs ? (mine.score > theirs.score ? "You won" : mine.score < theirs.score ? `${them.display_name} won` : "A draw") : "";
-      return `<li class="vt-ch">${sh.avatar(them)}
-        <span class="vt-ch-main"><b>${paperId ? "" : `${H(x.data.name)} · `}${mineFirst ? `You challenged ${H(them.display_name)}` : `${H(them.display_name)} challenged you`}</b>
-          <small>You: ${mine ? H(sh.scoreText(mine)) : "not done yet"} · ${H(them.display_name)}: ${theirs ? (mine ? H(sh.scoreText(theirs)) : "done, finish yours to see") : "not done yet"}${x.data.note ? ` · “${H(x.data.note)}”` : ""}</small></span>
-        <span class="vt-ch-end">${verdict ? `<span class="vt-ch-v" data-w="${verdict === "You won"}">${H(verdict)}</span>` : ""}${paperId ? "" : `<a class="chip sm" href="#vault/paper/${encodeURIComponent(x.data.paper)}">${mine ? "Open" : "Take it on"}</a>`}<button type="button" class="vt-link" data-vt="ch-del" data-id="${x.id}">Remove</button></span></li>`;
-    };
-    return `<section class="vt-chs glass" aria-label="Challenges"><p class="vt-k">${paperId ? "Challenges on this paper" : "Challenges with friends"}</p><ul>${list.map(row).join("")}</ul>${paperId ? `<p class="vt-note">Your first hand-in after a challenge is sent is the score that counts.</p>` : ""}</section>`;
-  }
-  addEventListener("orchard-shares", () => { const r = parse(); if (r && (r.page === "home" || r.page === "paper") && !A) render(); });
-
   /* ---------- auto ratings: hand a paper in and the topic ratings follow the results ---------- */
   const autoRate = () => S.prefs.autoRate !== false;
   function afterMarks(d, att) {
@@ -1645,11 +1620,6 @@
       if (act === "rv-filter") { reviewLost = b.dataset.v === "lost"; render(); }
       if (act === "rv-retake") retake(parse().id);
       if (act === "adm-upload") uploadStaged();
-      if (act === "challenge" && window.orchardShares) {
-        const id = parse().id, m = meta(id), att = S.attempts[id];
-        window.orchardShares.challenge(m, att && att.status === "completed" && att.result ? { score: att.result.score, total: att.result.total, pct: att.result.pct, grade: att.result.grade, at: att.completedAt } : null);
-      }
-      if (act === "ch-del" && window.orchardShares) window.orchardShares.remove(+b.dataset.id);
       if (act === "adm-delete") deletePaper(b.dataset.id, b);
       if (act === "rate" && typeof setRating === "function") { setRating(b.dataset.key, b.dataset.r); say(`Rated “${RAG_NAME[b.dataset.r]}”.`); render(); }
       if (act === "rate-all" && typeof setRating === "function") {
