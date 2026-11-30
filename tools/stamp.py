@@ -23,6 +23,8 @@ CHECK = "--check" in sys.argv
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ["util.js", "app.css", "app.js", "ui.css", "ui.js", "social.css", "social.js",
           "account.css", "account.js", "supabase.js", "phone.css", "phone.js", "game.css", "game.js", "game-prompts.js", "prefs.css", "prefs.js", "glow.css", "glow.js", "vault.css", "vault.js", "vault-ink.js", "quotes.css", "fc.css", "study.css", "spanish.css", "spanish.js", "spanish-data.js", "spanish-verbs.js", "plan.js", "plan.css", "revision-data.js", "revision.js", "revision.css", "fun.js", "fun.css", "psy-studies.js", "psy-studies-data.js", "psy-studies-data2.js", "psy-studies.css"]
+# Every subject's extra notes (notes/*.js) are fingerprinted too
+ASSETS += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "notes").glob("*.js"))
 PAGES = ["index.html", "login.html"]
 # Not fingerprinted: config.js (you edit it by hand) and the icons.
 PLAIN = ["./", "index.html", "login.html", "welcome.html", "config.js", "icon.svg", "icon-192.png",
@@ -51,7 +53,7 @@ for page in PAGES:
 # they're used instead, so installing doesn't download them.
 used = set()
 for page in PAGES:
-    used.update(re.findall(r'(?<![\w-])(?:src|href)="([\w.-]+\?v=[0-9a-f]+)"', new_pages[page]))
+    used.update(re.findall(r'(?<![\w-])(?:src|href)="([\w./-]+\?v=[0-9a-f]+)"', new_pages[page]))
 shell = PLAIN + sorted(used)
 cache = "orchard-" + hashlib.sha256(" ".join(shell).encode()).hexdigest()[:8]
 sw = ROOT / "sw.js"

@@ -1557,7 +1557,41 @@ function notesHTML(s) {
 
 /* ---------- Building a subject page ---------- */
 const ESSAY_TABS = { 'English Literature': 'Essay plans', 'Religious Studies': 'Answer plans', 'Geography': 'Long answers', 'Psychology': 'Long answers', 'Spanish': 'Writing plans', 'Biology': '6-markers', 'Chemistry': '6-markers', 'Physics': '6-markers' };
+/* Extra notes live in notes/<subject>.js (loaded before this file). Each file pushes
+   { topic, groups?, notes } onto window.ORCHARD_NOTES:
+   - groups: { 'Group name': ['New subtopic', …] } adds subtopics (to an existing group, or a new one at the end)
+   - notes: { 'Subtopic': { s?, p?, more?, g9? } } adds to that subtopic's notes: points and sections are
+     appended (a section with the same heading gets the new points), s and g9 only fill gaps.
+   Existing points are never changed, so flashcard progress and ratings are kept. */
+function addExtraSubtopics(def) {
+  (window.ORCHARD_NOTES || []).forEach(x => {
+    const t = def.papers.flatMap(p => p.topics).find(t => t.id === x.topic);
+    if (!t || !x.groups) return;
+    Object.entries(x.groups).forEach(([g, names]) => {
+      let row = t.groups.find(r => r[0] === g);
+      if (!row) { row = [g, []]; t.groups.push(row); }
+      names.forEach(n => { if (!row[1].includes(n)) row[1].push(n); });
+    });
+  });
+}
+function applyExtraNotes() {
+  (window.ORCHARD_NOTES || []).forEach(x => {
+    const store = x.maths ? (MXN[x.topic] = MXN[x.topic] || {}) : (NOTES[x.topic] = NOTES[x.topic] || {});
+    Object.entries(x.notes || {}).forEach(([name, add]) => {
+      const n = store[name] || (store[name] = x.maths ? { s: add.s || '', steps: [] } : { s: add.s || '', p: [] });
+      if (!n.s && add.s) n.s = add.s;
+      ['p', 'steps', 'facts'].forEach(k => { if (add[k]) n[k] = (n[k] || []).concat(add[k]); });
+      if (add.more) {
+        n.more = n.more || [];
+        add.more.forEach(([h, pts]) => { const same = n.more.find(m => m[0] === h); if (same) same[1] = same[1].concat(pts); else n.more.push([h, pts]); });
+      }
+      if (add.g9 && !n.g9) n.g9 = add.g9;
+      if (add.tip && !n.tip) n.tip = add.tip;
+    });
+  });
+}
 function registerSubject(def) {
+  addExtraSubtopics(def);
   def.subs = [];
   def.papers.forEach(p => p.topics.forEach(t => {
     t.paper = p; t.def = def; t.subs = [];
@@ -8591,6 +8625,7 @@ function reviewPool(cards, pool) {
 }
 
 
+applyExtraNotes();
 STUDY_READY = true;
 
 renderEL();

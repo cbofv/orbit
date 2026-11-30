@@ -1,0 +1,1224 @@
+# Spec checklist
+
+One line per specification point, taken from AQA's specifications (November 2026).
+Tick a line (`- [x]`) once the site's notes cover it in depth. *Italic notes* say where on the site it lives.
+Sciences list every numbered spec point (their content statements are covered within each). Separate-science
+points marked *(biology/chemistry/physics only)* are in, because the site follows the separate sciences.
+
+## Biology (AQA 8461, Higher)
+
+- [x] 4.1.1.1 Eukaryotes and prokaryotes
+- [x] 4.1.1.2 Animal and plant cells
+- [x] 4.1.1.3 Cell specialisation
+- [x] 4.1.1.4 Cell differentiation
+- [x] 4.1.1.5 Microscopy
+- [x] 4.1.1.6 Culturing microorganisms (biology only)
+- [x] 4.1.2.1 Chromosomes
+- [x] 4.1.2.2 Mitosis and the cell cycle
+- [x] 4.1.2.3 Stem cells
+- [x] 4.1.3.1 Diffusion
+- [x] 4.1.3.2 Osmosis
+- [x] 4.1.3.3 Active transport
+- [ ] 4.2.1 Principles of organisation
+- [ ] 4.2.2.1 The human digestive system
+- [ ] 4.2.2.2 The heart and blood vessels
+- [ ] 4.2.2.3 Blood
+- [ ] 4.2.2.4 Coronary heart disease: a non-communicable disease
+- [ ] 4.2.2.5 Health issues
+- [ ] 4.2.2.6 The effect of lifestyle on some non-communicable diseases
+- [ ] 4.2.2.7 Cancer
+- [ ] 4.2.3.1 Plant tissues
+- [ ] 4.2.3.2 Plant organ system
+- [ ] 4.3.1.1 Communicable (infectious) diseases
+- [ ] 4.3.1.2 Viral diseases
+- [ ] 4.3.1.3 Bacterial diseases
+- [ ] 4.3.1.4 Fungal diseases
+- [ ] 4.3.1.5 Protist diseases
+- [ ] 4.3.1.6 Human defence systems
+- [ ] 4.3.1.7 Vaccination
+- [ ] 4.3.1.8 Antibiotics and painkillers
+- [ ] 4.3.1.9 Discovery and development of drugs
+- [ ] 4.3.2.1 Producing monoclonal antibodies
+- [ ] 4.3.2.2 Uses of monoclonal antibodies
+- [ ] 4.3.3.1 Detection and identification of plant diseases
+- [ ] 4.3.3.2 Plant defence responses
+- [ ] 4.4.1.1 Photosynthetic reaction
+- [ ] 4.4.1.2 Rate of photosynthesis
+- [ ] 4.4.1.3 Uses of glucose from photosynthesis
+- [ ] 4.4.2.1 Aerobic and anaerobic respiration
+- [ ] 4.4.2.2 Response to exercise
+- [ ] 4.4.2.3 Metabolism
+- [ ] 4.5.1 Homeostasis
+- [ ] 4.5.2.1 Structure and function
+- [ ] 4.5.2.2 The brain (biology only)
+- [ ] 4.5.2.3 The eye (biology only)
+- [ ] 4.5.2.4 Control of body temperature (biology only)
+- [ ] 4.5.3.1 Human endocrine system
+- [ ] 4.5.3.2 Control of blood glucose concentration
+- [ ] 4.5.3.3 Maintaining water and nitrogen balance in the body (biology only)
+- [ ] 4.5.3.4 Hormones in human reproduction
+- [ ] 4.5.3.5 Contraception
+- [ ] 4.5.3.6 The use of hormones to treat infertility (HT only)
+- [ ] 4.5.3.7 Feedback systems (HT only)
+- [ ] 4.5.4.1 Control and coordination
+- [ ] 4.5.4.2 Use of plant hormones (HT only)
+- [ ] 4.6.1.1 Sexual and asexual reproduction
+- [ ] 4.6.1.2 Meiosis
+- [ ] 4.6.1.3 Advantages and disadvantages of sexual and asexual reproduction (biology only)
+- [ ] 4.6.1.4 DNA and the genome
+- [ ] 4.6.1.5 DNA structure (biology only)
+- [ ] 4.6.1.6 Genetic inheritance
+- [ ] 4.6.1.7 Inherited disorders
+- [ ] 4.6.1.8 Sex determination
+- [ ] 4.6.2.1 Variation
+- [ ] 4.6.2.2 Evolution
+- [ ] 4.6.2.3 Selective breeding
+- [ ] 4.6.2.4 Genetic engineering
+- [ ] 4.6.2.5 Cloning (biology only)
+- [ ] 4.6.3.1 Theory of evolution (biology only)
+- [ ] 4.6.3.2 Speciation (biology only)
+- [ ] 4.6.3.3 The understanding of genetics (biology only)
+- [ ] 4.6.3.4 Evidence for evolution
+- [ ] 4.6.3.5 Fossils
+- [ ] 4.6.3.6 Extinction
+- [ ] 4.6.3.7 Resistant bacteria
+- [ ] 4.6.4 Classification of living organisms
+- [ ] 4.7.1.1 Communities
+- [ ] 4.7.1.2 Abiotic factors
+- [ ] 4.7.1.3 Biotic factors
+- [ ] 4.7.1.4 Adaptations
+- [ ] 4.7.2.1 Levels of organisation
+- [ ] 4.7.2.2 How materials are cycled
+- [ ] 4.7.2.3 Decomposition (biology only)
+- [ ] 4.7.2.4 Impact of environmental change (biology only) (HT only)
+- [ ] 4.7.3.1 Biodiversity
+- [ ] 4.7.3.2 Waste management
+- [ ] 4.7.3.3 Land use
+- [ ] 4.7.3.4 Deforestation
+- [ ] 4.7.3.5 Global warming
+- [ ] 4.7.3.6 Maintaining biodiversity
+- [ ] 4.7.4.1 Trophic levels
+- [ ] 4.7.4.2 Pyramids of biomass
+- [ ] 4.7.4.3 Transfer of biomass
+- [ ] 4.7.5.1 Factors affecting food security
+- [ ] 4.7.5.2 Farming techniques
+- [ ] 4.7.5.3 Sustainable fisheries
+- [ ] 4.7.5.4 Role of biotechnology
+
+## Chemistry (AQA 8462, Higher)
+
+- [ ] 4.1.1.1 Atoms, elements and compounds
+- [ ] 4.1.1.2 Mixtures
+- [ ] 4.1.1.3 The development of the model of the atom (common content with physics)
+- [ ] 4.1.1.4 Relative electrical charges of subatomic particles
+- [ ] 4.1.1.5 Size and mass of atoms
+- [ ] 4.1.1.6 Relative atomic mass
+- [ ] 4.1.1.7 Electronic structure
+- [ ] 4.1.2.1 The periodic table
+- [ ] 4.1.2.2 Development of the periodic table
+- [ ] 4.1.2.3 Metals and non-metals
+- [ ] 4.1.2.4 Group 0
+- [ ] 4.1.2.5 Group 1
+- [ ] 4.1.2.6 Group 7
+- [ ] 4.1.3.1 Comparison with Group 1 elements
+- [ ] 4.1.3.2 Typical properties
+- [ ] 4.2.1.1 Chemical bonds
+- [ ] 4.2.1.2 Ionic bonding
+- [ ] 4.2.1.3 Ionic compounds
+- [ ] 4.2.1.4 Covalent bonding
+- [ ] 4.2.1.5 Metallic bonding
+- [ ] 4.2.2.1 The three states of matter
+- [ ] 4.2.2.2 State symbols
+- [ ] 4.2.2.3 Properties of ionic compounds
+- [ ] 4.2.2.4 Properties of small molecules
+- [ ] 4.2.2.5 Polymers
+- [ ] 4.2.2.6 Giant covalent structures
+- [ ] 4.2.2.7 Properties of metals and alloys
+- [ ] 4.2.2.8 Metals as conductors
+- [ ] 4.2.3.1 Diamond
+- [ ] 4.2.3.2 Graphite
+- [ ] 4.2.3.3 Graphene and fullerenes
+- [ ] 4.2.4.1 Sizes of particles and their properties
+- [ ] 4.2.4.2 Uses of nanoparticles
+- [ ] 4.3.1.1 Conservation of mass and balanced chemical equations
+- [ ] 4.3.1.2 Relative formula mass
+- [ ] 4.3.1.3 Mass changes when a reactant or product is a gas
+- [ ] 4.3.1.4 Chemical measurements
+- [ ] 4.3.2.1 Moles (HT only)
+- [ ] 4.3.2.2 Amounts of substances in equations (HT only)
+- [ ] 4.3.2.3 Using moles to balance equations (HT only)
+- [ ] 4.3.2.4 Limiting reactants (HT only)
+- [ ] 4.3.2.5 Concentration of solutions
+- [ ] 4.3.3.1 Percentage yield
+- [ ] 4.3.3.2 Atom economy
+- [ ] 4.3.4 Using concentrations of solutions in mol/dm 3 (chemistry only) (HT only)
+- [ ] 4.3.5 Use of amount of substance in relation to volumes of gases (chemistry only) (HT only)
+- [ ] 4.4.1.1 Metal oxides
+- [ ] 4.4.1.2 The reactivity series
+- [ ] 4.4.1.3 Extraction of metals and reduction
+- [ ] 4.4.1.4 Oxidation and reduction in terms of electrons (HT only)
+- [ ] 4.4.2.1 Reactions of acids with metals
+- [ ] 4.4.2.2 Neutralisation of acids and salt production
+- [ ] 4.4.2.3 Soluble salts
+- [ ] 4.4.2.4 The pH scale and neutralisation
+- [ ] 4.4.2.5 Titrations (chemistry only)
+- [ ] 4.4.2.6 Strong and weak acids (HT only)
+- [ ] 4.4.3.1 The process of electrolysis
+- [ ] 4.4.3.2 Electrolysis of molten ionic compounds
+- [ ] 4.4.3.3 Using electrolysis to extract metals
+- [ ] 4.4.3.4 Electrolysis of aqueous solutions
+- [ ] 4.4.3.5 Representation of reactions at electrodes as half equations (HT only)
+- [ ] 4.5.1.1 Energy transfer during exothermic and endothermic reactions
+- [ ] 4.5.1.2 Reaction profiles
+- [ ] 4.5.1.3 The energy change of reactions (HT only)
+- [ ] 4.5.2.1 Cells and batteries
+- [ ] 4.5.2.2 Fuel cells
+- [ ] 4.6.1.1 Calculating rates of reactions
+- [ ] 4.6.1.2 Factors which affect the rates of chemical reactions
+- [ ] 4.6.1.3 Collision theory and activation energy
+- [ ] 4.6.1.4 Catalysts
+- [ ] 4.6.2.1 Reversible reactions
+- [ ] 4.6.2.2 Energy changes and reversible reactions
+- [ ] 4.6.2.3 Equilibrium
+- [ ] 4.6.2.4 The effect of changing conditions on equilibrium (HT only)
+- [ ] 4.6.2.5 The effect of changing concentration (HT only)
+- [ ] 4.6.2.6 The effect of temperature changes on equilibrium (HT only)
+- [ ] 4.6.2.7 The effect of pressure changes on equilibrium (HT only)
+- [ ] 4.7.1.1 Crude oil, hydrocarbons and alkanes
+- [ ] 4.7.1.2 Fractional distillation and petrochemicals
+- [ ] 4.7.1.3 Properties of hydrocarbons
+- [ ] 4.7.1.4 Cracking and alkenes
+- [ ] 4.7.2.1 Structure and formulae of alkenes
+- [ ] 4.7.2.2 Reactions of alkenes
+- [ ] 4.7.2.3 Alcohols
+- [ ] 4.7.2.4 Carboxylic acids
+- [ ] 4.7.3.1 Addition polymerisation
+- [ ] 4.7.3.2 Condensation polymerisation (HT only)
+- [ ] 4.7.3.3 Amino acids (HT only)
+- [ ] 4.7.3.4 DNA (deoxyribonucleic acid) and other naturally occurring polymers
+- [ ] 4.8.1.1 Pure substances
+- [ ] 4.8.1.2 Formulations
+- [ ] 4.8.1.3 Chromatography
+- [ ] 4.8.2.1 Test for hydrogen
+- [ ] 4.8.2.2 Test for oxygen
+- [ ] 4.8.2.3 Test for carbon dioxide
+- [ ] 4.8.2.4 Test for chlorine
+- [ ] 4.8.3.1 Flame tests
+- [ ] 4.8.3.2 Metal hydroxides
+- [ ] 4.8.3.3 Carbonates
+- [ ] 4.8.3.4 Halides
+- [ ] 4.8.3.5 Sulfates
+- [ ] 4.8.3.6 Instrumental methods
+- [ ] 4.8.3.7 Flame emission spectroscopy
+- [ ] 4.9.1.1 The proportions of different gases in the atmosphere
+- [ ] 4.9.1.2 The Earth's early atmosphere
+- [ ] 4.9.1.3 How oxygen increased
+- [ ] 4.9.1.4 How carbon dioxide decreased
+- [ ] 4.9.2.1 Greenhouse gases
+- [ ] 4.9.2.2 Human activities which contribute to an increase in greenhouse gases in the atmosphere
+- [ ] 4.9.2.3 Global climate change
+- [ ] 4.9.2.4 The carbon footprint and its reduction
+- [ ] 4.9.3.1 Atmospheric pollutants from fuels
+- [ ] 4.9.3.2 Properties and effects of atmospheric pollutants
+- [ ] 4.10.1.1 Using the Earth's resources and sustainable development
+- [ ] 4.10.1.2 Potable water
+- [ ] 4.10.1.3 Waste water treatment
+- [ ] 4.10.1.4 Alternative methods of extracting metals (HT only)
+- [ ] 4.10.2.1 Life cycle assessment
+- [ ] 4.10.2.2 Ways of reducing the use of resources
+- [ ] 4.10.3.1 Corrosion and its prevention
+- [ ] 4.10.3.2 Alloys as useful materials
+- [ ] 4.10.3.3 Ceramics, polymers and composites
+- [ ] 4.10.4.1 The Haber process
+- [ ] 4.10.4.2 Production and uses of NPK fertilisers
+
+## Physics (AQA 8463, Higher)
+
+- [ ] 4.1.1.1 Energy stores and systems
+- [ ] 4.1.1.2 Changes in energy
+- [ ] 4.1.1.3 Energy changes in systems
+- [ ] 4.1.1.4 Power
+- [ ] 4.1.2.1 Energy transfers in a system
+- [ ] 4.1.2.2 Efficiency
+- [ ] 4.1.3 National and global energy resources
+- [ ] 4.2.1.1 Standard circuit diagram symbols
+- [ ] 4.2.1.2 Electrical charge and current
+- [ ] 4.2.1.3 Current, resistance and potential difference
+- [ ] 4.2.1.4 Resistors
+- [ ] 4.2.2 Series and parallel circuits
+- [ ] 4.2.3.1 Direct and alternating potential difference
+- [ ] 4.2.3.2 Mains electricity
+- [ ] 4.2.4.1 Power
+- [ ] 4.2.4.2 Energy transfers in everyday appliances
+- [ ] 4.2.4.3 The National Grid
+- [ ] 4.2.5.1 Static charge
+- [ ] 4.2.5.2 Electric fields
+- [ ] 4.3.1.1 Density of materials
+- [ ] 4.3.1.2 Changes of state
+- [ ] 4.3.2.1 Internal energy
+- [ ] 4.3.2.2 Temperature changes in a system and specific heat capacity
+- [ ] 4.3.2.3 Changes of state and specific latent heat
+- [ ] 4.3.3.1 Particle motion in gases
+- [ ] 4.3.3.2 Pressure in gases (physics only)
+- [ ] 4.3.3.3 Increasing the pressure of a gas (physics only) (HT only)
+- [ ] 4.4.1.1 The structure of an atom
+- [ ] 4.4.1.2 Mass number, atomic number and isotopes
+- [ ] 4.4.1.3 The development of the model of the atom (common content with chemistry)
+- [ ] 4.4.2.1 Radioactive decay and nuclear radiation
+- [ ] 4.4.2.2 Nuclear equations
+- [ ] 4.4.2.3 Half-lives and the random nature of radioactive decay
+- [ ] 4.4.2.4 Radioactive contamination
+- [ ] 4.4.3.1 Background radiation
+- [ ] 4.4.3.2 Different half-lives of radioactive isotopes
+- [ ] 4.4.3.3 Uses of nuclear radiation
+- [ ] 4.4.4.1 Nuclear fission
+- [ ] 4.4.4.2 Nuclear fusion
+- [ ] 4.5.1.1 Scalar and vector quantities
+- [ ] 4.5.1.2 Contact and non-contact forces
+- [ ] 4.5.1.3 Gravity
+- [ ] 4.5.1.4 Resultant forces
+- [ ] 4.5.2 Work done and energy transfer
+- [ ] 4.5.3 Forces and elasticity
+- [ ] 4.5.4 Moments, levers and gears (physics only)
+- [ ] 4.5.5.1.1 Pressure in a fluid 1
+- [ ] 4.5.5.1.2 Pressure in a fluid 2 (HT only)
+- [ ] 4.5.5.2 Atmospheric pressure
+- [ ] 4.5.6.1.1 Distance and displacement
+- [ ] 4.5.6.1.2 Speed
+- [ ] 4.5.6.1.3 Velocity
+- [ ] 4.5.6.1.4 The distance–time relationship
+- [ ] 4.5.6.1.5 Acceleration
+- [ ] 4.5.6.2.1 Newton's First Law
+- [ ] 4.5.6.2.2 Newton's Second Law
+- [ ] 4.5.6.2.3 Newton's Third Law
+- [ ] 4.5.6.3.1 Stopping distance
+- [ ] 4.5.6.3.2 Reaction time
+- [ ] 4.5.6.3.3 Factors affecting braking distance 1
+- [ ] 4.5.6.3.4 Factors affecting braking distance 2
+- [ ] 4.5.7.1 Momentum is a property of moving objects
+- [ ] 4.5.7.2 Conservation of momentum
+- [ ] 4.5.7.3 Changes in momentum (physics only)
+- [ ] 4.6.1.1 Transverse and longitudinal waves
+- [ ] 4.6.1.2 Properties of waves
+- [ ] 4.6.1.3 Reflection of waves (physics only)
+- [ ] 4.6.1.4 Sound waves (physics only) (HT only)
+- [ ] 4.6.1.5 Waves for detection and exploration (physics only) (HT only)
+- [ ] 4.6.2.1 Types of electromagnetic waves
+- [ ] 4.6.2.2 Properties of electromagnetic waves 1
+- [ ] 4.6.2.3 Properties of electromagnetic waves 2
+- [ ] 4.6.2.4 Uses and applications of electromagnetic waves
+- [ ] 4.6.2.5 Lenses (physics only)
+- [ ] 4.6.2.6 Visible light (physics only)
+- [ ] 4.6.3.1 Emission and absorption of infrared radiation
+- [ ] 4.6.3.2 Perfect black bodies and radiation
+- [ ] 4.7.1.1 Poles of a magnet
+- [ ] 4.7.1.2 Magnetic fields
+- [ ] 4.7.2.1 Electromagnetism
+- [ ] 4.7.2.2 Fleming's left-hand rule (HT only)
+- [ ] 4.7.2.3 Electric motors (HT only)
+- [ ] 4.7.2.4 Loudspeakers (physics only) (HT only)
+- [ ] 4.7.3.1 Induced potential (HT only)
+- [ ] 4.7.3.2 Uses of the generator effect (HT only)
+- [ ] 4.7.3.3 Microphones (HT only)
+- [ ] 4.7.3.4 Transformers (HT only)
+- [ ] 4.8.1.1 Our solar system
+- [ ] 4.8.1.2 The life cycle of a star
+- [ ] 4.8.1.3 Orbital motion, natural and artificial satellites
+- [ ] 4.8.2 Red-shift (physics only)
+
+## Maths (AQA 8300, Higher)
+
+- [ ] N1 order positive and negative integers, decimals and fractions
+- [ ] N2 apply the four operations, including formal written methods, to integers, decimals and simple fractions (proper and improper), and mixed numbers – all both positive and negative
+- [ ] N3 recognise and use relationships between operations, including inverse operations (eg cancellation to simplify calculations and expressions)
+- [ ] N4 use the concepts and vocabulary of prime numbers, factors (divisors), multiples, common factors, common multiples, highest common factor, lowest common multiple, prime factorisation, including using product notation and the unique factorisation theorem
+- [ ] N5 apply systematic listing strategies
+- [ ] N6 use positive integer powers and associated real roots (square, cube and higher), recognise powers of 2, 3, 4, 5
+- [ ] N7 calculate with roots, and with integer indices
+- [ ] N8 calculate exactly with fractions
+- [ ] N9 calculate with and interpret standard form A × 10 n
+- [ ] N10 work interchangeably with terminating decimals and their corresponding fractions (such as 3.5 and 7 2
+- [ ] N11 identify and work with fractions in ratio problems
+- [ ] N12 interpret fractions and percentages as operators
+- [ ] N13 use standard units of mass, length, time, money and other measures (including standard compound measures) using decimal quantities where appropriate
+- [ ] N14 estimate answers
+- [ ] N15 round numbers and measures to an appropriate degree of accuracy (eg to a specified number of decimal places or significant figures)
+- [ ] N16 apply and interpret limits of accuracy
+- [ ] A1 use and interpret algebraic notation, including:
+- [ ] A2 substitute numerical values into formulae and expressions, including scientific formulae
+- [ ] A3 understand and use the concepts and vocabulary of expressions, equations, formulae, inequalities, terms and factors
+- [ ] A4 simplify and manipulate algebraic expressions by:
+- [ ] A5 understand and use standard mathematical formulae
+- [ ] A6 know the difference between an equation and an identity
+- [ ] A7 where appropriate, interpret simple expressions as functions with inputs and outputs
+- [ ] A8 work with coordinates in all four quadrants
+- [ ] A9 plot graphs of equations that correspond to straight-line graphs in the coordinate plane
+- [ ] A10 identify and interpret gradients and intercepts of linear functions graphically and algebraically
+- [ ] A11 identify and interpret roots, intercepts and turning points of quadratic functions graphically
+- [ ] A12 recognise, sketch and interpret graphs of linear functions and quadratic functions
+- [ ] A13 sketch translations and reflections of a given function
+- [ ] A14 plot and interpret graphs, and graphs of non-standard functions in real contexts, to find approximate solutions to problems such as simple kinematic problems involving distance, speed and acceleration
+- [ ] A15 calculate or estimate gradients of graphs and areas under graphs (including quadratic and other non-linear graphs), and interpret results in cases such as distance-time graphs, velocity-time graphs and graphs in financial contexts
+- [ ] A16 recognise and use the equation of a circle with centre at the origin
+- [ ] A17 solve linear equations in one unknown algebraically
+- [ ] A18 solve quadratic equations algebraically by factorising
+- [ ] A19 solve two simultaneous equations in two variables (linear/linear) algebraically
+- [ ] A20 find approximate solutions to equations numerically using iteration
+- [ ] A21 translate simple situations or procedures into algebraic expressions or formulae
+- [ ] A22 solve linear inequalities in one variable
+- [ ] A23 generate terms of a sequence from either a term-to-term or a position-to-term rule
+- [ ] A24 recognise and use sequences of triangular, square and cube numbers and simple arithmetic progressions
+- [ ] A25 deduce expressions to calculate the n th
+- [ ] R1 change freely between related standard units (eg time, length, area, volume/capacity, mass) and compound units (eg speed, rates of pay, prices) in numerical contexts
+- [ ] R2 use scale factors, scale diagrams and maps
+- [ ] R3 express one quantity as a fraction of another, where the fraction is less than 1 or greater than 1
+- [ ] R4 use ratio notation, including reduction to simplest form
+- [ ] R5 divide a given quantity into two parts in a given part : part or part : whole ratio
+- [ ] R6 express a multiplicative relationship between two quantities as a ratio or a fraction
+- [ ] R7 understand and use proportion as equality of ratios
+- [ ] R8 relate ratios to fractions and to linear functions
+- [ ] R9 define percentage as ‘number of parts per hundred’
+- [ ] R10 solve problems involving direct and inverse proportion, including graphical and algebraic representations
+- [ ] R11 use compound units such as speed, rates of pay, unit pricing
+- [ ] R12 compare lengths, areas and volumes using ratio notation
+- [ ] R13 understand that X
+- [ ] R14 interpret the gradient of a straight-line graph as a rate of change
+- [ ] R15 interpret the gradient at a point on a curve as the instantaneous rate of change
+- [ ] R16 set up, solve and interpret the answers in growth and decay problems, including compound interest
+- [ ] G1 use conventional terms and notations: points, lines, vertices, edges, planes, parallel lines, perpendicular lines, right angles, polygons, regular polygons and polygons with reflection and/or rotation symmetries
+- [ ] G2 use the standard ruler and compass constructions (perpendicular bisector of a line segment, constructing a perpendicular to a given line from/at a given point, bisecting a given angle)
+- [ ] G3 apply the properties of angles at a point, angles at a point on a straight line, vertically opposite angles
+- [ ] G4 derive and apply the properties and definitions of: special types of quadrilaterals, including square, rectangle, parallelogram, trapezium, kite and rhombus
+- [ ] G5 use the basic congruence criteria for triangles (SSS, SAS, ASA, RHS)
+- [ ] G6 apply angle facts, triangle congruence, similarity and properties of quadrilaterals to conjecture and derive results about angles and sides, including Pythagoras’ theorem and the fact that the base angles of an isosceles triangle are equal, and use known results to obtain simple proofs
+- [ ] G7 identify, describe and construct congruent and similar shapes, including on coordinate axes, by considering rotation, reflection, translation and enlargement
+- [ ] G8 describe the changes and invariance achieved by combinations of rotations, reflections and translations
+- [ ] G9 identify and apply circle definitions and properties, including: centre, radius, chord, diameter, circumference
+- [ ] G10 apply and prove the standard circle theorems concerning angles, radii, tangents and chords, and use them to prove related results
+- [ ] G11 solve geometrical problems on coordinate axes
+- [ ] G12 identify properties of the faces, surfaces, edges and vertices of: cubes, cuboids, prisms, cylinders, pyramids, cones and spheres
+- [ ] G13 interpret plans and elevations of 3D shapes
+- [ ] G14 use standard units of measure and related concepts (length, area, volume/capacity, mass, time, money etc.)
+- [ ] G15 measure line segments and angles in geometric figures, including interpreting maps and scale drawings and use of bearings
+- [ ] G16 know and apply formulae to calculate: area of triangles, parallelograms, trapezia;
+- [ ] G17 know the formulae: circumference of a circle = 2 π r = π d
+- [ ] G18 calculate arc lengths, angles and areas of sectors of circles
+- [ ] G19 apply the concepts of congruence and similarity, including the relationships between lengths in similar figures
+- [ ] G20 know the formulae for: Pythagoras’ theorem, a 2 + b 2 = c 2
+- [ ] G21 know the exact values of sin θ
+- [ ] G22 know and apply the sine rule, a sin ⁡ A = b sin ⁡ B = c sin ⁡ C
+- [ ] G23 know and apply
+- [ ] G24 describe translations as 2D vectors
+- [ ] G25 apply addition and subtraction of vectors, multiplication of vectors by a scalar, and diagrammatic and column representations of vectors
+- [ ] P1 record, describe and analyse the frequency of outcomes of probability experiments using tables and frequency trees
+- [ ] P2 apply ideas of randomness, fairness and equally likely events to calculate expected outcomes of multiple future experiments
+- [ ] P3 relate relative expected frequencies to theoretical probability, using appropriate language and the 0 to 1 probability scale
+- [ ] P4 apply the property that the probabilities of an exhaustive set of outcomes sum to 1
+- [ ] P5 understand that empirical unbiased samples tend towards theoretical probability distributions, with increasing sample size
+- [ ] P6 enumerate sets and combinations of sets systematically, using tables, grids, Venn diagrams
+- [ ] P7 construct theoretical possibility spaces for single and combined experiments with equally likely outcomes and use these to calculate theoretical probabilities
+- [ ] P8 calculate the probability of independent and dependent combined events, including using tree diagrams and other representations, and know the underlying assumptions
+- [ ] P9 calculate and interpret conditional probabilities through representation using expected frequencies with two-way tables, tree diagrams and Venn diagrams
+- [ ] S1 infer properties of populations or distributions from a sample, whilst knowing the limitations of sampling
+- [ ] S2 interpret and construct tables, charts and diagrams, including frequency tables, bar charts, pie charts and pictograms for categorical data, vertical line charts for ungrouped discrete numerical data, and know their appropriate use
+- [ ] S3 construct and interpret diagrams for grouped discrete data and continuous data, ie histograms with equal and unequal class intervals and cumulative frequency graphs, and know their appropriate use
+- [ ] S4 interpret, analyse and compare the distributions of data sets from univariate empirical distributions through:
+- [ ] S5 apply statistics to describe a population
+- [ ] S6 use and interpret scatter graphs of bivariate data
+
+## Further Maths (AQA Level 2 Certificate 8365)
+
+- [ ] 1.1 Knowledge and use of numbers and the number system, including fractions, decimals, percentages, ratio, proportion and order of operations
+- [ ] 1.2 The product rule for counting
+- [ ] 1.3 Manipulation of surds, including rationalising the denominator
+- [ ] 2.1 The basic processes of algebra
+- [ ] 2.2 Definition of a function
+- [ ] 2.3 Domain and range of a function
+- [ ] 2.4 Composite functions
+- [ ] 2.5 Inverse functions
+- [ ] 2.6 Expanding brackets and collecting like terms
+- [ ] 2.7 Expand (a + b)^n for positive integer n (binomial expansion)
+- [ ] 2.8 Factorising
+- [ ] 2.9 Manipulation of rational expressions: use of + − × ÷ for algebraic fractions with denominators being numeric, linear or quadratic
+- [ ] 2.10 Use and manipulation of formulae and expressions
+- [ ] 2.11 Use of the factor theorem for integer values of the variable, including cubics
+- [ ] 2.12 Completing the square
+- [ ] 2.13 Drawing and sketching of functions
+- [ ] 2.14 Solution of linear and quadratic equations
+- [ ] 2.15 Algebraic and graphical solution of simultaneous equations in two unknowns where the equations could both be linear or one linear and one second order
+- [ ] 2.16 Algebraic solution of linear equations in three unknowns
+- [ ] 2.17 Solution of linear and quadratic inequalities
+- [ ] 2.18 Index laws, including fractional and negative indices
+- [ ] 2.19 Algebraic proof
+- [ ] 2.20 Using nth terms of sequences
+- [ ] 2.21 nth terms of linear sequences
+- [ ] 2.22 nth terms of quadratic sequences
+- [ ] 3.1 Know and use the definition of a gradient
+- [ ] 3.2 Know the relationship between the gradients of parallel and perpendicular lines
+- [ ] 3.3 Use Pythagoras’ theorem to calculate the distance between two points
+- [ ] 3.4 Use ratio to find the coordinates of a point on a line given the coordinates of two other points
+- [ ] 3.5 The equation of a straight line in the forms y = mx + c and y − y1 = m(x − x1)
+- [ ] 3.6 Draw a straight line from given information
+- [ ] 3.7 Understand that x² + y² = r² is the equation of a circle with centre at the origin and radius r
+- [ ] 3.8 Understand that (x − a)² + (y − b)² = r² is the equation of a circle with centre (a, b) and radius r
+- [ ] 3.9 The equation of a tangent at a point on a circle
+- [ ] 4.1 Know that dy/dx is the rate of change of y with respect to x
+- [ ] 4.2 Know that the gradient of a function is the gradient of the tangent at that point
+- [ ] 4.3 Differentiation of kxⁿ where n is an integer, and the sum of such functions
+- [ ] 4.4 The equation of a tangent and normal at any point on a curve
+- [ ] 4.5 Increasing and decreasing functions
+- [ ] 4.6 Second derivative d²y/dx² and its use
+- [ ] 4.7 Use of differentiation to find maxima and minima (stationary points) and their nature
+- [ ] 4.8 Using calculus to find maxima and minima in simple problems
+- [ ] 4.9 Sketch or interpret a curve with known stationary points
+- [ ] 5.1 Multiplication of matrices
+- [ ] 5.2 The identity matrix I
+- [ ] 5.3 Transformations of the unit square in the x–y plane
+- [ ] 5.4 Combination of transformations
+- [ ] 6.1 Knowledge of perimeter and area of rectangles, triangles, circles and composite shapes; volume and surface area
+- [ ] 6.2 Understand and construct geometrical proofs, including circle theorems
+- [ ] 6.3 Sine and cosine rules in scalene triangles; area of a triangle = ½ab sin C
+- [ ] 6.4 Use of Pythagoras’ theorem in 2D and 3D
+- [ ] 6.5 Be able to apply trigonometry and Pythagoras’ theorem to 2D and 3D problems, including the angle between a line and a plane
+- [ ] 6.6 Sketch and use graphs of y = sin x, y = cos x and y = tan x for 0° ≤ x ≤ 360°
+- [ ] 6.7 Be able to use the definitions of sin θ, cos θ and tan θ for any angle
+- [ ] 6.8 Knowledge and use of 30°, 60°, 90° triangles and 45°, 45°, 90° triangles (exact values)
+- [ ] 6.9 Use the identities tan θ = sin θ / cos θ and sin²θ + cos²θ = 1
+- [ ] 6.10 Solution of simple trigonometric equations in given intervals
+
+## Geography (AQA 8035)
+
+- [ ] 3.1.1.1 Natural hazards
+- [ ] 3.1.1.2 Tectonic hazards
+- [ ] 3.1.1.3 Weather hazards
+- [ ] 3.1.1.4 Climate change
+- [ ] 3.1.2.1 Ecosystems
+- [ ] 3.1.2.2 Tropical rainforests
+- [ ] 3.1.2.3 Hot deserts
+- [ ] 3.1.2.4 Cold environments
+- [ ] 3.1.3.1 UK physical landscapes
+- [ ] 3.1.3.2 Coastal landscapes in the UK
+- [ ] 3.1.3.3 River landscapes in the UK
+- [ ] 3.1.3.4 Glacial landscapes in the UK
+- [ ] 3.2.1 Section A: Urban issues and challenges
+- [ ] 3.2.2 Section B: The changing economic world
+- [ ] 3.2.3.1 Resource management
+- [ ] 3.2.3.2 Food
+- [ ] 3.2.3.3 Water
+- [ ] 3.2.3.4 Energy
+- [ ] 3.3.1 Section A: Issue evaluation
+- [ ] 3.3.2 Section B: Fieldwork
+- [ ] 3.4.1 Cartographic skills
+- [ ] 3.4.2 Graphical skills
+- [ ] 3.4.3 Numerical skills
+- [ ] 3.4.4 Statistical skills
+- [ ] 3.4.5 Use of qualitative and quantitative data
+- [ ] 3.4.6 Formulate enquiry and argument
+- [ ] 3.4.7 Literacy
+## Geography (AQA 8035)
+
+Options on the site: Living world = tropical rainforests + cold environments; UK landscapes = coasts, rivers and glacial (students answer two of three); Resources = food.
+
+- [ ] 3.1.1.1 · Natural hazards pose major risks to people and property.
+- [ ] 3.1.1.1 · Definition of a natural hazard.
+- [ ] 3.1.1.1 · Types of natural hazard.
+- [ ] 3.1.1.1 · Factors affecting hazard risk.
+- [ ] 3.1.1.2 · Earthquakes and volcanic eruptions are the result of physical processes.
+- [ ] 3.1.1.2 · Plate tectonics theory.
+- [ ] 3.1.1.2 · Global distribution of earthquakes and volcanic eruptions and their relationship to plate margins .
+- [ ] 3.1.1.2 · Physical processes taking place at different types of plate margin (constructive, destructive and conservative) that lead to earthquakes and volcanic activity.
+- [ ] 3.1.1.2 · The effects of, and responses to, a tectonic hazard vary between areas of contrasting levels of wealth.
+- [ ] 3.1.1.2 · Primary and secondary effects of a tectonic hazard.
+- [ ] 3.1.1.2 · Immediate and long-term responses to a tectonic hazard.
+- [ ] 3.1.1.2 · Use named examples to show how the effects and responses to a tectonic hazard vary between two areas of contrasting levels of wealth.
+- [ ] 3.1.1.2 · Management can reduce the effects of a tectonic hazard .
+- [ ] 3.1.1.2 · Reasons why people continue to live in areas at risk from a tectonic hazard .
+- [ ] 3.1.1.2 · How monitoring, prediction, protection and planning can reduce the risks from a tectonic hazard.
+- [ ] 3.1.1.3 · Global atmospheric circulation helps to determine patterns of weather and climate.
+- [ ] 3.1.1.3 · General atmospheric circulation model: pressure belts and surface winds.
+- [ ] 3.1.1.3 · Tropical storms (hurricanes, cyclones, typhoons) develop as a result of particular physical conditions.
+- [ ] 3.1.1.3 · Global distribution of tropical storms (hurricanes, cyclones, typhoons).
+- [ ] 3.1.1.3 · An understanding of the relationship between tropical storms and general atmospheric circulation.
+- [ ] 3.1.1.3 · Causes of tropical storms and the sequence of their formation and development.
+- [ ] 3.1.1.3 · The structure and features of a tropical storm.
+- [ ] 3.1.1.3 · How climate change might affect the distribution, frequency and intensity of tropical storms.
+- [ ] 3.1.1.3 · Tropical storms have significant effects on people and the environment .
+- [ ] 3.1.1.3 · Primary and secondary effects of tropical storms.
+- [ ] 3.1.1.3 · Immediate and long-term responses to tropical storms.
+- [ ] 3.1.1.3 · Use a named example of a tropical storm to show its effects and responses.
+- [ ] 3.1.1.3 · How monitoring, prediction, protection and planning can reduce the effects of tropical storms.
+- [ ] 3.1.1.3 · The UK is affected by a number of weather hazards.
+- [ ] 3.1.1.3 · An overview of types of weather hazard experienced in the UK.
+- [ ] 3.1.1.3 · Extreme weather events in the UK have impacts on human activity.
+- [ ] 3.1.1.3 · An example of a recent extreme weather event in the UK to illustrate:
+- [ ] 3.1.1.3 · causes
+- [ ] 3.1.1.3 · social, economic and environmental impacts
+- [ ] 3.1.1.3 · how management strategies can reduce risk.
+- [ ] 3.1.1.3 · Evidence that weather is becoming more extreme in the UK.
+- [ ] 3.1.1.4 · Climate change is the result of natural and human factors, and has a range of effects .
+- [ ] 3.1.1.4 · Evidence for climate change from the beginning of the Quaternary period to the present day.
+- [ ] 3.1.1.4 · Possible causes of climate change:
+- [ ] 3.1.1.4 · natural factors – orbital changes, volcanic activity and solar output
+- [ ] 3.1.1.4 · human factors – use of fossil fuels, agriculture and deforestation.
+- [ ] 3.1.1.4 · Overview of the effects of climate change on people and the environment.
+- [ ] 3.1.1.4 · Managing climate change involves both mitigation (reducing causes) and adaptation (responding to change).
+- [ ] 3.1.1.4 · Managing climate change:
+- [ ] 3.1.1.4 · mitigation – alternative energy production, carbon capture, planting trees, international agreements
+- [ ] 3.1.1.4 · adaptation – change in agricultural systems, managing water supply, reducing risk from rising sea levels.
+- [ ] 3.1.2.1 · Ecosystems exist at a range of scales and involve the interaction between biotic and abiotic components.
+- [ ] 3.1.2.1 · An example of a small scale UK ecosystem to illustrate the concept of interrelationships within a natural system, an understanding of producers, consumers, decomposers, food chain, food web and nutrient cycling.
+- [ ] 3.1.2.1 · The balance between components. The impact on the ecosystem of changing one component.
+- [ ] 3.1.2.1 · An overview of the distribution and characteristics of large scale natural global ecosystems.
+- [ ] 3.1.2.2 · Tropical rainforest ecosystems have a range of distinctive characteristics.
+- [ ] 3.1.2.2 · The physical characteristics of a tropical rainforest.
+- [ ] 3.1.2.2 · The interdependence of climate, water, soils, plants, animals and people.
+- [ ] 3.1.2.2 · How plants and animals adapt to the physical conditions.
+- [ ] 3.1.2.2 · Issues related to biodiversity.
+- [ ] 3.1.2.2 · Deforestation has economic and environmental impacts.
+- [ ] 3.1.2.2 · Changing rates of deforestation.
+- [ ] 3.1.2.2 · A case study of a tropical rainforest to illustrate:
+- [ ] 3.1.2.2 · causes of deforestation – subsistence and commercial farming, logging, road building, mineral extraction, energy development, settlement, population growth
+- [ ] 3.1.2.2 · impacts of deforestation – economic development , soil erosion, contribution to climate change.
+- [ ] 3.1.2.2 · Tropical rainforests need to be managed to be sustainable.
+- [ ] 3.1.2.2 · Value of tropical rainforests to people and the environment.
+- [ ] 3.1.2.2 · Strategies used to manage the rainforest sustainably – selective logging and replanting, conservation and education, ecotourism and international agreements about the use of tropical hardwoods, debt reduction.
+- [ ] 3.1.2.3 · Hot desert ecosystems have a range of distinctive characteristics. *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · The physical characteristics of a hot desert. *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · The interdependence of climate, water, soils, plants, animals and people. *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · How plants and animals adapt to the physical conditions. *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · Issues related to biodiversity. *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · Development of hot desert environments creates opportunities and challenges. *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · A case study of a hot desert to illustrate: *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · development opportunities in hot desert environments: mineral extraction, energy, farming, tourism *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · challenges of developing hot desert environments: extreme temperatures, water supply, inaccessibility. *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · Areas on the fringe of hot deserts are at risk of desertification. *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · Causes of desertification – climate change, population growth, removal of fuel wood, overgrazing, over-cultivation and soil erosion. *(option the site doesn't cover)*
+- [ ] 3.1.2.3 · Strategies used to reduce the risk of desertification – water and soil management, tree planting and use of appropriate technology. *(option the site doesn't cover)*
+- [ ] 3.1.2.4 · Cold environments (polar and tundra) have a range of distinctive characteristics.
+- [ ] 3.1.2.4 · The physical characteristics of a cold environment.
+- [ ] 3.1.2.4 · The interdependence of climate, permafrost, soils, plants, animals and people.
+- [ ] 3.1.2.4 · How plants and animals adapt to the physical conditions.
+- [ ] 3.1.2.4 · Issues related to biodiversity.
+- [ ] 3.1.2.4 · Development of cold environments creates opportunities and challenges.
+- [ ] 3.1.2.4 · A case study of a cold environment to illustrate:
+- [ ] 3.1.2.4 · development opportunities in cold environments: mineral extraction, energy, fishing and tourism
+- [ ] 3.1.2.4 · challenges of developing cold environments: extreme temperature, inaccessibility, provision of buildings and infrastructure.
+- [ ] 3.1.2.4 · Cold environments are at risk from economic development.
+- [ ] 3.1.2.4 · The value of cold environments as wilderness areas and why these fragile environments should be protected.
+- [ ] 3.1.2.4 · Strategies used to balance the needs of economic development and conservation in cold environments – use of technology, role of governments, international agreements and conservation groups.
+- [ ] 3.1.3.1 · The UK has a range of diverse landscapes.
+- [ ] 3.1.3.1 · An overview of the location of major upland/lowland areas and river systems.
+- [ ] 3.1.3.2 · The coast is shaped by a number of physical processes.
+- [ ] 3.1.3.2 · Wave types and characteristics.
+- [ ] 3.1.3.2 · Coastal processes:
+- [ ] 3.1.3.2 · weathering processes – mechanical, chemical
+- [ ] 3.1.3.2 · mass movement – sliding, slumping and rock falls
+- [ ] 3.1.3.2 · erosion – hydraulic power, abrasion and attrition
+- [ ] 3.1.3.2 · transportation – longshore drift
+- [ ] 3.1.3.2 · deposition – why sediment is deposited in coastal areas.
+- [ ] 3.1.3.2 · Distinctive coastal landforms are the result of rock type, structure and physical processes.
+- [ ] 3.1.3.2 · How geological structure and rock type influence coastal forms.
+- [ ] 3.1.3.2 · Characteristics and formation of landforms resulting from erosion – headlands and bays, cliffs and wave cut platforms, caves, arches and stacks.
+- [ ] 3.1.3.2 · Characteristics and formation of landforms resulting from deposition – beaches, sand dunes, spits and bars.
+- [ ] 3.1.3.2 · An example of a section of coastline in the UK to identify its major landforms of erosion and deposition.
+- [ ] 3.1.3.2 · Different management strategies can be used to protect coastlines from the effects of physical processes.
+- [ ] 3.1.3.2 · The costs and benefits of the following management strategies:
+- [ ] 3.1.3.2 · hard engineering – sea walls, rock armour, gabions and groynes
+- [ ] 3.1.3.2 · soft engineering – beach nourishment and reprofiling, dune regeneration
+- [ ] 3.1.3.2 · managed retreat – coastal realignment.
+- [ ] 3.1.3.2 · An example of a coastal management scheme in the UK to show:
+- [ ] 3.1.3.2 · the reasons for management
+- [ ] 3.1.3.2 · the management strategy
+- [ ] 3.1.3.2 · the resulting effects and conflicts.
+- [ ] 3.1.3.3 · The shape of river valleys changes as rivers flow downstream.
+- [ ] 3.1.3.3 · The long profile and changing cross profile of a river and its valley.
+- [ ] 3.1.3.3 · Fluvial processes:
+- [ ] 3.1.3.3 · erosion – hydraulic action, abrasion, attrition, solution, vertical and lateral erosion
+- [ ] 3.1.3.3 · transportation – traction, saltation, suspension and solution
+- [ ] 3.1.3.3 · deposition – why rivers deposit sediment.
+- [ ] 3.1.3.3 · Distinctive fluvial landforms result from different physical processes.
+- [ ] 3.1.3.3 · Characteristics and formation of landforms resulting from erosion – interlocking spurs, waterfalls and gorges.
+- [ ] 3.1.3.3 · Characteristics and formation of landforms resulting from erosion and deposition – meanders and ox-bow lakes.
+- [ ] 3.1.3.3 · Characteristics and formation of landforms resulting from deposition – levées, flood plains and estuaries.
+- [ ] 3.1.3.3 · An example of a river valley in the UK to identify its major landforms of erosion and deposition.
+- [ ] 3.1.3.3 · Different management strategies can be used to protect river landscapes from the effects of flooding.
+- [ ] 3.1.3.3 · How physical and human factors affect the flood risk – precipitation, geology, relief and land use.
+- [ ] 3.1.3.3 · The use of hydrographs to show the relationship between precipitation and discharge.
+- [ ] 3.1.3.3 · The costs and benefits of the following management strategies:
+- [ ] 3.1.3.3 · hard engineering – dams and reservoirs, straightening, embankments, flood relief channels
+- [ ] 3.1.3.3 · soft engineering – flood warnings and preparation, flood plain zoning, planting trees and river restoration .
+- [ ] 3.1.3.3 · An example of a flood management scheme in the UK to show:
+- [ ] 3.1.3.3 · why the scheme was required
+- [ ] 3.1.3.3 · the management strategy
+- [ ] 3.1.3.3 · the social, economic and environmental issues.
+- [ ] 3.1.3.4 · Ice was a powerful force in shaping the physical landscape of the UK.
+- [ ] 3.1.3.4 · Maximum extent of ice cover across the UK during the last ice age.
+- [ ] 3.1.3.4 · Glacial processes:
+- [ ] 3.1.3.4 · freeze-thaw weathering
+- [ ] 3.1.3.4 · erosion – abrasion and plucking
+- [ ] 3.1.3.4 · movement and transportation – rotational slip and bulldozing
+- [ ] 3.1.3.4 · deposition – why glaciers deposit sediment (till and outwash).
+- [ ] 3.1.3.4 · Distinctive glacial landforms result from different physical processes.
+- [ ] 3.1.3.4 · Characteristics and formation of landforms resulting from erosion – corries, arêtes, pyramidal peaks, truncated spurs, glacial troughs, ribbon lakes and hanging valleys.
+- [ ] 3.1.3.4 · Characteristics and formation of landforms resulting from transportation and deposition – erratics, drumlins, types of moraine.
+- [ ] 3.1.3.4 · An example of an upland area in the UK affected by glaciation to identify its major landforms of erosion and deposition.
+- [ ] 3.1.3.4 · Glaciated upland areas provide opportunities for different economic activities, and management strategies can be used to reduce land use conflicts.
+- [ ] 3.1.3.4 · An overview of economic activities in glaciated upland areas – tourism, farming, forestry and quarrying.
+- [ ] 3.1.3.4 · Conflicts between different land uses, and between development and conservation.
+- [ ] 3.1.3.4 · An example of a glaciated upland area in the UK used for tourism to show:
+- [ ] 3.1.3.4 · the attractions for tourists
+- [ ] 3.1.3.4 · social, economic and environmental impacts of tourism
+- [ ] 3.1.3.4 · strategies used to manage the impact of tourism.
+- [ ] 3.1.3.4 · 3.0 Subject content
+- [ ] 3.1.3.4 · 3.2 Challenges in the human environment
+- [ ] 3.1.3.4 · === /subjects/geography/gcse/geography-8035/specification/subject-content/challenges-in-the-human-environment
+- [ ] 3.1.3.4 · GCSE Geography 8035 | Specification | Subject Content | Challenges In The Human Environment | AQA
+- [ ] 3.1.3.4 · Specification 8035
+- [ ] 3.1.3.4 · 8035
+- [ ] 3.1.3.4 · Specification
+- [ ] 3.1.3.4 · Show Index
+- [ ] 3.1.3.4 · 4.0 Scheme of assessment
+- [ ] 3.1.3.4 · 5.0 General administration
+- [ ] 3.1.3.4 · GCSE Geography Specification for first teaching in 2016
+- [ ] 3.1.3.4 · 16 Feb 2016 PDF | 846.22 KB
+- [ ] 3.2.1 · A growing percentage of the world’s population lives in urban areas.
+- [ ] 3.2.1 · The global pattern of urban change.
+- [ ] 3.2.1 · Urban trends in different parts of the world including HICs and LICs.
+- [ ] 3.2.1 · Factors affecting the rate of urbanisation – migration (push–pull theory), natural increase.
+- [ ] 3.2.1 · The emergence of megacities.
+- [ ] 3.2.1 · Urban growth creates opportunities and challenges for cities in LICs and NEEs .
+- [ ] 3.2.1 · A case study of a major city in an LIC or NEE to illustrate:
+- [ ] 3.2.1 · the location and importance of the city, regionally , nationally and internationally
+- [ ] 3.2.1 · causes of growth: natural increase and migration
+- [ ] 3.2.1 · how urban growth has created opportunities: social: access to services – health and education; access to resources – water supply, energy
+- [ ] 3.2.1 · economic: how urban industrial areas can be a stimulus for economic development
+- [ ] 3.2.1 · how urban growth has created challenges: managing urban growth – slums, squatter settlements
+- [ ] 3.2.1 · providing clean water, sanitation systems and energy
+- [ ] 3.2.1 · providing access to services – health and education
+- [ ] 3.2.1 · reducing unemployment and crime
+- [ ] 3.2.1 · managing environmental issues – waste disposal, air and water pollution, traffic congestion.
+- [ ] 3.2.1 · An example of how urban planning is improving the quality of life for the urban poor.
+- [ ] 3.2.1 · Urban change in cities in the UK leads to a variety of social, economic and environmental opportunities and challenges.
+- [ ] 3.2.1 · Overview of the distribution of population and the major cities in the UK.
+- [ ] 3.2.1 · A case study of a major city in the UK to illustrate:
+- [ ] 3.2.1 · the location and importance of the city in the UK and the wider world
+- [ ] 3.2.1 · impacts of national and international migration on the growth and character of the city
+- [ ] 3.2.1 · how urban change has created opportunities: social and economic: cultural mix, recreation and entertainment, employment, integrated transport systems
+- [ ] 3.2.1 · environmental: urban greening
+- [ ] 3.2.1 · how urban change has created challenges: social and economic: urban deprivation , inequalities in housing, education, health and employment
+- [ ] 3.2.1 · environmental: dereliction, building on brownfield and greenfield sites, waste disposal
+- [ ] 3.2.1 · the impact of urban sprawl on the rural–urban fringe, and the growth of commuter settlements.
+- [ ] 3.2.1 · An example of an urban regeneration project to show:
+- [ ] 3.2.1 · reasons why the area needed regeneration
+- [ ] 3.2.1 · the main features of the project.
+- [ ] 3.2.1 · Urban sustainability requires management of resources and transport.
+- [ ] 3.2.1 · Features of sustainable urban living:
+- [ ] 3.2.1 · water and energy conservation
+- [ ] 3.2.1 · waste recycling
+- [ ] 3.2.1 · creating green space.
+- [ ] 3.2.1 · How urban transport strategies are used to reduce traffic congestion.
+- [ ] 3.2.2 · There are global variations in economic development and quality of life.
+- [ ] 3.2.2 · Different ways of classifying parts of the world according to their level of economic development and quality of life.
+- [ ] 3.2.2 · Different economic and social measures of development: gross national income (GNI) per head, birth and death rates, infant mortality, life expectancy, people per doctor, literacy rates, access to safe water, Human Development Index (HDI).
+- [ ] 3.2.2 · Limitations of economic and social measures.
+- [ ] 3.2.2 · Link between stages of the Demographic Transition Model and the level of development.
+- [ ] 3.2.2 · Causes of uneven development: physical, economic and historical.
+- [ ] 3.2.2 · Consequences of uneven development: disparities in wealth and health, international migration .
+- [ ] 3.2.2 · Various strategies exist for reducing the global development gap.
+- [ ] 3.2.2 · An overview of the strategies used to reduce the development gap: investment, industrial development and tourism, aid, using intermediate technology, fairtrade, debt relief, microfinance loans.
+- [ ] 3.2.2 · An example of how the growth of tourism in an LIC or NEE helps to reduce the development gap.
+- [ ] 3.2.2 · Some LICs and NEEs are experiencing rapid economic development which leads to significant social, environmental and cultural change.
+- [ ] 3.2.2 · A case study of one LIC or NEE to illustrate:
+- [ ] 3.2.2 · the location and importance of the country, regionally and globally
+- [ ] 3.2.2 · the wider political, social, cultural and environmental context within which the country is placed
+- [ ] 3.2.2 · the changing industrial structure. The balance between different sectors of the economy. How manufacturing industry can stimulate economic development
+- [ ] 3.2.2 · the role of transnational corporations (TNCs) in relation to industrial development. Advantages and disadvantages of TNC(s) to the host country
+- [ ] 3.2.2 · the changing political and trading relationships with the wider world
+- [ ] 3.2.2 · international aid: types of aid, impacts of aid on the receiving country
+- [ ] 3.2.2 · the environmental impacts of economic development
+- [ ] 3.2.2 · the effects of economic development on quality of life for the population.
+- [ ] 3.2.2 · Major changes in the economy of the UK have affected, and will continue to affect, employment patterns and regional growth.
+- [ ] 3.2.2 · Economic futures in the UK:
+- [ ] 3.2.2 · causes of economic change: de-industrialisation and decline of traditional industrial base, globalisation and government policies
+- [ ] 3.2.2 · moving towards a post-industrial economy: development of information technology, service industries, finance, research, science and business parks
+- [ ] 3.2.2 · impacts of industry on the physical environment. An example of how modern industrial development can be more environmentally sustainable
+- [ ] 3.2.2 · social and economic changes in the rural landscape in one area of population growth and one area of population decline
+- [ ] 3.2.2 · improvements and new developments in road and rail infrastructure, port and airport capacity
+- [ ] 3.2.2 · the north–south divide. Strategies used in an attempt to resolve regional differences
+- [ ] 3.2.2 · the place of the UK in the wider world. Links through trade, culture, transport, and electronic communication. Economic and political links: the European Union (EU) and Commonwealth.
+- [ ] 3.2.3.1 · Food, water and energy are fundamental to human development.
+- [ ] 3.2.3.1 · The significance of food, water and energy to economic and social well-being.
+- [ ] 3.2.3.1 · An overview of global inequalities in the supply and consumption of resources.
+- [ ] 3.2.3.1 · The changing demand and provision of resources in the UK create opportunities and challenges.
+- [ ] 3.2.3.1 · An overview of resources in relation to the UK.
+- [ ] 3.2.3.1 · Food:
+- [ ] 3.2.3.1 · the growing demand for high-value food exports from low income countries and all-year demand for seasonal food and organic produce
+- [ ] 3.2.3.1 · larger carbon footprints due to the increasing number of ‘food miles’ travelled, and moves towards local sourcing of food
+- [ ] 3.2.3.1 · the trend towards agribusiness.
+- [ ] 3.2.3.1 · Water:
+- [ ] 3.2.3.1 · the changing demand for water
+- [ ] 3.2.3.1 · water quality and pollution management
+- [ ] 3.2.3.1 · matching supply and demand – areas of deficit and surplus
+- [ ] 3.2.3.1 · the need for transfer to maintain supplies.
+- [ ] 3.2.3.1 · Energy:
+- [ ] 3.2.3.1 · the changing energy mix – reliance on fossil fuels, growing significance of renewables
+- [ ] 3.2.3.1 · reduced domestic supplies of coal, gas and oil
+- [ ] 3.2.3.1 · economic and environmental issues associated with exploitation of energy sources.
+- [ ] 3.2.3.2 · Demand for food resources is rising globally but supply can be insecure, which may lead to conflict.
+- [ ] 3.2.3.2 · Areas of surplus (security) and deficit (insecurity):
+- [ ] 3.2.3.2 · global patterns of calorie intake and food supply
+- [ ] 3.2.3.2 · reasons for increasing food consumption: economic development, rising population
+- [ ] 3.2.3.2 · factors affecting food supply: climate, technology, pests and disease, water stress, conflict, poverty.
+- [ ] 3.2.3.2 · Impacts of food insecurity – famine, undernutrition, soil erosion, rising prices, social unrest.
+- [ ] 3.2.3.2 · Different strategies can be used to increase food supply.
+- [ ] 3.2.3.2 · Overview of strategies to increase food supply:
+- [ ] 3.2.3.2 · irrigation, aeroponics and hydroponics, the new green revolution and use of biotechnology, appropriate technology
+- [ ] 3.2.3.2 · an example of a large scale agricultural development to show how it has both advantages and disadvantages.
+- [ ] 3.2.3.2 · Moving towards a sustainable resource future:
+- [ ] 3.2.3.2 · the potential for sustainable food supplies: organic farming, permaculture , urban farming initiatives, fish and meat from sustainable sources, seasonal food consumption, reduced waste and losses
+- [ ] 3.2.3.2 · an example of a local scheme in an LIC or NEE to increase sustainable supplies of food.
+- [ ] 3.2.3.3 · Demand for water resources is rising globally but supply can be insecure, which may lead to conflict. *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · Areas of surplus (security) and deficit (insecurity): *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · global patterns of water surplus and deficit *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · reasons for increasing water consumption: economic development, rising population *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · factors affecting water availability: climate, geology, pollution of supply, over-abstraction, limited infrastructure, poverty. *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · Impacts of water insecurity – waterborne disease and water pollution, food production, industrial output, potential for conflict where demand exceeds supply. *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · Different strategies can be used to increase water supply. *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · Overview of strategies to increase water supply: *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · diverting supplies and increasing storage, dams and reservoirs, water transfers and desalination *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · an example of a large scale water transfer scheme to show how its development has both advantages and disadvantages. *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · Moving towards a sustainable resource future: *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · water conservation, groundwater management, recycling, ‘grey’ water *(option the site doesn't cover)*
+- [ ] 3.2.3.3 · an example of a local scheme in an LIC or NEE to increase sustainable supplies of water. *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · Demand for energy resources is rising globally but supply can be insecure, which may lead to conflict. *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · Areas of surplus (security) and deficit (insecurity): *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · global distribution of energy consumption and supply *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · reasons for increasing energy consumption: economic development, rising population, technology *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · factors affecting energy supply: physical factors, cost of exploitation and production, technology and political factors. *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · Impacts of energy insecurity – exploration of difficult and environmentally sensitive areas, economic and environmental costs, food production, industrial output, potential for conflict where demand exceeds supply. *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · Different strategies can be used to increase energy supply. *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · Overview of strategies to increase energy supply: *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · renewable (biomass, wind, hydro, tidal, geothermal, wave and solar) and non-renewable (fossil fuels and nuclear power) sources of energy *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · an example to show how the extraction of a fossil fuel has both advantages and disadvantages. *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · Moving towards a sustainable resource future: *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · individual energy use and carbon footprints. Energy conservation: designing homes, workplaces and transport for sustainability, demand reduction, use of technology to increase efficiency in the use of fossil fuels *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · an example of a local renewable energy scheme in an LIC or NEE to provide sustainable supplies of energy. *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · 3.1 Living with the physical environment *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · 3.3 Geographical applications *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · === /subjects/geography/gcse/geography-8035/specification/subject-content/geographical-applications *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · GCSE Geography 8035 | Specification | Subject Content | Geographical Applications | AQA *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · Specification 8035 *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · 8035 *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · Specification *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · Show Index *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · 4.0 Scheme of assessment *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · 5.0 General administration *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · GCSE Geography Specification for first teaching in 2016 *(option the site doesn't cover)*
+- [ ] 3.2.3.4 · 16 Feb 2016 PDF | 846.22 KB *(option the site doesn't cover)*
+- [ ] 3.3.1 · Issue evaluation: the pre-release resources and decision-making
+- [ ] 3.3.2 · Fieldwork: two enquiries, physical and human; the enquiry process
+- [ ] 3.4.1 · Cartographic skills
+- [ ] 3.4.2 · Graphical skills
+- [ ] 3.4.3 · Numerical skills
+- [ ] 3.4.4 · Statistical skills
+- [ ] 3.4.5 · Use of qualitative and quantitative data
+- [ ] 3.4.6 · Formulate enquiry and argument
+- [ ] 3.4.7 · Literacy
+
+## Psychology (AQA 8182)
+
+- [ ] Memory · Processes of memory: encoding (input) storage and retrieval (output)
+- [ ] Memory · Different types of memory: episodic memory, semantic memory and procedural memory.
+- [ ] Memory · How memories are encoded and stored.
+- [ ] Memory · Structures of memory
+- [ ] Memory · The multi-store model of memory: sensory, short term and long term.
+- [ ] Memory · Features of each store: coding, capacity, duration.
+- [ ] Memory · Primacy and recency effects in recall: the effects of serial position.
+- [ ] Memory · Murdock’s serial position curve study.
+- [ ] Memory · Memory as an active process
+- [ ] Memory · The Theory of Reconstructive Memory, including the concept of ‘effort after meaning’.
+- [ ] Memory · Bartlett’s War of the Ghosts study.
+- [ ] Memory · Factors affecting the accuracy of memory, including interference, context and false memories.
+- [ ] Perception · Sensation and perception
+- [ ] Perception · The difference between sensation and perception.
+- [ ] Perception · Visual cues and constancies
+- [ ] Perception · Monocular depth cues: height in plane, relative size, occlusion and linear perspective.
+- [ ] Perception · Binocular depth cues: retinal disparity, convergence.
+- [ ] Perception · Gibson's direct theory of perception – the influence of nature
+- [ ] Perception · The real world presents sufficient information for direct perception without inference. Role of motion parallax in everyday perception.
+- [ ] Perception · Visual illusions
+- [ ] Perception · Explanations for visual illusions: ambiguity, misinterpreted depth cues, fiction, size constancy.
+- [ ] Perception · Examples of visual illusions: the Ponzo, the Müller-Lyer, Rubin’s vase, the Ames Room, the Kanizsa triangle and the Necker cube.
+- [ ] Perception · Gregory's constructivist theory of perception – the influence of nurture
+- [ ] Perception · Perception uses inferences from visual cues and past experience to construct a model of reality.
+- [ ] Perception · Factors affecting perception
+- [ ] Perception · Perceptual set and the effects of the following factors affecting perception: culture, motivation, emotion, expectation.
+- [ ] Perception · The Gilchrist and Nesberg study of motivation and the Bruner and Minturn study of perceptual set.
+- [ ] Development · Early brain development
+- [ ] Development · A basic knowledge of brain development, from simple neural structures in the womb, of brain stem, thalamus, cerebellum and cortex, reflecting the development of autonomic functions, sensory processing, movement and cognition.
+- [ ] Development · The roles of nature and nurture.
+- [ ] Development · Piaget’s stage theory and the development of intelligence
+- [ ] Development · The role of Piaget’s theory in education
+- [ ] Development · Piaget’s Theory of Cognitive Development including concepts of assimilation and accommodation.
+- [ ] Development · The four stages of development: sensorimotor, pre-operational, concrete operational and formal operational. Application of these stages in education.
+- [ ] Development · Reduction of egocentricity, development of conservation. McGarrigle and Donaldson’s ‘naughty teddy study’; Hughes’ ‘policeman doll study’.
+- [ ] Development · The effects of learning on development
+- [ ] Development · Dweck’s Mindset Theory of learning: fixed mindset and growth mindset. The role of praise and self-efficacy beliefs in learning.
+- [ ] Development · Learning styles including verbalisers and visualisers. Willingham’s Learning Theory and his criticism of learning styles.
+- [ ] Research methods · Formulation of testable hypotheses
+- [ ] Research methods · Null hypothesis and alternative hypothesis.
+- [ ] Research methods · Types of variable
+- [ ] Research methods · Independent variable, dependent variable, extraneous variables.
+- [ ] Research methods · Sampling methods
+- [ ] Research methods · Target populations, samples and sampling methods and how to select samples using these methods:
+- [ ] Research methods · random
+- [ ] Research methods · opportunity
+- [ ] Research methods · systematic
+- [ ] Research methods · stratified.
+- [ ] Research methods · Strengths and weaknesses of each sampling method.
+- [ ] Research methods · Understanding principles of sampling as applied to scientific data.
+- [ ] Research methods · Designing research
+- [ ] Research methods · Quantitative and qualitative methods:
+- [ ] Research methods · the experimental method (experimental designs, independent groups, repeated measures, matched pairs, including strengths and weaknesses of each experimental design)
+- [ ] Research methods · laboratory experiments
+- [ ] Research methods · field and natural experiments
+- [ ] Research methods · interviews
+- [ ] Research methods · questionnaires
+- [ ] Research methods · case studies
+- [ ] Research methods · observation studies (including categories of behaviour and interobserver reliability).
+- [ ] Research methods · Strengths and weaknesses of each research method and types of research for which they are suitable.
+- [ ] Research methods · Correlation
+- [ ] Research methods · An understanding of association between two variables and the use of scatter diagrams to show possible correlational relationships.
+- [ ] Research methods · The strengths and weaknesses of correlations.
+- [ ] Research methods · Computation of formulae is not required.
+- [ ] Research methods · Research procedures
+- [ ] Research methods · The use of standardised procedures, instructions to participants, randomisation, allocation to conditions, counterbalancing and extraneous variables (including explaining the effect of extraneous variables and how to control for them).
+- [ ] Research methods · Planning and conducting research
+- [ ] Research methods · How research should be planned, taking into consideration the reliability and/or validity of:
+- [ ] Research methods · sampling methods
+- [ ] Research methods · experimental designs
+- [ ] Research methods · quantitative and qualitative methods.
+- [ ] Research methods · Ethical considerations
+- [ ] Research methods · Students should demonstrate knowledge and understanding of:
+- [ ] Research methods · ethical issues in psychological research as outlined in the British Psychological Society guidelines
+- [ ] Research methods · ways of dealing with each of these issues.
+- [ ] Research methods · Data handling
+- [ ] Research methods · Quantitative and qualitative data
+- [ ] Research methods · The difference between quantitative and qualitative data.
+- [ ] Research methods · Primary and secondary data
+- [ ] Research methods · The difference between primary and secondary data.
+- [ ] Research methods · Computation
+- [ ] Research methods · Recognise and use expressions in decimal and standard form: use ratios, fractions and percentages, estimate results, find arithmetic means and use an appropriate number of significant figures.
+- [ ] Research methods · Descriptive statistics
+- [ ] Research methods · Understand and calculate mean, median, mode and range.
+- [ ] Research methods · Interpretation and display of quantitative data
+- [ ] Research methods · Construct and interpret frequency tables and diagrams, bar charts, histograms and scatter diagrams for correlation.
+- [ ] Research methods · Normal distributions
+- [ ] Research methods · The characteristics of normal distribution.
+- [ ] Research methods · 3.0  Subject content
+- [ ] Research methods · 3.2  Social context and behaviour
+- [ ] Social influence · Conformity
+- [ ] Social influence · Identification and explanation of how social factors (group size, anonymity and task difficulty) and dispositional factors (personality, expertise) affect conformity to majority influence.
+- [ ] Social influence · Asch’s study of conformity.
+- [ ] Social influence · Obedience
+- [ ] Social influence · Milgram’s Agency theory of social factors affecting obedience including agency, authority, culture and proximity.
+- [ ] Social influence · Explanation of dispositional factors affecting obedience including Adorno’s theory of the Authoritarian Personality.
+- [ ] Social influence · Prosocial behaviour
+- [ ] Social influence · Bystander behaviour: identification and explanation of how social factors (presence of others and the cost of helping)
+- [ ] Social influence · and dispositional factors (similarity to victim and expertise) affect bystander intervention.
+- [ ] Social influence · Piliavin’s subway study.
+- [ ] Social influence · Crowd and collective behaviour
+- [ ] Social influence · Prosocial and antisocial behaviour in crowds: identification and explanation of how social factors (social loafing, deindividuation and culture) and dispositional factors (personality and morality) affect collective behaviour.
+- [ ] Language, thought and communication · The possible relationship between language and thought
+- [ ] Language, thought and communication · The effect of language and thought on our view of the world
+- [ ] Language, thought and communication · Piaget’s theory: language depends on thought.
+- [ ] Language, thought and communication · The Sapir-Whorf hypothesis: thinking depends on language.
+- [ ] Language, thought and communication · Variation in recall of events and recognition of colours, eg in Native American cultures.
+- [ ] Language, thought and communication · Differences between human and animal communication
+- [ ] Language, thought and communication · Limited functions of animal communication (survival, reproduction, territory, food).
+- [ ] Language, thought and communication · Von Frisch’s bee study.
+- [ ] Language, thought and communication · Properties of human communication not present in animal communication, eg plan ahead and discuss future events.
+- [ ] Language, thought and communication · Non-verbal communication
+- [ ] Language, thought and communication · Definitions of non-verbal communication and verbal communication.
+- [ ] Language, thought and communication · Functions of eye contact including regulating flow of conversation, signaling attraction and expressing emotion.
+- [ ] Language, thought and communication · Body language including open and closed posture, postural echo and touch.
+- [ ] Language, thought and communication · Personal space including cultural, status and gender differences.
+- [ ] Language, thought and communication · Explanations of non-verbal behaviour
+- [ ] Language, thought and communication · Darwin’s evolutionary theory of non-verbal communication as evolved and adaptive.
+- [ ] Language, thought and communication · Evidence that non-verbal behaviour is innate, eg in neonates and the sensory deprived.
+- [ ] Language, thought and communication · Evidence that non-verbal behaviour is learned. Yuki’s study of emoticons.
+- [ ] Brain and neuropsychology · Structure and function of the nervous system
+- [ ] Brain and neuropsychology · The divisions of the human nervous system: central and peripheral (somatic and autonomic), basic functions of these divisions.
+- [ ] Brain and neuropsychology · The autonomic nervous system and the fight or flight response. The James-Lange theory of emotion.
+- [ ] Brain and neuropsychology · Neuron structure and function
+- [ ] Brain and neuropsychology · Sensory, relay and motor neurons. Synaptic transmission: release and reuptake of neurotransmitters. Excitation and inhibition. An understanding of how these processes interact.
+- [ ] Brain and neuropsychology · Hebb's theory of learning and neuronal growth.
+- [ ] Brain and neuropsychology · Structure and function of the brain
+- [ ] Brain and neuropsychology · Brain structure: frontal lobe, temporal lobe, parietal lobe, occipital lobe and cerebellum.
+- [ ] Brain and neuropsychology · Basic function of these structures.
+- [ ] Brain and neuropsychology · Localisation of function in the brain: motor, somatosensory, visual, auditory and language areas.
+- [ ] Brain and neuropsychology · Penfield’s study of the interpretive cortex.
+- [ ] Brain and neuropsychology · An introduction to neuropsychology
+- [ ] Brain and neuropsychology · Cognitive neuroscience: how the structure and function of the brain relate to behaviour and cognition.
+- [ ] Brain and neuropsychology · The use of scanning techniques to identify brain functioning: CT, PET and fMRI scans.
+- [ ] Brain and neuropsychology · Tulving's 'gold' memory study.
+- [ ] Brain and neuropsychology · A basic understanding of how neurological damage, eg stroke or injury can affect motor abilities and behaviour.
+- [ ] Psychological problems · An introduction to mental health
+- [ ] Psychological problems · How the incidence of significant mental health problems changes over time
+- [ ] Psychological problems · Characteristics of mental health, eg positive engagement with society, effective coping with challenges.
+- [ ] Psychological problems · Cultural variations in beliefs about mental health problems.
+- [ ] Psychological problems · Increased challenges of modern living, eg isolation.
+- [ ] Psychological problems · Increased recognition of the nature of mental health problems and lessening of social stigma.
+- [ ] Psychological problems · Effects of significant mental health problems on individuals and society
+- [ ] Psychological problems · Individual effects, eg damage to relationships, difficulties coping with day to day life, negative impact on physical wellbeing.
+- [ ] Psychological problems · Social effects, eg need for more social care, increased crime rates, implications for the economy.
+- [ ] Psychological problems · Characteristics of clinical depression
+- [ ] Psychological problems · Differences between unipolar depression, bipolar depression and sadness.
+- [ ] Psychological problems · The use of International Classification of Diseases in diagnosing unipolar depression: number and severity of symptoms including low mood, reduced energy levels, changes in sleep patterns and appetite levels, decrease in self-confidence.
+- [ ] Psychological problems · Theories of depression
+- [ ] Psychological problems · Interventions or therapies for depression
+- [ ] Psychological problems · Biological explanation (influence of nature): imbalance of neurotransmitters, eg serotonin in the brain.
+- [ ] Psychological problems · Psychological explanation (influence of nurture): negative schemas and attributions.
+- [ ] Psychological problems · Use of antidepressant medications.
+- [ ] Psychological problems · Cognitive behaviour therapy (CBT).
+- [ ] Psychological problems · How these improve mental health, reductionist and holistic perspectives. Wiles’ study of the effectiveness of CBT.
+- [ ] Psychological problems · Characteristics of addiction
+- [ ] Psychological problems · The difference between addiction/dependence and substance misuse/abuse.
+- [ ] Psychological problems · The use of International Classification of Diseases in diagnosing addiction (dependence syndrome), including a strong desire to use substance(s) despite harmful consequences, difficulty in controlling use, a higher priority given to the substance(s) than to other activities or obligations.
+- [ ] Psychological problems · Theories of addiction
+- [ ] Psychological problems · Interventions or therapies for addiction
+- [ ] Psychological problems · Biological explanation (influence of nature): hereditary factors/genetic vulnerability. Kaij’s twin study of alcohol abuse.
+- [ ] Psychological problems · Psychological explanation (influence of nurture): Peer influence.
+- [ ] Psychological problems · Aversion therapy.
+- [ ] Psychological problems · Self-management programmes, eg self-help groups, 12 step recovery programmes.
+- [ ] Psychological problems · How these improve mental health, reductionist and holistic perspectives.
+
+## Religious Studies (AQA 8062, Specification A)
+
+Studied on the site: Christianity and Buddhism (Component 1); Themes A, B, D and E (Component 2).
+
+- [ ] Buddhism · The concept of Dhamma (Dharma).
+- [ ] Buddhism · The concept of dependent arising (paticcasamupada).
+- [ ] Buddhism · The Three Marks of Existence:
+- [ ] Buddhism · anicca (impermanence)
+- [ ] Buddhism · anatta (no fixed self)
+- [ ] Buddhism · dukkha (unsatisfactoriness of life, suffering).
+- [ ] Buddhism · The human personality, in the Theravada and Mahayana traditions:
+- [ ] Buddhism · Theravada: the Five Aggregates (skandhas) of form, sensation, perception, mental formations, consciousness
+- [ ] Buddhism · Mahayana: sunyata, the possibility of attaining Buddhahood and Buddha-nature.
+- [ ] Buddhism · Human destiny:
+- [ ] Buddhism · different ideals in Theravada and Mahayana traditions: Arhat (a ‘perfected person’) and Bodhisattva ideals
+- [ ] Buddhism · Buddhahood and the Pure Land.
+- [ ] Buddhism · The Buddha’s life and its significance:
+- [ ] Buddhism · the birth of the Buddha and his life of luxury
+- [ ] Buddhism · the Four Sights: illness, old age, death, holy man (Jataka 075)
+- [ ] Buddhism · the Buddha’s ascetic life
+- [ ] Buddhism · the Buddha’s Enlightenment.
+- [ ] Buddhism · The Four Noble Truths:
+- [ ] Buddhism · suffering (dukkha) including different types of suffering
+- [ ] Buddhism · the causes of suffering (samudaya); the Three Poisons, ignorance, greed and hate
+- [ ] Buddhism · the end of craving (tanha), interpretations of nibbana (nirvana) and Enlightenment
+- [ ] Buddhism · the Eightfold Path (magga) to nibbana/nirvana; the pathas the Threefold Way: ethics (sila), meditation (samadhi) and wisdom (panna). Dhammapada 190–191.
+- [ ] Buddhism · The nature, use and importance of Buddhist places of worship including temples, shrines, monasteries (viharas), halls for meditation or learning (gompas) and their key features including Buddha rupa, artefacts and offerings.
+- [ ] Buddhism · Puja, the significance and role of puja/devotional ritual in the home and in the temple, including chanting, both as a devotional practice and as an aid to mental concentration, mantra recitation, use of malas.
+- [ ] Buddhism · Meditation, the different aims, significance and methods of meditation:
+- [ ] Buddhism · Samatha (concentration and tranquillity) including mindfulness of breathing
+- [ ] Buddhism · Vipassana (insight) including zazen
+- [ ] Buddhism · the visualisation of Buddhas and Bodhisattvas.
+- [ ] Buddhism · The practice and significance of different ceremonies and rituals associated with death and
+- [ ] Buddhism · Festivals and retreats and their importance to Buddhists in Great Britain today, including the
+- [ ] Buddhism · Wesak
+- [ ] Buddhism · Parinirvana Day.
+- [ ] Buddhism · Ethical teaching:
+- [ ] Buddhism · kamma (karma) and rebirth
+- [ ] Buddhism · compassion (karuna)
+- [ ] Buddhism · loving kindness (metta).
+- [ ] Buddhism · The five moral precepts:
+- [ ] Buddhism · do not take life
+- [ ] Buddhism · do not take what is not given
+- [ ] Buddhism · do not misuse the senses
+- [ ] Buddhism · do not speak falsehoods
+- [ ] Buddhism · do not take intoxicants that cloud the mind.
+- [ ] Buddhism · The six perfections in the Mahayanan tradition:
+- [ ] Buddhism · generosity
+- [ ] Buddhism · morality
+- [ ] Buddhism · patience
+- [ ] Buddhism · energy
+- [ ] Buddhism · meditation
+- [ ] Buddhism · wisdom, including how the individual develops these perfections within themselves.
+- [ ] Christianity · The nature of God:
+- [ ] Christianity · God as omnipotent, loving and just, and the problem of evil and suffering
+- [ ] Christianity · the oneness of God and the Trinity: Father, Son and Holy Spirit.
+- [ ] Christianity · Different Christian beliefs about creation including the role of Word and Spirit (John 1:1-3 and Genesis 1:1-3).
+- [ ] Christianity · Different Christian beliefs about the afterlife and their importance, including: resurrection and life after death; judgement, heaven and hell.
+- [ ] Christianity · Beliefs and teachings about:
+- [ ] Christianity · the incarnation and Jesus as the Son of God
+- [ ] Christianity · the crucifixion, resurrection and ascension
+- [ ] Christianity · sin, including original sin
+- [ ] Christianity · the means of salvation, including law, grace and Spirit
+- [ ] Christianity · the role of Christ in salvation including the idea of atonement.
+- [ ] Christianity · Different forms of worship and their significance:
+- [ ] Christianity · liturgical, non-liturgical and informal, including the use of the Bible
+- [ ] Christianity · private worship.
+- [ ] Christianity · Prayer and its significance, including the Lord’s Prayer, set prayers and informal prayer.
+- [ ] Christianity · The role and meaning of the sacraments:
+- [ ] Christianity · the meaning of sacrament
+- [ ] Christianity · the sacrament of baptism and its significance for Christians; infant and believers' baptism; different beliefs about infant baptism
+- [ ] Christianity · the sacrament of Holy Communion/Eucharist and its significance for Christians, including different ways in which it is celebrated and different interpretations of its meaning.
+- [ ] Christianity · The role and importance of pilgrimage and celebrations including:
+- [ ] Christianity · two contrasting examples of Christian pilgrimage: Lourdes and Iona
+- [ ] Christianity · the celebrations of Christmas and Easter, including their importance for Christians in Great Britain today.
+- [ ] Christianity · The role of the Church in the local community, including food banks and street pastors.
+- [ ] Christianity · The place of mission, evangelism and Church growth.
+- [ ] Christianity · The importance of the worldwide Church including:
+- [ ] Christianity · working for reconciliation
+- [ ] Christianity · how Christian churches respond to persecution
+- [ ] Christianity · the work of one of the following: Catholic Agency For Overseas Development (CAFOD), Christian Aid, Tearfund.
+- [ ] Theme A · Contraception.
+- [ ] Theme A · Sexual relationships before marriage.
+- [ ] Theme A · Same sex relationships.
+- [ ] Theme A · Human sexuality including: heterosexual and same sex relationships.
+- [ ] Theme A · Sexual relationships before and outside of marriage.
+- [ ] Theme A · Contraception and family planning.
+- [ ] Theme A · The nature and purpose of marriage.
+- [ ] Theme A · Same-sex marriage and cohabitation.
+- [ ] Theme A · Divorce, including reasons for divorce, and remarrying.
+- [ ] Theme A · Ethical arguments related to divorce, including those based on the sanctity of marriage vows and compassion.
+- [ ] Theme A · The nature of families, including:
+- [ ] Theme A · the role of parents and children
+- [ ] Theme A · extended families and the nuclear family.
+- [ ] Theme A · The purpose of families, including:
+- [ ] Theme A · procreation
+- [ ] Theme A · stability and the protection of children
+- [ ] Theme A · educating children in a faith.
+- [ ] Theme A · Contemporary family issues including:
+- [ ] Theme A · same-sex parents
+- [ ] Theme A · polygamy.
+- [ ] Theme A · The roles of men and women.
+- [ ] Theme A · Gender equality.
+- [ ] Theme A · Gender prejudice and discrimination, including examples.
+- [ ] Theme B · Abortion.
+- [ ] Theme B · Euthanasia.
+- [ ] Theme B · Animal experimentation.
+- [ ] Theme B · The origins of the universe, including:
+- [ ] Theme B · religious teachings about the origins of the universe, and different interpretations of these
+- [ ] Theme B · the relationship between scientific views, such as the Big Bang theory, and religious views.
+- [ ] Theme B · The value of the world and the duty of human beings to protect it, including religious teaching about stewardship, dominion, responsibility, awe and wonder.
+- [ ] Theme B · The use and abuse of the environment, including the use of natural resources, pollution.
+- [ ] Theme B · The use and abuse of animals, including:
+- [ ] Theme B · animal experimentation
+- [ ] Theme B · the use of animals for food.
+- [ ] Theme B · The origins of life, including:
+- [ ] Theme B · religious teachings about the origins of human life, and different interpretations of these
+- [ ] Theme B · the relationship between scientific views, such as evolution, and religious views.
+- [ ] Theme B · The concepts of sanctity of life and the quality of life.
+- [ ] Theme B · Abortion, including situations when the mother's life is at risk.
+- [ ] Theme B · Ethical arguments related to abortion, including those based on the sanctity of life and quality of life.
+- [ ] Theme B · Euthanasia.
+- [ ] Theme B · Beliefs about death and an afterlife, and their impact on beliefs about the value of human life.
+- [ ] Theme D · Violence.
+- [ ] Theme D · Weapons of mass destruction.
+- [ ] Theme D · Pacifism.
+- [ ] Theme D · The meaning and significance of:
+- [ ] Theme D · peace
+- [ ] Theme D · justice
+- [ ] Theme D · forgiveness
+- [ ] Theme D · reconciliation.
+- [ ] Theme D · Violence, including violent protest.
+- [ ] Theme D · Terrorism.
+- [ ] Theme D · Reasons for war, including greed, self-defence and retaliation.
+- [ ] Theme D · The just war theory, including the criteria for a just war.
+- [ ] Theme D · Holy war.
+- [ ] Theme D · Pacifism.
+- [ ] Theme D · Religion and belief as a cause of war and violence in the contemporary world.
+- [ ] Theme D · Nuclear weapons, including nuclear deterrence.
+- [ ] Theme D · The use of weapons of mass destruction.
+- [ ] Theme D · Religion and peace-making in the contemporary world including the work of individuals influenced by religious teaching.
+- [ ] Theme D · Religious responses to the victims of war including the work of one present day religious organisation.
+- [ ] Theme E · Corporal punishment.
+- [ ] Theme E · Death penalty.
+- [ ] Theme E · Forgiveness.
+- [ ] Theme E · Good and evil intentions and actions, including whether it can ever be good to cause suffering.
+- [ ] Theme E · Reasons for crime, including:
+- [ ] Theme E · poverty and upbringing
+- [ ] Theme E · mental health problems and addiction
+- [ ] Theme E · greed and hate
+- [ ] Theme E · opposition to an unjust law.
+- [ ] Theme E · Views about people who break the law for these reasons.
+- [ ] Theme E · Views about different types of crime, including hate crimes, theft and murder.
+- [ ] Theme E · The aims of punishment, including:
+- [ ] Theme E · retribution
+- [ ] Theme E · deterrence
+- [ ] Theme E · reformation.
+- [ ] Theme E · The treatment of criminals, including:
+- [ ] Theme E · prison
+- [ ] Theme E · corporal punishment
+- [ ] Theme E · community service.
+- [ ] Theme E · Forgiveness.
+- [ ] Theme E · The death penalty.
+- [ ] Theme E · Ethical arguments related to the death penalty, including those based on the principle of
+
+## English Literature (AQA 8702)
+
+Set texts on the site: Macbeth, A Christmas Carol, An Inspector Calls, Power and conflict poetry.
+
+- [ ] Paper 1 Section A · Shakespeare: Macbeth (plot, characters, themes, context, language and structure; extract plus whole play)
+- [ ] Paper 1 Section B · 19th-century novel: A Christmas Carol (plot, characters, themes, context, language and structure; extract plus whole text)
+- [ ] Paper 2 Section A · Modern text: An Inspector Calls (plot, characters, themes, context, language and structure)
+- [ ] Paper 2 Section B · Poetry anthology: Power and conflict cluster, all 15 poems (Ozymandias, London, Extract from The Prelude, My Last Duchess, The Charge of the Light Brigade, Exposure, Storm on the Island, Bayonet Charge, Remains, Poppies, War Photographer, Tissue, The Emigrée, Checking Out Me History, Kamikaze) and comparison
+- [ ] Paper 2 Section C · Unseen poetry: analysing one unseen poem and comparing two
+- [ ] AO1 · Read, understand and respond; critical style; references and quotations
+- [ ] AO2 · Analyse language, form and structure, using subject terminology
+- [ ] AO3 · Relationships between texts and the contexts in which they were written
+- [ ] AO4 · Vocabulary, sentence structures, spelling and punctuation (Shakespeare and modern text)
+
+## Spanish (AQA 8692, Higher)
+
+- [ ] Theme 1 · Identity and relationships with others
+- [ ] Theme 1 · Healthy living and lifestyle
+- [ ] Theme 1 · Education and work
+- [ ] Theme 2 · Free-time activities
+- [ ] Theme 2 · Customs, festivals and celebrations
+- [ ] Theme 2 · Celebrity culture
+- [ ] Theme 3 · Travel and tourism, including places of interest
+- [ ] Theme 3 · Media and technology
+- [ ] Theme 3 · The environment and where people live
+- [ ] Grammar (Foundation) · Formation of feminine nouns
+- [ ] Grammar (Foundation) · Formation of plural nouns
+- [ ] Grammar (Foundation) · Infinitive used as a noun
+- [ ] Grammar (Foundation) · Articles
+- [ ] Grammar (Foundation) · Other determiners
+- [ ] Grammar (Foundation) · Pronouns
+- [ ] Grammar (Foundation) · Negation
+- [ ] Grammar (Foundation) · Interrogatives
+- [ ] Grammar (Foundation) · Interrogatives expressed through:
+- [ ] Grammar (Foundation) · Inflectional morphology
+- [ ] Grammar (Foundation) · Syntax of interesar-type verbs
+- [ ] Grammar (Foundation) · Modals, for 1st, 2nd and 3rd persons in singular and plural
+- [ ] Grammar (Foundation) · Reflexive use of verbs
+- [ ] Grammar (Foundation) · Impersonal verbs
+- [ ] Grammar (Foundation) · Adjectival phrases
+- [ ] Grammar (Foundation) · Adverbial phrases
+- [ ] Grammar (Foundation) · Prepositions
+- [ ] Grammar (Foundation) · Use of the personal a
+- [ ] Grammar (Foundation) · Para, sin + infinitive
+- [ ] Grammar (Foundation) · Antes de, después de + infinitive
+- [ ] Grammar (Foundation) · Derivational morphology
+- [ ] Grammar (Foundation) · Uniformly applicable derivational morphology that changes meaning
+- [ ] Grammar (Foundation) · Suffixes
+- [ ] Grammar (Foundation) · Other high frequency patterns
+- [ ] Grammar (Foundation) · Morphology that changes the part of speech
+- [ ] Grammar (Higher) · Determiners
+- [ ] Grammar (Higher) · Pronouns
+- [ ] Grammar (Higher) · Negation
+- [ ] Grammar (Higher) · Inflectional morphology
+- [ ] Grammar (Higher) · Plural forms in 1st, 2nd, 3rd persons for:
+- [ ] Grammar (Higher) · Multi-verb expressions
+- [ ] Grammar (Higher) · Impersonal verbs
+- [ ] Grammar (Higher) · Adjectival phrases
+- [ ] Grammar (Higher) · Adverbial phrases
+- [ ] Grammar (Sounds) · When reading words aloud in Spanish:
+- [ ] Paper 1 · Listening, including dictation
+- [ ] Paper 2 · Speaking: role-play, reading aloud, photo card and conversation
+- [ ] Paper 3 · Reading, including translation into English
+- [ ] Paper 4 · Writing, including translation into Spanish, 90-word and 150-word tasks

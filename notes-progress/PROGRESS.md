@@ -1,0 +1,52 @@
+# Notes progress
+
+The job: make every subject's revision notes complete, accurate and in depth across the whole AQA specification,
+without changing the site's design. Agreed plan (30 November 2026):
+
+- **Add, don't rewrite.** Existing subtopic names and points stay as they are (renaming a subtopic loses its
+  red/amber/green rating; rewording a point resets that flashcard). New points and sections are added.
+- **Where the new notes live:** `notes/<subject>.js`, loaded before `app.js`. Each file pushes
+  `{ topic, groups?, notes }` onto `window.ORCHARD_NOTES`; `app.js` merges them in (`addExtraSubtopics`,
+  `applyExtraNotes`). Maths and Further Maths entries use `maths: true` and merge into the method notes (MXN).
+  Every new `<b>Label:</b>` point and every new section also becomes flashcards automatically.
+- **What goes in:** key terms worded as mark schemes expect, deeper explanations, equations and units, worked
+  calculations (as a "Worked example" section), fuller required practicals, case-study facts and figures,
+  "Common mistakes" (from AQA examiner reports), "(HT)" for Higher-only content, and missing spec points as new
+  subtopics.
+- **Left out on purpose:** exam-style practice questions (the Vault, Exam mixer, Blurt and Long answers tabs do
+  that), English Language (not on the site), spec numbers and sources on the pages (they're kept here instead).
+- **Order:** Biology, Chemistry, Physics, Maths, Further Maths, Geography, Psychology, RS, English Literature,
+  Spanish. Commit after each topic. Work stays on branch `claude/clever-johnson-d0rkoi`; merge to `main` only when
+  the owner says so.
+- **How to carry on in a new session:** read this file, find the first topic not marked done below, read
+  `notes/<subject>.js` for that subject and the matching section of `SPEC_CHECKLIST.md`, then continue. Run
+  `python3 tools/stamp.py` after changing any notes file, and `npm test` now and then.
+
+## Status by subject
+
+| Subject | Site topic ids | Status |
+|---|---|---|
+| Biology (8461) | bcell, borg, binf, bbio, bhom, binh, beco, brp, bsk | in progress: 4.1 Cell biology done |
+| Chemistry (8462) | catom, cbond, cquant, cchange, cenergy, crate, corg, canal, catmo, cres, crp, csk | not started |
+| Physics (8463) | fen, felec, fpart, fatom, fforce, fwave, fmag, fspace, feq, frp, fsk | not started |
+| Maths (8300) | mnum … mexam (method notes in MXN) | not started |
+| Further Maths (8365) | fnum … fexam (method notes in MXN) | not started |
+| Geography (8035) | ghaz, gliv, gcoast, griver, gglac, gurb, geco, gres, gissue, gfield, gskill | not started |
+| Psychology (8182) | pmem, pper, pdev, prm, psoc, plang, pbrain, pprob, psx (+ Named Studies tab, done) | not started |
+| Religious Studies (8062) | cbel, cpra, bbel, bpra, thA, thB, thD, thE, rsx | not started |
+| English Literature (8702) | macbeth, acc, aic, pc, unseen | not started |
+| Spanish (8692) | spcore, sp1–sp3, spt, spg, spl, sps, spr, spw | not started |
+
+## Log (newest last)
+
+- Set up `notes/` loading, the stamp tool for `notes/*.js`, `SPEC_CHECKLIST.md` (from AQA's specifications) and this file.
+
+## Decisions to review
+
+- **Checklist granularity:** sciences list each numbered spec point (e.g. 4.1.1.1), not every content bullet; Maths
+  uses AQA's codes (N1, A1…); Geography, Psychology and RS list each content line; Spanish grammar lists AQA's
+  grammar headings. English Literature is listed by set text and assessment objective.
+- **Geography options:** the site already follows rainforests + cold environments, coasts/rivers/glacial and food,
+  so hot deserts, water and energy aren't being written up.
+- **RS:** the site covers Christianity, Buddhism and Themes A, B, D, E, so other religions and themes are left out.
+- Biology 4.1 Cell biology (bcell): every subtopic deepened with ‘In more depth’, worked examples, units and common mistakes. Checked in the browser.
