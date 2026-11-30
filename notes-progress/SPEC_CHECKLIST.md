@@ -997,83 +997,83 @@ Options on the site: Living world = tropical rainforests + cold environments; UK
 
 Studied on the site: Christianity and Buddhism (Component 1); Themes A, B, D and E (Component 2).
 
-- [ ] Buddhism · The concept of Dhamma (Dharma).
-- [ ] Buddhism · The concept of dependent arising (paticcasamupada).
-- [ ] Buddhism · The Three Marks of Existence:
-- [ ] Buddhism · anicca (impermanence)
-- [ ] Buddhism · anatta (no fixed self)
-- [ ] Buddhism · dukkha (unsatisfactoriness of life, suffering).
-- [ ] Buddhism · The human personality, in the Theravada and Mahayana traditions:
-- [ ] Buddhism · Theravada: the Five Aggregates (skandhas) of form, sensation, perception, mental formations, consciousness
-- [ ] Buddhism · Mahayana: sunyata, the possibility of attaining Buddhahood and Buddha-nature.
-- [ ] Buddhism · Human destiny:
-- [ ] Buddhism · different ideals in Theravada and Mahayana traditions: Arhat (a ‘perfected person’) and Bodhisattva ideals
-- [ ] Buddhism · Buddhahood and the Pure Land.
-- [ ] Buddhism · The Buddha’s life and its significance:
-- [ ] Buddhism · the birth of the Buddha and his life of luxury
-- [ ] Buddhism · the Four Sights: illness, old age, death, holy man (Jataka 075)
-- [ ] Buddhism · the Buddha’s ascetic life
-- [ ] Buddhism · the Buddha’s Enlightenment.
-- [ ] Buddhism · The Four Noble Truths:
-- [ ] Buddhism · suffering (dukkha) including different types of suffering
-- [ ] Buddhism · the causes of suffering (samudaya); the Three Poisons, ignorance, greed and hate
-- [ ] Buddhism · the end of craving (tanha), interpretations of nibbana (nirvana) and Enlightenment
-- [ ] Buddhism · the Eightfold Path (magga) to nibbana/nirvana; the pathas the Threefold Way: ethics (sila), meditation (samadhi) and wisdom (panna). Dhammapada 190–191.
-- [ ] Buddhism · The nature, use and importance of Buddhist places of worship including temples, shrines, monasteries (viharas), halls for meditation or learning (gompas) and their key features including Buddha rupa, artefacts and offerings.
-- [ ] Buddhism · Puja, the significance and role of puja/devotional ritual in the home and in the temple, including chanting, both as a devotional practice and as an aid to mental concentration, mantra recitation, use of malas.
-- [ ] Buddhism · Meditation, the different aims, significance and methods of meditation:
-- [ ] Buddhism · Samatha (concentration and tranquillity) including mindfulness of breathing
-- [ ] Buddhism · Vipassana (insight) including zazen
-- [ ] Buddhism · the visualisation of Buddhas and Bodhisattvas.
-- [ ] Buddhism · The practice and significance of different ceremonies and rituals associated with death and
-- [ ] Buddhism · Festivals and retreats and their importance to Buddhists in Great Britain today, including the
-- [ ] Buddhism · Wesak
-- [ ] Buddhism · Parinirvana Day.
-- [ ] Buddhism · Ethical teaching:
-- [ ] Buddhism · kamma (karma) and rebirth
-- [ ] Buddhism · compassion (karuna)
-- [ ] Buddhism · loving kindness (metta).
-- [ ] Buddhism · The five moral precepts:
-- [ ] Buddhism · do not take life
-- [ ] Buddhism · do not take what is not given
-- [ ] Buddhism · do not misuse the senses
-- [ ] Buddhism · do not speak falsehoods
-- [ ] Buddhism · do not take intoxicants that cloud the mind.
-- [ ] Buddhism · The six perfections in the Mahayanan tradition:
-- [ ] Buddhism · generosity
-- [ ] Buddhism · morality
-- [ ] Buddhism · patience
-- [ ] Buddhism · energy
-- [ ] Buddhism · meditation
-- [ ] Buddhism · wisdom, including how the individual develops these perfections within themselves.
-- [ ] Christianity · The nature of God:
-- [ ] Christianity · God as omnipotent, loving and just, and the problem of evil and suffering
-- [ ] Christianity · the oneness of God and the Trinity: Father, Son and Holy Spirit.
-- [ ] Christianity · Different Christian beliefs about creation including the role of Word and Spirit (John 1:1-3 and Genesis 1:1-3).
-- [ ] Christianity · Different Christian beliefs about the afterlife and their importance, including: resurrection and life after death; judgement, heaven and hell.
-- [ ] Christianity · Beliefs and teachings about:
-- [ ] Christianity · the incarnation and Jesus as the Son of God
-- [ ] Christianity · the crucifixion, resurrection and ascension
-- [ ] Christianity · sin, including original sin
-- [ ] Christianity · the means of salvation, including law, grace and Spirit
-- [ ] Christianity · the role of Christ in salvation including the idea of atonement.
-- [ ] Christianity · Different forms of worship and their significance:
-- [ ] Christianity · liturgical, non-liturgical and informal, including the use of the Bible
-- [ ] Christianity · private worship.
-- [ ] Christianity · Prayer and its significance, including the Lord’s Prayer, set prayers and informal prayer.
-- [ ] Christianity · The role and meaning of the sacraments:
-- [ ] Christianity · the meaning of sacrament
-- [ ] Christianity · the sacrament of baptism and its significance for Christians; infant and believers' baptism; different beliefs about infant baptism
-- [ ] Christianity · the sacrament of Holy Communion/Eucharist and its significance for Christians, including different ways in which it is celebrated and different interpretations of its meaning.
-- [ ] Christianity · The role and importance of pilgrimage and celebrations including:
-- [ ] Christianity · two contrasting examples of Christian pilgrimage: Lourdes and Iona
-- [ ] Christianity · the celebrations of Christmas and Easter, including their importance for Christians in Great Britain today.
-- [ ] Christianity · The role of the Church in the local community, including food banks and street pastors.
-- [ ] Christianity · The place of mission, evangelism and Church growth.
-- [ ] Christianity · The importance of the worldwide Church including:
-- [ ] Christianity · working for reconciliation
-- [ ] Christianity · how Christian churches respond to persecution
-- [ ] Christianity · the work of one of the following: Catholic Agency For Overseas Development (CAFOD), Christian Aid, Tearfund.
+- [x] Buddhism · The concept of Dhamma (Dharma).
+- [x] Buddhism · The concept of dependent arising (paticcasamupada).
+- [x] Buddhism · The Three Marks of Existence:
+- [x] Buddhism · anicca (impermanence)
+- [x] Buddhism · anatta (no fixed self)
+- [x] Buddhism · dukkha (unsatisfactoriness of life, suffering).
+- [x] Buddhism · The human personality, in the Theravada and Mahayana traditions:
+- [x] Buddhism · Theravada: the Five Aggregates (skandhas) of form, sensation, perception, mental formations, consciousness
+- [x] Buddhism · Mahayana: sunyata, the possibility of attaining Buddhahood and Buddha-nature.
+- [x] Buddhism · Human destiny:
+- [x] Buddhism · different ideals in Theravada and Mahayana traditions: Arhat (a ‘perfected person’) and Bodhisattva ideals
+- [x] Buddhism · Buddhahood and the Pure Land.
+- [x] Buddhism · The Buddha’s life and its significance:
+- [x] Buddhism · the birth of the Buddha and his life of luxury
+- [x] Buddhism · the Four Sights: illness, old age, death, holy man (Jataka 075)
+- [x] Buddhism · the Buddha’s ascetic life
+- [x] Buddhism · the Buddha’s Enlightenment.
+- [x] Buddhism · The Four Noble Truths:
+- [x] Buddhism · suffering (dukkha) including different types of suffering
+- [x] Buddhism · the causes of suffering (samudaya); the Three Poisons, ignorance, greed and hate
+- [x] Buddhism · the end of craving (tanha), interpretations of nibbana (nirvana) and Enlightenment
+- [x] Buddhism · the Eightfold Path (magga) to nibbana/nirvana; the pathas the Threefold Way: ethics (sila), meditation (samadhi) and wisdom (panna). Dhammapada 190–191.
+- [x] Buddhism · The nature, use and importance of Buddhist places of worship including temples, shrines, monasteries (viharas), halls for meditation or learning (gompas) and their key features including Buddha rupa, artefacts and offerings.
+- [x] Buddhism · Puja, the significance and role of puja/devotional ritual in the home and in the temple, including chanting, both as a devotional practice and as an aid to mental concentration, mantra recitation, use of malas.
+- [x] Buddhism · Meditation, the different aims, significance and methods of meditation:
+- [x] Buddhism · Samatha (concentration and tranquillity) including mindfulness of breathing
+- [x] Buddhism · Vipassana (insight) including zazen
+- [x] Buddhism · the visualisation of Buddhas and Bodhisattvas.
+- [x] Buddhism · The practice and significance of different ceremonies and rituals associated with death and
+- [x] Buddhism · Festivals and retreats and their importance to Buddhists in Great Britain today, including the
+- [x] Buddhism · Wesak
+- [x] Buddhism · Parinirvana Day.
+- [x] Buddhism · Ethical teaching:
+- [x] Buddhism · kamma (karma) and rebirth
+- [x] Buddhism · compassion (karuna)
+- [x] Buddhism · loving kindness (metta).
+- [x] Buddhism · The five moral precepts:
+- [x] Buddhism · do not take life
+- [x] Buddhism · do not take what is not given
+- [x] Buddhism · do not misuse the senses
+- [x] Buddhism · do not speak falsehoods
+- [x] Buddhism · do not take intoxicants that cloud the mind.
+- [x] Buddhism · The six perfections in the Mahayanan tradition:
+- [x] Buddhism · generosity
+- [x] Buddhism · morality
+- [x] Buddhism · patience
+- [x] Buddhism · energy
+- [x] Buddhism · meditation
+- [x] Buddhism · wisdom, including how the individual develops these perfections within themselves.
+- [x] Christianity · The nature of God:
+- [x] Christianity · God as omnipotent, loving and just, and the problem of evil and suffering
+- [x] Christianity · the oneness of God and the Trinity: Father, Son and Holy Spirit.
+- [x] Christianity · Different Christian beliefs about creation including the role of Word and Spirit (John 1:1-3 and Genesis 1:1-3).
+- [x] Christianity · Different Christian beliefs about the afterlife and their importance, including: resurrection and life after death; judgement, heaven and hell.
+- [x] Christianity · Beliefs and teachings about:
+- [x] Christianity · the incarnation and Jesus as the Son of God
+- [x] Christianity · the crucifixion, resurrection and ascension
+- [x] Christianity · sin, including original sin
+- [x] Christianity · the means of salvation, including law, grace and Spirit
+- [x] Christianity · the role of Christ in salvation including the idea of atonement.
+- [x] Christianity · Different forms of worship and their significance:
+- [x] Christianity · liturgical, non-liturgical and informal, including the use of the Bible
+- [x] Christianity · private worship.
+- [x] Christianity · Prayer and its significance, including the Lord’s Prayer, set prayers and informal prayer.
+- [x] Christianity · The role and meaning of the sacraments:
+- [x] Christianity · the meaning of sacrament
+- [x] Christianity · the sacrament of baptism and its significance for Christians; infant and believers' baptism; different beliefs about infant baptism
+- [x] Christianity · the sacrament of Holy Communion/Eucharist and its significance for Christians, including different ways in which it is celebrated and different interpretations of its meaning.
+- [x] Christianity · The role and importance of pilgrimage and celebrations including:
+- [x] Christianity · two contrasting examples of Christian pilgrimage: Lourdes and Iona
+- [x] Christianity · the celebrations of Christmas and Easter, including their importance for Christians in Great Britain today.
+- [x] Christianity · The role of the Church in the local community, including food banks and street pastors.
+- [x] Christianity · The place of mission, evangelism and Church growth.
+- [x] Christianity · The importance of the worldwide Church including:
+- [x] Christianity · working for reconciliation
+- [x] Christianity · how Christian churches respond to persecution
+- [x] Christianity · the work of one of the following: Catholic Agency For Overseas Development (CAFOD), Christian Aid, Tearfund.
 - [ ] Theme A · Contraception.
 - [ ] Theme A · Sexual relationships before marriage.
 - [ ] Theme A · Same sex relationships.
