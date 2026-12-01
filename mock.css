@@ -40,6 +40,19 @@
 .mr-split li { display: grid; grid-template-columns: minmax(0, 9.5em) 1fr 3ch; gap: 10px; align-items: center; font-size: .85rem; }
 .mr-split b { font: 500 .85rem var(--mono); text-align: right; }
 
+/* Papers */
+.mr-papers { display: grid; gap: 10px; }
+.mr-papers .mr-h2 { margin-bottom: 4px; }
+.mr-paper { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.mr-paper p { margin: 0; }
+.mr-paper .eyebrow { margin-bottom: 4px; }
+.mr-paper-t { font: 500 1.15rem var(--display); letter-spacing: -.01em; margin: 0 0 4px !important; }
+.mr-paper .muted { font-size: .88rem; }
+.mr-paper-r { display: flex; align-items: center; gap: 14px; }
+.mr-paper-score { font: 500 1.4rem var(--display); }
+.mr-paper-score span { margin-left: 8px; font: 500 .85rem var(--body); color: var(--ink-soft); }
+.mr-paper-st { font-size: .88rem; color: var(--ink-soft); }
+
 /* Section picker */
 .mr-secs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
 .mr-sec { display: grid; gap: 4px; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--glass); color: var(--ink); text-align: left; cursor: pointer; font: inherit; min-width: 0; }

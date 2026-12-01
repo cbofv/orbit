@@ -5,7 +5,9 @@
    - quiz:    quick recall questions with answers
    - exam:    exam-style questions with mark-scheme points (self-marked, one mark per point up to the total)
    - mistakes and tricks: what loses marks, and ways to remember
-   A mock's plan is a list of weeks of tasks that can be ticked off. */
+   A mock's plan is a list of weeks of tasks that can be ticked off.
+   papers: ids of Vault papers that belong to this mock. They are uploaded privately on
+   The Vault → Manage papers, shown only here (not in the Vault's lists), and open in the Vault's paper view. */
 const MOCKS = [
   {
     id: "psy-mock-2026",
@@ -16,6 +18,7 @@ const MOCKS = [
     pct: 58,
     grade: "5",
     split: { brain: 45, rm: 30, per: 15, mem: 10 },
+    papers: ["psy-mock-reflection"],
     sections: [
       {
         id: "mem", name: "Memory", topic: "pmem", score: 20, out: 25,

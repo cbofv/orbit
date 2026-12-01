@@ -111,6 +111,8 @@
         </div>
       </section>
 
+      ${papersHTML()}
+
       <section class="mr-rev">
         <h2 class="mr-h2">Targeted revision</h2>
         <div class="mr-secs" role="tablist" aria-label="Sections">
@@ -154,6 +156,31 @@
           </tbody>
         </table></div>
       </section>`;
+  }
+  /* Papers for this mock, kept privately in the Vault and opened in its paper view */
+  let vIndex = null, vAsked = false;
+  function papersHTML() {
+    const ids = M.papers || [];
+    if (!ids.length) return "";
+    const VA = window.orchardVault;
+    if (VA && !vAsked) { vAsked = true; VA.loadIndex().then(ix => { vIndex = ix || []; if (shown()) keep(() => {}); }).catch(() => { vIndex = []; }); }
+    const cards = ids.map(id => {
+      const m = vIndex && vIndex.find(x => x.id === id);
+      if (!vIndex) return `<div class="mr-paper glass"><p class="muted">Loading…</p></div>`;
+      if (!m) return `<div class="mr-paper glass"><p class="eyebrow">Paper</p><p class="mr-paper-t">Not uploaded yet</p><p class="muted">An admin uploads it on <a href="#vault/admin">The Vault → Manage papers</a>. It then shows here.</p></div>`;
+      const st = VA.statusOf(id) || { key: "new", label: "Not started" }, att = (VA.attempts() || {})[id], res = att && att.result;
+      const qs = new Set(m.parts.map(p => p.label)).size;
+      return `<div class="mr-paper glass">
+        <div><p class="eyebrow">${H(m.board)} · ${H(m.subject)}${m.official ? "" : " · Practice"}</p>
+        <p class="mr-paper-t">${H(m.title)}</p>
+        <p class="muted">${qs} questions · ${m.totalMarks} marks · about ${m.minutes} minutes · marked against its mark scheme</p></div>
+        <div class="mr-paper-r">
+          ${st.key === "done" ? `<p class="mr-paper-score"><b>${st.score}</b>/${st.total}<span>${st.pct}%${res && res.grade != null ? ` · Grade ${H(String(res.grade))}` : ""}</span></p>` : st.key === "going" ? `<p class="mr-paper-st">${H(st.label)}</p>` : ""}
+          <a class="primary sm" href="#vault/paper/${encodeURIComponent(id)}">${st.key === "done" ? "Review" : st.key === "going" ? "Continue" : "Start"}</a>
+        </div>
+      </div>`;
+    }).join("");
+    return `<section class="mr-papers"><h2 class="mr-h2">Papers</h2>${cards}</section>`;
   }
   const sumOf = a => M.sections.reduce((t, s) => t + (+a.scores[s.id] || 0), 0);
 

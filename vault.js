@@ -91,6 +91,11 @@
   }
   function reloadIndex() { V.index = null; V.indexLoading = null; V.papers.forEach((d, id) => { if (!isVirtualId(id)) V.papers.delete(id); }); V.virtual.clear(); return loadIndex(); }
   const meta = id => (V.index || []).find(p => p.id === id) || V.virtual.get(id);
+  /* Papers that belong to a mock in Mock Reflection (mock-data.js) are only shown there,
+     not in the Vault's lists, searches or topic practice. They still open, mark and log here. */
+  const mockOf = id => (typeof MOCKS !== "undefined" ? MOCKS : []).find(x => (x.papers || []).includes(id));
+  const listed = m => !mockOf(m.id);
+  const backHTML = id => mockOf(id) ? `<a class="vt-back" href="#mock-reflection">${ICON.back}Mock Reflection</a>` : `<a class="vt-back" href="#vault">${ICON.back}The Vault</a>`;
   function loadPaper(id) {
     if (V.papers.has(id)) return Promise.resolve(V.papers.get(id));
     if (V.loading.has(id)) return V.loading.get(id);
@@ -263,6 +268,7 @@
     if (!c) return;
     c.innerHTML = r.page === "home"
       ? `<span>The Orchard</span><i aria-hidden="true"></i><b>The Vault</b>`
+      : r.id && mockOf(r.id) ? `<a href="#mock-reflection">Mock Reflection</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`
       : `<a href="#vault">The Vault</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`;
   }
 
@@ -324,7 +330,7 @@
   }
 
   function renderHome(r, fresh) {
-    const all = V.index;
+    const all = V.index.filter(listed);
     const subjects = [...new Set(all.map(m => m.subject))].sort((a, b) => subjectOrder(a) - subjectOrder(b));
     const years = [...new Set(all.map(m => m.year).filter(Boolean))].sort((a, b) => b - a);
     const boards = [...new Set(all.map(m => m.board))].sort();
@@ -378,7 +384,7 @@
   /* Papers you're partway through, most recent first */
   function continueHTML() {
     if (ui.q || ui.status !== "all") return "";
-    const going = V.index.filter(m => statusOf(m).key === "going" && (ui.subject === "all" || m.subject === ui.subject))
+    const going = V.index.filter(m => listed(m) && statusOf(m).key === "going" && (ui.subject === "all" || m.subject === ui.subject))
       .sort((a, b) => (S.attempts[b.id].updatedAt || 0) - (S.attempts[a.id].updatedAt || 0)).slice(0, 3);
     if (!going.length) return "";
     return `<section class="vt-continue"><p class="block-label">Pick up where you left off</p><div class="vt-cont-row">${going.map(m => {
@@ -527,7 +533,7 @@
   /* ---------- a paper's cover ---------- */
   function renderPaper(r) {
     const m = meta(r.id);
-    if (!m) { view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><p class="empty">That paper isn’t in the Vault.</p>`; crumbs(r, "Not found"); return; }
+    if (!m) { view.innerHTML = `${backHTML(r.id)}<p class="empty">${mockOf(r.id) ? "This paper hasn’t been uploaded yet. An admin uploads it on The Vault → Manage papers." : "That paper isn’t in the Vault."}</p>`; crumbs(r, "Not found"); return; }
     const d = V.papers.get(r.id);
     crumbs(r, `${m.subject} ${m.paper}`);
     if (!d) return waitForPaper(r, renderPaper);
@@ -538,7 +544,7 @@
     const action = st.key === "done" ? "Review paper" : st.key === "going" ? "Continue paper" : "Start paper";
     const go = p => `#vault/paper/${encodeURIComponent(d.id)}/answer/${encodeURIComponent(p.id)}`;
 
-    view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a>
+    view.innerHTML = `${backHTML(d.id)}
       <header class="vt-cover paper-head glass" style="--c:${subjectColour(d.subject)}">
         <p class="eyebrow">${H([d.qualification || "GCSE", d.board, d.spec, d.tier && d.tier + " tier"].filter(Boolean).join(" · "))}</p>
         <h1 class="vt-title"><i class="vt-dot" aria-hidden="true"></i>${H(d.subject)} ${H(d.paper)}</h1>
@@ -565,9 +571,9 @@
       }).join("")}</ol>`;
   }
   function waitForPaper(r, then) {
-    view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><div class="vt-skel" aria-hidden="true"><i></i><i></i></div>`;
+    view.innerHTML = `${backHTML(r.id)}<div class="vt-skel" aria-hidden="true"><i></i><i></i></div>`;
     loadPaper(r.id).then(() => { if (parse()?.id === r.id) render(); })
-      .catch(() => { if (parse()?.id === r.id) view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><p class="empty">Couldn’t load this paper. Check your connection and try again.</p>`; });
+      .catch(() => { if (parse()?.id === r.id) view.innerHTML = `${backHTML(r.id)}<p class="empty">Couldn’t load this paper. Check your connection and try again.</p>`; });
   }
 
   /* ---------- answering ----------
@@ -1204,7 +1210,7 @@
   const keyOfTopicId = id => id.slice(7).split("--").join("/");
   const isTopicId = id => /^topic--/.test(id || "");
   const isVirtualId = id => /^(topic|redo)--/.test(id || "");
-  function topicHits(key) { return (V.index || []).flatMap(m => m.parts.filter(p => p.topics.includes(key)).map(p => ({ m, p }))); }
+  function topicHits(key) { return (V.index || []).filter(listed).flatMap(m => m.parts.filter(p => p.topics.includes(key)).map(p => ({ m, p }))); }
   const topicCount = key => topicHits(key).length;
   /* Builds a practice paper from parts of other papers. hits: [{ m, pid }] */
   async function buildFrom(id, hits, info) {
@@ -1250,7 +1256,7 @@
   function redoHits(subSlug) {
     const fixed = S.prefs.fixed || {}, out = [];
     (V.index || []).forEach(m => {
-      if (m.virtual || (subSlug !== "all" && slug(m.subject) !== subSlug)) return;
+      if (m.virtual || !listed(m) || (subSlug !== "all" && slug(m.subject) !== subSlug)) return;
       const att = S.attempts[m.id];
       if (!att || att.status !== "completed") return;
       const when = att.completedAt || 0, ans = att.answers || {};
@@ -1389,7 +1395,7 @@
   const tpOpen = new Set();
   function practiseHTML() {
     const T = topics(), counts = new Map();
-    (V.index || []).forEach(m => m.parts.forEach(p => p.topics.forEach(k => counts.set(k, (counts.get(k) || 0) + 1))));
+    (V.index || []).filter(listed).forEach(m => m.parts.forEach(p => p.topics.forEach(k => counts.set(k, (counts.get(k) || 0) + 1))));
     const bySub = new Map();
     counts.forEach((n, k) => { const t = T.get(k); if (!t) return; if (!bySub.has(t.subject)) bySub.set(t.subject, new Map()); const g = bySub.get(t.subject); if (!g.has(t.topic)) g.set(t.topic, []); g.get(t.topic).push({ k, t, n }); });
     if (!bySub.size) return "";
@@ -1700,7 +1706,7 @@
     qTimer = setTimeout(() => {
       const box = document.getElementById("vt-list");
       if (!box) return;
-      const list = V.index.filter(m => (ui.subject === "all" || m.subject === ui.subject) && (ui.status === "all" || statusOf(m).key === ui.status) && (ui.year === "all" || String(m.year) === ui.year) && (ui.board === "all" || m.board === ui.board) && (ui.tier === "all" || m.tier === ui.tier || !m.tier));
+      const list = V.index.filter(m => listed(m) && (ui.subject === "all" || m.subject === ui.subject) && (ui.status === "all" || statusOf(m).key === ui.status) && (ui.year === "all" || String(m.year) === ui.year) && (ui.board === "all" || m.board === ui.board) && (ui.tier === "all" || m.tier === ui.tier || !m.tier));
       box.innerHTML = listHTML(search(list, ui.q));
       view.querySelector(".vt-q-clear").hidden = !ui.q;
     }, 120);
