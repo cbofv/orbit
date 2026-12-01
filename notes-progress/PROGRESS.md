@@ -127,3 +127,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Vault: English Literature Paper 1 set A (Macbeth soliloquy + A Christmas Carol extract, 64 marks incl. AO4) and Paper 2 set A (An Inspector Calls, Remains comparison, unseen Rossetti/Yeats, 96 marks). Unseen poems are public domain. 15 Vault papers.
 - Cards: hand-written question cards for Religious Studies (about 220 cards across every Christianity, Buddhism and Themes subtopic).
 - Cards: hand-written question cards for English Literature (about 210 cards: plot by act/stave, characters with key quotations, themes, context, methods, all 15 Power and conflict poems).
+- Cards: hand-written cards for Spanish (about 260: Spanish → English vocabulary for every theme, plus grammar and tense formation cards and festival facts).
