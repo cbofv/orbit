@@ -1588,9 +1588,10 @@ function applyExtraNotes() {
       ['p', 'steps', 'facts'].forEach(k => { if (add[k]) n[k] = (n[k] || []).concat(add[k]); });
       if (add.more) {
         n.more = n.more || [];
-        add.more.forEach(([h, pts]) => { const same = n.more.find(m => m[0] === h); if (same) same[1] = same[1].concat(pts); else n.more.push([h, pts]); });
+        add.more.forEach(([h, pts]) => { const same = n.more.find(m => m[0] === h); if (same) same[1] = same[1].concat(pts); else n.more.push([h, pts, { extra: true }]); });
       }
       if (add.g9 && !n.g9) n.g9 = add.g9;
+      if (add.cards) n.qa = (n.qa || []).concat(add.cards);
       if (add.tip && !n.tip) n.tip = add.tip;
     });
   });
@@ -8105,8 +8106,12 @@ function buildCards() {
        section, and the Grade 9 insight */
     if (n.s && s.name !== t.def.allQuotesSub) add({ ...base, kind: 'summary', prompt: 'Sum it up', front: s.name, back: stripTags(n.s) });
     const sections = [['', n.p], ...(n.more || [])];
-    sections.forEach(([head, pts]) => {
+    sections.forEach(([head, pts, opt]) => {
       const where = head ? `${s.name} · ${head}` : s.name;
+      /* Sections added by notes/*.js make cards only from labelled points (and common mistakes):
+         worked examples and long explanations don't split into good cards. Their hand-written
+         question cards come from n.qa below. */
+      const labelsOnly = !!(opt && opt.extra) && !/^(Common mistakes|Key terms)/.test(head);
       if (MODEL_HEADS.includes(head) && t.def.reverse) {
         /* Spanish model answers come as a pair: the Spanish, then “In English: …” */
         for (let i = 0; i < pts.length; i++) {
@@ -8118,14 +8123,14 @@ function buildCards() {
       }
       pts.forEach(b => {
         const parts = String(b).split('<b>');
-        if (parts.length === 1) { pointCard(base, where, b); return; }
-        if (stripTags(parts[0]).split(' ').length >= 4) pointCard(base, where, parts[0]);
+        if (parts.length === 1) { if (!labelsOnly) pointCard(base, where, b); return; }
+        if (!labelsOnly && stripTags(parts[0]).split(' ').length >= 4) pointCard(base, where, parts[0]);
         parts.slice(1).forEach(piece => {
           const m = piece.match(/^([^<]+?):<\/b>\s*([\s\S]*)$/);
-          if (!m) { pointCard(base, where, '<b>' + piece); return; }
+          if (!m) { if (!labelsOnly) pointCard(base, where, '<b>' + piece); return; }
           const label = stripTags(m[1]), ans = stripTags(m[2]).replace(/^[,;:\s]+/, '');
           if (!ans) return;
-          if (label.length > 70) { pointCard(base, where, '<b>' + piece); return; }
+          if (label.length > 70) { if (!labelsOnly) pointCard(base, where, '<b>' + piece); return; }
           /* Labels like “For” or “Against” only make sense with their section named */
           const vague = OPINION_LABEL.test(label) || OPINION_HEADS.includes(head);
           add({ ...base, kind: 'label', label, prompt: vague ? where : s.name, front: label, back: ans });
@@ -8135,6 +8140,8 @@ function buildCards() {
       });
     });
     if (n.g9) add({ ...base, kind: 'g9', prompt: 'Grade 9 insight', front: s.name, back: stripTags(n.g9) });
+    /* Hand-written question cards from notes/*.js */
+    (n.qa || []).forEach(([q, a]) => add({ ...base, kind: 'qa', prompt: s.name, front: stripTags(q), back: stripTags(a) }));
   });
   /* A point with no label: the start is the cue, the rest is the answer */
   function pointCard(base, where, html) {

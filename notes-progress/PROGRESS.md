@@ -102,3 +102,17 @@ landforms, Nigeria, Jamaica, UK rural change, the UK in the wider world, industr
 
 **Not done on purpose:** exam-style practice questions inside the notes (the Vault, Exam mixer, Blurt and Long answers
 tabs cover these); English Language (not on the site).
+
+## Session 2 (night of 30 November – 1 December 2026)
+
+Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
+
+- **Flashcards:** sections added by notes/*.js now make cards only from labelled points, “Common mistakes” and
+  “Key terms” (worked examples and long sentences made poor “first words … rest” cards, which also became poor
+  Exam mixer questions). Hand-written question cards go in `notes/cards-<subject>.js` as `cards: [[q, a], …]`
+  (kind "qa" in buildCards).
+- **Exam questions:** new Orchard practice papers go in `vault/papers/<subject>/` (own questions, mark schemes and
+  topic tags), built with `python3 tools/vault_build.py`.
+
+### Session 2 log
+- Card generator changed (labels only from extra sections; qa cards). Biology question cards for 4.1–4.4.

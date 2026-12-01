@@ -7,6 +7,9 @@ msg = sys.argv[1]
 if len(sys.argv) > 3:
     subj, status = sys.argv[2], sys.argv[3]
     s = re.sub(r"^(\| " + re.escape(subj) + r" \|[^|]*\|)[^|]*\|", lambda m: m.group(1) + " " + status + " |", s, flags=re.M)
-i = s.index("\n## Decisions to review")
-s = s[:i].rstrip("\n") + "\n- " + msg + "\n" + s[i:]
+if "### Session 2 log" in s:
+    s = s.rstrip("\n") + "\n- " + msg + "\n"
+else:
+    i = s.index("\n## Decisions to review")
+    s = s[:i].rstrip("\n") + "\n- " + msg + "\n" + s[i:]
 f.write_text(s)
