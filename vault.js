@@ -95,7 +95,7 @@
      not in the Vault's lists, searches or topic practice. They still open, mark and log here. */
   const mockOf = id => (typeof MOCKS !== "undefined" ? MOCKS : []).find(x => (x.papers || []).includes(id));
   const listed = m => !mockOf(m.id);
-  const backHTML = id => mockOf(id) ? `<a class="vt-back" href="#mock-reflection">${ICON.back}Mock Reflection</a>` : `<a class="vt-back" href="#vault">${ICON.back}The Vault</a>`;
+  const backHTML = id => mockOf(id) ? `<a class="vt-back" href="#mock-reflection/${H(mockOf(id).view)}">${ICON.back}Mock Reflection</a>` : `<a class="vt-back" href="#vault">${ICON.back}The Vault</a>`;
   function loadPaper(id) {
     if (V.papers.has(id)) return Promise.resolve(V.papers.get(id));
     if (V.loading.has(id)) return V.loading.get(id);
@@ -268,7 +268,7 @@
     if (!c) return;
     c.innerHTML = r.page === "home"
       ? `<span>The Orchard</span><i aria-hidden="true"></i><b>The Vault</b>`
-      : r.id && mockOf(r.id) ? `<a href="#mock-reflection">Mock Reflection</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`
+      : r.id && mockOf(r.id) ? `<a href="#mock-reflection/${H(mockOf(r.id).view)}">Mock Reflection</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`
       : `<a href="#vault">The Vault</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`;
   }
 
