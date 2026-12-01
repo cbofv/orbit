@@ -170,4 +170,13 @@
   add('mexam', {
     'Common mistakes': { more: [sec('From AQA examiner reports', ['Not showing working: method marks can’t be given for an answer alone.', 'Premature rounding in multi-step questions.', 'Not giving units, or not answering the actual question (e.g. finding a value but not saying “yes, it is enough”).', 'Using a ruler-free sketch for construction questions; not leaving construction arcs.', 'Copying numbers wrongly from the question.'])] },
   });
+  /* Grade 9 insights for the method notes that had none. */
+  add('mnum', { 'HCF and LCM': { tip: 'Use prime factor trees and a Venn diagram: the HCF is the product of the overlap, the LCM is the product of everything in the diagram. Spot LCM in disguise in word problems (“when will both buses next leave together?”) and HCF in “largest equal groups” problems.' } });
+  add('mgr', { 'Equation of a line': { tip: 'From two points: find the gradient (change in y ÷ change in x), then substitute one point into y = mx + c to find c. Check your answer with the other point — a quick way to catch sign errors.' } });
+  add('mrat', { 'Simplifying ratios': { tip: 'Make the units the same before simplifying (convert 2 m : 50 cm to 200 : 50 = 4 : 1). For 1 : n form, divide both parts by the first, even if that gives a decimal.' } });
+  add('mpct', { 'Percentage change': { tip: 'Percentage change = change ÷ original × 100. The commonest error is dividing by the new value. For repeated changes, multiply the multipliers (×1.1 then ×0.9 = ×0.99, a 1% decrease — not “no change”).' } });
+  add('mcons', { 'Loci': { tip: 'Translate each condition into a shape: a fixed distance from a point is a circle, from a line is a pair of parallel lines with semicircular ends, equidistant from two points is the perpendicular bisector, equidistant from two lines is the angle bisector. Shade the region and leave construction arcs.' } });
+  add('mcons', { 'Plans and elevations': { tip: 'The plan is the view from above, the front elevation from the front and the side elevation from the side. Hidden edges are not shown in GCSE answers; draw to scale on the grid and count squares carefully.' } });
+  add('mvec', { 'Column vectors': { tip: 'Add and subtract column vectors component by component; multiplying by a scalar multiplies both. Parallel vectors are scalar multiples of each other — the key idea behind every vector proof.' } });
+  add('mprob', { 'Relative frequency and expected outcomes': { tip: 'Relative frequency = frequency ÷ total trials, and it gets closer to the true probability as the number of trials increases. Expected outcomes = probability × number of trials; use relative frequency to decide whether a dice or spinner is biased.' } });
 })();
