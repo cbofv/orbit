@@ -1,0 +1,423 @@
+{
+ "schema": 1,
+ "id": "orchard-sp-p3h-a",
+ "official": false,
+ "subject": "Spanish",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8692",
+ "tier": "Higher",
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 3",
+ "paperNum": 3,
+ "title": "Reading (Higher)",
+ "minutes": 45,
+ "calculator": null,
+ "totalMarks": 29,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 23,
+   "8": 20,
+   "7": 17,
+   "6": 14,
+   "5": 12,
+   "4": 9,
+   "3": 6
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Answer all questions.",
+  "Write clearly.",
+  "This is an Orchard practice paper in the AQA Paper 3 style. It is not an official AQA paper.",
+  "Answer the questions in Section A in English. Section B is a translation into English."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "Read Lucía’s blog post.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "Who does Lucía live with?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Her mother and her younger brother"
+      },
+      {
+       "key": "B",
+       "text": "Her mother and father"
+      },
+      {
+       "key": "C",
+       "text": "Her grandparents"
+      },
+      {
+       "key": "D",
+       "text": "Her father and her older brother"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "sp/sp1/identity-and-relationships-with-others/family",
+      "sp/spr/reading/reading-tactics"
+     ],
+     "scheme": {
+      "correct": [
+       "A"
+      ],
+      "guidance": "“vivo… con mi madre y mi hermano menor”; her parents divorced three years ago."
+     },
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "Why does her brother sometimes annoy her?",
+     "topics": [
+      "sp/sp1/identity-and-relationships-with-others/family",
+      "sp/sp1/identity-and-relationships-with-others/friends-and-relationships"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "He comes into her room without asking (permission)."
+       }
+      ]
+     },
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Give two differences between her summers as a child and her life now.",
+     "topics": [
+      "sp/spt/past/imperfect-tense",
+      "sp/spt/past/preterite-or-imperfect"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "As a child there was no internet / she played in the street until late"
+       },
+       {
+        "text": "Now she spends too much time on her phone"
+       }
+      ]
+     },
+     "id": "01-3",
+     "label": "01.3"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "What does Lucía want to do next year, and why?",
+     "topics": [
+      "sp/sp1/education-and-work/future-plans-and-jobs"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Study science (for the bachillerato / sixth form)"
+       },
+       {
+        "text": "Because she would like to be a vet"
+       }
+      ]
+     },
+     "id": "01-4",
+     "label": "01.4"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "What is Lucía’s attitude to her mother’s comment? Explain your answer.",
+     "topics": [
+      "sp/spt/top-grade-tenses/si-clauses",
+      "sp/spr/reading/reading-tactics"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Positive / determined / confident"
+       },
+       {
+        "text": "She thinks if she works hard she will succeed"
+       }
+      ]
+     },
+     "id": "01-5",
+     "label": "01.5"
+    }
+   ],
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Texto A",
+     "body": "Me llamo Lucía y vivo en Sevilla con mi madre y mi hermano menor. Mis padres se divorciaron hace tres años, pero me llevo bien con los dos. Mi hermano es muy gracioso, aunque a veces me molesta porque entra en mi habitación sin pedir permiso.\n\nCuando era pequeña, pasaba los veranos en el pueblo de mis abuelos. Allí no había internet, así que jugábamos en la calle hasta muy tarde. Ahora, en cambio, paso demasiado tiempo con el móvil.\n\nEl año que viene quiero hacer el bachillerato de ciencias porque me gustaría ser veterinaria. Mi madre dice que es una carrera difícil, pero yo creo que, si trabajo mucho, lo conseguiré."
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "Read the article about the Feria de Abril.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "When does the Feria de Abril begin?",
+     "topics": [
+      "sp/sp2/customs-festivals-and-celebrations/festivals-in-the-spanish-speaking-world"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Two weeks after Holy Week / Easter (Semana Santa)"
+       }
+      ]
+     },
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "What are the casetas, and what do people do in them? Give two activities.",
+     "topics": [
+      "sp/sp2/customs-festivals-and-celebrations/festivals-in-the-spanish-speaking-world"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "(Coloured) tents"
+       },
+       {
+        "text": "Any two: eat, drink, dance (sevillanas)"
+       }
+      ],
+      "max": 2
+     },
+     "id": "02-2",
+     "label": "02.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Give one positive and one negative effect of the fair on the city.",
+     "topics": [
+      "sp/sp2/customs-festivals-and-celebrations/customs-and-daily-life",
+      "sp/sp3/the-environment-and-where-people-live/environmental-problems"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Positive: hotels are full / restaurants earn a lot of money / good for the economy"
+       },
+       {
+        "text": "Negative: noise / rubbish left in the streets"
+       }
+      ]
+     },
+     "id": "02-3",
+     "label": "02.3"
+    },
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "What has the town hall promised?",
+     "topics": [
+      "sp/sp3/the-environment-and-where-people-live/protecting-the-planet"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "To put out more recycling bins/containers (this year)"
+       }
+      ]
+     },
+     "id": "02-4",
+     "label": "02.4"
+    }
+   ],
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Texto B",
+     "body": "La Feria de Abril de Sevilla empieza dos semanas después de la Semana Santa. Durante una semana, miles de personas visitan las casetas, unas tiendas de colores donde la gente come, bebe y baila sevillanas. Muchas mujeres llevan el traje de flamenca y los hombres se visten con el traje corto.\n\nLa feria es muy importante para la economía de la ciudad: los hoteles están llenos y los restaurantes ganan mucho dinero. Sin embargo, algunos vecinos se quejan del ruido y de la basura que se queda en las calles. El ayuntamiento ha prometido poner más contenedores de reciclaje este año."
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "Read the article about young people and mobile phones.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "What percentage of Spanish 14–16-year-olds have their own phone?",
+     "options": [
+      {
+       "key": "A",
+       "text": "90%"
+      },
+      {
+       "key": "B",
+       "text": "50%"
+      },
+      {
+       "key": "C",
+       "text": "14%"
+      },
+      {
+       "key": "D",
+       "text": "16%"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "sp/sp3/media-and-technology/phones-and-the-internet"
+     ],
+     "scheme": {
+      "correct": [
+       "A"
+      ]
+     },
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "What problem do almost half of young people admit to?",
+     "topics": [
+      "sp/sp3/media-and-technology/advantages-and-dangers"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "They find it hard to sleep because they look at the screen before going to bed."
+       }
+      ]
+     },
+     "id": "03-2",
+     "label": "03.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Give two recommendations made by the experts.",
+     "topics": [
+      "sp/sp3/media-and-technology/advantages-and-dangers"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Switch the phone off an hour before sleeping"
+       },
+       {
+        "text": "Don’t use it during meals"
+       }
+      ]
+     },
+     "id": "03-3",
+     "label": "03.3"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "What is the psychologist’s main point?",
+     "topics": [
+      "sp/sp3/media-and-technology/advantages-and-dangers",
+      "sp/spr/reading/reading-tactics"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "It is not about banning technology"
+       },
+       {
+        "text": "but learning to use it responsibly"
+       }
+      ]
+     },
+     "id": "03-4",
+     "label": "03.4"
+    }
+   ],
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Texto C",
+     "body": "Según una encuesta reciente, el 90 % de los jóvenes españoles de entre 14 y 16 años tiene un móvil propio. La mayoría lo usa para hablar con sus amigos y ver vídeos, pero casi la mitad reconoce que le cuesta dormir porque mira la pantalla antes de acostarse.\n\nLos expertos recomiendan apagar el móvil una hora antes de dormir y no usarlo durante las comidas. «No se trata de prohibir la tecnología», explica una psicóloga, «sino de aprender a usarla de forma responsable»."
+    }
+   ]
+  },
+  {
+   "n": "04",
+   "stem": "Section B: Translation into English",
+   "parts": [
+    {
+     "marks": 9,
+     "type": "short",
+     "text": "Translate the passage into English.",
+     "topics": [
+      "sp/spr/reading/translation-into-english",
+      "sp/sp1/education-and-work/school-life-and-rules",
+      "sp/spt/top-grade-tenses/si-clauses"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Mi instituto es bastante grande y moderno → My school is quite big and modern"
+       },
+       {
+        "text": "Lo que más me gusta es que → What I like most is that"
+       },
+       {
+        "text": "los profesores nos ayudan mucho → the teachers help us a lot"
+       },
+       {
+        "text": "Ayer tuvimos un examen de historia → Yesterday we had a history exam"
+       },
+       {
+        "text": "que fue muy difícil → which was very difficult"
+       },
+       {
+        "text": "Si tuviera más tiempo → If I had more time"
+       },
+       {
+        "text": "estudiaría todos los días → I would study every day"
+       },
+       {
+        "text": "Tenses correct throughout (present, preterite, imperfect subjunctive, conditional)"
+       },
+       {
+        "text": "Fluent, natural English with no omissions"
+       }
+      ],
+      "answers": [
+       "My school is quite big and modern. What I like most is that the teachers help us a lot. Yesterday we had a history exam, which was very difficult. If I had more time, I would study every day."
+      ],
+      "guidance": "Real papers mark translation by sections of meaning; this practice version gives a mark for each section conveyed accurately, plus marks for tense accuracy and for complete, natural English."
+     },
+     "lines": 8,
+     "id": "04-1",
+     "label": "04.1"
+    }
+   ],
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Texto D",
+     "body": "Mi instituto es bastante grande y moderno. Lo que más me gusta es que los profesores nos ayudan mucho. Ayer tuvimos un examen de historia que fue muy difícil. Si tuviera más tiempo, estudiaría todos los días."
+    }
+   ]
+  }
+ ]
+}
