@@ -1,0 +1,252 @@
+{
+ "schema": 1,
+ "id": "orchard-rs-p2-a",
+ "official": false,
+ "subject": "Religious Studies",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8062",
+ "tier": null,
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 2",
+ "paperNum": 2,
+ "title": "Thematic studies: Religion and life; Religion, peace and conflict",
+ "minutes": 35,
+ "calculator": null,
+ "totalMarks": 27,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 21,
+   "8": 19,
+   "7": 16,
+   "6": 14,
+   "5": 11,
+   "4": 9,
+   "3": 6
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Answer all questions.",
+  "Write clearly.",
+  "This is an Orchard practice paper in the AQA Paper 2 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "Theme B: Religion and life",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "Which term means that life is holy and given by God?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Quality of life"
+      },
+      {
+       "key": "B",
+       "text": "Sanctity of life"
+      },
+      {
+       "key": "C",
+       "text": "Stewardship"
+      },
+      {
+       "key": "D",
+       "text": "Dominion"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "rs/thB/human-life/sanctity-and-quality-of-life"
+     ],
+     "scheme": {
+      "correct": [
+       "B"
+      ]
+     },
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 4,
+     "type": "short",
+     "text": "Explain two contrasting religious beliefs about abortion.",
+     "topics": [
+      "rs/thB/human-life/abortion"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "A first belief, e.g. Catholic: abortion is wrong because life begins at conception and is sacred",
+        "marks": 1
+       },
+       {
+        "text": "Developed",
+        "marks": 1
+       },
+       {
+        "text": "A contrasting belief, e.g. some Protestants / Buddhists: may be acceptable to protect the mother or in cases of rape (intention matters)",
+        "marks": 1
+       },
+       {
+        "text": "Developed",
+        "marks": 1
+       }
+      ]
+     },
+     "lines": 6,
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 15,
+     "type": "extended",
+     "lines": 24,
+     "topics": [
+      "rs/thB/human-life/euthanasia"
+     ],
+     "text": "“Euthanasia should be legal in the UK.”\n\nEvaluate this statement. In your answer you:\n• should give reasoned arguments to support this statement\n• should give reasoned arguments to support a different point of view\n• should refer to religious arguments\n• may refer to non-religious arguments\n• should reach a justified conclusion.",
+     "scheme": {
+      "levels": [
+       {
+        "level": 4,
+        "min": 10,
+        "max": 12,
+        "descriptor": "A well-argued response, reasoned consideration of different points of view; logical chains of reasoning leading to judgements supported by knowledge of religious teaching and other views; references to religion applied to the issue."
+       },
+       {
+        "level": 3,
+        "min": 7,
+        "max": 9,
+        "descriptor": "Reasoned consideration of different points of view; logical chains of reasoning that draw on knowledge of religious teaching; clear reference to religion."
+       },
+       {
+        "level": 2,
+        "min": 4,
+        "max": 6,
+        "descriptor": "Reasoned consideration of a point of view; a logical chain of reasoning drawing on knowledge of religious teaching, OR recognition of different points of view each supported by relevant reasons."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 3,
+        "descriptor": "Point of view with reason(s) stated in support."
+       }
+      ],
+      "indicative": [
+       "For: compassion; quality of life; autonomy; Situation Ethics; some liberal Christians",
+       "Against: sanctity of life (“Do not murder”, Exodus 20:13); slippery slope; palliative care (hospices); Buddhist first precept and kamma",
+       "Non-religious arguments both ways",
+       "Conclusion"
+      ],
+      "spag": {
+       "marks": 3,
+       "bands": [
+        {
+         "name": "High performance",
+         "min": 3,
+         "max": 3,
+         "descriptor": "Spelling and punctuation with consistent accuracy; meaning controlled; wide range of specialist terms used precisely."
+        },
+        {
+         "name": "Intermediate performance",
+         "min": 2,
+         "max": 2,
+         "descriptor": "Spelling and punctuation with considerable accuracy; general control of meaning; good range of specialist terms."
+        },
+        {
+         "name": "Threshold performance",
+         "min": 1,
+         "max": 1,
+         "descriptor": "Spelling and punctuation with reasonable accuracy; some specialist terms."
+        }
+       ]
+      }
+     },
+     "id": "01-3",
+     "label": "01.3"
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "Theme D: Religion, peace and conflict",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Give two conditions of a just war.",
+     "topics": [
+      "rs/thD/religion-and-belief-in-conflict/just-war-theory"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Just cause"
+       },
+       {
+        "text": "Legitimate authority"
+       },
+       {
+        "text": "Right intention"
+       },
+       {
+        "text": "Last resort"
+       },
+       {
+        "text": "Reasonable chance of success"
+       },
+       {
+        "text": "Proportionality / protection of civilians"
+       }
+      ],
+      "max": 2
+     },
+     "lines": 2,
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 5,
+     "type": "short",
+     "text": "Explain two religious beliefs about forgiveness. Refer to sacred writings or another source of religious belief and teaching in your answer.",
+     "topics": [
+      "rs/thD/religion-violence-and-terrorism/peace-justice-forgiveness-and-reconciliation"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "First belief",
+        "marks": 1
+       },
+       {
+        "text": "Developed",
+        "marks": 1
+       },
+       {
+        "text": "Second belief",
+        "marks": 1
+       },
+       {
+        "text": "Developed",
+        "marks": 1
+       },
+       {
+        "text": "Relevant source, e.g. Matthew 18:22 or the Lord’s Prayer or Dhammapada 5",
+        "marks": 1
+       }
+      ]
+     },
+     "lines": 8,
+     "id": "02-2",
+     "label": "02.2"
+    }
+   ]
+  }
+ ]
+}

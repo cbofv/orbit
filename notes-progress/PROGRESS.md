@@ -123,3 +123,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Physics Papers 1 and 2 set A (29 and 30 marks). tests/vault-check.mjs opens every Vault paper and the Check papers page: all 8 papers open, every topic tag is real.
 - Psychology and Geography question cards (notes/cards-psychology.js, notes/cards-geography.js).
 - Vault: Psychology Paper 2 set A (30 marks, with a 9-marker) and Geography Paper 1 set A (32 marks, 4-markers and a 9+3 SPaG question).
+- Vault: Geography Paper 2 set A (27 marks), RS Paper 1 set A (Christianity and Buddhism, 49 marks with two 12-markers + SPaG) and RS Paper 2 set A (Themes B and D, 27 marks). 13 Vault papers in total; all open, all tags real.

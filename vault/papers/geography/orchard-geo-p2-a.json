@@ -1,0 +1,291 @@
+{
+ "schema": 1,
+ "id": "orchard-geo-p2-a",
+ "official": false,
+ "subject": "Geography",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8035",
+ "tier": null,
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 2",
+ "paperNum": 2,
+ "title": "Challenges in the human environment",
+ "minutes": 40,
+ "calculator": null,
+ "totalMarks": 27,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 21,
+   "8": 19,
+   "7": 16,
+   "6": 14,
+   "5": 11,
+   "4": 9,
+   "3": 6
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Answer all questions.",
+  "Write clearly.",
+  "This is an Orchard practice paper in the AQA Paper 2 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "Section A: Urban issues and challenges",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "What is urbanisation?",
+     "options": [
+      {
+       "key": "A",
+       "text": "The growth in the area covered by a city"
+      },
+      {
+       "key": "B",
+       "text": "An increase in the proportion of people living in towns and cities"
+      },
+      {
+       "key": "C",
+       "text": "People moving from cities to the countryside"
+      },
+      {
+       "key": "D",
+       "text": "The redevelopment of old industrial areas"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "geo/gurb/global-urbanisation/urbanisation"
+     ],
+     "scheme": {
+      "correct": [
+       "B"
+      ]
+     },
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Give two push factors that cause rural–urban migration.",
+     "topics": [
+      "geo/gurb/global-urbanisation/urbanisation"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Lack of jobs / poverty in rural areas"
+       },
+       {
+        "text": "Lack of services such as schools and healthcare"
+       },
+       {
+        "text": "Conflict or natural disasters"
+       },
+       {
+        "text": "Farming failure / drought"
+       }
+      ],
+      "max": 2
+     },
+     "lines": 2,
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 4,
+     "type": "extended",
+     "text": "Using a named example, explain how urban planning has improved the lives of the urban poor in a city in an LIC or NEE.",
+     "lines": 8,
+     "topics": [
+      "geo/gurb/global-urbanisation/favela-bairro-project",
+      "geo/gurb/global-urbanisation/rio-de-janeiro"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Developed explanation with specific detail from a named scheme."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Simple statements with little specific detail."
+       }
+      ],
+      "indicative": [
+       "Favela Bairro Project, Rio de Janeiro (1995–2008)",
+       "Paved roads and street lighting improved access and safety",
+       "Water and sanitation reduced disease",
+       "Health and education centres improved services",
+       "Land rights encouraged people to improve their homes",
+       "Limitations: money ran out; rents rose"
+      ]
+     },
+     "id": "01-3",
+     "label": "01.3"
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "Section B: The changing economic world",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why the Human Development Index (HDI) may be a better measure of development than GNI per head.",
+     "topics": [
+      "geo/geco/measuring-development/development-indicators"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "HDI combines several indicators (income, education and life expectancy)"
+       },
+       {
+        "text": "So it reflects quality of life, not just wealth"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 12,
+     "type": "extended",
+     "text": "“Transnational corporations (TNCs) bring more benefits than problems to a newly emerging economy.” Using a named example, do you agree? Justify your decision.",
+     "lines": 20,
+     "topics": [
+      "geo/geco/case-studies/nigeria-a-newly-emerging-economy"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 3,
+        "min": 7,
+        "max": 9,
+        "descriptor": "Detailed, accurate knowledge; thorough and effective analysis or evaluation; well-developed, coherent argument reaching a supported conclusion; specialist terms used effectively."
+       },
+       {
+        "level": 2,
+        "min": 4,
+        "max": 6,
+        "descriptor": "Mostly accurate knowledge; some effective analysis or evaluation; reasonably clear, with a partial conclusion."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 3,
+        "descriptor": "Limited knowledge; little or no effective evaluation; lacks clarity and organisation."
+       }
+      ],
+      "indicative": [
+       "Shell in the Niger Delta: jobs, tax revenue, infrastructure",
+       "Unilever and others create jobs and skills; multiplier effect",
+       "Oil spills, gas flaring and pollution damage farming and fishing",
+       "Profits leave the country; corruption; unequal benefits",
+       "Conclusion weighing economic benefits against environmental and social costs"
+      ],
+      "spag": {
+       "marks": 3,
+       "bands": [
+        {
+         "name": "High performance",
+         "min": 3,
+         "max": 3,
+         "descriptor": "Spelling and punctuation with consistent accuracy; meaning controlled; wide range of specialist terms used precisely."
+        },
+        {
+         "name": "Intermediate performance",
+         "min": 2,
+         "max": 2,
+         "descriptor": "Spelling and punctuation with considerable accuracy; general control of meaning; good range of specialist terms."
+        },
+        {
+         "name": "Threshold performance",
+         "min": 1,
+         "max": 1,
+         "descriptor": "Spelling and punctuation with reasonable accuracy; some specialist terms."
+        }
+       ]
+      }
+     },
+     "id": "02-2",
+     "label": "02.2"
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "Section C: The challenge of resource management",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why the UK imports food.",
+     "topics": [
+      "geo/gres/resources/food-in-the-uk"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Demand for exotic food and out-of-season produce all year"
+       },
+       {
+        "text": "Some foods can’t be grown in the UK climate / imports can be cheaper"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 4,
+     "type": "extended",
+     "text": "Explain the advantages and disadvantages of a large-scale agricultural development you have studied.",
+     "lines": 8,
+     "topics": [
+      "geo/gres/food-option/indus-basin-irrigation-system"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Balanced, developed explanation with specific detail."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "One-sided or generic points."
+       }
+      ],
+      "indicative": [
+       "Indus Basin Irrigation System, Pakistan: dams, barrages and canals",
+       "Advantages: irrigates farmland, increases yields, hydro-electric power, water supply",
+       "Disadvantages: salinisation and waterlogging of soil, high costs, displaced people, disputes with India"
+      ]
+     },
+     "id": "03-2",
+     "label": "03.2"
+    }
+   ]
+  }
+ ]
+}
