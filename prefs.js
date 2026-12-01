@@ -33,14 +33,16 @@
   }
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { layout: "default", style: "glow", depth: "on", accent: "theme", bold: "off", radius: "default", bg: "grain", density: "default", width: "full", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
-  const ATTRS = { layout: "default", depth: "on", accent: "theme", bold: "off", radius: "default", bg: "grain", density: "default", width: "full", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
+  const DEFAULTS = { layout: "default", subj: "default", sidehover: "off", style: "glow", depth: "on", accent: "theme", bold: "off", radius: "default", bg: "grain", density: "default", width: "full", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const ATTRS = { layout: "default", subj: "default", sidehover: "off", depth: "on", accent: "theme", bold: "off", radius: "default", bg: "grain", density: "default", width: "full", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
 
   // Which kind each theme-type theme is (themes.css styles <html data-kind>)
   const THEME_KINDS = {"aurora": "mesh", "sunset": "mesh", "deep-sea": "mesh", "candy": "mesh", "lagoon": "mesh", "synthwave": "neon", "cyber": "neon", "tokyo": "neon", "phosphor": "terminal", "amber-crt": "terminal", "ice-term": "terminal", "brutal": "brutal", "brutal-blue": "brutal", "brutal-night": "brutal", "clay": "clay", "cloud": "clay", "peach-clay": "clay", "clay-night": "clay", "newsprint": "print", "blueprint": "blueprint", "chalkboard": "chalk", "graph": "graph", "spring": "mesh", "summer": "mesh", "autumn": "mesh", "winter": "mesh", "lava": "living", "drift": "living", "prism": "living", "duo-forest": "duo", "duo-ink": "duo", "duo-berry": "duo", "duo-sun": "duo"};
   window.orchardApplyExtras = function (p) {
     p = p || read();
+    // The Peek layout became Settings → Sidebar → Hide until hover
+    if (p.layout === "peek") { p.layout = "default"; p.sidehover = "on"; }
     const kind = THEME_KINDS[p.theme];
     if (kind) root.dataset.kind = kind; else root.removeAttribute("data-kind");
     if (kind === "terminal" && (!p.font || p.font === "default")) loadFont("mono");
@@ -202,11 +204,17 @@
       ["float", "Floating", "Sidebar and top bar float as rounded panels"],
       ["top", "Top menu", "No sidebar; the menu runs along the top"],
       ["dock", "Dock", "App icons in a floating bar at the bottom"],
-      ["peek", "Peek", "The page fills the screen; the menu slides out from the left edge"],
       ["bottom", "Bottom toolbar", "The top bar moves to the bottom of the screen"],
       ["centre", "Centred", "One calm column in the middle of the screen"],
     ];
+    const SUBJ_LAYOUTS = [
+      ["default", "Default", "Big header, tabs underneath"],
+      ["compact", "Compact", "Slim header; the tabs stick to the top as you scroll"],
+      ["row", "One row", "Title and tabs side by side in one line"],
+      ["side", "Side tabs", "The tabs become a list down the left"],
+    ];
     const layout = section("layout", "Layout") +
+      group("subj", "Subject pages", `<div class="pp-layouts">${SUBJ_LAYOUTS.map(([v, n, d]) => `<button type="button" class="pp-lay" data-pref="subj" data-val="${v}" aria-pressed="false"><span class="pp-lay-pic" aria-hidden="true"><i class="s"></i><i class="t"></i><i class="m"></i></span><b>${n}</b><span>${d}</span></button>`).join("")}</div>`, "Where a subject’s title and tabs (Topics, Flashcards, Mistakes and so on) go. Compact, One row and Side tabs keep the tabs on screen as you scroll.") +
       group("layout", "Page layout", `<div class="pp-layouts">${LAYOUTS.map(([v, n, d]) => `<button type="button" class="pp-lay" data-pref="layout" data-val="${v}" aria-pressed="false"><span class="pp-lay-pic" aria-hidden="true"><i class="s"></i><i class="t"></i><i class="m"></i></span><b>${n}</b><span>${d}</span></button>`).join("")}</div>`, "How the whole site is arranged on a computer or iPad. Phones keep their own layout.") +
       group("density", "Density", chips("density", [["compact", "Compact"], ["default", "Comfortable"], ["spacious", "Spacious"]]), "How much space there is around cards, lists and buttons.") +
       group("width", "Content width", chips("width", [["full", "Use the full screen"], ["comfortable", "Comfortable"], ["narrow", "Narrow"]]), "On wide screens, keep pages narrower and centred for easier reading.");
@@ -229,19 +237,59 @@
       group("start", "Start page", chips("start", PAGES), "Where The Orchard opens when you visit the site.") +
       group("keys", "Keyboard shortcuts", chips("keys", [["on", "On"], ["off", "Off"]]), "Single-key shortcuts like G then H, and / to search. Press ? to see them all.") +
       group("vaultrate", "Ratings from the Vault", `<div class="chips"><button type="button" class="chip" data-vault-rate="on" aria-pressed="true">On</button><button type="button" class="chip" data-vault-rate="off" aria-pressed="false">Off</button></div>`, "When you hand in a Vault paper, your red, amber and green topic ratings change to match your marks: 80% or more is Confident, 50% or more is Getting there, below that is Struggled. Saved to your account."));
+    gSide?.querySelector("h3")?.insertAdjacentHTML("afterend", `<div class="pp-sub" style="margin:0 0 14px"><h4>Hide until hover</h4>${chips("sidehover", [["off", "Off"], ["on", "On"]])}<p class="pref-hint">On: the sidebar tucks away off the edge of the screen and slides out when you move the pointer there, so pages get the full width. Works with the Default, Right sidebar, Floating, Centred and Bottom toolbar layouts.</p></div>`);
     gSide?.insertAdjacentHTML("afterend", `<div class="pref-group pp-x"><h3>Reset</h3><button type="button" class="chip" data-pp-reset>Reset all settings to default</button><p class="pref-hint">Puts every setting on this page back to how it started. Your study data isn’t touched.</p></div>`);
 
-    // Sticky section tabs at the top of the sheet
+    // Organise everything into sections, each a grid of cards (two or more columns on wide screens)
+    const SECTIONS = [
+      ["look", "Appearance", "Appearance", ["Style", "Theme", "Accent colour", "Font", "Text size", "Corners", "Background"]],
+      ["layout", "Layout", "Layout", ["Page layout", "Subject pages", "Sidebar", "Density", "Content width", "iPad mode"]],
+      ["reading", "Reading", "Reading and accessibility", ["Line spacing", "Contrast", "Rating colours"]],
+      ["motion", "Motion", "Motion and effects", ["Motion", "3D effects", "Celebrations"]],
+      ["general", "General", "General", ["Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],
+      ["acct", "Account", "Account", ["Account"]],
+    ];
+    const WIDE = new Set(["Style", "Theme", "Accent colour", "Font", "Page layout", "Subject pages", "Account"]);
+    const allGroups = [...sheet.querySelectorAll(".pref-group")];
+    const titleOf = g => (g.querySelector(":scope > h3")?.textContent || "").trim();
+    sheet.querySelectorAll(".pp-sec").forEach(h => h.remove());
+    const used = new Set();
+    const sections = SECTIONS.map(([id, , title, names]) => {
+      const sec = document.createElement("section");
+      sec.className = "pp-section"; sec.id = "pp-sec-" + id;
+      sec.innerHTML = `<h2 class="pp-sec" tabindex="-1">${title}</h2><div class="pp-grid"></div>`;
+      const grid = sec.lastElementChild;
+      names.forEach(n => { const g = allGroups.find(x => !used.has(x) && titleOf(x) === n); if (g) { used.add(g); g.classList.toggle("pp-wide", WIDE.has(n)); grid.appendChild(g); } });
+      return sec;
+    });
+    // Anything not listed above still shows, under General
+    allGroups.filter(g => !used.has(g)).forEach(g => sections[4].lastElementChild.insertBefore(g, sections[4].lastElementChild.lastElementChild));
+    sheet.append(...sections);
+
+    // Section tabs: along the top, or down the left on wide screens
     const head = sheet.querySelector(".prefs-head");
     if (head) {
-      head.insertAdjacentHTML("afterend", `<nav class="pp-tabs" aria-label="Settings sections">${[["look", "Appearance"], ["layout", "Layout"], ["reading", "Reading"], ["general", "General"], ["acct", "Account"]].map(([id, l]) => `<button type="button" data-pp-go="${id}">${l}</button>`).join("")}</nav>`);
+      head.insertAdjacentHTML("afterend", `<nav class="pp-tabs" aria-label="Settings sections">${SECTIONS.map(([id, l]) => `<button type="button" data-pp-go="${id}">${l}</button>`).join("")}</nav>`);
     }
+    const tabsEl = sheet.querySelector(".pp-tabs");
+    const sideTabs = () => tabsEl && getComputedStyle(tabsEl).flexDirection === "column";
+    const markTab = () => {
+      if (!tabsEl || !sheet.closest(".prefs-page") || document.getElementById("prefs")?.hidden) return;
+      const line = (document.querySelector(".topbar")?.offsetHeight || 0) + (sideTabs() ? 0 : tabsEl.offsetHeight) + 60;
+      let cur = sections[0];
+      sections.forEach(sec => { if (sec.getBoundingClientRect().top <= line) cur = sec; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = sections[sections.length - 1];
+      tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", String("pp-sec-" + b.dataset.ppGo === cur.id)));
+    };
+    addEventListener("scroll", () => requestAnimationFrame(markTab), { passive: true });
+    addEventListener("hashchange", () => setTimeout(markTab, 50));
+    setTimeout(markTab, 300);
     sheet.addEventListener("click", e => {
       const go = e.target.closest("[data-pp-go]");
       if (go) {
-        const id = go.dataset.ppGo, el = id === "acct" ? document.getElementById("acct") : document.getElementById("pp-sec-" + id);
+        const id = go.dataset.ppGo, el = document.getElementById("pp-sec-" + id);
         if (el) {
-          const behavior = root.classList.contains("reduce-motion") ? "auto" : "smooth", tabs = sheet.querySelector(".pp-tabs")?.offsetHeight || 0;
+          const behavior = root.classList.contains("reduce-motion") ? "auto" : "smooth", tabs = sideTabs() ? 0 : (tabsEl?.offsetHeight || 0);
           if (sheet.closest(".prefs-page")) {
             // Settings page: the page scrolls, under the fixed header
             const head = document.querySelector(".topbar")?.offsetHeight || 0;

@@ -6,7 +6,11 @@
    layout. Loaded last so it can rearrange every other style.
    ========================================================================== */
 
+#o { --o-stick-top: calc(var(--o-head) + var(--o-safe-top) + 10px); }
 @media (min-width: 1024px) {
+  :root[data-layout="top"]:not([data-device="phone"]) #o { --o-stick-top: calc(var(--o-head) + var(--o-safe-top) + var(--o-nav-h) + 10px); }
+  :root[data-layout="float"]:not([data-device="phone"]) #o { --o-stick-top: calc(var(--o-head) + var(--o-float) * 2 + 8px); }
+  :root[data-layout="bottom"]:not([data-device="phone"]) #o { --o-stick-top: calc(var(--o-safe-top) + 12px); }
 
   /* ---------- Right sidebar: the menu sits on the right ---------- */
   :root[data-layout="right"]:not([data-device="phone"]):not(.side-hidden) #o .drawer { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--o-border); }
@@ -101,23 +105,29 @@
   :root[data-layout="dock"]:not([data-device="phone"]) #o .toast { left: 50%; bottom: 96px; }
   :root[data-layout="dock"]:not([data-device="phone"]) #o :is(.o-side-show, .o-side-hide) { display: none; }
 
-  /* ---------- Peek: the page fills the screen; the menu slides out from the left edge ---------- */
-  :root[data-layout="peek"]:not([data-device="phone"]) #o .drawer {
-    z-index: 60; transform: translateX(calc(-100% + 12px)); visibility: visible;
+  /* ---------- Hover sidebar (Settings → Sidebar → Hide until hover, and the old Peek layout):
+     the page fills the screen and the menu slides out when the pointer reaches the edge ---------- */
+  :root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]) #o .drawer, :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"]) #o .drawer {
+    z-index: 60; visibility: visible;
     transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s;
   }
-  :root[data-layout="peek"]:not([data-device="phone"]) #o .drawer::after {
+  :root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]) #o .drawer { transform: translateX(calc(-100% + 12px)); }
+  :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"]) #o .drawer { left: auto; right: 0; transform: translateX(calc(100% - 12px)); border-right: 0; border-left: 1px solid var(--o-border); }
+  :root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]) #o .drawer::after, :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"]) #o .drawer::after {
     content: ""; position: absolute; top: 50%; right: 4px; width: 4px; height: 56px; margin-top: -28px; border-radius: 4px;
     background: color-mix(in srgb, var(--ink) 25%, transparent); transition: opacity .2s;
   }
-  :root[data-layout="peek"]:not([data-device="phone"]) #o .drawer:is(:hover, :focus-within) { transform: none; box-shadow: 24px 0 60px -12px rgb(0 0 0 / .45); background: color-mix(in srgb, var(--bg) 94%, var(--ink)); }
-  :root[data-layout="peek"]:not([data-device="phone"]) #o .drawer:is(:hover, :focus-within)::after { opacity: 0; }
-  :root.reduce-motion[data-layout="peek"] #o .drawer { transition: none; }
-  :root[data-layout="peek"]:not([data-device="phone"]) #o .topbar { left: 0; padding-left: calc(var(--o-gutter) + 8px); }
-  :root[data-layout="peek"]:not([data-device="phone"]) #o main { margin-left: 0; }
-  :root[data-layout="peek"]:not([data-device="phone"]) #o main > .view, :root[data-layout="peek"]:not([data-device="phone"]) #o main > .subject-view { margin-left: auto; margin-right: auto; max-width: 1100px; }
-  :root[data-layout="peek"]:not([data-device="phone"]) #o .toast { left: 50%; }
-  :root[data-layout="peek"]:not([data-device="phone"]) #o :is(.o-side-show, .o-side-hide) { display: none; }
+  :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"]) #o .drawer::after { right: auto; left: 4px; }
+  :is(:root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]), :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"])) #o .drawer:is(:hover, :focus-within) { transform: none; box-shadow: 0 0 60px -12px rgb(0 0 0 / .45); background: color-mix(in srgb, var(--bg) 94%, var(--ink)); }
+  :is(:root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]), :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"])) #o .drawer:is(:hover, :focus-within)::after { opacity: 0; }
+  :root.reduce-motion:is([data-layout="peek"], [data-sidehover="on"]) #o .drawer { transition: none; }
+  :is(:root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]), :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"])) #o .topbar { left: 0; right: 0; padding-left: calc(var(--o-gutter) + 8px); }
+  :root[data-sidehover="on"][data-layout="float"]:not([data-device="phone"]) #o .topbar { left: var(--o-float); right: var(--o-float); }
+  :is(:root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]), :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"])) #o main { margin-left: 0; margin-right: 0; }
+  :is(:root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]), :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"])) #o main > .view, :is(:root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]), :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"])) #o main > .subject-view { margin-left: auto; margin-right: auto; }
+  :root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"]))[data-layout="peek"] #o main > :is(.view, .subject-view) { max-width: 1100px; }
+  :is(:root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]), :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"])) #o .toast { left: 50%; }
+  :is(:root:is([data-layout="peek"], [data-sidehover="on"]:is(:not([data-layout]), [data-layout="float"], [data-layout="centre"], [data-layout="bottom"])):not([data-device="phone"]), :root[data-sidehover="on"][data-layout="right"]:not([data-device="phone"])) #o :is(.o-side-show, .o-side-hide) { display: none; }
 
   /* ---------- Bottom toolbar: the top bar moves to the bottom ---------- */
   :root[data-layout="bottom"]:not([data-device="phone"]) #o .topbar {
@@ -173,9 +183,9 @@
 #o .pp-lay[data-val="dock"] .t { left: 0; right: 0; top: 0; height: 14%; border-radius: 0; }
 #o .pp-lay[data-val="dock"] .m { left: 12%; right: 12%; top: 24%; bottom: 30%; }
 /* peek */
-#o .pp-lay[data-val="peek"] .s { left: 0; top: 30%; bottom: 30%; width: 3%; border-radius: 0 3px 3px 0; }
-#o .pp-lay[data-val="peek"] .t { left: 0; right: 0; top: 0; height: 14%; border-radius: 0; }
-#o .pp-lay[data-val="peek"] .m { left: 18%; right: 18%; top: 28%; bottom: 14%; }
+#o .pp-lay[data-val="peek-unused"] .s { left: 0; top: 30%; bottom: 30%; width: 3%; border-radius: 0 3px 3px 0; }
+#o .pp-lay[data-val="peek-unused"] .t { left: 0; right: 0; top: 0; height: 14%; border-radius: 0; }
+#o .pp-lay[data-val="peek-unused"] .m { left: 18%; right: 18%; top: 28%; bottom: 14%; }
 /* bottom */
 #o .pp-lay[data-val="bottom"] .s { left: 0; top: 0; bottom: 0; width: 24%; border-radius: 0; }
 #o .pp-lay[data-val="bottom"] .t { left: 24%; right: 0; bottom: 0; height: 14%; border-radius: 0; }
@@ -184,3 +194,100 @@
 #o .pp-lay[data-val="centre"] .s { left: 0; top: 0; bottom: 0; width: 20%; border-radius: 0; }
 #o .pp-lay[data-val="centre"] .t { left: 20%; right: 0; top: 0; height: 14%; border-radius: 0; }
 #o .pp-lay[data-val="centre"] .m { left: 42%; right: 18%; top: 28%; bottom: 14%; }
+
+/* ==========================================================================
+   SUBJECT PAGES (Settings → Layout → Subject pages). <html data-subj="…">
+   ========================================================================== */
+/* Compact, One row and Side tabs all use a small header */
+:root:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .o-shead {
+  grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "icon title sub actions";
+  column-gap: 14px; padding: 18px 0 16px;
+}
+:root:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .o-shead > .eyebrow { display: none; }
+:root:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .o-shead > .page-title { font-size: clamp(1.5rem, 1.2rem + .8vw, 2rem); line-height: 1.1; letter-spacing: -.03em; }
+:root:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .o-shead > .page-sub { margin: 0; align-self: center; font-size: .86rem; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .o-sicon { width: 40px; height: 40px; border-radius: 12px; }
+:root:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .o-sicon svg { width: 20px; height: 20px; }
+/* The tabs stay at the top of the screen as you scroll */
+:root:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .s-main > .seg {
+  position: sticky; top: var(--o-stick-top); z-index: 25; margin-bottom: 20px;
+  background: color-mix(in srgb, var(--bg) 94%, var(--ink)); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 10px 30px -14px rgb(0 0 0 / .35);
+}
+@media (max-width: 760px) {
+  :root:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .o-shead { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon title" "sub sub" "actions actions"; row-gap: 6px; }
+  :root:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .s-main > .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+}
+:root[data-device="phone"]:is([data-subj="compact"], [data-subj="row"], [data-subj="side"]) #o .subject-view .s-main > .seg { top: calc(var(--o-head) + var(--o-safe-top) + 6px); }
+
+/* One row: the header and the tabs side by side */
+@media (min-width: 1024px) {
+  :root[data-subj="row"] #o .subject-view:not(.split) .s-main { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: center; }
+  :root[data-subj="row"] #o .subject-view:not(.split) .s-main > * { grid-column: 1 / -1; }
+  :root[data-subj="row"] #o .subject-view:not(.split) .s-main > .o-shead { grid-column: 1; grid-template-columns: auto auto auto; grid-template-areas: "icon title actions"; }
+  :root[data-subj="row"] #o .subject-view:not(.split) .s-main > .o-shead > .page-sub { display: none; }
+  :root[data-subj="row"] #o .subject-view:not(.split) .s-main > .seg { grid-column: 2; justify-self: end; margin: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  :root[data-subj="row"] #o .subject-view:not(.split) .s-main > .seg + * { margin-top: 6px; }
+}
+
+/* Side tabs: the tabs become a list down the left of the subject */
+@media (min-width: 1024px) {
+  :root[data-subj="side"] #o .subject-view:not(.split) .s-main { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  :root[data-subj="side"] #o .subject-view:not(.split) .s-main > * { grid-column: 2; }
+  :root[data-subj="side"] #o .subject-view:not(.split) .s-main > .o-shead { grid-column: 1 / -1; }
+  :root[data-subj="side"] #o .subject-view:not(.split) .s-main > .seg {
+    grid-column: 1; grid-row: 2 / span 40; display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+    width: auto; margin: 0; padding: 6px; border-radius: var(--o-r-lg);
+  }
+  :root[data-subj="side"] #o .subject-view:not(.split) .s-main > .seg > .seg-glow { display: none; }
+  :root[data-subj="side"] #o .subject-view:not(.split) .s-main > .seg button { justify-content: flex-start; text-align: left; height: 38px; padding: 0 12px; border-radius: var(--o-r-sm); }
+  :root[data-subj="side"] #o .subject-view:not(.split) .s-main > .seg button:hover { background: var(--o-hover); }
+  :root[data-subj="side"] #o .subject-view:not(.split) .s-main > .seg button[aria-selected="true"] { background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); font-weight: 600; }
+}
+
+/* The subject layout picker reuses the page layout cards */
+#o .pp-lay[data-pref="subj"] .s, #o .pp-lay[data-pref="subj"] .t, #o .pp-lay[data-pref="subj"] .m { border-radius: 3px; }
+#o .pp-lay[data-pref="subj"][data-val="default"] .s { left: 10%; top: 12%; width: 40%; height: 22%; }
+#o .pp-lay[data-pref="subj"][data-val="default"] .t { left: 10%; top: 46%; width: 50%; height: 12%; }
+#o .pp-lay[data-pref="subj"][data-val="default"] .m { left: 10%; right: 10%; top: 66%; bottom: 8%; }
+#o .pp-lay[data-pref="subj"][data-val="compact"] .s { left: 10%; top: 10%; width: 30%; height: 10%; }
+#o .pp-lay[data-pref="subj"][data-val="compact"] .t { left: 10%; top: 26%; width: 50%; height: 12%; }
+#o .pp-lay[data-pref="subj"][data-val="compact"] .m { left: 10%; right: 10%; top: 46%; bottom: 8%; }
+#o .pp-lay[data-pref="subj"][data-val="row"] .s { left: 10%; top: 12%; width: 24%; height: 12%; }
+#o .pp-lay[data-pref="subj"][data-val="row"] .t { right: 10%; top: 12%; width: 46%; height: 12%; }
+#o .pp-lay[data-pref="subj"][data-val="row"] .m { left: 10%; right: 10%; top: 34%; bottom: 8%; }
+#o .pp-lay[data-pref="subj"][data-val="side"] .s { left: 10%; top: 10%; width: 30%; height: 10%; }
+#o .pp-lay[data-pref="subj"][data-val="side"] .t { left: 10%; top: 28%; width: 18%; bottom: 8%; height: auto; }
+#o .pp-lay[data-pref="subj"][data-val="side"] .m { left: 34%; right: 10%; top: 28%; bottom: 8%; }
+
+/* ==========================================================================
+   SETTINGS PAGE: sections of cards, with the section list down the left on
+   wide screens
+   ========================================================================== */
+#o .pp-section { margin: 0 0 34px; }
+#o .pp-section > .pp-sec { margin: 8px 0 14px; padding: 0; }
+#o .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; align-items: stretch; }
+#o #prefs .pp-grid > .pref-group {
+  margin: 0; padding: 18px 20px 20px; border: 1px solid var(--o-border); border-radius: var(--o-r-lg);
+  background: var(--o-surface); box-shadow: var(--o-shadow-sm); min-width: 0;
+}
+#o #prefs .pp-grid > .pref-group > h3 { margin: 0 0 12px; }
+#o #prefs .pp-grid > .pp-wide { grid-column: 1 / -1; }
+#o #prefs .pp-grid .pp-sub + .pp-sub, #o #prefs .pp-grid .chips + .pp-sub { margin-top: 14px; }
+#o .pp-tabs button[aria-current="true"] { background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); }
+#o #prefs.prefs-page > .sheet { max-width: 1100px; }
+@media (min-width: 1200px) {
+  #o #prefs.prefs-page > .sheet {
+    max-width: 1500px; display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 32px; align-items: start;
+  }
+  #o #prefs.prefs-page > .sheet > * { grid-column: 2; }
+  #o #prefs.prefs-page .pp-tabs {
+    grid-column: 1; grid-row: 1 / span 40; position: sticky; top: var(--o-stick-top);
+    flex-direction: column; gap: 2px; margin: 0; padding: 8px; overflow: visible;
+    border: 1px solid var(--o-border); border-radius: var(--o-r-lg); background: var(--o-surface);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  #o #prefs.prefs-page .pp-tabs button { width: 100%; text-align: left; padding: 9px 12px; border-radius: var(--o-r-sm); font-size: .9rem; }
+  #o #prefs.prefs-page .pp-section:first-of-type > .pp-sec { margin-top: 0; }
+}
+@media (min-width: 1200px) { #o #prefs .theme-cards, #o #prefs .font-cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
