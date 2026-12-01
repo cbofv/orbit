@@ -1,0 +1,361 @@
+{
+ "schema": 1,
+ "id": "orchard-psy-p2-a",
+ "official": false,
+ "subject": "Psychology",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8182",
+ "tier": null,
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 2",
+ "paperNum": 2,
+ "title": "Social context and behaviour",
+ "minutes": 40,
+ "calculator": true,
+ "totalMarks": 30,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 23,
+   "8": 21,
+   "7": 18,
+   "6": 15,
+   "5": 12,
+   "4": 10,
+   "3": 7
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Show your working in calculations.",
+  "You may use a calculator.",
+  "This is an Orchard practice paper in the AQA Paper 2 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "This question is about social influence.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "Which factor is most likely to reduce conformity?",
+     "options": [
+      {
+       "key": "A",
+       "text": "A larger group"
+      },
+      {
+       "key": "B",
+       "text": "A harder task"
+      },
+      {
+       "key": "C",
+       "text": "Giving answers anonymously"
+      },
+      {
+       "key": "D",
+       "text": "A unanimous majority"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "psy/psoc/conformity/factors-affecting-conformity"
+     ],
+     "scheme": {
+      "correct": [
+       "C"
+      ]
+     },
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Outline how expertise can affect conformity.",
+     "topics": [
+      "psy/psoc/conformity/factors-affecting-conformity"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "People with expertise in the task are more confident in their own judgement"
+       },
+       {
+        "text": "So they are less likely to conform"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain one ethical issue in Milgram’s study of obedience.",
+     "topics": [
+      "psy/psoc/obedience/milgram-1963",
+      "psy/prm/planning-research/ethics"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Identifies an issue: deception / protection from harm / right to withdraw"
+       },
+       {
+        "text": "Explains it: e.g. participants were told the shocks were real and were caused severe distress; the prods made withdrawing difficult"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "01-3",
+     "label": "01.3"
+    },
+    {
+     "marks": 9,
+     "type": "extended",
+     "text": "Describe and evaluate Milgram’s agency theory as an explanation of obedience.",
+     "lines": 20,
+     "topics": [
+      "psy/psoc/obedience/agency-theory"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 3,
+        "min": 7,
+        "max": 9,
+        "descriptor": "Detailed, accurate knowledge; thorough and effective analysis or evaluation; well-developed, coherent argument reaching a supported conclusion; specialist terms used effectively."
+       },
+       {
+        "level": 2,
+        "min": 4,
+        "max": 6,
+        "descriptor": "Mostly accurate knowledge; some effective analysis or evaluation; reasonably clear, with a partial conclusion."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 3,
+        "descriptor": "Limited knowledge; little or no effective evaluation; lacks clarity and organisation."
+       }
+      ],
+      "indicative": [
+       "Autonomous v agentic state; agentic shift; responsibility passed to the authority",
+       "Social factors: authority (uniform, setting), proximity, culture",
+       "Evidence: Milgram’s variations (65% to 30% when touching; 47.5% in run-down office); Hofling’s nurses",
+       "Real-world application: explains Holocaust / “just following orders”",
+       "Weakness: doesn’t explain why 35% disobeyed; Adorno’s dispositional explanation",
+       "Weakness: some obeyed because they identified with the science (Haslam and Reicher)",
+       "Conclusion weighing social v dispositional"
+      ]
+     },
+     "id": "01-4",
+     "label": "01.4"
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "This question is about language and communication.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain the difference between the Sapir-Whorf hypothesis and Piaget’s view of language and thought.",
+     "topics": [
+      "psy/plang/language-and-thought/the-sapir-whorf-hypothesis",
+      "psy/plang/language-and-thought/piaget-thought-comes-before-language"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Sapir-Whorf: thinking depends on language (language shapes thought)"
+       },
+       {
+        "text": "Piaget: language depends on thought (thought develops first)"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Give two functions of eye contact.",
+     "topics": [
+      "psy/plang/non-verbal-communication/eye-contact"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Regulating the flow of conversation"
+       },
+       {
+        "text": "Signalling attraction"
+       },
+       {
+        "text": "Expressing emotion"
+       }
+      ],
+      "max": 2
+     },
+     "lines": 2,
+     "id": "02-2",
+     "label": "02.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Describe one piece of evidence that non-verbal behaviour is innate.",
+     "topics": [
+      "psy/plang/non-verbal-communication/is-non-verbal-behaviour-innate-or-learned"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Identifies evidence: neonates imitate facial expressions / people born blind show the same expressions"
+       },
+       {
+        "text": "Explains why it shows NVC is innate: they could not have learned it by watching others"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "02-3",
+     "label": "02.3"
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "A researcher used an fMRI scan to investigate a patient’s brain after a stroke.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain one advantage of fMRI compared with a PET scan.",
+     "topics": [
+      "psy/pbrain/cognitive-neuroscience/brain-scanning-ct-pet-and-fmri"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "No radiation / non-invasive / more detailed images"
+       },
+       {
+        "text": "So it is safer or gives clearer information about which areas are active"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "The patient could understand speech but struggled to produce it. Name the area of the brain likely to be damaged, and the lobe it is in.",
+     "topics": [
+      "psy/pbrain/the-brain/localisation-of-function",
+      "psy/pbrain/cognitive-neuroscience/neurological-damage"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Broca’s area"
+       },
+       {
+        "text": "Frontal lobe (usually left hemisphere)"
+       }
+      ]
+     },
+     "lines": 2,
+     "id": "03-2",
+     "label": "03.2"
+    }
+   ]
+  },
+  {
+   "n": "04",
+   "stem": "This question is about depression.",
+   "parts": [
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "Describe the biological explanation of depression.",
+     "topics": [
+      "psy/pprob/clinical-depression/biological-explanation-serotonin"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Imbalance of neurotransmitters"
+       },
+       {
+        "text": "Low levels of serotonin"
+       },
+       {
+        "text": "Serotonin regulates mood, sleep and appetite / reuptake too fast reduces its effect"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "04-1",
+     "label": "04.1"
+    },
+    {
+     "marks": 1,
+     "type": "calc",
+     "text": "In a study, 46 out of 200 patients improved with medication alone and 92 out of 200 improved with CBT and medication.\n\nCalculate the percentage of patients who improved with CBT and medication.",
+     "topics": [
+      "psy/pprob/clinical-depression/cognitive-behavioural-therapy",
+      "psy/prm/data-handling/maths-skills"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 46,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "46 (%)"
+       }
+      ]
+     },
+     "units": "%",
+     "id": "04-2",
+     "label": "04.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why CBT is described as a more holistic treatment than antidepressants.",
+     "topics": [
+      "psy/pprob/clinical-depression/cognitive-behavioural-therapy",
+      "psy/pprob/clinical-depression/antidepressants"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "CBT treats thinking and behaviour (psychological causes), not just brain chemistry"
+       },
+       {
+        "text": "Antidepressants reduce depression to a chemical imbalance (reductionist)"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "04-3",
+     "label": "04.3"
+    }
+   ]
+  }
+ ]
+}

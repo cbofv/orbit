@@ -1,0 +1,329 @@
+{
+ "schema": 1,
+ "id": "orchard-geo-p1-a",
+ "official": false,
+ "subject": "Geography",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8035",
+ "tier": null,
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 1",
+ "paperNum": 1,
+ "title": "Living with the physical environment",
+ "minutes": 45,
+ "calculator": null,
+ "totalMarks": 32,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 25,
+   "8": 22,
+   "7": 19,
+   "6": 16,
+   "5": 13,
+   "4": 10,
+   "3": 7
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Answer all questions.",
+  "Write clearly.",
+  "This is an Orchard practice paper in the AQA Paper 1 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "Section A: The challenge of natural hazards",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "At which type of plate margin do plates move apart?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Collision"
+      },
+      {
+       "key": "B",
+       "text": "Conservative"
+      },
+      {
+       "key": "C",
+       "text": "Constructive"
+      },
+      {
+       "key": "D",
+       "text": "Destructive"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "geo/ghaz/tectonic-hazards/plate-margins"
+     ],
+     "scheme": {
+      "correct": [
+       "C"
+      ]
+     },
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why earthquakes happen at conservative plate margins.",
+     "topics": [
+      "geo/ghaz/tectonic-hazards/plate-margins"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Plates slide past each other and get stuck / friction"
+       },
+       {
+        "text": "Pressure builds and is released suddenly as an earthquake"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 4,
+     "type": "extended",
+     "text": "Using a named example, explain why the effects of an earthquake can be greater in a lower-income country than in a higher-income country.",
+     "lines": 8,
+     "topics": [
+      "geo/ghaz/tectonic-hazards/effects-and-responses",
+      "geo/ghaz/tectonic-hazards/nepal-earthquake-2015",
+      "geo/ghaz/tectonic-hazards/christchurch-earthquake-2011"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Developed explanation of two or more reasons, linked to a named example with specific detail."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Basic explanation, generic or with little use of an example."
+       }
+      ],
+      "indicative": [
+       "Poorer quality buildings collapse (Nepal: about 9,000 deaths v 185 in Christchurch)",
+       "Less money for emergency response; remote villages hard to reach",
+       "Fewer earthquake-resistant building codes",
+       "Reliance on international aid; slower recovery"
+      ]
+     },
+     "id": "01-3",
+     "label": "01.3"
+    },
+    {
+     "marks": 12,
+     "type": "extended",
+     "text": "“Monitoring, prediction, protection and planning can greatly reduce the risk from tectonic hazards.” Do you agree with this statement? Justify your decision.",
+     "lines": 20,
+     "topics": [
+      "geo/ghaz/tectonic-hazards/reducing-tectonic-risk"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 3,
+        "min": 7,
+        "max": 9,
+        "descriptor": "Detailed, accurate knowledge; thorough and effective analysis or evaluation; well-developed, coherent argument reaching a supported conclusion; specialist terms used effectively."
+       },
+       {
+        "level": 2,
+        "min": 4,
+        "max": 6,
+        "descriptor": "Mostly accurate knowledge; some effective analysis or evaluation; reasonably clear, with a partial conclusion."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 3,
+        "descriptor": "Limited knowledge; little or no effective evaluation; lacks clarity and organisation."
+       }
+      ],
+      "indicative": [
+       "Monitoring: tiltmeters, seismometers and gas sampling warn of eruptions",
+       "Prediction: volcanoes can sometimes be predicted; earthquakes cannot",
+       "Protection: earthquake-resistant buildings (cross-bracing, base isolation)",
+       "Planning: hazard maps, evacuation routes, drills (Japan, 1 September)",
+       "Effectiveness depends on wealth: HICs can afford measures; LICs may not",
+       "Examples from Christchurch, Nepal or elsewhere",
+       "Conclusion: reduces risk greatly but can’t remove it, especially for earthquakes"
+      ],
+      "spag": {
+       "marks": 3,
+       "bands": [
+        {
+         "name": "High performance",
+         "min": 3,
+         "max": 3,
+         "descriptor": "Spelling and punctuation with consistent accuracy; meaning controlled; wide range of specialist terms used precisely."
+        },
+        {
+         "name": "Intermediate performance",
+         "min": 2,
+         "max": 2,
+         "descriptor": "Spelling and punctuation with considerable accuracy; general control of meaning; good range of specialist terms."
+        },
+        {
+         "name": "Threshold performance",
+         "min": 1,
+         "max": 1,
+         "descriptor": "Spelling and punctuation with reasonable accuracy; some specialist terms."
+        }
+       ]
+      }
+     },
+     "id": "01-4",
+     "label": "01.4"
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "Section B: The living world",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Describe two adaptations of plants to the tropical rainforest.",
+     "topics": [
+      "geo/gliv/tropical-rainforests/rainforest-adaptations"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Drip tips to shed heavy rain"
+       },
+       {
+        "text": "Buttress roots to support tall trees in shallow soil"
+       },
+       {
+        "text": "Lianas climb to reach light"
+       },
+       {
+        "text": "Epiphytes grow on other plants to reach light"
+       }
+      ],
+      "max": 2
+     },
+     "lines": 3,
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 4,
+     "type": "extended",
+     "text": "Explain how deforestation in a rainforest you have studied has affected the environment.",
+     "lines": 8,
+     "topics": [
+      "geo/gliv/tropical-rainforests/deforestation-in-malaysia"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Clear, developed explanation of environmental impacts, with place-specific detail."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Simple statements of impacts with little detail."
+       }
+      ],
+      "indicative": [
+       "Soil erosion as roots no longer hold soil (Malaysia)",
+       "Loss of biodiversity and habitats",
+       "Less CO₂ absorbed, contributing to climate change",
+       "River pollution and silting; the Bakun Dam flooded about 700 km² of forest"
+      ]
+     },
+     "id": "02-2",
+     "label": "02.2"
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "Section C: Physical landscapes in the UK (coasts)",
+   "parts": [
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "Describe the process of longshore drift.",
+     "topics": [
+      "geo/gcoast/coastal-processes/erosion-transport-and-deposition"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Waves approach the beach at an angle (direction of the prevailing wind)"
+       },
+       {
+        "text": "Swash carries sediment up the beach at an angle"
+       },
+       {
+        "text": "Backwash carries it straight back down; sediment zigzags along the coast"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 4,
+     "type": "extended",
+     "text": "Explain how a headland is eroded to form a stack.",
+     "lines": 8,
+     "topics": [
+      "geo/gcoast/coastal-landforms/landforms-of-erosion"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Clear sequence: crack → cave → arch → stack, with processes named."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Some stages or processes, not in a clear sequence."
+       }
+      ],
+      "indicative": [
+       "Hydraulic action and abrasion widen a crack in the headland",
+       "A cave forms; erosion on both sides breaks through to form an arch",
+       "The arch roof is weakened by erosion and weathering and collapses",
+       "Leaving an isolated stack (e.g. Old Harry Rocks)"
+      ]
+     },
+     "id": "03-2",
+     "label": "03.2"
+    }
+   ]
+  }
+ ]
+}

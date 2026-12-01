@@ -122,3 +122,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Exam questions: new Orchard practice papers in the Vault — Biology Paper 2 set A (33 marks), Chemistry Papers 1 and 2 set A (31 and 29 marks), with mark schemes, 6-mark level descriptors and topic tags (so they feed topic practice and Questions to redo).
 - Physics Papers 1 and 2 set A (29 and 30 marks). tests/vault-check.mjs opens every Vault paper and the Check papers page: all 8 papers open, every topic tag is real.
 - Psychology and Geography question cards (notes/cards-psychology.js, notes/cards-geography.js).
+- Vault: Psychology Paper 2 set A (30 marks, with a 9-marker) and Geography Paper 1 set A (32 marks, 4-markers and a 9+3 SPaG question).
