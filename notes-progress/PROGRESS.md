@@ -118,3 +118,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Card generator changed (labels only from extra sections; qa cards). Biology question cards for 4.1–4.4.
 - Biology question cards for 4.5–4.7 (bhom, binh, beco).
 - Chemistry question cards for every topic (notes/cards-chemistry.js).
+- Physics question cards for every topic (notes/cards-physics.js).
