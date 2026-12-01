@@ -291,3 +291,46 @@
   #o #prefs.prefs-page .pp-section:first-of-type > .pp-sec { margin-top: 0; }
 }
 @media (min-width: 1200px) { #o #prefs .theme-cards, #o #prefs .font-cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
+
+/* ==========================================================================
+   SUBJECT NOTES: when a subtopic is open on a wider screen, every topic sits
+   in a sidebar beside the notes (app.js renderTopicNav)
+   ========================================================================== */
+#o .s-tnav[hidden] { display: none; }
+@media (min-width: 900px) {
+  #o .subject-view.split:not([hidden]) { display: grid; grid-template-columns: clamp(240px, 26vw, 320px) minmax(0, 1fr); column-gap: clamp(20px, 3vw, 44px); align-items: start; }
+  #o .subject-view.split > .s-main { display: none; }
+  #o .subject-view.split > .s-detail { min-width: 0; max-width: 920px; }
+  #o .subject-view.split .sub-detail { padding-top: 22px; }
+  #o .s-tnav {
+    position: sticky; top: var(--o-stick-top); height: calc(100vh - var(--o-stick-top) - 16px); margin-top: 6px;
+    display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+    border: 1px solid var(--o-border); border-radius: var(--o-r-lg); background: var(--o-surface); box-shadow: var(--o-shadow-sm);
+  }
+  #o .subject-view.split .sd-bar .back-btn { display: none; }
+}
+:root.notes-full #o .subject-view .s-tnav { display: none; }
+#o .tn-head { display: grid; gap: 10px; padding: 12px; border-bottom: 1px solid var(--o-border); }
+#o .tn-back { justify-self: start; display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 4px; border: 0; border-radius: var(--o-r-sm); background: none; color: var(--ink-soft); font: 500 .84rem var(--body); cursor: pointer; }
+#o .tn-back:hover { background: var(--o-hover); color: var(--ink); }
+#o .tn-back b { color: var(--ink); font-weight: 600; }
+#o .tn-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#o .tn-search { min-width: 0; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 1px solid var(--o-border); border-radius: var(--o-r-sm); background: var(--o-sunken); }
+#o .tn-search:focus-within { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+#o .tn-search svg { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--ink-faint); stroke-width: 1.8; stroke-linecap: round; }
+#o .tn-search input { flex: 1; width: 100%; min-width: 0; padding: 0; height: 100%; border: 0; background: none; color: var(--ink); font: 400 .88rem var(--body); outline: none; box-shadow: none; }
+#o .tn-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 4px 8px 18px; }
+#o .tn-paper { margin: 14px 8px 4px; font: 600 .68rem var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); line-height: 1.35; }
+#o .tn-thead { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 7px 8px; border: 0; border-radius: var(--o-r-sm); background: none; color: var(--ink); font: 600 .88rem var(--body); text-align: left; cursor: pointer; line-height: 1.3; }
+#o .tn-thead:hover { background: var(--o-hover); }
+#o .tn-tname { flex: 1; min-width: 0; }
+#o .tn-topic.here > .tn-thead .tn-tname { color: var(--acc); }
+#o .tn-pct { flex: none; font: 500 .74rem var(--body); color: var(--ink-faint); }
+#o .tn-thead .chev { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--ink-faint); stroke-width: 1.8; transition: transform .2s; }
+#o .tn-topic.open > .tn-thead .chev { transform: rotate(180deg); }
+#o .tn-subs { display: grid; gap: 1px; margin: 0 0 8px 14px; padding-left: 6px; border-left: 1px solid var(--o-border); }
+#o .tn-sub { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 7px 10px; border: 0; border-radius: var(--o-r-sm); background: none; color: var(--ink-soft); font: 400 .87rem var(--body); text-align: left; cursor: pointer; line-height: 1.3; }
+#o .tn-sub:hover { background: var(--o-hover); color: var(--ink); }
+#o .tn-sub[aria-current="true"] { background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--ink); font-weight: 600; box-shadow: inset 2px 0 0 var(--acc); }
+#o .tn-sub .dot { flex: none; width: 8px; height: 8px; margin: 0; }
+#o .tn-empty { margin: 18px 8px; color: var(--ink-faint); font-size: .86rem; }
