@@ -136,3 +136,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Grade 9: insights for the remaining Psychology (68) and Spanish (89) subtopics. Every non-maths subtopic on the site now has a Grade 9 insight.
 - Grade 9: tips for the eight Maths method notes that had none. Every Maths and Further Maths subtopic now has one.
 - Psychology: Evaluation sections for the 12 theory subtopics that only had description (Bartlett, Piaget, Dweck, Willingham, agency theory, Sapir-Whorf, Darwin, Hebb, synaptic transmission), each pointing to its Named Studies write-up.
+- RS: 12-mark angles (statement, for, against, conclusion idea, with sources) for Human sexuality, Origins of the universe, Abortion, Euthanasia, Death penalty and Reasons for crime.
