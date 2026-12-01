@@ -37,8 +37,13 @@
   const ATTRS = { depth: "on", accent: "theme", bold: "off", radius: "default", bg: "grain", density: "default", width: "full", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
 
+  // Which kind each theme-type theme is (themes.css styles <html data-kind>)
+  const THEME_KINDS = {"aurora": "mesh", "sunset": "mesh", "deep-sea": "mesh", "candy": "mesh", "lagoon": "mesh", "synthwave": "neon", "cyber": "neon", "tokyo": "neon", "phosphor": "terminal", "amber-crt": "terminal", "ice-term": "terminal", "brutal": "brutal", "brutal-blue": "brutal", "brutal-night": "brutal", "clay": "clay", "cloud": "clay", "peach-clay": "clay", "clay-night": "clay", "newsprint": "print", "blueprint": "blueprint", "chalkboard": "chalk", "graph": "graph", "spring": "mesh", "summer": "mesh", "autumn": "mesh", "winter": "mesh", "lava": "living", "drift": "living", "prism": "living", "duo-forest": "duo", "duo-ink": "duo", "duo-berry": "duo", "duo-sun": "duo"};
   window.orchardApplyExtras = function (p) {
     p = p || read();
+    const kind = THEME_KINDS[p.theme];
+    if (kind) root.dataset.kind = kind; else root.removeAttribute("data-kind");
+    if (kind === "terminal" && (!p.font || p.font === "default")) loadFont("mono");
     if (FONTS[p.font] && FONTS[p.font].q) { root.dataset.font = p.font; loadFont(p.font); }
     // One switch for all 3D (the app's older 3D charts follow it too)
     p.fx3d = p.depth === "off" ? "off" : "on";
@@ -90,11 +95,59 @@
     ["navy", "Navy", "Deep navy and white"], ["indigo", "Indigo", "Ink blue with periwinkle"],
     ["rosewood", "Rosewood", "Near-black with blush pink"], ["mint-noir", "Mint Noir", "Black with cool mint"],
   ];
-  // A different kind of theme: the page sits on a soft multi-colour mesh, not one flat colour
-  const THEMES_GRADIENT = [
-    ["aurora", "Aurora", "Northern lights: teal, violet, green"], ["sunset", "Sunset", "Plum, coral and rose"],
-    ["deep-sea", "Deep Sea", "Navy, ocean blue and cyan"], ["candy", "Candy", "Pastel pink, lilac and peach"],
-    ["lagoon", "Lagoon", "Pale mint, sky and lime"],
+  // Theme types: themes that change more than colour (see themes.css). [label, hint, themes]
+  const THEME_GROUPS = [
+    ["Gradient", "The whole page in blended colour, with see-through cards on top.", [
+      ["aurora", "Aurora", "Northern lights: teal, violet, green"],
+      ["sunset", "Sunset", "Plum, coral and rose"],
+      ["deep-sea", "Deep Sea", "Navy, ocean blue and cyan"],
+      ["candy", "Candy", "Pastel pink, lilac and peach"],
+      ["lagoon", "Lagoon", "Pale mint, sky and lime"],
+    ]],
+    ["Neon", "Glowing edges and lit-up headings on a dark night.", [
+      ["synthwave", "Synthwave", "Hot pink and electric cyan"],
+      ["cyber", "Cyber", "Acid lime on black"],
+      ["tokyo", "Tokyo", "Neon red and violet signs"],
+    ]],
+    ["Retro terminal", "An old computer screen: monospace text, square corners and scanlines.", [
+      ["phosphor", "Phosphor", "Green screen"],
+      ["amber-crt", "Amber CRT", "Amber monitor glow"],
+      ["ice-term", "Ice Console", "Cold blue console"],
+    ]],
+    ["Brutalist", "Thick black outlines, hard shadows and flat, loud colour.", [
+      ["brutal", "Brutal", "Cream, black lines, orange"],
+      ["brutal-blue", "Brutal Blue", "Bold blue and pink"],
+      ["brutal-night", "Brutal Night", "Black with yellow and white lines"],
+    ]],
+    ["Soft clay", "Puffy, pillowy cards that look pressed out of the page.", [
+      ["clay", "Clay", "Soft lilac"],
+      ["cloud", "Cloud", "Pale blue"],
+      ["peach-clay", "Peach Clay", "Warm peach"],
+      ["clay-night", "Clay Night", "Dark and squishy"],
+    ]],
+    ["Paper and board", "Things you write on: newsprint, blueprints, chalkboards and graph paper.", [
+      ["newsprint", "Newsprint", "Serif headlines, ruled lines, red ink"],
+      ["blueprint", "Blueprint", "White grid on architect blue"],
+      ["chalkboard", "Chalkboard", "Chalk on a green board"],
+      ["graph", "Graph Paper", "Blue squares on white"],
+    ]],
+    ["Seasons", "Soft colour washes for each time of year.", [
+      ["spring", "Spring", "Blossom pink and new leaves"],
+      ["summer", "Summer", "Sunshine and sea"],
+      ["autumn", "Autumn", "Maple, rust and bonfire"],
+      ["winter", "Winter", "Frost and icy blue"],
+    ]],
+    ["Living", "The colours slowly drift and change while you work. Still with Reduced motion.", [
+      ["lava", "Lava Lamp", "Molten red, orange and magenta"],
+      ["drift", "Drift", "Night sky that shifts blue to violet"],
+      ["prism", "Prism", "Pastel rainbow on white"],
+    ]],
+    ["Two-tone", "A bold coloured sidebar next to a light page.", [
+      ["duo-forest", "Forest Duo", "Deep green sidebar, cream page"],
+      ["duo-ink", "Ink Duo", "Navy sidebar, white page"],
+      ["duo-berry", "Berry Duo", "Berry sidebar, blush page"],
+      ["duo-sun", "Sun Duo", "Sunflower sidebar, warm page"],
+    ]],
   ];
   const ACCENTS = [["theme", "Theme", ""], ["blue", "Blue", "#4f8cff"], ["teal", "Teal", "#22a99a"], ["green", "Green", "#3fae62"], ["lime", "Lime", "#97c03a"], ["amber", "Amber", "#e3a21c"], ["orange", "Orange", "#f07a3a"], ["red", "Red", "#e2504f"], ["pink", "Pink", "#e8559a"], ["purple", "Purple", "#8f63e8"], ["indigo", "Indigo", "#5b66e6"], ["mono", "Mono", "#8a8a8a"]];
   const PAGES = [["home", "Home"], ["last", "Where I left off"], ["study-log", "Study log"], ["calendar", "Calendar"], ["exams", "Exams"], ["longshot", "Long Shot"], ["social", "Social"]];
@@ -114,7 +167,8 @@
     const card = ([v, n, d]) => `<button type="button" class="theme-card" data-pref="theme" data-val="${v}" aria-pressed="false"><span class="sw sw-${v}"></span><b>${n}</b><span>${d}</span></button>`;
     if (lists[0]) lists[0].insertAdjacentHTML("beforeend", THEMES_LIGHT.map(card).join(""));
     if (lists[1]) lists[1].insertAdjacentHTML("beforeend", THEMES_DARK.map(card).join(""));
-    if (lists[1]) lists[1].insertAdjacentHTML("afterend", `<p class="theme-group-label">Gradient</p><div class="theme-cards theme-cards-gradient">${THEMES_GRADIENT.map(card).join("")}</div><p class="pref-hint">Gradient themes paint the whole page in blended colour, with see-through cards on top.</p>`);
+    if (lists[1]) lists[1].insertAdjacentHTML("afterend", THEME_GROUPS.map(([label, hint, list]) =>
+      `<p class="theme-group-label">${label}</p><p class="pref-hint pp-type-hint">${hint}</p><div class="theme-cards theme-cards-type">${list.map(card).join("")}</div>`).join(""));
 
     // More fonts (each previewed in its own typeface)
     const fontList = sheet.querySelector(".font-cards");

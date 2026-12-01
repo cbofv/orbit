@@ -341,9 +341,8 @@
   --acc-glow: rgba(79,227,193,0.4); --acc-soft: rgba(79,227,193,0.12);
 }
 
-/* ---------- Gradient themes (a new kind) ----------
-   The whole page sits on a soft multi-colour mesh instead of one flat colour.
-   Cards and panels stay see-through so the colour shows through them. */
+/* ---------- Gradient themes ----------
+   Colours and --mesh only; themes.css paints the page and see-through panels. */
 :root[data-tone="aurora"] {
   color-scheme: dark;
   --bg: #071417; --ink: #e8f7f5; --ink-soft: rgba(232,247,245,0.74); --ink-faint: rgba(232,247,245,0.46);
@@ -394,11 +393,6 @@
   --acc-glow: rgba(31,122,140,0.3); --acc-soft: rgba(31,122,140,0.1);
 }
 :root[data-tone="lagoon"] { --mesh: radial-gradient(60% 55% at 12% 8%, #c9f0e6, transparent 70%), radial-gradient(55% 60% at 92% 18%, #cfe0ff, transparent 70%), radial-gradient(70% 60% at 70% 100%, #e6f7d9, transparent 70%), #f2fafb; }
-html:is([data-tone="aurora"], [data-tone="sunset"], [data-tone="deep-sea"], [data-tone="candy"], [data-tone="lagoon"]) { background: var(--mesh); background-attachment: fixed; min-height: 100%; }
-:root:is([data-tone="aurora"], [data-tone="sunset"], [data-tone="deep-sea"], [data-tone="candy"], [data-tone="lagoon"]) body, :root:is([data-tone="aurora"], [data-tone="sunset"], [data-tone="deep-sea"], [data-tone="candy"], [data-tone="lagoon"]) #o { background-color: transparent; }
-:root:is([data-tone="aurora"], [data-tone="sunset"], [data-tone="deep-sea"], [data-tone="candy"], [data-tone="lagoon"]) body { background: transparent; }
-:root:is([data-tone="aurora"], [data-tone="sunset"], [data-tone="deep-sea"], [data-tone="candy"], [data-tone="lagoon"]) #o { --o-side-bg: color-mix(in srgb, var(--bg) 55%, transparent); --o-surface: color-mix(in srgb, var(--bg) 42%, transparent); --o-raised: color-mix(in srgb, var(--bg) 70%, transparent); --o-head-bg: color-mix(in srgb, var(--bg) 55%, transparent); }
-:root:is([data-tone="aurora"], [data-tone="sunset"], [data-tone="deep-sea"], [data-tone="candy"], [data-tone="lagoon"]) #o .drawer, :root:is([data-tone="aurora"], [data-tone="sunset"], [data-tone="deep-sea"], [data-tone="candy"], [data-tone="lagoon"]) #o .o-side { backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%); }
 
 /* Theme card previews */
 .sw-butter { background: radial-gradient(120% 90% at 85% 0%, rgba(138,106,0,0.22), transparent 60%), #faf6e4; } .sw-butter::before { background: #2a2410; } .sw-butter::after { background: linear-gradient(135deg, #8a6a00, #5c4600); }
