@@ -80,12 +80,21 @@
     ["sage", "Sage", "Pale sage with forest green"], ["rose", "Rose Paper", "Blush paper, plum ink"],
     ["lavender", "Lavender", "Soft lilac with violet"], ["apricot", "Apricot", "Warm cream with orange"],
     ["sky", "Sky", "Cool white with blue"], ["paper", "Paper", "Pure white, black ink"],
+    ["butter", "Butter", "Soft yellow with mustard"], ["seafoam", "Seafoam", "Misty green with teal"],
+    ["terracotta", "Terracotta", "Clay pink with burnt orange"],
   ];
   const THEMES_DARK = [
     ["oak", "Oak", "Pure black and white"], ["midnight", "Midnight", "Deep navy with sky blue"],
     ["forest", "Forest", "Dark pine with fern"], ["plum", "Plum", "Dark purple with orchid"],
     ["ember", "Ember", "Charcoal with glowing orange"], ["slate", "Slate", "Blue-grey and steel"],
-    ["navy", "Navy", "Deep navy and white"],
+    ["navy", "Navy", "Deep navy and white"], ["indigo", "Indigo", "Ink blue with periwinkle"],
+    ["rosewood", "Rosewood", "Near-black with blush pink"], ["mint-noir", "Mint Noir", "Black with cool mint"],
+  ];
+  // A different kind of theme: the page sits on a soft multi-colour mesh, not one flat colour
+  const THEMES_GRADIENT = [
+    ["aurora", "Aurora", "Northern lights: teal, violet, green"], ["sunset", "Sunset", "Plum, coral and rose"],
+    ["deep-sea", "Deep Sea", "Navy, ocean blue and cyan"], ["candy", "Candy", "Pastel pink, lilac and peach"],
+    ["lagoon", "Lagoon", "Pale mint, sky and lime"],
   ];
   const ACCENTS = [["theme", "Theme", ""], ["blue", "Blue", "#4f8cff"], ["teal", "Teal", "#22a99a"], ["green", "Green", "#3fae62"], ["lime", "Lime", "#97c03a"], ["amber", "Amber", "#e3a21c"], ["orange", "Orange", "#f07a3a"], ["red", "Red", "#e2504f"], ["pink", "Pink", "#e8559a"], ["purple", "Purple", "#8f63e8"], ["indigo", "Indigo", "#5b66e6"], ["mono", "Mono", "#8a8a8a"]];
   const PAGES = [["home", "Home"], ["last", "Where I left off"], ["study-log", "Study log"], ["calendar", "Calendar"], ["exams", "Exams"], ["longshot", "Long Shot"], ["social", "Social"]];
@@ -105,6 +114,7 @@
     const card = ([v, n, d]) => `<button type="button" class="theme-card" data-pref="theme" data-val="${v}" aria-pressed="false"><span class="sw sw-${v}"></span><b>${n}</b><span>${d}</span></button>`;
     if (lists[0]) lists[0].insertAdjacentHTML("beforeend", THEMES_LIGHT.map(card).join(""));
     if (lists[1]) lists[1].insertAdjacentHTML("beforeend", THEMES_DARK.map(card).join(""));
+    if (lists[1]) lists[1].insertAdjacentHTML("afterend", `<p class="theme-group-label">Gradient</p><div class="theme-cards theme-cards-gradient">${THEMES_GRADIENT.map(card).join("")}</div><p class="pref-hint">Gradient themes paint the whole page in blended colour, with see-through cards on top.</p>`);
 
     // More fonts (each previewed in its own typeface)
     const fontList = sheet.querySelector(".font-cards");
