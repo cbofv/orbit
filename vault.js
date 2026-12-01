@@ -1734,5 +1734,10 @@
   initStore();
 
   /* For later stages and for testing */
-  window.orchardVault = { loadIndex, loadPaper, statusOf: id => meta(id) && statusOf(meta(id)), attempts: () => S.attempts, topics, flush: flushAll, open: () => A, mode: () => S.mode, test: { toNumber, ruleMark, applyReport, normLabel, redoHits } };
+  /* One question and its mark scheme, read-only (Mock Reflection shows the mock questions to redo) */
+  const questionHTML = p => ({
+    text: `${p.q && ((p.q.stem && !/^This question is about/.test(p.q.stem)) || (p.q.figures && p.q.figures.length)) ? `<div class="mr-stem">${/^This question is about/.test(p.q.stem || "") ? "" : fmt(p.q.stem)}${figuresHTML(p.q.figures)}</div>` : ""}${fmt(p.text)}${figuresHTML(p.figures)}${p.options ? `<ol class="vt-ms-points" type="A">${p.options.map(o => `<li>${inline(o.text)}</li>`).join("")}</ol>` : ""}`,
+    scheme: schemeHTML(p)
+  });
+  window.orchardVault = { loadIndex, loadPaper, statusOf: id => meta(id) && statusOf(meta(id)), attempts: () => S.attempts, topics, questionHTML, flush: flushAll, open: () => A, mode: () => S.mode, test: { toNumber, ruleMark, applyReport, normLabel, redoHits } };
 })();
