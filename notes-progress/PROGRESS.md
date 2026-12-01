@@ -126,3 +126,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Vault: Geography Paper 2 set A (27 marks), RS Paper 1 set A (Christianity and Buddhism, 49 marks with two 12-markers + SPaG) and RS Paper 2 set A (Themes B and D, 27 marks). 13 Vault papers in total; all open, all tags real.
 - Vault: English Literature Paper 1 set A (Macbeth soliloquy + A Christmas Carol extract, 64 marks incl. AO4) and Paper 2 set A (An Inspector Calls, Remains comparison, unseen Rossetti/Yeats, 96 marks). Unseen poems are public domain. 15 Vault papers.
 - Cards: hand-written question cards for Religious Studies (about 220 cards across every Christianity, Buddhism and Themes subtopic).
+- Cards: hand-written question cards for English Literature (about 210 cards: plot by act/stave, characters with key quotations, themes, context, methods, all 15 Power and conflict poems).
