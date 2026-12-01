@@ -98,4 +98,26 @@
   add('psx', {
     'Describing and evaluating studies': { more: [['How to score well', ['Describe: aim, procedure (sample, method, what happened), results (with numbers), conclusion.', 'Evaluate with PEE: make the point, give evidence from the study, explain why it matters (e.g. what it means for generalising the results).', 'The Named Studies tab has full APRC notes and 9-mark model answers for every study.']]] },
   });
+
+  /* ============ Evaluation for the theories that only had description ============ */
+  const NS = ['In the Named Studies tab', ['A full write-up of this theory, with flashcards and a 9-mark question, is in Psychology › Named Studies.']];
+  const ev = (topic, list) => add(topic, Object.fromEntries(Object.entries(list).map(([k, v]) => [k, { more: k === 'Synaptic transmission' ? [['Evaluation', v]] : [['Evaluation', v], NS] }])));
+  ev('pmem', { 'Bartlett’s reconstructive memory': ['<b>Strength:</b> explains real-world errors such as eyewitness mistakes, and is supported by Loftus and Palmer’s work on leading questions.', '<b>Weakness:</b> Bartlett’s War of the Ghosts study was poorly controlled: no standard instructions, and participants may have guessed rather than misremembered.', '<b>Weakness:</b> some memories are very accurate, especially for distinctive or emotional events, so not all memory is reconstructed.'] });
+  ev('pdev', {
+    'Schemas, assimilation and accommodation': ['<b>Strength:</b> explains why children make sensible “errors” (calling every animal a dog) — they are assimilating into the schema they have.', '<b>Weakness:</b> schemas cannot be observed or measured directly, so the theory is hard to test scientifically.'],
+    'The four stages': ['<b>Strength:</b> has had a huge influence on education (readiness, discovery learning).', '<b>Weakness:</b> McGarrigle and Donaldson and Hughes showed children can conserve and decentre earlier than Piaget claimed when tasks make sense to them.', '<b>Weakness:</b> development may be more continuous and gradual than fixed stages suggest; not everyone reaches formal operations.'],
+    'Conservation and egocentrism': ['<b>Weakness:</b> the original tasks used unfamiliar situations and asked the same question twice, which may have made children think a different answer was wanted.', '<b>Strength:</b> the findings have been replicated many times with similar tasks, so the basic pattern is reliable.'],
+    'Dweck’s mindset theory': ['<b>Strength:</b> practical applications — praising effort and strategies can be used by teachers and parents.', '<b>Weakness:</b> large replications (e.g. a 2018 meta-analysis by Sisk and colleagues) found only small average effects of mindset interventions.', '<b>Weakness:</b> ignores other factors such as ability, teaching quality and home background.'],
+    'Willingham’s learning theory': ['<b>Strength:</b> based on evidence from cognitive psychology, and it rejects learning styles, which research has not supported.', '<b>Weakness:</b> it is more a set of principles than a testable theory, and it may underplay motivation and emotion.'],
+  });
+  ev('psoc', { 'Agency theory': ['<b>Strength:</b> supported by Milgram’s variations: obedience fell when the experimenter gave orders by phone or the setting was less prestigious.', '<b>Strength:</b> helps explain real events where people “followed orders”.', '<b>Weakness:</b> it doesn’t explain why some participants refused to obey; personality (Adorno) may be needed too.'] });
+  ev('plang', {
+    'Piaget: thought comes before language': ['<b>Strength:</b> children often understand concepts (e.g. size or number) before they can name them.', '<b>Weakness:</b> Sapir-Whorf suggests language can also shape thought, so the relationship may run both ways.'],
+    'The Sapir-Whorf hypothesis': ['<b>Strength:</b> research on colour memory (e.g. Russian speakers, who have separate words for light and dark blue, distinguished blues faster) supports the weak version.', '<b>Weakness:</b> the Inuit snow example was exaggerated; people can think about concepts they have no single word for, which contradicts the strong version.'],
+    'Darwin’s evolutionary theory': ['<b>Strength:</b> Ekman found basic facial expressions recognised across cultures, and blind-from-birth babies smile, suggesting innate expressions.', '<b>Weakness:</b> Yuki (2007) found cultural differences in which part of the face people use to read emotion, showing learning also matters.'],
+  });
+  ev('pbrain', {
+    'Synaptic transmission': ['<b>Application:</b> many drugs work at the synapse — SSRIs, for example, keep serotonin in the gap for longer.'],
+    'Hebb’s theory of learning': ['<b>Strength:</b> supported by evidence of neuroplasticity, e.g. London taxi drivers having a larger hippocampus (Maguire, 2000).', '<b>Weakness:</b> it is hard to observe cell assemblies directly in humans, and the theory is reductionist — it explains learning only at the level of neurons.'],
+  });
 })();
