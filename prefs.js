@@ -33,8 +33,8 @@
   }
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { style: "glow", depth: "on", accent: "theme", bold: "off", radius: "default", bg: "grain", density: "default", width: "full", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
-  const ATTRS = { depth: "on", accent: "theme", bold: "off", radius: "default", bg: "grain", density: "default", width: "full", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
+  const DEFAULTS = { layout: "default", style: "glow", depth: "on", accent: "theme", bold: "off", radius: "default", bg: "grain", density: "default", width: "full", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const ATTRS = { layout: "default", depth: "on", accent: "theme", bold: "off", radius: "default", bg: "grain", density: "default", width: "full", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
 
   // Which kind each theme-type theme is (themes.css styles <html data-kind>)
@@ -195,7 +195,19 @@
       group("bg", "Background", chips("bg", [["plain", "Plain"], ["grain", "Fine grain"], ["dots", "Dots"], ["grid", "Grid"], ["lines", "Ruled paper"], ["glow", "Soft glow"]]), "A subtle texture behind every page."));
 
     // Layout
+    const LAYOUTS = [
+      ["default", "Default", "Sidebar on the left, top bar above the page"],
+      ["right", "Right sidebar", "The menu sits on the right instead"],
+      ["rail", "Icon rail", "A slim strip of icons that opens when you hover"],
+      ["float", "Floating", "Sidebar and top bar float as rounded panels"],
+      ["top", "Top menu", "No sidebar; the menu runs along the top"],
+      ["dock", "Dock", "App icons in a floating bar at the bottom"],
+      ["peek", "Peek", "The page fills the screen; the menu slides out from the left edge"],
+      ["bottom", "Bottom toolbar", "The top bar moves to the bottom of the screen"],
+      ["centre", "Centred", "One calm column in the middle of the screen"],
+    ];
     const layout = section("layout", "Layout") +
+      group("layout", "Page layout", `<div class="pp-layouts">${LAYOUTS.map(([v, n, d]) => `<button type="button" class="pp-lay" data-pref="layout" data-val="${v}" aria-pressed="false"><span class="pp-lay-pic" aria-hidden="true"><i class="s"></i><i class="t"></i><i class="m"></i></span><b>${n}</b><span>${d}</span></button>`).join("")}</div>`, "How the whole site is arranged on a computer or iPad. Phones keep their own layout.") +
       group("density", "Density", chips("density", [["compact", "Compact"], ["default", "Comfortable"], ["spacious", "Spacious"]]), "How much space there is around cards, lists and buttons.") +
       group("width", "Content width", chips("width", [["full", "Use the full screen"], ["comfortable", "Comfortable"], ["narrow", "Narrow"]]), "On wide screens, keep pages narrower and centred for easier reading.");
     sheet.querySelector("#pp-bg")?.insertAdjacentHTML("afterend", layout);
@@ -260,4 +272,11 @@
     applyPrefs();
   }
   document.addEventListener("DOMContentLoaded", build);
+  // Menu links get a tooltip with their name, for layouts that show only icons
+  document.addEventListener("DOMContentLoaded", () => {
+    const nav = document.getElementById("nav");
+    if (!nav) return;
+    const label = () => nav.querySelectorAll("a").forEach(a => { const t = a.querySelector("span")?.textContent.trim(); if (t && a.title !== t) a.title = t; });
+    label(); new MutationObserver(label).observe(nav, { childList: true, subtree: true });
+  });
 })();
