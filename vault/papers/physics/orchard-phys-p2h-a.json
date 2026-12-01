@@ -1,0 +1,415 @@
+{
+ "schema": 1,
+ "id": "orchard-phys-p2h-a",
+ "official": false,
+ "subject": "Physics",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8463",
+ "tier": "Higher",
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 2",
+ "paperNum": 2,
+ "title": "Forces, waves, magnetism and electromagnetism, and space physics",
+ "minutes": 40,
+ "calculator": true,
+ "totalMarks": 30,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 23,
+   "8": 21,
+   "7": 18,
+   "6": 15,
+   "5": 12,
+   "4": 10,
+   "3": 7
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Show your working in calculations.",
+  "You may use a calculator.",
+  "This is an Orchard practice paper in the AQA Paper 2 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "A car of mass 1200 kg accelerates from rest to 15 m/s in 6.0 s.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the acceleration of the car.",
+     "topics": [
+      "phys/fforce/motion/acceleration"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 2.5,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "a = Δv ÷ t = 15 ÷ 6.0"
+       },
+       {
+        "text": "2.5 (m/s²)"
+       }
+      ]
+     },
+     "units": "m/s²",
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the resultant force on the car.",
+     "topics": [
+      "phys/fforce/newton-s-laws/newton-s-second-law"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 3000,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "F = ma = 1200 × 2.5"
+       },
+       {
+        "text": "3000 (N)"
+       }
+      ],
+      "guidance": "Allow error carried forward from 01.1."
+     },
+     "units": "N",
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the distance travelled while accelerating.",
+     "topics": [
+      "phys/fforce/motion/velocity-time-graphs",
+      "phys/fforce/motion/acceleration"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 45,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "Area under velocity–time graph = ½ × 6.0 × 15, or v² − u² = 2as: 225 = 2 × 2.5 × s"
+       },
+       {
+        "text": "45 (m)"
+       }
+      ]
+     },
+     "units": "m",
+     "id": "01-3",
+     "label": "01.3"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "The driver sees a hazard and brakes. Give two factors that increase the braking distance.",
+     "topics": [
+      "phys/fforce/stopping-and-momentum/stopping-distances"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Higher speed"
+       },
+       {
+        "text": "Wet or icy road"
+       },
+       {
+        "text": "Worn tyres or brakes"
+       },
+       {
+        "text": "Greater mass of the car"
+       }
+      ],
+      "max": 2
+     },
+     "lines": 2,
+     "id": "01-4",
+     "label": "01.4"
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "A 0.20 kg trolley moving at 3.0 m/s collides with a stationary 0.40 kg trolley. They stick together.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the momentum of the moving trolley before the collision.",
+     "topics": [
+      "phys/fforce/stopping-and-momentum/momentum"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 0.6,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "p = mv = 0.20 × 3.0"
+       },
+       {
+        "text": "0.6 (kg m/s)"
+       }
+      ]
+     },
+     "units": "kg m/s",
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 3,
+     "type": "calc",
+     "text": "Calculate the velocity of the trolleys after the collision.",
+     "topics": [
+      "phys/fforce/stopping-and-momentum/conservation-of-momentum"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 1,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "Total momentum after = 0.6 kg m/s (conservation of momentum)"
+       },
+       {
+        "text": "Total mass = 0.60 kg"
+       },
+       {
+        "text": "v = 0.6 ÷ 0.60 = 1.0 (m/s)"
+       }
+      ]
+     },
+     "units": "m/s",
+     "id": "02-2",
+     "label": "02.2"
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "This question is about waves.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "A water wave has a frequency of 2.5 Hz and a wavelength of 0.12 m. Calculate its speed.",
+     "topics": [
+      "phys/fwave/waves/properties-of-waves"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 0.3,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "v = fλ = 2.5 × 0.12"
+       },
+       {
+        "text": "0.3 (m/s)"
+       }
+      ]
+     },
+     "units": "m/s",
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Describe the difference between transverse and longitudinal waves.",
+     "topics": [
+      "phys/fwave/waves/transverse-and-longitudinal-waves"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Transverse: oscillations perpendicular to the direction of energy transfer"
+       },
+       {
+        "text": "Longitudinal: oscillations parallel to the direction of energy transfer"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "03-2",
+     "label": "03.2"
+    },
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "Which part of the electromagnetic spectrum has the longest wavelength?",
+     "options": [
+      {
+       "key": "A",
+       "text": "Gamma rays"
+      },
+      {
+       "key": "B",
+       "text": "Microwaves"
+      },
+      {
+       "key": "C",
+       "text": "Radio waves"
+      },
+      {
+       "key": "D",
+       "text": "Visible light"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "phys/fwave/electromagnetic-waves/the-electromagnetic-spectrum"
+     ],
+     "scheme": {
+      "correct": [
+       "C"
+      ]
+     },
+     "id": "03-3",
+     "label": "03.3"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "X-rays are used to take images of bones. Explain why X-rays can be used for this.",
+     "topics": [
+      "phys/fwave/electromagnetic-waves/uses-of-em-waves"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "X-rays pass through (are transmitted by) soft tissue"
+       },
+       {
+        "text": "But are absorbed by bone"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "03-4",
+     "label": "03.4"
+    }
+   ]
+  },
+  {
+   "n": "04",
+   "stem": "A transformer has 100 turns on the primary coil and 2000 turns on the secondary coil. The input p.d. is 12 V.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the output potential difference.",
+     "topics": [
+      "phys/fmag/induced-potential/transformers"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 240,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "Vs = Vp × ns ÷ np = 12 × 2000 ÷ 100"
+       },
+       {
+        "text": "240 (V)"
+       }
+      ]
+     },
+     "units": "V",
+     "id": "04-1",
+     "label": "04.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why a transformer only works with alternating current.",
+     "topics": [
+      "phys/fmag/induced-potential/transformers"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "An alternating current produces a changing magnetic field in the iron core"
+       },
+       {
+        "text": "A changing field is needed to induce a p.d. in the secondary coil"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "04-2",
+     "label": "04.2"
+    }
+   ]
+  },
+  {
+   "n": "05",
+   "stem": "Stars have a life cycle.",
+   "parts": [
+    {
+     "marks": 6,
+     "type": "extended",
+     "text": "Describe the life cycle of a star much more massive than the Sun, from its formation to the end of its life.",
+     "lines": 14,
+     "topics": [
+      "phys/fspace/space/life-cycle-of-a-star"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 3,
+        "min": 5,
+        "max": 6,
+        "descriptor": "A detailed, coherent answer with a logical sequence, using relevant scientific knowledge accurately throughout."
+       },
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Some relevant points with some linking, though the answer may lack detail or have gaps in the sequence."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Simple, relevant statements with little linking between them."
+       }
+      ],
+      "indicative": [
+       "A nebula (cloud of dust and gas) is pulled together by gravity",
+       "A protostar forms; temperature rises",
+       "Fusion of hydrogen into helium begins: main sequence star",
+       "Outward pressure from fusion balances the inward pull of gravity, so it is stable for a long time",
+       "When hydrogen runs out it swells to a red super giant",
+       "It explodes as a supernova, forming elements heavier than iron and spreading them through the universe",
+       "The remains form a neutron star, or a black hole if very massive"
+      ]
+     },
+     "id": "05-1",
+     "label": "05.1"
+    }
+   ]
+  }
+ ]
+}

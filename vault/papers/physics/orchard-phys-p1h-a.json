@@ -1,0 +1,381 @@
+{
+ "schema": 1,
+ "id": "orchard-phys-p1h-a",
+ "official": false,
+ "subject": "Physics",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8463",
+ "tier": "Higher",
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 1",
+ "paperNum": 1,
+ "title": "Energy, electricity, particle model of matter and atomic structure",
+ "minutes": 40,
+ "calculator": true,
+ "totalMarks": 29,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 23,
+   "8": 20,
+   "7": 17,
+   "6": 14,
+   "5": 12,
+   "4": 9,
+   "3": 6
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Show your working in calculations.",
+  "You may use a calculator.",
+  "This is an Orchard practice paper in the AQA Paper 1 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "A kettle contains 1.5 kg of water at 20 °C. The kettle heats the water to 100 °C.\n\nSpecific heat capacity of water = 4200 J/kg °C",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the energy transferred to the water.",
+     "topics": [
+      "phys/fen/energy-stores-and-transfers/specific-heat-capacity"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 504000,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "ΔE = 1.5 × 4200 × 80"
+       },
+       {
+        "text": "504 000 (J)"
+       }
+      ]
+     },
+     "units": "J",
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 3,
+     "type": "calc",
+     "text": "The kettle has a power of 2.4 kW. Calculate the minimum time taken to heat the water.",
+     "topics": [
+      "phys/fen/energy-stores-and-transfers/power"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 210,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "P = 2400 W"
+       },
+       {
+        "text": "t = E ÷ P = 504 000 ÷ 2400"
+       },
+       {
+        "text": "210 (s)"
+       }
+      ],
+      "guidance": "Allow error carried forward from 01.1."
+     },
+     "units": "s",
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "The kettle actually takes longer than this. Suggest why.",
+     "topics": [
+      "phys/fen/conservation-and-efficiency/conservation-of-energy",
+      "phys/fen/conservation-and-efficiency/reducing-wasted-energy"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Energy is wasted heating the kettle / the surroundings (energy dissipated)"
+       }
+      ]
+     },
+     "lines": 2,
+     "id": "01-3",
+     "label": "01.3"
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "A student investigates how the current in a filament lamp changes with potential difference.",
+   "parts": [
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "Draw or describe a circuit the student could use.",
+     "topics": [
+      "phys/felec/current-potential-difference-and-resistance/i-v-characteristics"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Lamp in series with an ammeter"
+       },
+       {
+        "text": "Voltmeter in parallel across the lamp"
+       },
+       {
+        "text": "Variable resistor (or variable power supply) to change the p.d."
+       }
+      ]
+     },
+     "lines": 5,
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "Describe and explain the shape of the I–V graph for a filament lamp.",
+     "topics": [
+      "phys/felec/current-potential-difference-and-resistance/i-v-characteristics"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Current increases with p.d. but the graph curves (gradient decreases)"
+       },
+       {
+        "text": "As current increases, the filament gets hotter"
+       },
+       {
+        "text": "So its resistance increases"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "02-2",
+     "label": "02.2"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "When the p.d. is 6.0 V the current is 0.25 A. Calculate the resistance of the lamp.",
+     "topics": [
+      "phys/felec/current-potential-difference-and-resistance/potential-difference-and-resistance"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 24,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "R = V ÷ I = 6.0 ÷ 0.25"
+       },
+       {
+        "text": "24 (Ω)"
+       }
+      ]
+     },
+     "units": "Ω",
+     "id": "02-3",
+     "label": "02.3"
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "This question is about mains electricity.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "What is the potential difference of the earth wire?",
+     "options": [
+      {
+       "key": "A",
+       "text": "0 V"
+      },
+      {
+       "key": "B",
+       "text": "50 V"
+      },
+      {
+       "key": "C",
+       "text": "115 V"
+      },
+      {
+       "key": "D",
+       "text": "230 V"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "phys/felec/domestic-electricity/mains-electricity-and-the-plug"
+     ],
+     "scheme": {
+      "correct": [
+       "A"
+      ]
+     },
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "Explain why electricity is transmitted through the National Grid at a very high potential difference.",
+     "topics": [
+      "phys/felec/domestic-electricity/the-national-grid"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "For the same power, a higher p.d. means a lower current (P = VI)"
+       },
+       {
+        "text": "Lower current means less energy lost by heating the cables (P = I²R)"
+       },
+       {
+        "text": "So the system is more efficient"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "03-2",
+     "label": "03.2"
+    }
+   ]
+  },
+  {
+   "n": "04",
+   "stem": "Radon-222 is a radioactive isotope that decays by emitting alpha particles.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "Complete the nuclear equation:\n\n²²²₈₆Rn → ²¹⁸₈₄Po + ___",
+     "topics": [
+      "phys/fatom/radioactive-decay/nuclear-equations"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "⁴₂He (an alpha particle)"
+       }
+      ]
+     },
+     "lines": 1,
+     "id": "04-1",
+     "label": "04.1"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Radon-222 has a half-life of 3.8 days. A sample has an activity of 800 Bq. Calculate its activity after 15.2 days.",
+     "topics": [
+      "phys/fatom/radioactive-decay/half-life"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 50,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "15.2 ÷ 3.8 = 4 half-lives"
+       },
+       {
+        "text": "800 → 400 → 200 → 100 → 50 (Bq)"
+       }
+      ]
+     },
+     "units": "Bq",
+     "id": "04-2",
+     "label": "04.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why radon gas in homes is more dangerous than an alpha source outside the body.",
+     "topics": [
+      "phys/fatom/radioactive-decay/contamination-and-irradiation",
+      "phys/fatom/radioactive-decay/alpha-beta-and-gamma"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Radon is breathed in, so the alpha source is inside the body"
+       },
+       {
+        "text": "Alpha is strongly ionising and damages cells / DNA (can cause cancer); outside the body it is stopped by skin"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "04-3",
+     "label": "04.3"
+    }
+   ]
+  },
+  {
+   "n": "05",
+   "stem": "A student investigated the density of an irregularly shaped stone.",
+   "parts": [
+    {
+     "marks": 6,
+     "type": "extended",
+     "text": "Describe a method the student could use to find the density of the stone. Include the equipment and the calculation.",
+     "lines": 14,
+     "topics": [
+      "phys/fpart/changes-of-state/density",
+      "phys/frp/paper-1-practicals/density-practical"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 3,
+        "min": 5,
+        "max": 6,
+        "descriptor": "A detailed, coherent answer with a logical sequence, using relevant scientific knowledge accurately throughout."
+       },
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Some relevant points with some linking, though the answer may lack detail or have gaps in the sequence."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Simple, relevant statements with little linking between them."
+       }
+      ],
+      "indicative": [
+       "Measure the mass of the stone using a balance (zeroed)",
+       "Fill a eureka (displacement) can with water up to the spout",
+       "Place a measuring cylinder under the spout",
+       "Lower the stone gently into the can",
+       "Measure the volume of water displaced in the measuring cylinder = volume of the stone",
+       "Or measure the rise in water level in a measuring cylinder",
+       "Density = mass ÷ volume",
+       "Repeat and calculate a mean; read the measuring cylinder at eye level from the bottom of the meniscus"
+      ]
+     },
+     "id": "05-1",
+     "label": "05.1"
+    }
+   ]
+  }
+ ]
+}
