@@ -119,3 +119,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Biology question cards for 4.5–4.7 (bhom, binh, beco).
 - Chemistry question cards for every topic (notes/cards-chemistry.js).
 - Physics question cards for every topic (notes/cards-physics.js).
+- Exam questions: new Orchard practice papers in the Vault — Biology Paper 2 set A (33 marks), Chemistry Papers 1 and 2 set A (31 and 29 marks), with mark schemes, 6-mark level descriptors and topic tags (so they feed topic practice and Questions to redo).

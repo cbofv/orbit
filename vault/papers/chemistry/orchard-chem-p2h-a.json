@@ -1,0 +1,414 @@
+{
+ "schema": 1,
+ "id": "orchard-chem-p2h-a",
+ "official": false,
+ "subject": "Chemistry",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8462",
+ "tier": "Higher",
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 2",
+ "paperNum": 2,
+ "title": "Rates, organic chemistry, analysis, the atmosphere and resources",
+ "minutes": 40,
+ "calculator": true,
+ "totalMarks": 29,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 23,
+   "8": 20,
+   "7": 17,
+   "6": 14,
+   "5": 12,
+   "4": 9,
+   "3": 6
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Show your working in calculations.",
+  "You may use a calculator.",
+  "This is an Orchard practice paper in the AQA Paper 2 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "A student investigated the rate of the reaction between magnesium and hydrochloric acid.\n\n**Table 1** shows the volume of hydrogen collected.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the mean rate of reaction over the first 40 seconds.",
+     "topics": [
+      "chem/crate/rate-of-reaction/calculating-rates"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 1.5,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "60 ÷ 40"
+       },
+       {
+        "text": "1.5 (cm³/s)"
+       }
+      ]
+     },
+     "units": "cm³/s",
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "Explain, using collision theory, why the reaction is faster with more concentrated acid.",
+     "topics": [
+      "chem/crate/rate-of-reaction/collision-theory"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "More acid particles in the same volume"
+       },
+       {
+        "text": "More frequent collisions"
+       },
+       {
+        "text": "So more successful collisions per second (with energy ≥ activation energy)"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain how a catalyst increases the rate of reaction.",
+     "topics": [
+      "chem/crate/rate-of-reaction/catalysts"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Provides a different reaction pathway"
+       },
+       {
+        "text": "With a lower activation energy"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "01-3",
+     "label": "01.3"
+    }
+   ],
+   "figures": [
+    {
+     "type": "table",
+     "caption": "Table 1",
+     "head": [
+      "Time in s",
+      "0",
+      "10",
+      "20",
+      "30",
+      "40",
+      "60",
+      "80"
+     ],
+     "rows": [
+      [
+       "Volume of hydrogen in cm³",
+       "0",
+       "22",
+       "38",
+       "50",
+       "60",
+       "68",
+       "70"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "The Haber process makes ammonia:\n\nN₂(g) + 3H₂(g) ⇌ 2NH₃(g)\n\nThe forward reaction is exothermic.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain what would happen to the yield of ammonia if the pressure were increased.",
+     "topics": [
+      "chem/crate/reversible-reactions/changing-pressure"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Yield increases"
+       },
+       {
+        "text": "Equilibrium shifts to the side with fewer molecules of gas (2 on the right, 4 on the left)"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "A temperature of 450 °C is used. Explain why this is a compromise.",
+     "topics": [
+      "chem/crate/reversible-reactions/changing-temperature",
+      "chem/cres/making-fertilisers/the-haber-process"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "A lower temperature would give a higher yield, because the forward reaction is exothermic"
+       },
+       {
+        "text": "But a lower temperature would give a slower rate"
+       },
+       {
+        "text": "450 °C gives an acceptable yield at an acceptable rate"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "02-2",
+     "label": "02.2"
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "This question is about organic chemistry.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "What is the general formula of the alkenes?",
+     "options": [
+      {
+       "key": "A",
+       "text": "CₙH₂ₙ₊₂"
+      },
+      {
+       "key": "B",
+       "text": "CₙH₂ₙ"
+      },
+      {
+       "key": "C",
+       "text": "CₙH₂ₙ₋₂"
+      },
+      {
+       "key": "D",
+       "text": "CₙH₂ₙ₊₁OH"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "chem/corg/reactions-of-organic-compounds/alkenes"
+     ],
+     "scheme": {
+      "correct": [
+       "B"
+      ]
+     },
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Describe a test to show that a hydrocarbon is an alkene. Give the result.",
+     "topics": [
+      "chem/corg/crude-oil-and-fuels/cracking",
+      "chem/corg/reactions-of-organic-compounds/reactions-of-alkenes"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Add bromine water"
+       },
+       {
+        "text": "Turns from orange to colourless"
+       }
+      ]
+     },
+     "lines": 2,
+     "id": "03-2",
+     "label": "03.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why long-chain hydrocarbons from crude oil are cracked.",
+     "topics": [
+      "chem/corg/crude-oil-and-fuels/cracking"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Long chains are less useful / demand for short-chain fuels such as petrol is higher than supply"
+       },
+       {
+        "text": "Cracking makes shorter alkanes for fuels and alkenes to make polymers"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "03-3",
+     "label": "03.3"
+    },
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "Ethanol can be oxidised. Name the type of compound formed.",
+     "topics": [
+      "chem/corg/reactions-of-organic-compounds/alcohols"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "A carboxylic acid (ethanoic acid)"
+       }
+      ]
+     },
+     "lines": 1,
+     "id": "03-4",
+     "label": "03.4"
+    }
+   ]
+  },
+  {
+   "n": "04",
+   "stem": "A student used paper chromatography to analyse a food colouring.\n\nSpot X moved 4.2 cm. The solvent front moved 7.0 cm.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the Rf value of spot X.",
+     "topics": [
+      "chem/canal/purity-and-separation/chromatography"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 0.6,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "4.2 ÷ 7.0"
+       },
+       {
+        "text": "0.6"
+       }
+      ]
+     },
+     "id": "04-1",
+     "label": "04.1"
+    },
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "Explain why the start line must be drawn in pencil.",
+     "topics": [
+      "chem/canal/purity-and-separation/chromatography"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Pencil (graphite) doesn’t dissolve in the solvent, so it won’t move up the paper"
+       }
+      ]
+     },
+     "lines": 2,
+     "id": "04-2",
+     "label": "04.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Describe the test for chloride ions and give a positive result.",
+     "topics": [
+      "chem/canal/identifying-substances/testing-for-negative-ions"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Add dilute nitric acid then silver nitrate solution"
+       },
+       {
+        "text": "White precipitate"
+       }
+      ]
+     },
+     "lines": 2,
+     "id": "04-3",
+     "label": "04.3"
+    }
+   ]
+  },
+  {
+   "n": "05",
+   "stem": "The Earth’s atmosphere has changed over time.",
+   "parts": [
+    {
+     "marks": 6,
+     "type": "extended",
+     "text": "Describe how the Earth’s early atmosphere is thought to have changed to form today’s atmosphere.",
+     "lines": 14,
+     "topics": [
+      "chem/catmo/the-atmosphere/the-early-atmosphere",
+      "chem/catmo/the-atmosphere/how-oxygen-increased",
+      "chem/catmo/the-atmosphere/how-carbon-dioxide-decreased"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 3,
+        "min": 5,
+        "max": 6,
+        "descriptor": "A detailed, coherent answer with a logical sequence, using relevant scientific knowledge accurately throughout."
+       },
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Some relevant points with some linking, though the answer may lack detail or have gaps in the sequence."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Simple, relevant statements with little linking between them."
+       }
+      ],
+      "indicative": [
+       "Volcanoes released gases, mainly carbon dioxide, with water vapour and nitrogen (little or no oxygen)",
+       "Water vapour condensed to form the oceans",
+       "Carbon dioxide dissolved in the oceans and formed carbonate precipitates / sediments",
+       "Algae and plants photosynthesised, removing carbon dioxide and producing oxygen",
+       "Oxygen levels gradually increased (from about 2.7 billion years ago)",
+       "Carbon was locked up in sedimentary rocks (limestone) and fossil fuels",
+       "Nitrogen built up to about 80%; oxygen about 20%; carbon dioxide now about 0.04%"
+      ]
+     },
+     "id": "05-1",
+     "label": "05.1"
+    }
+   ]
+  }
+ ]
+}

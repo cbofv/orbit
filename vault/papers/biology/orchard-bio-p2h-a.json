@@ -1,0 +1,490 @@
+{
+ "schema": 1,
+ "id": "orchard-bio-p2h-a",
+ "official": false,
+ "subject": "Biology",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8461",
+ "tier": "Higher",
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 2",
+ "paperNum": 2,
+ "title": "Homeostasis, inheritance, variation, evolution and ecology",
+ "minutes": 40,
+ "calculator": true,
+ "totalMarks": 33,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 26,
+   "8": 23,
+   "7": 20,
+   "6": 16,
+   "5": 14,
+   "4": 11,
+   "3": 7
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Show your working in calculations.",
+  "You may use a calculator.",
+  "This is an Orchard practice paper in the AQA Paper 2 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "This question is about the nervous system.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "Which is the correct order for a reflex arc?",
+     "options": [
+      {
+       "key": "A",
+       "text": "receptor → motor neuron → relay neuron → sensory neuron → effector"
+      },
+      {
+       "key": "B",
+       "text": "receptor → sensory neuron → relay neuron → motor neuron → effector"
+      },
+      {
+       "key": "C",
+       "text": "effector → sensory neuron → relay neuron → motor neuron → receptor"
+      },
+      {
+       "key": "D",
+       "text": "receptor → relay neuron → sensory neuron → effector → motor neuron"
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "bio/bhom/the-nervous-system/reflex-arcs"
+     ],
+     "scheme": {
+      "correct": [
+       "B"
+      ]
+     },
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why reflex actions are important.",
+     "topics": [
+      "bio/bhom/the-nervous-system/reflex-arcs"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "They are automatic and rapid / don’t involve the conscious brain"
+       },
+       {
+        "text": "So they protect the body from harm (e.g. pulling the hand away from a hot object)"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "Describe how a nerve impulse passes across a synapse.",
+     "topics": [
+      "bio/bhom/the-nervous-system/structure-of-the-nervous-system"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "The impulse triggers the release of a chemical (neurotransmitter)"
+       },
+       {
+        "text": "The chemical diffuses across the gap"
+       },
+       {
+        "text": "It binds to receptors on the next neuron, triggering a new impulse"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "01-3",
+     "label": "01.3"
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "Blood glucose concentration is controlled by hormones.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "Name the organ that monitors and controls blood glucose concentration.",
+     "topics": [
+      "bio/bhom/hormones/controlling-blood-glucose"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Pancreas"
+       }
+      ],
+      "answers": [
+       "The pancreas"
+      ]
+     },
+     "lines": 1,
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "A person eats a meal high in carbohydrate. Explain how their body returns their blood glucose concentration to normal.",
+     "topics": [
+      "bio/bhom/hormones/controlling-blood-glucose"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "The pancreas releases insulin"
+       },
+       {
+        "text": "Glucose moves from the blood into cells"
+       },
+       {
+        "text": "Excess glucose is converted to glycogen (in the liver and muscles) for storage"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "02-2",
+     "label": "02.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Give one difference between the causes of Type 1 and Type 2 diabetes.",
+     "topics": [
+      "bio/bhom/hormones/diabetes"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Type 1: the pancreas produces too little insulin"
+       },
+       {
+        "text": "Type 2: body cells no longer respond to insulin"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "02-3",
+     "label": "02.3"
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "Cystic fibrosis is an inherited disorder caused by a recessive allele, f.\n\nTwo parents are both carriers (Ff).",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Complete a Punnett square for this cross. Show the gametes and the genotypes of the offspring.",
+     "topics": [
+      "bio/binh/genetics/punnett-squares"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Gametes F and f from each parent"
+       },
+       {
+        "text": "Offspring FF, Ff, Ff, ff"
+       }
+      ]
+     },
+     "lines": 5,
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 1,
+     "type": "calc",
+     "text": "Give the probability that their child will have cystic fibrosis, as a percentage.",
+     "topics": [
+      "bio/binh/genetics/punnett-squares",
+      "bio/binh/genetics/inherited-disorders"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 25,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "25 (%)"
+       }
+      ]
+     },
+     "units": "%",
+     "id": "03-2",
+     "label": "03.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Embryos can be screened for cystic fibrosis.\n\nGive one argument for and one argument against embryo screening.",
+     "topics": [
+      "bio/binh/genetics/inherited-disorders"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "For: prevents a child being born with a serious disorder / reduces suffering / reduces medical costs"
+       },
+       {
+        "text": "Against: embryos are destroyed / expensive / could lead to “designer babies” / risk of miscarriage (any one)"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "03-3",
+     "label": "03.3"
+    }
+   ]
+  },
+  {
+   "n": "04",
+   "stem": "Antibiotic-resistant bacteria such as MRSA are becoming more common.",
+   "parts": [
+    {
+     "marks": 6,
+     "type": "extended",
+     "text": "Explain how a population of bacteria can become resistant to an antibiotic, and describe how the spread of antibiotic resistance can be reduced.",
+     "lines": 14,
+     "topics": [
+      "bio/binh/evidence-and-history/antibiotic-resistant-bacteria",
+      "bio/binh/variation-and-evolution/evolution-by-natural-selection"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 3,
+        "min": 5,
+        "max": 6,
+        "descriptor": "A detailed, coherent answer with a logical sequence, using relevant scientific knowledge accurately throughout."
+       },
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Some relevant points with some linking, though the answer may lack detail or have gaps in the sequence."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Simple, relevant statements with little linking between them."
+       }
+      ],
+      "indicative": [
+       "Bacteria reproduce rapidly",
+       "A random mutation produces a bacterium resistant to the antibiotic",
+       "When the antibiotic is used, non-resistant bacteria are killed",
+       "Resistant bacteria survive and reproduce",
+       "The resistant allele is passed on; the resistant strain becomes more common (natural selection)",
+       "People are not immune and there is no effective treatment, so it spreads",
+       "Doctors should not prescribe antibiotics for viral or non-serious infections",
+       "Patients should complete the course of antibiotics",
+       "Restrict agricultural use of antibiotics",
+       "Good hygiene in hospitals / isolating infected patients"
+      ],
+      "guidance": "Level 3 needs both a clear explanation of natural selection and at least two ways to reduce the spread."
+     },
+     "id": "04-1",
+     "label": "04.1"
+    }
+   ]
+  },
+  {
+   "n": "05",
+   "stem": "A student investigated the population of daisies in a field measuring 50 m by 40 m.\n\nThe student placed ten 0.25 m² quadrats in the field and counted the daisies in each.\n\n**Table 1** shows the results.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Describe how the student should decide where to place the quadrats.",
+     "topics": [
+      "bio/beco/feeding-and-cycles/sampling-organisms"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Divide the field into a grid / use coordinates"
+       },
+       {
+        "text": "Use a random number generator to choose coordinates (so placement is random, avoiding bias)"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "05-1",
+     "label": "05.1"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the mean number of daisies per m².",
+     "topics": [
+      "bio/beco/feeding-and-cycles/sampling-organisms"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 18,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "Mean per quadrat = 45 ÷ 10 = 4.5"
+       },
+       {
+        "text": "4.5 ÷ 0.25 = 18 (per m²)"
+       }
+      ]
+     },
+     "units": "daisies per m²",
+     "id": "05-2",
+     "label": "05.2"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Estimate the total number of daisies in the field.",
+     "topics": [
+      "bio/beco/feeding-and-cycles/sampling-organisms"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 36000,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "Area = 50 × 40 = 2000 m²"
+       },
+       {
+        "text": "18 × 2000 = 36 000"
+       }
+      ],
+      "guidance": "Allow error carried forward from 05.2."
+     },
+     "units": "daisies",
+     "id": "05-3",
+     "label": "05.3"
+    }
+   ],
+   "figures": [
+    {
+     "type": "table",
+     "caption": "Table 1",
+     "head": [
+      "Quadrat",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+     ],
+     "rows": [
+      [
+       "Number of daisies",
+       "3",
+       "6",
+       "4",
+       "5",
+       "2",
+       "7",
+       "4",
+       "5",
+       "6",
+       "3"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": "06",
+   "stem": "This question is about energy transfer in a food chain.\n\ngrass → rabbit → fox",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Give two reasons why not all the biomass in the grass is transferred to the rabbits.",
+     "topics": [
+      "bio/beco/biomass-and-food/transfer-of-biomass"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Not all of the grass is eaten (e.g. roots)"
+       },
+       {
+        "text": "Some is egested as faeces / not absorbed"
+       },
+       {
+        "text": "Some is used in respiration / lost as CO₂ and water"
+       },
+       {
+        "text": "Some is lost as waste such as urea"
+       }
+      ],
+      "max": 2
+     },
+     "lines": 3,
+     "id": "06-1",
+     "label": "06.1"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "The rabbits contain 1800 kg of biomass and the foxes contain 162 kg.\n\nCalculate the efficiency of biomass transfer from rabbits to foxes.",
+     "topics": [
+      "bio/beco/biomass-and-food/transfer-of-biomass"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 9,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "162 ÷ 1800 (× 100)"
+       },
+       {
+        "text": "9 (%)"
+       }
+      ]
+     },
+     "units": "%",
+     "id": "06-2",
+     "label": "06.2"
+    }
+   ]
+  }
+ ]
+}

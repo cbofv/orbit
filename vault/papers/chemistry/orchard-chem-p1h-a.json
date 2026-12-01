@@ -1,0 +1,405 @@
+{
+ "schema": 1,
+ "id": "orchard-chem-p1h-a",
+ "official": false,
+ "subject": "Chemistry",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8462",
+ "tier": "Higher",
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 1",
+ "paperNum": 1,
+ "title": "Atomic structure, bonding, quantitative chemistry, chemical and energy changes",
+ "minutes": 40,
+ "calculator": true,
+ "totalMarks": 31,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 24,
+   "8": 21,
+   "7": 19,
+   "6": 16,
+   "5": 13,
+   "4": 10,
+   "3": 7
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Show your working in calculations.",
+  "You may use a calculator.",
+  "This is an Orchard practice paper in the AQA Paper 1 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "This question is about atomic structure.",
+   "parts": [
+    {
+     "marks": 1,
+     "type": "mcq",
+     "text": "Which statement about isotopes of the same element is correct?",
+     "options": [
+      {
+       "key": "A",
+       "text": "They have different numbers of protons."
+      },
+      {
+       "key": "B",
+       "text": "They have different numbers of electrons."
+      },
+      {
+       "key": "C",
+       "text": "They have different numbers of neutrons."
+      },
+      {
+       "key": "D",
+       "text": "They have different chemical properties."
+      }
+     ],
+     "pick": 1,
+     "topics": [
+      "chem/catom/atoms-and-substances/isotopes-and-relative-atomic-mass"
+     ],
+     "scheme": {
+      "correct": [
+       "C"
+      ]
+     },
+     "id": "01-1",
+     "label": "01.1"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Copper has two isotopes: 69% is copper-63 and 31% is copper-65.\n\nCalculate the relative atomic mass of copper. Give your answer to 1 decimal place.",
+     "topics": [
+      "chem/catom/atoms-and-substances/isotopes-and-relative-atomic-mass"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 63.6,
+       "tolerance": 0.05
+      },
+      "points": [
+       {
+        "text": "(63 × 69 + 65 × 31) ÷ 100"
+       },
+       {
+        "text": "63.6"
+       }
+      ]
+     },
+     "id": "01-2",
+     "label": "01.2"
+    },
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "Describe how the alpha particle scattering experiment led to the nuclear model of the atom.",
+     "topics": [
+      "chem/catom/atoms-and-substances/development-of-the-atomic-model"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Most alpha particles passed straight through, so the atom is mostly empty space"
+       },
+       {
+        "text": "Some were deflected, so the nucleus is positively charged"
+       },
+       {
+        "text": "A few bounced back, so the mass is concentrated in a tiny nucleus"
+       }
+      ]
+     },
+     "lines": 5,
+     "id": "01-3",
+     "label": "01.3"
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "Sodium chloride is an ionic compound.",
+   "parts": [
+    {
+     "marks": 3,
+     "type": "short",
+     "text": "Describe what happens to the electrons when sodium reacts with chlorine to form sodium chloride.",
+     "topics": [
+      "chem/cbond/bonding/ionic-bonding"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Sodium loses one electron (its outer electron)"
+       },
+       {
+        "text": "Chlorine gains one electron"
+       },
+       {
+        "text": "Forming Na⁺ and Cl⁻ ions with full outer shells / noble gas structures"
+       }
+      ]
+     },
+     "lines": 4,
+     "id": "02-1",
+     "label": "02.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why sodium chloride has a high melting point.",
+     "topics": [
+      "chem/cbond/bonding/ionic-compounds"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Giant ionic lattice with strong electrostatic forces between oppositely charged ions"
+       },
+       {
+        "text": "Lots of energy needed to overcome these forces"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "02-2",
+     "label": "02.2"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Explain why solid sodium chloride does not conduct electricity but molten sodium chloride does.",
+     "topics": [
+      "chem/cbond/bonding/ionic-compounds"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "In the solid the ions are fixed in place / can’t move"
+       },
+       {
+        "text": "When molten the ions are free to move and carry charge"
+       }
+      ],
+      "guidance": "Do not accept “electrons move” for ionic compounds."
+     },
+     "lines": 3,
+     "id": "02-3",
+     "label": "02.3"
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "Calcium carbonate decomposes when heated:\n\nCaCO₃ → CaO + CO₂\n\nRelative formula masses (Mr): CaCO₃ = 100, CaO = 56, CO₂ = 44",
+   "parts": [
+    {
+     "marks": 3,
+     "type": "calc",
+     "text": "Calculate the maximum mass of calcium oxide that can be made from 25 g of calcium carbonate.",
+     "topics": [
+      "chem/cquant/moles/masses-from-equations"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 14,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "Moles CaCO₃ = 25 ÷ 100 = 0.25"
+       },
+       {
+        "text": "Moles CaO = 0.25 (1 : 1 ratio)"
+       },
+       {
+        "text": "Mass = 0.25 × 56 = 14 (g)"
+       }
+      ],
+      "guidance": "(HT) Allow the ratio method: 25 × 56 ÷ 100 = 14 g."
+     },
+     "units": "g",
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "A student made 11.2 g of calcium oxide. Calculate the percentage yield.",
+     "topics": [
+      "chem/cquant/yield-and-solutions/percentage-yield"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 80,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "11.2 ÷ 14 (× 100)"
+       },
+       {
+        "text": "80 (%)"
+       }
+      ],
+      "guidance": "Allow error carried forward from 03.1."
+     },
+     "units": "%",
+     "id": "03-2",
+     "label": "03.2"
+    },
+    {
+     "marks": 2,
+     "type": "calc",
+     "text": "Calculate the atom economy for making calcium oxide by this reaction.",
+     "topics": [
+      "chem/cquant/yield-and-solutions/atom-economy"
+     ],
+     "scheme": {
+      "numeric": {
+       "value": 56,
+       "tolerance": 0
+      },
+      "points": [
+       {
+        "text": "56 ÷ 100 (× 100)"
+       },
+       {
+        "text": "56 (%)"
+       }
+      ]
+     },
+     "units": "%",
+     "id": "03-3",
+     "label": "03.3"
+    }
+   ]
+  },
+  {
+   "n": "04",
+   "stem": "This question is about electrolysis.",
+   "parts": [
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Copper chloride solution is electrolysed with inert electrodes.\n\nName the product at each electrode.",
+     "topics": [
+      "chem/cchange/electrolysis/electrolysis-of-solutions"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Cathode (negative electrode): copper"
+       },
+       {
+        "text": "Anode (positive electrode): chlorine"
+       }
+      ]
+     },
+     "lines": 2,
+     "id": "04-1",
+     "label": "04.1"
+    },
+    {
+     "marks": 2,
+     "type": "short",
+     "text": "Sodium chloride solution is electrolysed. Explain why hydrogen, not sodium, is produced at the negative electrode.",
+     "topics": [
+      "chem/cchange/electrolysis/electrolysis-of-solutions"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "Sodium is more reactive than hydrogen"
+       },
+       {
+        "text": "So hydrogen ions (from water) are discharged / gain electrons instead"
+       }
+      ]
+     },
+     "lines": 3,
+     "id": "04-2",
+     "label": "04.2"
+    },
+    {
+     "marks": 1,
+     "type": "short",
+     "text": "Complete the half equation for the reaction at the negative electrode:\n\n___ H⁺ + ___ e⁻ → H₂",
+     "topics": [
+      "chem/cchange/electrolysis/half-equations"
+     ],
+     "scheme": {
+      "points": [
+       {
+        "text": "2H⁺ + 2e⁻ → H₂"
+       }
+      ],
+      "answers": [
+       "2H⁺ + 2e⁻ → H₂"
+      ]
+     },
+     "lines": 1,
+     "id": "04-3",
+     "label": "04.3"
+    }
+   ]
+  },
+  {
+   "n": "05",
+   "stem": "A student investigated the temperature change when different metals were added to copper sulfate solution.",
+   "parts": [
+    {
+     "marks": 6,
+     "type": "extended",
+     "text": "Describe a method the student could use to compare the temperature changes for zinc, iron and magnesium. Include how to make the results valid.",
+     "lines": 14,
+     "topics": [
+      "chem/cenergy/exothermic-and-endothermic/exothermic-and-endothermic-reactions",
+      "chem/crp/paper-1-practicals/temperature-changes"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 3,
+        "min": 5,
+        "max": 6,
+        "descriptor": "A detailed, coherent answer with a logical sequence, using relevant scientific knowledge accurately throughout."
+       },
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Some relevant points with some linking, though the answer may lack detail or have gaps in the sequence."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Simple, relevant statements with little linking between them."
+       }
+      ],
+      "indicative": [
+       "Measure a fixed volume (e.g. 25 cm³) of copper sulfate solution into a polystyrene cup",
+       "Place the cup in a beaker for stability; use a lid",
+       "Record the starting temperature with a thermometer",
+       "Add a fixed mass (or excess) of metal powder",
+       "Stir and record the highest temperature reached",
+       "Calculate the temperature change",
+       "Repeat for each metal and repeat each test to calculate a mean",
+       "Control variables: same volume and concentration of solution, same mass and particle size of metal, same starting temperature",
+       "Wash and dry the cup between tests"
+      ]
+     },
+     "id": "05-1",
+     "label": "05.1"
+    }
+   ]
+  }
+ ]
+}
