@@ -130,3 +130,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Cards: hand-written cards for Spanish (about 260: Spanish → English vocabulary for every theme, plus grammar and tense formation cards and festival facts).
 - Vault: Maths Paper 2 set A (calculator, 41 marks: compound interest, reverse %, depreciation, SOHCAHTOA, sine and cosine rules, ½ab sin C, cone, quadratic formula, simultaneous equations, bounds, density, inverse proportion, iteration, tree diagram). Every answer checked by computation.
 - Grade 9: insights for the 108 Biology subtopics that had none (notes/g9-biology.js).
+- Grade 9: insights for the 115 Chemistry subtopics that had none (notes/g9-chemistry.js).
