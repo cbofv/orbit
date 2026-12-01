@@ -116,7 +116,7 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 
 **Where Session 2 ended (1 December 2026):**
 - Hand-written question cards for every content subject (Biology, Chemistry, Physics, Psychology, Geography, RS,
-  English Literature, Spanish): about 1,300 cards. The deck is now about 9,600 cards.
+  English Literature, Spanish): about 1,700 cards. The deck is now about 9,600 cards.
 - A Grade 9 insight on every subtopic of every subject (about 600 added; Maths uses the method-note tip).
 - 15 new Orchard practice papers, so the Vault has 18 in all: Biology 1–2, Chemistry 1–2, Physics 1–2, Maths 1–2,
   Further Maths 1, Psychology 1–2, Geography 1–2, RS 1–2, English Literature 1–2, Spanish Reading. Every topic tag
