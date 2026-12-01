@@ -3,7 +3,8 @@
    aimed at the weakest sections first: "I can..." checks linked to the notes, a quick quiz,
    exam questions with mark schemes to self-mark, common mistakes, a three-week plan, and a
    place to log re-test scores to see the change. Data is in mock-data.js.
-   Ticks, quiz results, answers and re-tests sync with your account. */
+   Each mock has its own subject tab (#mock-reflection/<view> opens one).
+   Ticks, quiz results, answers and re-tests sync with your account, one record per mock. */
 (function () {
   "use strict";
   const root = document.getElementById("view-mock-reflection");
@@ -11,47 +12,76 @@
   const H = OrchardUtil.esc;
   const say = m => { if (typeof toast === "function") toast(m); };
   const shown = () => location.hash.split("/")[0] === "#mock-reflection";
-  const M = MOCKS[0];
-  const SEC = id => M.sections.find(s => s.id === id);
-  const byNeed = M.sections.slice().sort((a, b) => a.score / a.out - b.score / b.out);
+  let M = null, byNeed = [], revOrder = [], planTasks = [];
+  /* Scores are per section (or per paper). Revision is per section too, unless the mock lists topics */
+  const REV = () => M.topics || M.sections;
+  const SEC = id => REV().find(s => s.id === id);
   const pc = (a, b) => Math.round(a / b * 100);
   const band = p => p >= 75 ? "green" : p >= 55 ? "amber" : "red";
   const TICK = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const ARROW = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
 
-  /* ---------- saved state, synced with your account ---------- */
-  const LS = "orchard-mock-" + M.id, UI = "orchard-mock-ui";
+  /* ---------- saved state, synced with your account (one record per mock) ---------- */
+  const UI = "orchard-mock-ui";
   const fresh = () => ({ ticks: {}, quiz: {}, exam: {}, plan: {}, attempts: [] });
   const merge = d => { const x = { ...fresh(), ...(d || {}) }; ["ticks", "quiz", "exam", "plan"].forEach(k => { if (!x[k] || typeof x[k] !== "object") x[k] = {}; }); if (!Array.isArray(x.attempts)) x.attempts = []; return x; };
-  let S = fresh(), doc = null, saveT = 0;
-  try { S = merge(JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
-  let ui = { sec: byNeed[0].id, tab: "learn", missed: false };
+  const store = {}; // mock id → { S, doc, saveT }
+  MOCKS.forEach(m => {
+    const st = store[m.id] = { S: fresh(), doc: null, saveT: 0 };
+    try { st.S = merge(JSON.parse(localStorage.getItem("orchard-mock-" + m.id) || "{}")); } catch (e) {}
+  });
+  let S = null;
+  let ui = { mock: MOCKS[0].id, secs: {}, tab: "learn", missed: false };
   try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UI) || "{}") }; } catch (e) {}
-  if (!SEC(ui.sec)) ui.sec = byNeed[0].id;
+  if (!ui.secs || typeof ui.secs !== "object") ui.secs = {};
+  if (ui.sec && !ui.secs[MOCKS[0].id]) ui.secs[MOCKS[0].id] = ui.sec; // from before there were tabs
+  delete ui.sec;
   const open = new Set(); // quiz answers and mark schemes shown right now
   (async () => {
     try {
       if (!window.orchardStore) throw new Error("local");
       const db = await window.orchardStore.use("db"), user = await window.orchardStore.use("user");
-      doc = db.doc(`data/users/${await user.id()}/mock-${M.id}`);
-      doc.onSnapshot(s => {
-        if (!s.exists) return;
-        const next = merge(s.data());
-        if (JSON.stringify(next) === JSON.stringify(S)) return;
-        S = next;
-        try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
-        const typing = document.activeElement && document.activeElement.tagName === "TEXTAREA" && root.contains(document.activeElement);
-        if (shown() && !typing) render();
-      }, () => {});
+      const uid = await user.id();
+      MOCKS.forEach(m => {
+        const st = store[m.id];
+        st.doc = db.doc(`data/users/${uid}/mock-${m.id}`);
+        st.doc.onSnapshot(s => {
+          if (!s.exists) return;
+          const next = merge(s.data());
+          if (JSON.stringify(next) === JSON.stringify(st.S)) return;
+          st.S = next;
+          try { localStorage.setItem("orchard-mock-" + m.id, JSON.stringify(st.S)); } catch (e) {}
+          if (M !== m) return;
+          S = st.S;
+          const typing = document.activeElement && document.activeElement.tagName === "TEXTAREA" && root.contains(document.activeElement);
+          if (shown() && !typing) render();
+        }, () => {});
+      });
     } catch (e) {}
   })();
   function save(now) {
-    try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
-    clearTimeout(saveT);
-    const send = () => { if (doc) doc.set(JSON.parse(JSON.stringify(S))).catch(() => say("Couldn’t save to your account. It’s kept on this device.")); };
-    if (now) send(); else saveT = setTimeout(send, 900);
+    const m = M, st = store[m.id];
+    try { localStorage.setItem("orchard-mock-" + m.id, JSON.stringify(st.S)); } catch (e) {}
+    clearTimeout(st.saveT);
+    const send = () => { st.saveT = 0; if (st.doc) st.doc.set(JSON.parse(JSON.stringify(st.S))).catch(() => say("Couldn’t save to your account. It’s kept on this device.")); };
+    if (now) send(); else st.saveT = setTimeout(send, 900);
   }
   const saveUI = () => { try { localStorage.setItem(UI, JSON.stringify(ui)); } catch (e) {} };
+
+  /* Which mock is showing: the one in the address (#mock-reflection/maths), else the last one opened */
+  function useMock(m) {
+    if (M === m) return;
+    M = m; S = store[m.id].S; ui.mock = m.id;
+    byNeed = M.sections.slice().sort((a, b) => a.score / a.out - b.score / b.out);
+    revOrder = M.topics || byNeed;
+    planTasks = M.plan.flatMap((w, wi) => w.tasks.map((t, ti) => `${wi}:${ti}`));
+    if (!SEC(ui.secs[m.id])) ui.secs[m.id] = revOrder[0].id;
+    open.clear();
+  }
+  const fromHash = () => { const v = location.hash.split("/")[1]; return v && MOCKS.find(m => m.view === v); };
+  const curSec = () => ui.secs[M.id];
+  const setSec = id => { ui.secs[M.id] = id; saveUI(); };
+  useMock(fromHash() || MOCKS.find(m => m.id === ui.mock) || MOCKS[0]);
 
   /* ---------- progress ---------- */
   const learnDone = s => s.learn.filter((_, i) => S.ticks[`${s.id}:${i}`]).length;
@@ -61,24 +91,31 @@
   const examGot = s => s.exam.reduce((a, _, i) => a + examMarks(s, i), 0);
   const examOut = s => s.exam.reduce((a, q) => a + q.m, 0);
   const readiness = s => Math.round((learnDone(s) / s.learn.length * 0.4 + quizGot(s) / s.quiz.length * 0.3 + examGot(s) / examOut(s) * 0.3) * 100);
-  const planTasks = M.plan.flatMap((w, wi) => w.tasks.map((t, ti) => `${wi}:${ti}`));
   const planDone = () => planTasks.filter(k => S.plan[k]).length;
 
-  /* Linking a check to its subtopic in the notes */
-  const subFor = (s, name) => (typeof ALL_SUBS !== "undefined") && ALL_SUBS.find(x => x.topic && x.topic.id === s.topic && x.name === name);
+  /* Linking a check to its subtopic in the notes: the section's topic, or the check's own (its third item) */
+  const subFor = (s, name, topic) => (typeof ALL_SUBS !== "undefined") && ALL_SUBS.find(x => x.topic && x.topic.id === (topic || s.topic) && x.name === name);
+  const noun = () => M.noun || "section";
+  const allSame = () => M.sections.every(s => s.score * M.sections[0].out === M.sections[0].score * s.out);
+  const share = f => f === 1 ? "all" : f === .5 ? "half" : f === .25 ? "one quarter" : Math.abs(f - 1 / 3) < .01 ? "one third" : `${Math.round(f * 100)}%`;
+  const rankLabel = s => { const n = byNeed.filter(x => x.score / x.out < s.score / s.out).length; return ["Fix first", "Next", "Tighten", "Maintain"][Math.min(n, 3)]; };
 
   /* ---------- drawing ---------- */
   function render() {
     const total = M.sections.reduce((a, s) => a + s.score, 0), out = M.sections.reduce((a, s) => a + s.out, 0);
     const lost = out - total, worst = byNeed[0], second = byNeed[1];
     const lifted = total - worst.score + Math.max(worst.score, second.score);
-    const both = total - worst.score - second.score + Math.round(worst.out * 0.72) + Math.round(second.out * 0.8);
+    const both = second ? total - worst.score - second.score + Math.round(worst.out * 0.72) + Math.round(second.out * 0.8) : total;
+    const half = total + M.sections.reduce((a, s) => a + Math.ceil((s.out - s.score) / 2), 0);
     const last = S.attempts[S.attempts.length - 1];
+    const outs = [...new Set(M.sections.map(s => s.out))];
+    const split = Array.isArray(M.split) ? M.split.map(([l, p]) => [l, p, ""]) : byNeed.map(s => [s.name, (M.split || {})[s.id] || 0, band(pc(s.score, s.out))]);
     root.innerHTML = `
       <div class="page-head mr-head">
         <div><p class="eyebrow">Revision · ${H(M.when)}</p><h1 class="page-title">Mock Reflection</h1>
-        <p class="page-sub">What your ${H(M.title.toLowerCase())} says, and revision built around it. The weakest section comes first, because that is where the quickest marks are.</p></div>
+        <p class="page-sub">What your ${H(M.title.toLowerCase())} says, and revision built around it. ${M.topics ? "Every paper can test any topic, so the revision goes topic by topic, starting with the ones worth the most marks." : `The weakest ${noun()} comes first, because that is where the quickest marks are.`}</p></div>
       </div>
+      ${MOCKS.length > 1 ? `<div class="mr-mocks" role="tablist" aria-label="Mocks">${MOCKS.map(m => `<button type="button" role="tab" data-mock="${H(m.id)}" aria-selected="${m === M}">${H(m.subject)}<span>${m.pct}% · ${H(m.grade)}</span></button>`).join("")}</div>` : ""}
 
       <section class="glass mr-sum">
         <div class="mr-score">
@@ -88,7 +125,7 @@
         </div>
         <div class="mr-bars">
           ${M.sections.map(s => { const p = pc(s.score, s.out); return `
-            <button type="button" class="mr-bar" data-sec="${s.id}" aria-label="${H(s.name)}: ${s.score} out of ${s.out}. Open its revision">
+            <button type="button" class="mr-bar" data-sec="${s.id}" aria-label="${H(s.name)}: ${s.score} out of ${s.out}. ${M.topics ? "Go to the revision" : "Open its revision"}">
               <span class="mr-bar-l"><b>${H(s.name)}</b><span>${s.score}/${s.out}</span></span>
               <span class="mr-track"><i class="${band(p)}" style="width:${p}%"></i></span>
             </button>`; }).join("")}
@@ -97,17 +134,21 @@
 
       <section class="mr-insights">
         <div class="glass mr-card"><p class="eyebrow">Where the marks went</p>
-          <p class="mr-big">${worst.out - worst.score} of ${lost}</p>
-          <p>lost marks were in <b>${H(worst.name)}</b>. That is ${pc(worst.out - worst.score, lost)}% of everything you dropped, from one quarter of the paper.</p>
+          <p class="mr-big">${allSame() && M.sections.length > 1 ? `${worst.out - worst.score} each` : `${worst.out - worst.score} of ${lost}`}</p>
+          <p>${allSame() && M.sections.length > 1
+            ? `marks lost on each ${noun()}, ${lost} in all. The same on ${M.sections.length === 2 ? "both" : "every one"}, so ${M.view === "maths" ? "the calculator isn’t the problem" : "no one part is the problem"}. At this grade the marks usually go on the last few questions and on slips.`
+            : `lost marks were in <b>${H(worst.name)}</b>. That is ${pc(worst.out - worst.score, lost)}% of everything you dropped, from ${share(worst.out / out)} of the marks.`}</p>
           <div class="mr-lost" aria-hidden="true">${byNeed.map(s => `<i class="${band(pc(s.score, s.out))}" style="flex:${s.out - s.score}" title="${H(s.name)}: ${s.out - s.score} lost"></i>`).join("")}</div>
           <p class="mr-legend">${byNeed.map(s => `<span><i class="${band(pc(s.score, s.out))}"></i>${H(s.name)} ${s.out - s.score}</span>`).join("")}</p>
         </div>
         <div class="glass mr-card"><p class="eyebrow">What fixing it is worth</p>
-          <p class="mr-big">${pc(lifted, out)}%</p>
-          <p>if ${H(worst.name)} only matched your ${H(second.name)} score (${second.score}/25). Get ${H(worst.name)} to ${Math.round(worst.out * 0.72)} and ${H(second.name)} to ${Math.round(second.out * 0.8)}, and it’s <b>${pc(both, out)}%</b>.</p>
+          ${second && worst.score / worst.out < second.score / second.out ? `<p class="mr-big">${pc(lifted, out)}%</p>
+          <p>if ${H(worst.name)} only matched your ${H(second.name)} score (${second.score}/${second.out}). Get ${H(worst.name)} to ${Math.round(worst.out * 0.72)} and ${H(second.name)} to ${Math.round(second.out * 0.8)}, and it’s <b>${pc(both, out)}%</b>.</p>`
+          : `<p class="mr-big">${pc(half, out)}%</p>
+          <p>if you win back half the marks you lost on each ${noun()}: ${M.sections.map(s => `${H(s.name)} to ${s.score + Math.ceil((s.out - s.score) / 2)}/${s.out}`).join(", ")}. That’s ${half} of ${out}.</p>`}
         </div>
-        <div class="glass mr-card"><p class="eyebrow">How to split your Psychology time</p>
-          <ul class="mr-split">${byNeed.map(s => `<li><span>${H(s.name)}</span><span class="mr-track"><i class="${band(pc(s.score, s.out))}" style="width:${M.split[s.id] || 0}%"></i></span><b>${M.split[s.id] || 0}%</b></li>`).join("")}</ul>
+        <div class="glass mr-card"><p class="eyebrow">How to split your ${H(M.subject)} time</p>
+          <ul class="mr-split">${split.map(([l, p, b]) => `<li><span>${H(l)}</span><span class="mr-track"><i class="${b}" style="width:${p}%"></i></span><b>${p}%</b></li>`).join("")}</ul>
         </div>
       </section>
 
@@ -115,16 +156,16 @@
 
       <section class="mr-rev">
         <h2 class="mr-h2">Targeted revision</h2>
-        <div class="mr-secs" role="tablist" aria-label="Sections">
-          ${byNeed.map((s, i) => { const p = pc(s.score, s.out), r = readiness(s); return `
-            <button type="button" role="tab" class="mr-sec" data-sec="${s.id}" aria-selected="${s.id === ui.sec}">
-              <span class="mr-pri">${i === 0 ? "Fix first" : i === 1 ? "Next" : i === 2 ? "Tighten" : "Maintain"}</span>
+        <div class="mr-secs n${revOrder.length}" role="tablist" aria-label="${M.topics ? "Topics" : "Sections"}">
+          ${revOrder.map(s => { const r = readiness(s); return `
+            <button type="button" role="tab" class="mr-sec" data-sec="${s.id}" aria-selected="${s.id === curSec()}">
+              <span class="mr-pri">${M.topics ? H(s.pri || "") : rankLabel(s)}</span>
               <b>${H(s.name)}</b>
-              <span class="mr-sec-sub"><i class="dot ${band(p)}"></i>Mock ${s.score}/${s.out} · ${r}% ready</span>
+              <span class="mr-sec-sub">${M.topics ? `${H(s.about || "")} · ${r}% ready` : `<i class="dot ${band(pc(s.score, s.out))}"></i>Mock ${s.score}/${s.out} · ${r}% ready`}</span>
               <span class="mr-track thin"><i style="width:${r}%"></i></span>
             </button>`; }).join("")}
         </div>
-        ${sectionHTML(SEC(ui.sec))}
+        ${sectionHTML(SEC(curSec()))}
       </section>
 
       <section class="glass mr-plan">
@@ -142,10 +183,10 @@
 
       <section class="glass mr-retest">
         <p class="eyebrow">Track your progress</p><h2 class="mr-h2">Log a re-test</h2>
-        <p class="muted">After a practice section or paper, put in your scores out of 25 to see how far each section has moved since the mock.</p>
+        <p class="muted">After a practice ${noun() === "paper" ? "paper" : "section or paper"}, put in your scores${outs.length === 1 ? ` out of ${outs[0]}` : ""} to see how far each ${noun()} has moved since the mock.</p>
         <form class="mr-form" data-retest>
           ${M.sections.map(s => `<label><span>${H(s.name)}</span><input type="number" inputmode="numeric" min="0" max="${s.out}" name="${s.id}" placeholder="–" aria-label="${H(s.name)} score out of ${s.out}"></label>`).join("")}
-          <label class="mr-note"><span>What was it?</span><input type="text" name="label" maxlength="60" placeholder="e.g. 2023 Paper 2, Section C"></label>
+          <label class="mr-note"><span>What was it?</span><input type="text" name="label" maxlength="60" placeholder="${H(M.retestEg || "e.g. 2023 Paper 2, Section C")}"></label>
           <button type="submit" class="primary sm">Save scores</button>
         </form>
         <div class="mr-table-wrap"><table class="mr-table">
@@ -164,6 +205,7 @@
     if (!ids.length) return "";
     const VA = window.orchardVault;
     if (VA && !vAsked) { vAsked = true; VA.loadIndex().then(ix => { vIndex = ix || []; if (shown()) keep(() => {}); }).catch(() => { vIndex = []; }); }
+    if (vIndex && !ids.some(id => vIndex.find(x => x.id === id))) return `<section class="mr-papers"><h2 class="mr-h2">Papers</h2><div class="mr-paper glass"><div><p class="mr-paper-t">Your mock ${ids.length === 1 ? "paper isn’t" : "papers aren’t"} uploaded yet</p><p class="muted">An admin uploads ${ids.length === 1 ? "it" : "them"} on <a href="#vault/admin">The Vault → Manage papers</a>. ${ids.length === 1 ? "It then shows" : "They then show"} here, to do and mark like any Vault paper.</p></div></div></section>`;
     const cards = ids.map(id => {
       const m = vIndex && vIndex.find(x => x.id === id);
       if (!vIndex) return `<div class="mr-paper glass"><p class="muted">Loading…</p></div>`;
@@ -189,10 +231,10 @@
     let body = "";
     if (ui.tab === "learn") body = `
       <p class="mr-intro">Tick each one only when you could do it now without notes. Tap a topic to open its notes and flashcards.</p>
-      <ul class="mr-list">${s.learn.map(([t, sub], i) => { const k = `${s.id}:${i}`, on = !!S.ticks[k]; return `
+      <ul class="mr-list">${s.learn.map(([t, sub, top], i) => { const k = `${s.id}:${i}`, on = !!S.ticks[k]; return `
         <li class="mr-task${on ? " done" : ""}">
           <button type="button" class="mr-tick" data-tick="${k}" aria-pressed="${on}" aria-label="${on ? "I can do this" : "Tick when you can do this"}">${TICK}</button>
-          <span>${H(t)}${subFor(s, sub) ? ` <button type="button" class="mr-link" data-sub="${H(sub)}">${H(sub)} ${ARROW}</button>` : ""}</span>
+          <span>${H(t)}${subFor(s, sub, top) ? ` <button type="button" class="mr-link" data-sub="${H(sub)}" data-top="${H(top || "")}">${H(sub)} ${ARROW}</button>` : ""}</span>
         </li>`; }).join("")}</ul>
       ${s.tricks && s.tricks.length ? `<div class="mr-tricks"><p class="block-label">Ways to remember</p><ul>${s.tricks.map(t => `<li>${H(t)}</li>`).join("")}</ul></div>` : ""}`;
     else if (ui.tab === "quiz") {
@@ -225,7 +267,7 @@
     return `
       <div class="glass mr-panel">
         <div class="mr-panel-head"><div><h3>${H(s.name)}</h3><p class="muted">${H(s.verdict)}</p></div>
-          ${subFor(s, s.learn[0][1]) ? `<button type="button" class="chip" data-notes="${s.id}">Open the ${H(s.name)} notes</button>` : ""}</div>
+          ${s.topic && subFor(s, s.learn[0][1]) ? `<button type="button" class="chip" data-notes="${s.id}">Open the ${H(s.name)} notes</button>` : ""}</div>
         <div class="mr-tabs" role="tablist" aria-label="${H(s.name)} revision">${tabs.map(([id, l, n]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${ui.tab === id}">${l}${n ? ` <em>${n}</em>` : ""}</button>`).join("")}</div>
         ${body}
       </div>`;
@@ -233,21 +275,28 @@
 
   /* ---------- actions ---------- */
   const keep = fn => { const y = scrollY; fn(); render(); scrollTo(0, y); };
-  function goSub(s, name) {
-    const sub = subFor(s, name);
+  function goSub(s, name, topic) {
+    const sub = subFor(s, name, topic);
     if (sub && typeof goToSub === "function") goToSub(sub.key);
   }
   root.addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b || !root.contains(b)) return;
     const d = b.dataset;
+    if (d.mock) {
+      const m = MOCKS.find(x => x.id === d.mock);
+      if (!m || m === M) return;
+      history.replaceState(null, "", "#mock-reflection/" + m.view);
+      keep(() => { useMock(m); saveUI(); });
+      return;
+    }
     if (d.sec) {
       const fromBar = b.classList.contains("mr-bar");
-      keep(() => { ui.sec = d.sec; saveUI(); });
+      if (SEC(d.sec)) keep(() => setSec(d.sec));
       if (fromBar) root.querySelector(".mr-rev")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    if (d.go) { keep(() => { ui.sec = d.go; saveUI(); }); root.querySelector(".mr-rev")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (d.go) { keep(() => setSec(d.go)); root.querySelector(".mr-rev")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (d.tab && b.closest(".mr-tabs")) { keep(() => { ui.tab = d.tab; saveUI(); }); return; }
     if (d.tick) { keep(() => { S.ticks[d.tick] = !S.ticks[d.tick]; if (!S.ticks[d.tick]) delete S.ticks[d.tick]; save(true); }); return; }
     if (d.plan) { keep(() => { S.plan[d.plan] = !S.plan[d.plan]; if (!S.plan[d.plan]) delete S.plan[d.plan]; save(true); }); return; }
@@ -255,12 +304,12 @@
     if (d.qmark) { keep(() => { S.quiz[d.qmark] = +d.v; save(true); }); return; }
     if (d.missed !== undefined) { keep(() => { ui.missed = !ui.missed; saveUI(); }); return; }
     if (d.qreset !== undefined) {
-      const s = SEC(ui.sec);
+      const s = SEC(curSec());
       if (!confirm(`Clear your ${s.name} quiz results and start again?`)) return;
       keep(() => { s.quiz.forEach((_, i) => { delete S.quiz[`${s.id}:${i}`]; open.delete(`q${s.id}:${i}`); }); save(true); });
       return;
     }
-    if (d.sub) { goSub(SEC(ui.sec), d.sub); return; }
+    if (d.sub) { goSub(SEC(curSec()), d.sub, d.top); return; }
     if (d.notes) { const s = SEC(d.notes); goSub(s, s.learn[0][1]); return; }
     if (d.del !== undefined) {
       if (!confirm("Delete this re-test?")) return;
@@ -293,13 +342,15 @@
       if (!(n >= 0 && n <= s.out)) { bad = true; return; }
       scores[s.id] = n; any = true;
     });
-    if (bad) { say("Each score has to be between 0 and 25."); return; }
-    if (!any) { say("Put in at least one section’s score."); return; }
+    if (bad) { say(outs1() ? `Each score has to be between 0 and ${M.sections[0].out}.` : "Each score has to be between 0 and its total."); return; }
+    if (!any) { say(`Put in at least one ${noun()}’s score.`); return; }
     keep(() => { S.attempts.push({ at: Date.now(), label: String(f.get("label") || "").trim().slice(0, 60), scores }); save(true); });
-    const b = SEC("brain"), got = scores.brain;
-    say(got != null && got > b.score ? `${b.name}: ${got}/25, up ${got - b.score} since the mock.` : "Scores saved.");
+    const b = byNeed[0], got = scores[b.id]; // the weakest scored section
+    say(got != null && got > b.score ? `${b.name}: ${got}/${b.out}, up ${got - b.score} since the mock.` : "Scores saved.");
   });
 
-  addEventListener("hashchange", () => { if (shown()) render(); });
+  const outs1 = () => M.sections.every(s => s.out === M.sections[0].out);
+
+  addEventListener("hashchange", () => { if (!shown()) return; const m = fromHash(); if (m) { useMock(m); saveUI(); } render(); });
   if (shown()) setTimeout(render, 0);
 })();
