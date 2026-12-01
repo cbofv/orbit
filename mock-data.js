@@ -10,7 +10,10 @@
    The Vault → Manage papers, shown only here (not in the Vault's lists), and open in the Vault's paper view.
    Each mock gets its own subject tab. Optional: noun ("section" or "paper"), retestEg (placeholder for a
    re-test's name), split as [label, %] pairs instead of per-section ids, and a third item on a learn check
-   naming its notes topic, for mocks whose sections cover more than one topic (like a whole maths paper). */
+   naming its notes topic, for mocks whose sections cover more than one topic.
+   topics (optional): when the scored sections are whole papers that test everything (like Maths), the
+   revision is by topic instead. Each topic is shaped like a section without a score, plus pri (its
+   priority label) and about (its share of the marks); plan tasks then name topic ids. */
 const MOCKS = [
   {
     id: "psy-mock-2026",
@@ -363,7 +366,6 @@ const MOCKS = [
     grade: "8",
     noun: "paper",
     retestEg: "e.g. June 2023 Paper 1",
-    /* Time split: where the marks between a grade 8 and a grade 9 usually are */
     split: [
       ["The last third of each paper", 40],
       ["Timed full papers", 30],
@@ -371,49 +373,42 @@ const MOCKS = [
       ["Quick recall", 15]
     ],
     papers: ["maths-mock-p1", "maths-mock-p2"],
-    /* Each check names the notes topic it links to as a third item, because a paper covers every strand */
+    /* The scores are per paper. Every paper can test any topic, so the revision is by topic area
+       (topics below), aimed at the content that separates a grade 8 from a grade 9. */
     sections: [
+      { id: "p1", name: "Paper 1 (non-calculator)", score: 68, out: 80 },
+      { id: "p2", name: "Paper 2 (calculator)", score: 68, out: 80 }
+    ],
+    topics: [
       {
-        id: "p1", name: "Paper 1 (non-calculator)", score: 68, out: 80,
-        verdict: "Grade 8 work: 12 marks lost. At this level they are rarely whole topics. They are the last few questions, exact answers and small slips in long working.",
+        id: "alg", name: "Algebra", pri: "Most marks", about: "About 30% of every paper",
+        verdict: "The biggest strand and the one in most of the last questions. Grade 9 algebra is proof, algebraic fractions, functions and quadratics.",
         learn: [
-          ["I can simplify surds, expand brackets with surds and rationalise a denominator, including ones like 1/(2 + √3).", "Rationalising the denominator", "mpow"],
-          ["I can work out negative and fractional indices without a calculator, e.g. (27/8)^(−2/3).", "Negative and fractional indices", "mpow"],
-          ["I can convert a recurring decimal to a fraction and show the algebra.", "Recurring decimals", "mfdp"],
           ["I can write an algebraic proof with n, 2n and 2n + 1, and finish with a sentence that says what it proves.", "Identities and algebraic proof", "malg"],
           ["I can add, subtract and simplify algebraic fractions, factorising first.", "Simplifying algebraic fractions", "malg"],
           ["I can find composite and inverse functions.", "Composite and inverse functions", "mseq"],
           ["I can find the nth term of a quadratic sequence.", "Quadratic sequences", "mseq"],
-          ["I can give the exact values of sin, cos and tan of 0°, 30°, 45°, 60° and 90°.", "Exact trig values", "mtri"],
-          ["I can name the circle theorems and give a reason for every angle I work out.", "Angle theorems", "mcirc"],
-          ["I can solve a linear and a quadratic equation simultaneously by substitution.", "Linear and quadratic simultaneous equations", "meq"]
+          ["I can complete the square and use it to find a turning point.", "Completing the square", "meq"],
+          ["I can solve a linear and a quadratic equation simultaneously by substitution.", "Linear and quadratic simultaneous equations", "meq"],
+          ["I can use an iteration formula on my calculator and give the answer to the accuracy asked.", "Iteration", "meq"]
         ],
         quiz: [
-          ["Simplify √75.", "5√3, because 75 = 25 × 3."],
-          ["Rationalise 6/√3.", "6√3/3 = 2√3."],
-          ["Work out 16^(−3/4).", "1/8. The fourth root of 16 is 2, 2³ = 8, and the negative power gives the reciprocal."],
-          ["Write 0.4̇5̇ (0.454545…) as a fraction.", "x = 0.4545…, 100x = 45.4545…, so 99x = 45 and x = 45/99 = 5/11."],
-          ["What are sin 30°, cos 30° and tan 45°?", "sin 30° = 1/2, cos 30° = √3/2, tan 45° = 1."],
           ["f(x) = 2x + 1 and g(x) = x². What is fg(x)?", "fg(x) = f(x²) = 2x² + 1. Do g first, then f."],
           ["Find the inverse of f(x) = (x − 4)/3.", "f⁻¹(x) = 3x + 4. Write y = (x − 4)/3 and rearrange for x."],
           ["How do you show a number is even in a proof?", "Write it as 2n (or 2 × something) for an integer n. Odd numbers are 2n + 1."],
-          ["The angle at the centre is ____ the angle at the circumference.", "Twice. Angles in the same segment are equal, and the angle in a semicircle is 90°."],
-          ["What is the angle between a tangent and a radius?", "90°."],
-          ["Work out 2⅔ ÷ 1⅗.", "8/3 ÷ 8/5 = 8/3 × 5/8 = 5/3 = 1⅔."],
-          ["Factorise 2x² + 7x + 3.", "(2x + 1)(x + 3)."]
+          ["Factorise 2x² + 7x + 3.", "(2x + 1)(x + 3)."],
+          ["Write x² + 6x + 2 in the form (x + a)² + b. What is the turning point?", "(x + 3)² − 7. The turning point is (−3, −7)."],
+          ["Find the nth term of 2, 9, 20, 35, …", "Second difference 4, so 2n². Take that away to leave 0, 1, 2, 3, which is n − 1. So 2n² + n − 1."],
+          ["Using xₙ₊₁ = ∛(5 − xₙ) with x₀ = 1, find x₁.", "∛4 = 1.587… Use ANS on the calculator so you can keep pressing =."],
+          ["Solving simultaneous equations with a circle gives x = 2 and x = −3. What else do you need?", "The y-value for each x. The answers are pairs of coordinates."]
         ],
         exam: [
-          { q: "Prove that the sum of any three consecutive integers is a multiple of 3.", m: 3, p: [
+          { q: "Paper 1 style. Prove that the sum of any three consecutive integers is a multiple of 3.", m: 3, p: [
             "Writes the integers as n, n + 1 and n + 2.",
             "Adds them to get 3n + 3.",
             "Writes 3n + 3 = 3(n + 1) and says this is a multiple of 3."
           ], tip: "The last mark is for the conclusion. Factorise to show the 3, and say it in words." },
-          { q: "Rationalise the denominator and simplify fully: (5 + √3)/(2 − √3).", m: 3, p: [
-            "Multiplies the top and bottom by (2 + √3).",
-            "Denominator: (2 − √3)(2 + √3) = 4 − 3 = 1.",
-            "Numerator expanded: 10 + 5√3 + 2√3 + 3 = 13 + 7√3, so the answer is 13 + 7√3."
-          ] },
-          { q: "Simplify fully: (x² − 9)/(2x² + 5x − 3).", m: 3, p: [
+          { q: "Paper 1 style. Simplify fully: (x² − 9)/(2x² + 5x − 3).", m: 3, p: [
             "Factorises the top: (x − 3)(x + 3).",
             "Factorises the bottom: (2x − 1)(x + 3).",
             "Cancels to get (x − 3)/(2x − 1)."
@@ -424,75 +419,151 @@ const MOCKS = [
             "Factorises: (x + 3)(x − 2) = 0.",
             "x = 2, y = 3.",
             "x = −3, y = −2."
-          ], tip: "Give the answers as pairs. Each x needs its own y." },
-          { q: "A, B, C and D are points on a circle. Angle ABC = 108°. Work out angle ADC. Give a reason for your answer.", m: 2, p: [
-            "Angle ADC = 72°.",
-            "Reason: opposite angles in a cyclic quadrilateral add up to 180°."
-          ], tip: "Write the theorem in full. “Cyclic quad” alone can lose the reason mark." },
-          { q: "Work out the exact value of sin 60° × tan 30°.", m: 2, p: [
-            "Uses sin 60° = √3/2 and tan 30° = 1/√3 (or √3/3).",
-            "Answer: 1/2."
-          ] }
+          ], tip: "Give the answers as pairs. Each x needs its own y." }
         ],
         mistakes: [
-          "Arithmetic slips in long working: one wrong times-table fact costs the accuracy marks after it. Check each line as you go.",
-          "Leaving surds or fractions unsimplified when the question says “simplify fully” or “exact”.",
-          "Giving decimals instead of exact answers on Paper 1. Keep π, surds and fractions as they are.",
           "Proofs that check a few numbers instead of using n. Examples never prove anything.",
-          "Circle theorem answers with no reasons, or reasons in your own words instead of the theorem’s.",
-          "Not showing working on “show that” questions: the answer is given, so all the marks are for the steps."
+          "Not showing every step on “show that” questions: the answer is given, so all the marks are for the working.",
+          "Expanding (x + 1)² as x² + 1. Write it out as (x + 1)(x + 1).",
+          "Doing fg(x) in the wrong order: g goes first.",
+          "Stopping at the x-values in simultaneous equations and losing the last mark."
         ],
         tricks: [
-          "Exact trig values: draw the triangles. An equilateral triangle of side 2 cut in half gives 30° and 60°; a right isosceles triangle with sides 1 and 1 gives 45°.",
-          "Fractional powers: root first, then power. It keeps the numbers small.",
           "Composite functions: fg(x) means “g first”. Read it from the inside out, like brackets.",
-          "Before the last question, leave 10 minutes to recheck the questions with the most working."
+          "Completing the square: halve the x-coefficient for the bracket, then take its square away.",
+          "Proof checklist: define n, write the expression, simplify, factorise, then a sentence."
         ]
       },
       {
-        id: "p2", name: "Paper 2 (calculator)", score: 68, out: 80,
-        verdict: "The same 68 as Paper 1, so the calculator isn’t the problem. The marks to win are in the harder trigonometry, growth, bounds and statistics questions near the end.",
+        id: "geo", name: "Geometry and trigonometry", pri: "Next", about: "About 20% of every paper",
+        verdict: "Lots of grade 9 marks: exact trig values, circle theorems with reasons, the sine and cosine rules, 3D trig and vectors.",
         learn: [
+          ["I can give the exact values of sin, cos and tan of 0°, 30°, 45°, 60° and 90°.", "Exact trig values", "mtri"],
+          ["I can name the circle theorems and give a reason for every angle I work out.", "Angle theorems", "mcirc"],
           ["I can use the sine rule and the cosine rule, and choose the right one from what I’m given.", "Cosine rule", "mtri"],
-          ["I can find lengths and angles in 3D shapes with Pythagoras and trigonometry.", "3D Pythagoras and trigonometry", "mtri"],
           ["I can use ½ab sin C to find the area of any triangle.", "Area of a triangle (½ab sin C)", "mtri"],
-          ["I can use upper and lower bounds in a calculation and say what accuracy the answer can be given to.", "Calculating with bounds", "macc"],
-          ["I can do compound growth and decay with a multiplier, and work back to an original amount.", "Compound interest and depreciation", "mpct"],
-          ["I can use an iteration formula on my calculator and give the answer to the accuracy asked.", "Iteration", "meq"],
+          ["I can find lengths and angles in 3D shapes with Pythagoras and trigonometry.", "3D Pythagoras and trigonometry", "mtri"],
           ["I can write vector paths and prove that points lie on a straight line.", "Vector geometry and proof", "mvec"],
-          ["I can draw and read a histogram using frequency density.", "Histograms", "mstat"],
-          ["I can solve probability problems without replacement and conditional probability.", "Conditional probability", "mprob"],
           ["I can use similar shapes with area and volume scale factors.", "Similar shapes: area and volume", "msim"]
         ],
         quiz: [
+          ["What are sin 30°, cos 30° and tan 45°?", "sin 30° = 1/2, cos 30° = √3/2, tan 45° = 1."],
+          ["The angle at the centre is ____ the angle at the circumference.", "Twice. Angles in the same segment are equal, and the angle in a semicircle is 90°."],
+          ["What is the angle between a tangent and a radius?", "90°."],
           ["When do you use the cosine rule to find a side?", "When you know two sides and the angle between them. a² = b² + c² − 2bc cos A."],
           ["When do you use the sine rule?", "When you know a side and its opposite angle, plus one more side or angle. a/sin A = b/sin B."],
-          ["£2000 is invested at 3.5% compound interest a year. What is it worth after 4 years?", "2000 × 1.035⁴ = £2295.05."],
-          ["A car loses 15% of its value each year. What is the multiplier?", "0.85."],
-          ["A length is 7.4 cm to 1 decimal place. What are its bounds?", "7.35 ≤ length < 7.45. Half of 0.1 either side."],
-          ["To get the largest possible value of a ÷ b, which bounds do you use?", "The upper bound of a and the lower bound of b."],
-          ["What does the height of a histogram bar show?", "Frequency density = frequency ÷ class width. The area of the bar is the frequency."],
-          ["Two shapes are similar with a length scale factor of 3. What is the volume scale factor?", "27 (3³). The area scale factor is 9 (3²)."],
-          ["A bag has 5 red and 3 blue counters. Two are taken without replacement. P(both red)?", "5/8 × 4/7 = 20/56 = 5/14."],
-          ["How do you show three points A, B and C lie on a straight line with vectors?", "Show AB is a multiple of BC (or AC), and say they share point B."],
           ["What is the area of a triangle with sides 8 cm and 11 cm and 40° between them?", "½ × 8 × 11 × sin 40° = 28.3 cm² (3 s.f.)."],
-          ["Using xₙ₊₁ = ∛(5 − xₙ) with x₀ = 1, find x₁.", "∛4 = 1.587… Type it into the calculator with ANS so you can keep pressing ="]
+          ["Two shapes are similar with a length scale factor of 3. What is the volume scale factor?", "27 (3³). The area scale factor is 9 (3²)."],
+          ["How do you show three points A, B and C lie on a straight line with vectors?", "Show AB is a multiple of BC (or AC), and say they share point B."]
         ],
         exam: [
-          { q: "In triangle ABC, AB = 9 cm, AC = 14 cm and angle BAC = 52°. Work out the length of BC to 3 significant figures.", m: 3, p: [
+          { q: "Paper 1 style. A, B, C and D are points on a circle. Angle ABC = 108°. Work out angle ADC. Give a reason for your answer.", m: 2, p: [
+            "Angle ADC = 72°.",
+            "Reason: opposite angles in a cyclic quadrilateral add up to 180°."
+          ], tip: "Write the theorem in full. “Cyclic quad” alone can lose the reason mark." },
+          { q: "Paper 1 style. Work out the exact value of sin 60° × tan 30°.", m: 2, p: [
+            "Uses sin 60° = √3/2 and tan 30° = 1/√3 (or √3/3).",
+            "Answer: 1/2."
+          ] },
+          { q: "Calculator. In triangle ABC, AB = 9 cm, AC = 14 cm and angle BAC = 52°. Work out the length of BC to 3 significant figures.", m: 3, p: [
             "Uses the cosine rule: BC² = 9² + 14² − 2 × 9 × 14 × cos 52°.",
             "BC² = 121.85… (allow 121 to 122).",
             "BC = 11.0 cm."
           ], tip: "Write down the unrounded value before you square root. Rounding too early loses the accuracy mark." },
-          { q: "The value of a house rises by 4% each year. It is worth £312 000 after 3 years. What was it worth at the start? Give your answer to the nearest £100.", m: 3, p: [
+          { q: "OA = a and OB = b. M is the midpoint of AB. Find OM in terms of a and b, in its simplest form.", m: 3, p: [
+            "AB = b − a.",
+            "AM = ½(b − a).",
+            "OM = a + ½(b − a) = ½a + ½b, or ½(a + b)."
+          ] }
+        ],
+        mistakes: [
+          "Calculator in radians or gradians: check for a small D on the screen before any trigonometry.",
+          "Circle theorem answers with no reasons, or reasons in your own words instead of the theorem’s.",
+          "Rounding in the middle of a calculation. Keep the full value (use ANS) and only round at the end.",
+          "Using the length scale factor for an area or volume."
+        ],
+        tricks: [
+          "Exact trig values: draw the triangles. An equilateral triangle of side 2 cut in half gives 30° and 60°; a right isosceles triangle with sides 1 and 1 gives 45°.",
+          "Sine or cosine rule? If you have a matching pair (a side and its opposite angle), it’s the sine rule. If not, it’s the cosine rule.",
+          "Scale factors: length k, area k², volume k³."
+        ]
+      },
+      {
+        id: "num", name: "Number, ratio and proportion", pri: "Tighten", about: "About 35% with ratio",
+        verdict: "Mostly secure at grade 8. The marks to win are exact answers on Paper 1 and bounds and growth on the calculator papers.",
+        learn: [
+          ["I can simplify surds, expand brackets with surds and rationalise a denominator, including ones like 1/(2 + √3).", "Rationalising the denominator", "mpow"],
+          ["I can work out negative and fractional indices without a calculator, e.g. (27/8)^(−2/3).", "Negative and fractional indices", "mpow"],
+          ["I can convert a recurring decimal to a fraction and show the algebra.", "Recurring decimals", "mfdp"],
+          ["I can use upper and lower bounds in a calculation and say what accuracy the answer can be given to.", "Calculating with bounds", "macc"],
+          ["I can do compound growth and decay with a multiplier, and work back to an original amount.", "Compound interest and depreciation", "mpct"],
+          ["I can solve direct and inverse proportion problems, including ones like y ∝ 1/x².", "Inverse proportion", "mprop"]
+        ],
+        quiz: [
+          ["Simplify √75.", "5√3, because 75 = 25 × 3."],
+          ["Rationalise 6/√3.", "6√3/3 = 2√3."],
+          ["Work out 16^(−3/4).", "1/8. The fourth root of 16 is 2, 2³ = 8, and the negative power gives the reciprocal."],
+          ["Write 0.454545… as a fraction.", "x = 0.4545…, 100x = 45.4545…, so 99x = 45 and x = 45/99 = 5/11."],
+          ["Work out 2⅔ ÷ 1⅗.", "8/3 ÷ 8/5 = 8/3 × 5/8 = 5/3 = 1⅔."],
+          ["£2000 is invested at 3.5% compound interest a year. What is it worth after 4 years?", "2000 × 1.035⁴ = £2295.05."],
+          ["A length is 7.4 cm to 1 decimal place. What are its bounds?", "7.35 ≤ length < 7.45. Half of 0.1 either side."],
+          ["To get the largest possible value of a ÷ b, which bounds do you use?", "The upper bound of a and the lower bound of b."],
+          ["y is inversely proportional to x². y = 4 when x = 3. Find y when x = 6.", "y = k/x², so k = 4 × 9 = 36, and y = 36/36 = 1."]
+        ],
+        exam: [
+          { q: "Paper 1 style. Rationalise the denominator and simplify fully: (5 + √3)/(2 − √3).", m: 3, p: [
+            "Multiplies the top and bottom by (2 + √3).",
+            "Denominator: (2 − √3)(2 + √3) = 4 − 3 = 1.",
+            "Numerator expanded: 10 + 5√3 + 2√3 + 3 = 13 + 7√3, so the answer is 13 + 7√3."
+          ] },
+          { q: "Calculator. The value of a house rises by 4% each year. It is worth £312 000 after 3 years. What was it worth at the start? Give your answer to the nearest £100.", m: 3, p: [
             "Uses the multiplier 1.04.",
             "Divides: 312 000 ÷ 1.04³.",
             "£277 400 (from 277 366.…)."
           ], tip: "Working backwards means dividing by the multiplier, not taking 12% off." },
-          { q: "x = 8.6 correct to 1 decimal place and y = 2.3 correct to 1 decimal place. Work out the upper bound of x/y. Give all the figures on your calculator display.", m: 3, p: [
+          { q: "Calculator. x = 8.6 correct to 1 decimal place and y = 2.3 correct to 1 decimal place. Work out the upper bound of x/y. Give all the figures on your calculator display.", m: 3, p: [
             "Upper bound of x: 8.65.",
             "Lower bound of y: 2.25.",
             "8.65 ÷ 2.25 = 3.844444…"
+          ] }
+        ],
+        mistakes: [
+          "Leaving surds or fractions unsimplified when the question says “simplify fully” or “exact”.",
+          "Giving decimals instead of exact answers on Paper 1. Keep π, surds and fractions as they are.",
+          "Using the wrong bound: to make a fraction as big as possible, divide the upper bound by the lower bound.",
+          "Compound interest done as simple interest, or a reverse percentage done by taking the percentage off.",
+          "Arithmetic slips in long non-calculator working. Check each line as you go."
+        ],
+        tricks: [
+          "Fractional powers: root first, then power. It keeps the numbers small.",
+          "Multipliers: 4% up is × 1.04, 15% down is × 0.85, and n years is the multiplier to the power n.",
+          "Bounds: half the unit of accuracy either way, and the upper bound is written with “<”, not “≤”."
+        ]
+      },
+      {
+        id: "ps", name: "Probability and statistics", pri: "Tighten", about: "About 15% of every paper",
+        verdict: "A smaller strand, but the grade 9 questions here are predictable: histograms, conditional probability and “without replacement”.",
+        learn: [
+          ["I can draw and read a histogram using frequency density.", "Histograms", "mstat"],
+          ["I can read the median and IQR from a cumulative frequency graph and compare two box plots in context.", "Cumulative frequency", "mstat"],
+          ["I can solve probability problems without replacement using a tree diagram.", "Tree diagrams", "mprob"],
+          ["I can use Venn diagrams and set notation (∪, ∩, A′, ξ).", "Venn diagrams and set notation", "mprob"],
+          ["I can work out a conditional probability from a tree, a Venn diagram or a two-way table.", "Conditional probability", "mprob"],
+          ["I can estimate a population with capture-recapture.", "Sampling and capture-recapture", "mstat"]
+        ],
+        quiz: [
+          ["What does the height of a histogram bar show?", "Frequency density = frequency ÷ class width. The area of the bar is the frequency."],
+          ["A bag has 5 red and 3 blue counters. Two are taken without replacement. P(both red)?", "5/8 × 4/7 = 20/56 = 5/14."],
+          ["What do A ∩ B and A′ mean?", "A ∩ B is “A and B” (in both). A′ is “not A”."],
+          ["A cumulative frequency graph has a total of 80. Where do you read the quartiles?", "At 20 (lower quartile) and 60 (upper quartile). The IQR is the difference."],
+          ["Comparing two box plots: what two things do you compare?", "An average (the median) and a spread (the IQR), each in the context of the question."],
+          ["30 fish are tagged. Later 40 are caught and 6 of them are tagged. Estimate the population.", "30 × 40 ÷ 6 = 200."],
+          ["P(A) = 0.3 and P(B given A) = 0.5. What is P(A and B)?", "0.3 × 0.5 = 0.15."]
+        ],
+        exam: [
+          { q: "A histogram has a bar for the class 20 < t ≤ 35 with a frequency density of 2.4. How many people are in this class?", m: 2, p: [
+            "Class width is 15.",
+            "Frequency = 2.4 × 15 = 36."
           ] },
           { q: "A bag has 6 green and 4 yellow sweets. Sam takes a sweet at random and eats it. He then takes another. Work out the probability that the sweets are different colours.", m: 4, p: [
             "P(green then yellow) = 6/10 × 4/9 = 24/90.",
@@ -500,51 +571,44 @@ const MOCKS = [
             "Adds the two outcomes.",
             "48/90 = 8/15."
           ], tip: "“Different colours” can happen two ways. Draw the tree and add both branches." },
-          { q: "OA = a and OB = b. M is the midpoint of AB. Find OM in terms of a and b, in its simplest form.", m: 3, p: [
-            "AB = b − a.",
-            "AM = ½(b − a).",
-            "OM = a + ½(b − a) = ½a + ½b, or ½(a + b)."
-          ] },
-          { q: "A histogram has a bar for the class 20 < t ≤ 35 with a frequency density of 2.4. How many people are in this class?", m: 2, p: [
-            "Class width is 15.",
-            "Frequency = 2.4 × 15 = 36."
-          ] }
+          { q: "In a class of 30, 18 study French, 12 study Spanish and 5 study both. A student who studies French is chosen at random. What is the probability they also study Spanish?", m: 2, p: [
+            "Uses the 18 French students as the denominator.",
+            "5/18."
+          ], tip: "“Given that” or “a student who…” shrinks the denominator to that group." }
         ],
         mistakes: [
-          "Calculator in radians or gradians: check for a small D on the screen before any trigonometry.",
-          "Rounding in the middle of a calculation. Keep the full value (use ANS or the memory) and only round at the end.",
-          "Using the wrong bound: to make a fraction as big as possible, divide the upper bound by the lower bound.",
-          "Compound interest done as simple interest (adding the same amount each year).",
           "Histograms read as if the bar height were the frequency.",
-          "Without replacement: forgetting to take one off the top and bottom of the second fraction."
+          "Without replacement: forgetting to take one off the top and bottom of the second fraction.",
+          "Conditional probability with the whole total as the denominator instead of the group you’re given.",
+          "Comparing distributions with numbers only. Say what it means in context."
         ],
         tricks: [
-          "Sine or cosine rule? If you have a matching pair (a side and its opposite angle), it’s the sine rule. If not, it’s the cosine rule.",
-          "Multipliers: 4% up is × 1.04, 15% down is × 0.85, and n years is the multiplier to the power n.",
-          "Bounds: half the unit of accuracy either way, and the upper bound is written with “<”, not “≤”.",
-          "Histogram: “frequency density” has “density” in it, so it’s per unit, like people per minute. Multiply by the width to get people."
+          "Histogram: “frequency density” has “density” in it, so it’s per unit, like people per minute. Multiply by the width to get people.",
+          "“Given that” means look only at that group: it becomes the bottom of the fraction.",
+          "Venn diagrams: fill in the middle (both) first, then work outwards."
         ]
       }
     ],
     plan: [
-      { title: "Week 1: The topics that separate an 8 from a 9", note: "Grade 9 marks sit in a small set of topics. 30–40 minutes a day.", tasks: [
-        ["p1", "Surds and fractional indices: do the Paper 1 quiz until you get every one right."],
-        ["p1", "Algebraic proof and algebraic fractions: Paper 1 exam questions 1–3. Mark them with the mark scheme."],
-        ["p2", "Sine rule, cosine rule and ½ab sin C: write when to use each from memory, then do Paper 2 exam question 1."],
-        ["p2", "Bounds and compound growth: Paper 2 exam questions 2 and 3."],
-        ["p1", "Circle theorems: write every theorem word for word from memory, then do exam question 5."]
+      { title: "Week 1: Algebra and geometry", note: "The two biggest strands, and where most grade 9 questions are. 30–40 minutes a day.", tasks: [
+        ["alg", "Proof and algebraic fractions: Algebra exam questions 1 and 2. Mark them with the mark scheme."],
+        ["alg", "Functions, quadratic sequences and completing the square: do the Algebra quiz until you get every one right."],
+        ["geo", "Circle theorems: write every theorem word for word from memory, then do Geometry exam question 1."],
+        ["geo", "Sine rule, cosine rule and ½ab sin C: write when to use each from memory, then do Geometry exam question 3."],
+        ["alg", "Simultaneous equations with a quadratic: Algebra exam question 3."]
       ] },
-      { title: "Week 2: The last questions on each paper", note: "Most of the 24 lost marks are in the last third of each paper. Practise starting those questions fresh.", tasks: [
-        ["p1", "Functions, quadratic sequences and simultaneous equations: the rest of the Paper 1 exam questions."],
-        ["p2", "Vectors, histograms and conditional probability: the rest of the Paper 2 exam questions."],
-        ["p2", "Paper 2 quiz: redo only the ones you haven’t got."],
+      { title: "Week 2: Number, probability and the last questions", note: "Most of the 24 lost marks will be in the last third of each paper. Practise starting those questions fresh.", tasks: [
+        ["num", "Surds, indices and recurring decimals: the Number quiz without a calculator."],
+        ["num", "Bounds and reverse percentages: Number exam questions 2 and 3."],
+        ["ps", "Histograms, trees and conditional probability: all the Probability and statistics exam questions."],
+        ["geo", "Vectors and 3D trigonometry: the rest of the Geometry quiz and exam question 4."],
         ["", "Do the last 6 questions of a past Paper 1 and a past Paper 2 in the Vault, timed at 1 minute per mark."]
       ] },
-      { title: "Week 3: Full papers, then re-test", note: "Fix the slips: time to check is worth as many marks as a new topic at this level.", tasks: [
-        ["p1", "Read both lists of mistakes, then do a full non-calculator paper and leave 10 minutes to check."],
-        ["p2", "Do a full calculator paper. Check your calculator is in degrees first."],
-        ["p1", "Go through every mark lost on both papers and write down whether it was a slip or a gap."],
-        ["", "Re-test: do a Paper 1 and Paper 2 in the Vault or the Exam mixer, then log your scores below."]
+      { title: "Week 3: Full papers, then re-test", note: "At grade 8, time to check is worth as many marks as a new topic.", tasks: [
+        ["num", "Read every list of mistakes, then do a full non-calculator paper and leave 10 minutes to check."],
+        ["geo", "Do a full calculator paper. Check your calculator is in degrees first."],
+        ["", "Go through every mark you lost and write down whether it was a slip or a gap. Redo the gaps here."],
+        ["", "Re-test: do a Paper 1 and a Paper 2 in the Vault or the Exam mixer, then log your scores below."]
       ] }
     ]
   }
