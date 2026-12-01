@@ -1647,9 +1647,10 @@ function registerSubject(def) {
         <div class="qx-test" data-r="qtest" hidden></div>
       </div>
     </div>
+    <nav class="s-tnav" hidden aria-label="Topics"></nav>
     <div class="s-detail" hidden></div>`;
   const q = sel => root.querySelector(sel);
-  def.el = { root, main: q('.s-main'), detail: q('.s-detail'), sub: q('[data-r="sub"]'), overview: q('[data-r="overview"]'), papers: q('[data-r="papers"]'), topics: q('.s-topics'), quotes: q('.s-quotes'), qtexts: q('[data-r="qtexts"]'), qbar: q('[data-r="qbar"]'), qfolders: q('[data-r="qfolders"]'), qcount: q('[data-r="qcount"]'), qhero: q('[data-r="qhero"]'), qbrowse: q('[data-r="qbrowse"]'), qshow: q('[data-r="qshow"]'), qtest: q('[data-r="qtest"]'), qlist: q('[data-r="qlist"]'), glow: q('.seg-glow'), search: q('.q-search'), panes: Object.fromEntries([...root.querySelectorAll('.s-pane')].map(x => [x.dataset.pane, x])) };
+  def.el = { root, main: q('.s-main'), detail: q('.s-detail'), tnav: q('.s-tnav'), sub: q('[data-r="sub"]'), overview: q('[data-r="overview"]'), papers: q('[data-r="papers"]'), topics: q('.s-topics'), quotes: q('.s-quotes'), qtexts: q('[data-r="qtexts"]'), qbar: q('[data-r="qbar"]'), qfolders: q('[data-r="qfolders"]'), qcount: q('[data-r="qcount"]'), qhero: q('[data-r="qhero"]'), qbrowse: q('[data-r="qbrowse"]'), qshow: q('[data-r="qshow"]'), qtest: q('[data-r="qtest"]'), qlist: q('[data-r="qlist"]'), glow: q('.seg-glow'), search: q('.q-search'), panes: Object.fromEntries([...root.querySelectorAll('.s-pane')].map(x => [x.dataset.pane, x])) };
   def.el.search.addEventListener('input', e => { def.ui.qf.search = e.target.value; renderSubjectQuotes(def); });
   root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.line-form')) { e.preventDefault(); e.target.nextElementSibling.click(); } });
   root.addEventListener('click', e => subjectClick(def, e));
@@ -1689,8 +1690,7 @@ function renderSubject(def) {
       <div class="paper-head glass">
         <div class="paper-num">${p.num}</div>
         <h2 class="paper-title">${p.title}</h2>
-        <div class="paper-meta">${p.meta.map(m => `<span class="tag">${m}</span>`).join("")}<span class="tag">${pc.score}% confident</span></div>
-        <ul class="paper-sections">${p.sections.map(([a, b]) => `<li><b>${a}</b> ${b}</li>`).join("")}</ul>
+        <div class="paper-meta"><span class="tag">${pc.score}% confident</span></div>
       </div>
       ${p.topics.map(t => {
         const c = ragCounts(t.subs), tm = topicMins(t), open = def.ui.open.has(t.id);
@@ -1745,20 +1745,52 @@ function renderSubjectDetail(def, animate) {
       ${next ? `<button type="button" class="chip" data-go="${next.key}"><span>${esc(next.name)}</span> →</button>` : "<span></span>"}
     </div>
   </div>`;
-  if (isSplit(def)) markCurrent(def);
+  if (isSplit(def)) renderTopicNav(def);
 }
-/* Wide screens (iPad landscape, desktop): list and subtopic side by side */
-const splitMQ = matchMedia('(min-width: 1120px)');
+/* Wider screens (iPad landscape, desktop): topic sidebar and subtopic side by side */
+const splitMQ = matchMedia('(min-width: 900px)');
 const canSplit = def => splitMQ.matches && def.ui.seg === 'topics';
 const isSplit = def => def.el.root.classList.contains('split');
-function markCurrent(def) {
-  const key = def.ui.detailKey;
-  def.el.main.querySelectorAll('.sub-link').forEach(b => b.toggleAttribute('aria-current', b.dataset.open === key));
-  const cur = def.el.main.querySelector(`.sub-link[aria-current]`); if (!cur) return;
-  const drop = cur.closest('.drop.topic');
-  if (drop && !drop.classList.contains('open')) { drop.classList.add('open'); drop.querySelector('.topic-head').setAttribute('aria-expanded', 'true'); def.ui.open.add(drop.dataset.topic); }
-  const box = def.el.main, r = cur.getBoundingClientRect(), br = box.getBoundingClientRect();
-  if (r.top < br.top + 80 || r.bottom > br.bottom - 40) box.scrollTo({ top: box.scrollTop + r.top - br.top - br.height / 3, behavior: reduceMotion ? 'auto' : 'smooth' });
+/* The topic sidebar beside an open subtopic: every topic of the subject, the
+   one you're in opened, with a box to find a topic by name */
+function renderTopicNav(def) {
+  const nav = def.el.tnav; if (!nav) return;
+  if (!nav.firstChild) {
+    nav.innerHTML = `<div class="tn-head">
+        <button type="button" class="tn-back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All <b>${esc(def.title)}</b> topics</span></button>
+        <label class="tn-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="Find a topic" aria-label="Find a topic" autocomplete="off" spellcheck="false"></label>
+      </div><div class="tn-list"></div>`;
+    nav.querySelector("input").addEventListener("input", e => { def.ui.tnq = e.target.value; renderTopicList(def); });
+  }
+  const cur = def.subs.find(x => x.key === def.ui.detailKey);
+  def.ui.tnOpen = def.ui.tnOpen || new Set();
+  const moved = cur && def.ui.tnLast !== cur.key;
+  if (moved) { def.ui.tnOpen.add(cur.topic.id); def.ui.tnLast = cur.key; }
+  renderTopicList(def, moved);
+}
+function renderTopicList(def, reveal) {
+  const list = def.el.tnav && def.el.tnav.querySelector(".tn-list"); if (!list) return;
+  const key = def.ui.detailKey, q = (def.ui.tnq || "").trim().toLowerCase(), open = def.ui.tnOpen || new Set();
+  const html = def.papers.map(p => {
+    const topics = p.topics.map(t => {
+      const subs = q ? t.subs.filter(x => x.name.toLowerCase().includes(q) || t.name.toLowerCase().includes(q)) : t.subs;
+      if (!subs.length) return "";
+      const isOpen = !!q || open.has(t.id), c = ragCounts(t.subs), here = t.subs.some(x => x.key === key);
+      return `<div class="tn-topic${isOpen ? " open" : ""}${here ? " here" : ""}">
+        <button type="button" class="tn-thead" data-tntoggle="${t.id}" aria-expanded="${isOpen}"><span class="tn-tname">${esc(t.name)}</span><span class="tn-pct">${c.score}%</span>${chev}</button>
+        ${isOpen ? `<div class="tn-subs">${subs.map(x => `<button type="button" class="tn-sub" data-open="${x.key}"${x.key === key ? ' aria-current="true"' : ""}><i class="dot ${syl.ratings[x.key] || "none"}"></i><span>${esc(x.name)}</span></button>`).join("")}</div>` : ""}
+      </div>`;
+    }).join("");
+    return topics ? `<p class="tn-paper">${esc(p.num)} · ${esc(p.title)}</p>${topics}` : "";
+  }).join("");
+  const top = list.scrollTop;
+  list.innerHTML = html || '<p class="tn-empty">No topics match.</p>';
+  list.scrollTop = top;
+  const cur = list.querySelector('.tn-sub[aria-current="true"]');
+  if (reveal && cur) {
+    const r = cur.getBoundingClientRect(), br = list.getBoundingClientRect();
+    if (r.top < br.top + 40 || r.bottom > br.bottom - 40) list.scrollTop += r.top - br.top - br.height / 3;
+  }
 }
 function openSubjectDetail(def, key) {
   const split = canSplit(def);
@@ -1766,7 +1798,8 @@ function openSubjectDetail(def, key) {
   def.ui.detailKey = key;
   try { localStorage.setItem("orchard-last", JSON.stringify({ key, t: Date.now() })); } catch (e) {}
   def.el.root.classList.toggle('split', split);
-  def.el.main.hidden = !split; def.el.detail.hidden = false;
+  def.el.main.hidden = true; def.el.detail.hidden = false;
+  if (def.el.tnav) def.el.tnav.hidden = !split;
   renderSubjectDetail(def, true);
   scrollTo(0, 0);
 }
@@ -1774,6 +1807,7 @@ function closeSubjectDetail(def) {
   const was = isSplit(def);
   def.el.root.classList.remove('split');
   def.el.detail.hidden = true; def.el.main.hidden = false;
+  if (def.el.tnav) def.el.tnav.hidden = true;
   def.ui.detailKey = null; renderSubject(def);
   if (!was) scrollTo(0, def.ui.scroll);
   requestAnimationFrame(() => positionSeg(def));
@@ -2278,6 +2312,8 @@ function subjectClick(def, e) {
     if (fresh && !reduceMotion) fresh.classList.add("bump");
     return;
   }
+  const tog = e.target.closest("[data-tntoggle]");
+  if (tog) { const id = tog.dataset.tntoggle, o = def.ui.tnOpen || (def.ui.tnOpen = new Set()); o.has(id) ? o.delete(id) : o.add(id); renderTopicList(def); return; }
   const link = e.target.closest("[data-open]");
   if (link) { openSubjectDetail(def, link.dataset.open); return; }
   if (e.target.closest("[data-back]")) { closeSubjectDetail(def); return; }
