@@ -137,3 +137,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Grade 9: tips for the eight Maths method notes that had none. Every Maths and Further Maths subtopic now has one.
 - Psychology: Evaluation sections for the 12 theory subtopics that only had description (Bartlett, Piaget, Dweck, Willingham, agency theory, Sapir-Whorf, Darwin, Hebb, synaptic transmission), each pointing to its Named Studies write-up.
 - RS: 12-mark angles (statement, for, against, conclusion idea, with sources) for Human sexuality, Origins of the universe, Abortion, Euthanasia, Death penalty and Reasons for crime.
+- Vault: Further Maths Paper 1 set A (non-calculator, 37 marks: binomial, factor theorem, stationary points and second derivative, tangent, circle, matrices, trig equation, surds, three unknowns, limits, range). Answers checked with a computer algebra system. 17 Vault papers.
