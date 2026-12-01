@@ -1,0 +1,207 @@
+{
+ "schema": 1,
+ "id": "orchard-el-p1-a",
+ "official": false,
+ "subject": "English Literature",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8702",
+ "tier": null,
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 1",
+ "paperNum": 1,
+ "title": "Shakespeare and the 19th-century novel",
+ "minutes": 105,
+ "calculator": null,
+ "totalMarks": 64,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 51,
+   "8": 46,
+   "7": 40,
+   "6": 35,
+   "5": 30,
+   "4": 24,
+   "3": 18
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Answer all questions.",
+  "Write clearly.",
+  "This is an Orchard practice paper in the AQA Paper 1 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "Section A: Shakespeare — Macbeth\n\nRead the extract from Act 1 Scene 7, in which Macbeth is alone, thinking about killing Duncan.",
+   "parts": [
+    {
+     "marks": 34,
+     "type": "extended",
+     "lines": 40,
+     "text": "Starting with this soliloquy, explore how Shakespeare presents Macbeth’s conflict about killing Duncan.\n\nWrite about:\n• how Shakespeare presents Macbeth’s thoughts in this speech\n• how Shakespeare presents Macbeth’s conflict in the play as a whole.",
+     "topics": [
+      "el/macbeth/characters/macbeth",
+      "el/macbeth/writer-s-methods/soliloquies-and-asides",
+      "el/macbeth/themes/guilt",
+      "el/macbeth/themes/ambition"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 6,
+        "min": 26,
+        "max": 30,
+        "descriptor": "Convincing, critical exploration: a judicious, precise use of references; analysis of the writer’s methods with subject terminology used judiciously; exploration of ideas and perspectives, and of contextual factors, shown by specific, detailed links."
+       },
+       {
+        "level": 5,
+        "min": 21,
+        "max": 25,
+        "descriptor": "Thoughtful, developed consideration: apt references integrated into interpretation; examination of the writer’s methods with effects on the reader; thoughtful consideration of ideas and context."
+       },
+       {
+        "level": 4,
+        "min": 16,
+        "max": 20,
+        "descriptor": "Clear, explained response: effective use of references; clear explanation of the writer’s methods with relevant subject terminology; clear understanding of ideas and context."
+       },
+       {
+        "level": 3,
+        "min": 11,
+        "max": 15,
+        "descriptor": "Some explained response: references used to support a range of relevant comments; explained comments on methods; some understanding of context."
+       },
+       {
+        "level": 2,
+        "min": 6,
+        "max": 10,
+        "descriptor": "Supported, relevant comments: some references; identification of methods; some awareness of context."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 5,
+        "descriptor": "Simple, explicit comments: references to the text; awareness of some methods; simple comments on context."
+       }
+      ],
+      "indicative": [
+       "Extract: conditional “If it were done” shows hesitation; euphemism “it” avoids naming murder; “bank and shoal of time” presents life as fragile; “Bloody instructions… return / To plague the inventor” — fear of retribution",
+       "“double trust” — kinsman, subject and host: duty and hospitality (Jacobean ideas of the Divine Right and loyalty)",
+       "Whole play: ambition v conscience; Lady Macbeth’s manipulation (“When you durst do it, then you were a man”); the dagger soliloquy; guilt after the murder (“Macbeth does murder sleep”); later lack of conflict (“I am in blood / Stepped in so far”)",
+       "Context: regicide as sin against God; James I and the Gunpowder Plot; the tragic hero",
+       "Methods: soliloquy reveals inner conflict; imagery of blood and darkness; structure of moral decline"
+      ],
+      "spag": {
+       "marks": 4,
+       "bands": [
+        {
+         "name": "High performance",
+         "min": 4,
+         "max": 4,
+         "descriptor": "Spelling and punctuation with consistent accuracy; consistent control of meaning; a wide range of vocabulary and sentence structures."
+        },
+        {
+         "name": "Intermediate performance",
+         "min": 2,
+         "max": 3,
+         "descriptor": "Spelling and punctuation with considerable accuracy; general control of meaning; a good range of vocabulary and sentence structures."
+        },
+        {
+         "name": "Threshold performance",
+         "min": 1,
+         "max": 1,
+         "descriptor": "Spelling and punctuation with reasonable accuracy; reasonable range of vocabulary and sentence structures."
+        }
+       ]
+      }
+     },
+     "id": "01-1",
+     "label": "01.1"
+    }
+   ],
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Macbeth, Act 1 Scene 7",
+     "body": "If it were done when ’tis done, then ’twere well\nIt were done quickly: if the assassination\nCould trammel up the consequence, and catch\nWith his surcease success; that but this blow\nMight be the be-all and the end-all here,\nBut here, upon this bank and shoal of time,\nWe’d jump the life to come. But in these cases\nWe still have judgement here; that we but teach\nBloody instructions, which, being taught, return\nTo plague the inventor: this even-handed justice\nCommends the ingredients of our poison’d chalice\nTo our own lips. He’s here in double trust;\nFirst, as I am his kinsman and his subject,\nStrong both against the deed; then, as his host,\nWho should against his murderer shut the door,\nNot bear the knife myself."
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "Section B: The 19th-century novel — A Christmas Carol\n\nRead the extract from Stave 1, in which Scrooge is introduced.",
+   "parts": [
+    {
+     "marks": 30,
+     "type": "extended",
+     "lines": 40,
+     "text": "Starting with this extract, explore how Dickens presents Scrooge as an outsider.\n\nWrite about:\n• how Dickens presents Scrooge in this extract\n• how Dickens presents Scrooge as an outsider in the novel as a whole.",
+     "topics": [
+      "el/acc/characters/scrooge",
+      "el/acc/writer-s-methods/dickens-s-language",
+      "el/acc/themes/social-responsibility"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 6,
+        "min": 26,
+        "max": 30,
+        "descriptor": "Convincing, critical exploration: a judicious, precise use of references; analysis of the writer’s methods with subject terminology used judiciously; exploration of ideas and perspectives, and of contextual factors, shown by specific, detailed links."
+       },
+       {
+        "level": 5,
+        "min": 21,
+        "max": 25,
+        "descriptor": "Thoughtful, developed consideration: apt references integrated into interpretation; examination of the writer’s methods with effects on the reader; thoughtful consideration of ideas and context."
+       },
+       {
+        "level": 4,
+        "min": 16,
+        "max": 20,
+        "descriptor": "Clear, explained response: effective use of references; clear explanation of the writer’s methods with relevant subject terminology; clear understanding of ideas and context."
+       },
+       {
+        "level": 3,
+        "min": 11,
+        "max": 15,
+        "descriptor": "Some explained response: references used to support a range of relevant comments; explained comments on methods; some understanding of context."
+       },
+       {
+        "level": 2,
+        "min": 6,
+        "max": 10,
+        "descriptor": "Supported, relevant comments: some references; identification of methods; some awareness of context."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 5,
+        "descriptor": "Simple, explicit comments: references to the text; awareness of some methods; simple comments on context."
+       }
+      ],
+      "indicative": [
+       "Extract: list of verbs “squeezing, wrenching, grasping…” — greed through accumulation; exclamation by the narrator; simile “solitary as an oyster” — isolated but with potential (pearl); “Hard and sharp as flint” — no warmth; cold imagery reflects his character",
+       "Whole text: rejects Fred, the charity collectors (“Are there no prisons?”), Belle; lonely childhood at school; isolated in his dark house; transformation in Stave 5 — rejoins society (“he knew how to keep Christmas well”)",
+       "Context: Victorian poverty, the Poor Law, Malthus; Dickens’s message about social responsibility",
+       "Methods: narrator’s voice, pathetic fallacy, structure of redemption"
+      ]
+     },
+     "id": "02-1",
+     "label": "02.1"
+    }
+   ],
+   "figures": [
+    {
+     "type": "text",
+     "caption": "A Christmas Carol, Stave 1",
+     "body": "Oh! But he was a tight-fisted hand at the grindstone, Scrooge! a squeezing, wrenching, grasping, scraping, clutching, covetous, old sinner! Hard and sharp as flint, from which no steel had ever struck out generous fire; secret, and self-contained, and solitary as an oyster. The cold within him froze his old features, nipped his pointed nose, shrivelled his cheek, stiffened his gait; made his eyes red, his thin lips blue; and spoke out shrewdly in his grating voice."
+    }
+   ]
+  }
+ ]
+}

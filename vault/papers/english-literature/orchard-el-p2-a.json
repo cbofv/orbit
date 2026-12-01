@@ -1,0 +1,314 @@
+{
+ "schema": 1,
+ "id": "orchard-el-p2-a",
+ "official": false,
+ "subject": "English Literature",
+ "qualification": "GCSE",
+ "board": "AQA",
+ "spec": "8702",
+ "tier": null,
+ "year": 2026,
+ "series": "Orchard practice set A",
+ "paper": "Paper 2",
+ "paperNum": 2,
+ "title": "Modern texts and poetry",
+ "minutes": 135,
+ "calculator": null,
+ "totalMarks": 96,
+ "boundaries": {
+  "note": "Estimated: scaled from typical AQA Higher boundaries. A rough guide only.",
+  "grades": {
+   "9": 77,
+   "8": 69,
+   "7": 60,
+   "6": 53,
+   "5": 45,
+   "4": 36,
+   "3": 27
+  }
+ },
+ "instructions": [
+  "Answer all questions in the spaces provided.",
+  "Answer all questions.",
+  "Write clearly.",
+  "This is an Orchard practice paper in the AQA Paper 2 style. It is not an official AQA paper."
+ ],
+ "questions": [
+  {
+   "n": "01",
+   "stem": "Section A: Modern texts — An Inspector Calls",
+   "parts": [
+    {
+     "marks": 34,
+     "type": "extended",
+     "lines": 40,
+     "text": "How does Priestley use the character of Sheila to explore ideas about responsibility?\n\nWrite about:\n• what Sheila says and does\n• how Priestley presents Sheila by the way he writes.",
+     "topics": [
+      "el/aic/characters/sheila-birling",
+      "el/aic/themes/social-responsibility",
+      "el/aic/themes/age-and-generations"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 6,
+        "min": 26,
+        "max": 30,
+        "descriptor": "Convincing, critical exploration: a judicious, precise use of references; analysis of the writer’s methods with subject terminology used judiciously; exploration of ideas and perspectives, and of contextual factors, shown by specific, detailed links."
+       },
+       {
+        "level": 5,
+        "min": 21,
+        "max": 25,
+        "descriptor": "Thoughtful, developed consideration: apt references integrated into interpretation; examination of the writer’s methods with effects on the reader; thoughtful consideration of ideas and context."
+       },
+       {
+        "level": 4,
+        "min": 16,
+        "max": 20,
+        "descriptor": "Clear, explained response: effective use of references; clear explanation of the writer’s methods with relevant subject terminology; clear understanding of ideas and context."
+       },
+       {
+        "level": 3,
+        "min": 11,
+        "max": 15,
+        "descriptor": "Some explained response: references used to support a range of relevant comments; explained comments on methods; some understanding of context."
+       },
+       {
+        "level": 2,
+        "min": 6,
+        "max": 10,
+        "descriptor": "Supported, relevant comments: some references; identification of methods; some awareness of context."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 5,
+        "descriptor": "Simple, explicit comments: references to the text; awareness of some methods; simple comments on context."
+       }
+      ],
+      "indicative": [
+       "Act 1: childish, “pleased with life”; caused Eva’s sacking from Milwards out of jealousy",
+       "Accepts guilt quickly (“I’ll never, never do it again”); understands the Inspector’s purpose and warns her mother",
+       "Returns the ring; refuses to pretend nothing happened at the end (“You’re pretending everything’s just as it was before”)",
+       "Represents the younger generation’s capacity to change; Priestley’s hope for post-war Britain",
+       "Context: 1912 v 1945; women’s rights; socialism",
+       "Methods: stage directions, dramatic irony, the Inspector’s influence, contrast with her parents"
+      ],
+      "spag": {
+       "marks": 4,
+       "bands": [
+        {
+         "name": "High performance",
+         "min": 4,
+         "max": 4,
+         "descriptor": "Spelling and punctuation with consistent accuracy; consistent control of meaning; a wide range of vocabulary and sentence structures."
+        },
+        {
+         "name": "Intermediate performance",
+         "min": 2,
+         "max": 3,
+         "descriptor": "Spelling and punctuation with considerable accuracy; general control of meaning; a good range of vocabulary and sentence structures."
+        },
+        {
+         "name": "Threshold performance",
+         "min": 1,
+         "max": 1,
+         "descriptor": "Spelling and punctuation with reasonable accuracy; reasonable range of vocabulary and sentence structures."
+        }
+       ]
+      }
+     },
+     "id": "01-1",
+     "label": "01.1"
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "stem": "Section B: Poetry — Power and conflict",
+   "parts": [
+    {
+     "marks": 30,
+     "type": "extended",
+     "lines": 36,
+     "text": "Compare how poets present the effects of conflict in ‘Remains’ and in one other poem from ‘Power and conflict’.",
+     "topics": [
+      "el/pc/poems/remains",
+      "el/pc/themes/effects-of-conflict",
+      "el/pc/comparison/comparing-language"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 6,
+        "min": 26,
+        "max": 30,
+        "descriptor": "Convincing, critical exploration: a judicious, precise use of references; analysis of the writer’s methods with subject terminology used judiciously; exploration of ideas and perspectives, and of contextual factors, shown by specific, detailed links."
+       },
+       {
+        "level": 5,
+        "min": 21,
+        "max": 25,
+        "descriptor": "Thoughtful, developed consideration: apt references integrated into interpretation; examination of the writer’s methods with effects on the reader; thoughtful consideration of ideas and context."
+       },
+       {
+        "level": 4,
+        "min": 16,
+        "max": 20,
+        "descriptor": "Clear, explained response: effective use of references; clear explanation of the writer’s methods with relevant subject terminology; clear understanding of ideas and context."
+       },
+       {
+        "level": 3,
+        "min": 11,
+        "max": 15,
+        "descriptor": "Some explained response: references used to support a range of relevant comments; explained comments on methods; some understanding of context."
+       },
+       {
+        "level": 2,
+        "min": 6,
+        "max": 10,
+        "descriptor": "Supported, relevant comments: some references; identification of methods; some awareness of context."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 5,
+        "descriptor": "Simple, explicit comments: references to the text; awareness of some methods; simple comments on context."
+       }
+      ],
+      "indicative": [
+       "Remains: guilt and PTSD (“his bloody life in my bloody hands”); colloquial voice; repetition; present tense showing the memory won’t leave",
+       "Possible comparisons: War Photographer (trauma and indifference), Poppies (grief), Exposure (suffering), Kamikaze (shame and rejection)",
+       "Compare methods: form (dramatic monologue, free verse), structure (shifts in time, ending), language (imagery, tone)",
+       "Context: Iraq/Afghanistan soldiers; Armitage’s interviews (The Not Dead)"
+      ]
+     },
+     "id": "02-1",
+     "label": "02.1"
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "stem": "Section C: Unseen poetry",
+   "parts": [
+    {
+     "marks": 24,
+     "type": "extended",
+     "lines": 30,
+     "text": "In ‘Remember’, how does the poet present the speaker’s feelings about being remembered after death?",
+     "topics": [
+      "el/unseen/exam-questions/the-24-mark-question"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 6,
+        "min": 21,
+        "max": 24,
+        "descriptor": "Critical, exploratory response; judicious references; analysis of methods with terminology used judiciously."
+       },
+       {
+        "level": 5,
+        "min": 17,
+        "max": 20,
+        "descriptor": "Thoughtful, developed response; apt references; examination of methods and effects."
+       },
+       {
+        "level": 4,
+        "min": 13,
+        "max": 16,
+        "descriptor": "Clear response; effective references; clear explanation of methods and effects."
+       },
+       {
+        "level": 3,
+        "min": 9,
+        "max": 12,
+        "descriptor": "Explained response; references support comments; explained comments on methods."
+       },
+       {
+        "level": 2,
+        "min": 5,
+        "max": 8,
+        "descriptor": "Supported, relevant comments; identification of methods."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 4,
+        "descriptor": "Simple comments; awareness of methods."
+       }
+      ],
+      "indicative": [
+       "Petrarchan sonnet: octave asks to be remembered; volta at “Yet” changes to selflessness",
+       "Repetition of “Remember me” — longing",
+       "Euphemism “gone away… the silent land” softens death",
+       "Image of hands and turning — tenderness and hesitation",
+       "Final couplet-like lines: “Better by far you should forget and smile / Than that you should remember and be sad” — love puts the other person’s happiness first"
+      ]
+     },
+     "id": "03-1",
+     "label": "03.1"
+    },
+    {
+     "marks": 8,
+     "type": "extended",
+     "lines": 12,
+     "text": "In both ‘Remember’ and ‘When You Are Old’ the speakers write about love and memory. What are the similarities and/or differences between the methods the poets use to present these feelings?",
+     "topics": [
+      "el/unseen/exam-questions/the-8-mark-comparison"
+     ],
+     "scheme": {
+      "levels": [
+       {
+        "level": 4,
+        "min": 7,
+        "max": 8,
+        "descriptor": "Exploratory comparison of the writers’ use of methods, with terminology used judiciously."
+       },
+       {
+        "level": 3,
+        "min": 5,
+        "max": 6,
+        "descriptor": "Thoughtful comparison of methods and their effects."
+       },
+       {
+        "level": 2,
+        "min": 3,
+        "max": 4,
+        "descriptor": "Relevant comparison of methods; some terminology."
+       },
+       {
+        "level": 1,
+        "min": 1,
+        "max": 2,
+        "descriptor": "Simple comparison or comment on methods."
+       }
+      ],
+      "indicative": [
+       "Both address a loved one directly (second person)",
+       "Rossetti: sonnet with a volta; imperatives (“Remember me”); selfless ending",
+       "Yeats: three quatrains, imperative “take down this book”; contrast between many lovers and “one man” who loved “the pilgrim soul”",
+       "Both use imagery of the future to explore memory; Yeats ends with personified Love hiding among the stars — regret; Rossetti ends with consolation"
+      ]
+     },
+     "id": "03-2",
+     "label": "03.2"
+    }
+   ],
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Remember — Christina Rossetti (1862)",
+     "body": "Remember me when I am gone away,\nGone far away into the silent land;\nWhen you can no more hold me by the hand,\nNor I half turn to go yet turning stay.\nRemember me when no more day by day\nYou tell me of our future that you plann’d:\nOnly remember me; you understand\nIt will be late to counsel then or pray.\nYet if you should forget me for a while\nAnd afterwards remember, do not grieve:\nFor if the darkness and corruption leave\nA vestige of the thoughts that once I had,\nBetter by far you should forget and smile\nThan that you should remember and be sad."
+    },
+    {
+     "type": "text",
+     "caption": "When You Are Old — W. B. Yeats (1893)",
+     "body": "When you are old and grey and full of sleep,\nAnd nodding by the fire, take down this book,\nAnd slowly read, and dream of the soft look\nYour eyes had once, and of their shadows deep;\n\nHow many loved your moments of glad grace,\nAnd loved your beauty with love false or true,\nBut one man loved the pilgrim soul in you,\nAnd loved the sorrows of your changing face;\n\nAnd bending down beside the glowing bars,\nMurmur, a little sadly, how Love fled\nAnd paced upon the mountains overhead\nAnd hid his face amid a crowd of stars."
+    }
+   ]
+  }
+ ]
+}
