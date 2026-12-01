@@ -128,3 +128,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Cards: hand-written question cards for Religious Studies (about 220 cards across every Christianity, Buddhism and Themes subtopic).
 - Cards: hand-written question cards for English Literature (about 210 cards: plot by act/stave, characters with key quotations, themes, context, methods, all 15 Power and conflict poems).
 - Cards: hand-written cards for Spanish (about 260: Spanish → English vocabulary for every theme, plus grammar and tense formation cards and festival facts).
+- Vault: Maths Paper 2 set A (calculator, 41 marks: compound interest, reverse %, depreciation, SOHCAHTOA, sine and cosine rules, ½ab sin C, cone, quadratic formula, simultaneous equations, bounds, density, inverse proportion, iteration, tree diagram). Every answer checked by computation.
