@@ -114,6 +114,17 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - **Exam questions:** new Orchard practice papers go in `vault/papers/<subject>/` (own questions, mark schemes and
   topic tags), built with `python3 tools/vault_build.py`.
 
+**Where Session 2 ended (1 December 2026):**
+- Hand-written question cards for every content subject (Biology, Chemistry, Physics, Psychology, Geography, RS,
+  English Literature, Spanish): about 1,300 cards. The deck is now about 9,600 cards.
+- A Grade 9 insight on every subtopic of every subject (about 600 added; Maths uses the method-note tip).
+- 15 new Orchard practice papers, so the Vault has 18 in all: Biology 1–2, Chemistry 1–2, Physics 1–2, Maths 1–2,
+  Further Maths 1, Psychology 1–2, Geography 1–2, RS 1–2, English Literature 1–2, Spanish Reading. Every topic tag
+  is real and every numerical answer was checked by computation.
+- Evaluation sections for Psychology theories that only had description; 12-mark angles for six RS Themes issues.
+- To check by hand: grade boundaries on practice papers are estimates; the English Literature unseen poems
+  (Rossetti, Yeats) are public domain; Spanish texts are original.
+
 ### Session 2 log
 - Card generator changed (labels only from extra sections; qa cards). Biology question cards for 4.1–4.4.
 - Biology question cards for 4.5–4.7 (bhom, binh, beco).

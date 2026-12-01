@@ -241,6 +241,16 @@ method notes. `notes-progress/` holds the spec checklist, progress log and sourc
 `node tests/notes-check.mjs` (every note must belong to a real subtopic) and see a page with
 `node tests/notes-shot.mjs <view> <topicId> "<subtopic>" out.png`.
 
+Two more kinds of file sit beside them:
+- `notes/cards-<subject>.js`: hand-written question cards, `[[question, answer], …]` per subtopic (kind "qa" in the
+  deck). Sections added by notes/*.js only make cards from labelled points, so these carry the questions.
+- `notes/g9-<subject>.js`: a Grade 9 insight for every subtopic that lacked one (an existing insight is never replaced).
+
+`node tests/notes-gaps.mjs` lists any subtopic with no notes, no Grade 9 insight or no extra sections.
+
+Orchard practice papers (our own questions and mark schemes, `"official": false`) live in `vault/papers/<subject>/`
+alongside the format guide; one set covers every subject and paper. Official AQA papers stay private in Supabase.
+
 ## Files
 | File | What it is |
 |---|---|
