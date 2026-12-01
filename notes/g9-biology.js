@@ -1,0 +1,133 @@
+/* The Orchard: Grade 9 insights for Biology subtopics that did not have one (AQA 8461).
+   Each insight is the extra step a top-grade answer takes: a link, a precise term or an examiner’s trap.
+   Added by applyExtraNotes(); an existing insight is never replaced. */
+(function () {
+  const G = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
+
+  G('bcell', {
+    'Chromosomes': 'Body cells hold chromosomes in pairs (one from each parent), which is why meiosis must halve the number and fertilisation restores it. Linking chromosome number to mitosis, meiosis and variation in one answer is what separates a 9 from a 7.',
+    'Diffusion': 'Explain rate questions with all three factors and the reason each works: a steeper concentration gradient, higher temperature (more kinetic energy) and a larger surface area to volume ratio. Top answers say “net movement” and link exchange surfaces (alveoli, villi, gills, root hairs) to these factors.',
+  });
+  G('borg', {
+    'The digestive system': 'Digestion is about turning large insoluble molecules into small soluble ones that can be absorbed. Say that explicitly, then link the small intestine’s villi to surface area, a good blood supply (steep gradient) and thin walls (short diffusion distance).',
+    'Enzymes and the lock and key model': 'At high temperature the active site changes shape so the substrate no longer fits: the enzyme is denatured. Never say the enzyme is “killed”. Explain that the rise in rate below the optimum is due to more frequent successful collisions.',
+    'Digestive enzymes and bile': 'Bile is not an enzyme. It neutralises stomach acid (enzymes in the small intestine work best in alkaline conditions) and emulsifies fats into droplets, increasing surface area for lipase. Both effects increase the rate of fat digestion.',
+    'Food tests': 'Name the reagent, the starting colour and the positive result each time: Benedict’s (blue → brick red, after heating), iodine (orange-brown → blue-black), biuret (blue → purple), ethanol (cloudy white emulsion) or Sudan III (red-stained layer). Benedict’s is semi-quantitative: green, yellow, orange, red shows rising sugar.',
+    'Blood vessels': 'Relate every feature to function: arteries have thick muscular and elastic walls to withstand and even out high pressure; capillaries are one cell thick for short diffusion distances; veins have valves because blood pressure is low. Name the function, then the adaptation.',
+    'Blood': 'Red blood cells lack a nucleus and are biconcave, so they carry more haemoglobin and have a larger surface area for oxygen to diffuse. Plasma transports CO2, urea, glucose, hormones and heat — a good “list” mark source.',
+    'Coronary heart disease': 'Evaluate treatments, don’t just list them: stents are quick but can block again; statins reduce cholesterol but must be taken long-term and have side effects; transplants need a donor and lifelong immunosuppressants. A balanced conclusion earns the top level.',
+    'Cancer': 'Benign tumours stay in one place in a membrane; malignant tumours invade tissues and spread in the blood to form secondary tumours. Lifestyle risk factors (smoking, obesity, UV, viral infection) increase risk but do not cause cancer on their own — use “increases the risk”.',
+    'Plant tissues and organs': 'Treat the leaf as an organ built for photosynthesis and gas exchange: the palisade layer packed with chloroplasts near the top, spongy mesophyll with air spaces, stomata controlled by guard cells, xylem and phloem in veins. Link each tissue to a job.',
+    'Transpiration and translocation': 'Transpiration moves water up the xylem (a passive process driven by evaporation from leaves); translocation moves sugars in the phloem in both directions (an active process). Factors that speed up evaporation — heat, wind, low humidity, light — speed up transpiration.',
+  });
+  G('binf', {
+    'Communicable diseases': 'Link the type of pathogen to how it makes you ill: bacteria release toxins, viruses reproduce inside cells and burst them. Then link the spread (air, water, direct contact) to the specific way to prevent it.',
+    'Viral diseases': 'Antibiotics do not work on viruses because viruses live inside cells and have no cell wall or metabolism of their own to target. Measles is prevented by vaccination; HIV is controlled with antiretroviral drugs; TMV reduces photosynthesis because it damages chloroplasts (the mosaic pattern).',
+    'Bacterial diseases': 'Salmonella is controlled by vaccinating poultry and cooking food thoroughly; gonorrhoea became harder to treat because it became resistant to penicillin, so condoms and treatment with other antibiotics matter. Linking control to the route of spread scores well.',
+    'Fungal and protist diseases': 'Malaria’s mosquito is a vector, not the pathogen: the pathogen is a protist. Control targets the vector (nets, insecticides, removing standing water) as well as the protist (antimalarial drugs).',
+    'Non-specific defences': 'These defend against all pathogens: skin as a barrier, nose hairs and mucus, cilia that move mucus up the trachea, stomach acid that kills pathogens. Say what each does, not just its name.',
+    'The immune system': 'White blood cells work in three ways: phagocytosis, producing antibodies and producing antitoxins. Each antibody is specific to one antigen. Memory cells make the secondary response faster and larger, which is why you rarely catch the same disease twice.',
+    'Antibiotics and painkillers': 'Antibiotics kill bacteria inside the body; painkillers only treat symptoms. Explain why finishing the course matters: it kills all the bacteria, so resistant ones are less likely to survive and multiply.',
+    'Making monoclonal antibodies': 'The hybridoma combines a lymphocyte (makes the specific antibody, but doesn’t divide) with a tumour cell (divides rapidly). The clone of hybridoma cells makes large amounts of one identical antibody.',
+    'Uses of monoclonal antibodies': 'They bind to only one antigen, so they target specific cells — pregnancy tests (hCG), diagnosis, research, and carrying drugs to cancer cells. Evaluate: they caused more side effects than expected and are expensive.',
+    'Detecting and identifying plant disease': 'Signs include stunted growth, spots, decay, growths, malformed leaves, discolouration and pests. Identify with gardening manuals, labs or testing kits using monoclonal antibodies — linking this back to the immune topic is a neat top-grade move.',
+    'Plant defences': 'Physical defences (cellulose cell walls, waxy cuticle, layers of dead cells like bark), chemical (antibacterial chemicals, poisons) and mechanical (thorns, drooping leaves, mimicry). Classify them in the exam — it shows command of the topic.',
+  });
+  G('bbio', {
+    'Photosynthesis': 'Photosynthesis is endothermic: energy is transferred from the environment to the chloroplasts by light. Know the balanced symbol equation 6CO2 + 6H2O → C6H12O6 + 6O2 and explain the limiting factor idea: the factor in shortest supply limits the rate.',
+    'Inverse square law and light': 'Light intensity ∝ 1/distance². Halving the distance makes the light four times as intense. Use this to explain the curve from the light-intensity practical, and note the LED or heat shield is used to stop temperature being a variable.',
+    'Uses of glucose in plants': 'Glucose is used for respiration, converted to insoluble starch for storage (doesn’t affect osmosis), to cellulose for cell walls, to fats and oils for storage, and combined with nitrate ions to make amino acids for proteins.',
+    'Aerobic respiration': 'Respiration is exothermic and happens continuously in every living cell; it is not breathing. Mitochondria are the site of aerobic respiration. Give the balanced equation C6H12O6 + 6O2 → 6CO2 + 6H2O.',
+    'Anaerobic respiration': 'Anaerobic respiration releases much less energy because glucose is only partly broken down. In muscles it makes lactic acid; in plants and yeast it makes ethanol and CO2 (fermentation, used in bread and alcohol).',
+    'Response to exercise': 'Oxygen debt is the extra oxygen needed after exercise to react with lactic acid. Blood carries lactic acid to the liver, where it is converted back to glucose — that is why breathing stays fast after exercise ends.',
+    'Metabolism': 'Metabolism is the sum of all reactions in a cell or the body. Examples: glucose → starch, glycogen and cellulose; glycerol + fatty acids → lipids; glucose + nitrate → amino acids → proteins; respiration; breakdown of excess proteins to urea.',
+  });
+  G('bhom', {
+    'What homeostasis is': 'Homeostasis keeps internal conditions within limits so enzymes and cells work at their best. The three examples on the spec are blood glucose, body temperature and water levels — be ready to use any of them.',
+    'Control systems': 'Every control system has receptors (detect a stimulus), a coordination centre (brain, spinal cord or pancreas) and effectors (muscles or glands). Naming all three for a specific example is a top-level habit.',
+    'Structure of the nervous system': 'The pathway is stimulus → receptor → sensory neurone → CNS → motor neurone → effector → response. Electrical impulses are fast and short-lived, whereas hormones are slower and longer-lasting.',
+    'Reflex arcs': 'Reflexes are automatic and rapid because they do not involve the conscious part of the brain; they go via a relay neurone in the spinal cord. At a synapse, chemicals diffuse across the gap to trigger the next impulse.',
+    'The brain': 'Cerebral cortex: consciousness, language, memory; cerebellum: coordination and balance; medulla: unconscious actions like heart rate and breathing. Evaluate: the brain is hard to treat because it is complex, delicate and damage may be permanent.',
+    'The eye': 'Each structure links to a function: the iris controls pupil size (light intensity), ciliary muscles and suspensory ligaments change the lens shape (focusing), the retina has light-sensitive cells. Describe the iris reflex as a reflex arc.',
+    'Focusing and eye defects': 'Near objects: ciliary muscles contract, ligaments slacken, lens fattens and refracts more. Far objects: the opposite. Myopia (short-sighted) uses a concave lens; hyperopia (long-sighted) uses a convex lens.',
+    'Controlling body temperature': 'The thermoregulatory centre in the brain monitors blood temperature. When too hot: vasodilation and sweating. When too cold: vasoconstriction, shivering (respiration releases heat) and hairs raised. Say that blood vessels “dilate”, not that they move.',
+    'The endocrine system': 'The pituitary is the “master gland”: it secretes hormones that make other glands release hormones. Hormones travel in the blood to target organs, which is why their effects are slower but longer-lasting than nerves.',
+    'Diabetes': 'Type 1: the pancreas makes too little insulin (treated with insulin injections). Type 2: cells no longer respond to insulin (treated with diet, exercise and drugs); obesity is a risk factor. Glucagon acts in the opposite way to insulin, converting glycogen back to glucose — a negative feedback cycle.',
+    'Maintaining water balance': 'ADH from the pituitary makes the kidney tubules more permeable to water, so more water is reabsorbed and urine is more concentrated. Link it to negative feedback.',
+    'The kidney': 'Filtration of small molecules, then selective reabsorption of all glucose, some ions and the water the body needs. Urea comes from the deamination of excess amino acids in the liver.',
+    'Kidney failure': 'Compare dialysis (frequent, restrictive, but no donor needed) with transplant (better quality of life, but needs a matching donor and immunosuppressants to prevent rejection). Partially permeable membranes in dialysis keep useful substances in.',
+    'Adrenaline and thyroxine': 'Adrenaline (from the adrenal glands) prepares the body for “fight or flight” by increasing heart rate, boosting oxygen and glucose delivery to muscles. Thyroxine controls the basal metabolic rate and is controlled by negative feedback.',
+    'Hormones in human reproduction': 'Oestrogen is the main female reproductive hormone (made in the ovaries); testosterone is made in the testes and stimulates sperm production. At puberty, these cause secondary sexual characteristics.',
+    'The menstrual cycle': 'FSH causes eggs to mature and stimulates oestrogen; oestrogen builds the uterus lining and inhibits FSH while stimulating LH; LH triggers ovulation; progesterone maintains the lining and inhibits FSH and LH. Explain the interactions, not just the names.',
+    'Contraception': 'Hormonal methods prevent the release of eggs (oral pills, implants, injections) or thicken mucus; barrier methods stop sperm meeting the egg. Evaluate effectiveness, side effects and protection from STIs (only condoms protect).',
+    'Treating infertility': 'IVF: FSH and LH are given to stimulate egg maturation; eggs are collected and fertilised in a lab; embryos are inserted into the uterus. Evaluate: it is emotionally and physically stressful, has low success rates, and can lead to multiple births.',
+    'Negative feedback': 'Negative feedback reverses a change: when a level rises, the response lowers it, and vice versa. Thyroxine and adrenaline are classic examples; use the word “reverses” and show both directions for full marks.',
+    'Phototropism and gravitropism': 'Auxin moves to the shaded side of a shoot, causing the cells there to elongate, so the shoot bends towards the light. In roots, auxin inhibits growth, so roots bend downwards (positive gravitropism).',
+    'Uses of plant hormones': 'Auxins: weedkillers, rooting powders, tissue culture. Ethene: controls ripening (useful during transport). Gibberellins: end seed dormancy, promote flowering and increase fruit size.',
+  });
+  G('binh', {
+    'Sexual and asexual reproduction': 'Sexual reproduction mixes genetic information (variation), while asexual reproduction produces clones by mitosis. Link this to survival: variation helps a species survive a changing environment.',
+    'Meiosis': 'Meiosis produces four genetically different haploid cells from two divisions; fertilisation restores the diploid number. The embryo develops by mitosis and differentiation.',
+    'Advantages of each type': 'Some organisms use both, e.g. malaria parasites, fungi (spores) and strawberry plants (runners and seeds). Use these to show the advantages of each type in context.',
+    'DNA and the genome': 'The genome is the entire genetic material of an organism. Studying it helps find genes linked to diseases, understand inherited disorders and trace human migration.',
+    'DNA structure': 'DNA is a polymer of nucleotides (a sugar, phosphate and one of four bases: A, C, G, T). A pairs with T, and C with G. A sequence of three bases codes for one amino acid.',
+    'Protein synthesis': 'mRNA carries the code from the nucleus to a ribosome, where carrier molecules bring amino acids in the right order. The protein then folds into a specific shape, which determines its job (enzyme, hormone, structural).',
+    'Mutations': 'Most mutations do not change the protein; some change its shape slightly; a few change it a lot — for example, an enzyme’s active site no longer fits its substrate. Non-coding DNA can switch genes on or off.',
+    'Genetic inheritance': 'Use the vocabulary precisely: allele, dominant, recessive, homozygous, heterozygous, genotype, phenotype. A Punnett square gives probabilities, not certainties — say “a 1 in 4 chance”.',
+    'Inherited disorders': 'Polydactyly is caused by a dominant allele; cystic fibrosis by a recessive one. Embryo screening raises ethical questions: cost, possible “designer babies” and the risk of discarding embryos.',
+    'Sex determination': 'Females are XX and males are XY; the father’s sperm decides the sex. Each pregnancy has a 50% chance of each sex, regardless of previous children.',
+    'Variation': 'Variation comes from genes, the environment, or both. Mutations are the source of new variation; most have no effect, but a beneficial one can spread through natural selection.',
+    'Evolution by natural selection': 'Variation exists; individuals with useful characteristics survive and reproduce more; they pass on their alleles; over many generations the allele becomes more common. Always mention “alleles” and “many generations”.',
+    'Selective breeding': 'Humans choose parents with desired characteristics, over many generations. Disadvantage: reduced variation, so populations are vulnerable to new diseases, and inbreeding can cause inherited defects.',
+    'Genetic engineering': 'Genes are cut out with enzymes and inserted into a vector (plasmid or virus) to put into the host. Evaluate GM crops: higher yields and pest resistance, but concerns about biodiversity and long-term effects on health.',
+    'Cloning': 'Know four methods: tissue culture, cuttings, embryo transplants and adult cell cloning (Dolly the sheep). Risks include a reduced gene pool and the possibility of clones ageing faster.',
+    'Darwin and Wallace': 'Darwin’s theory was slow to be accepted because it challenged the idea God made all living things, there was too little evidence at the time, and the mechanism of inheritance (genes) was not known. Wallace also proposed natural selection independently, especially through warning colouration.',
+    'Speciation': 'Speciation happens when populations become isolated (e.g. geographically), and natural selection works differently on each until they can no longer interbreed to produce fertile offspring.',
+    'Understanding of genetics': 'Mendel’s work on pea plants showed inherited “units” are passed on unchanged; its importance was only understood after his death, when chromosomes and later genes and DNA were discovered.',
+    'Fossils': 'Fossils form from hard parts that don’t decay, from parts preserved where decay can’t happen, or from traces replaced by minerals. The record is incomplete because soft-bodied organisms rarely fossilise and many fossils were destroyed by geological activity.',
+    'Extinction': 'Causes include new predators, new diseases, more successful competitors, catastrophic events (volcanoes, asteroids) and changes to the environment. Link to human impact for a stronger answer.',
+    'Antibiotic-resistant bacteria': 'Resistance is an example of natural selection: a mutation gives resistance; the antibiotic kills the non-resistant bacteria; resistant ones reproduce. Reduce it by not over-prescribing, finishing courses and restricting agricultural use.',
+    'Classification': 'Linnaeus classified by structure; Woese’s three-domain system (archaea, bacteria, eukaryota) is based on chemical analysis. Evolutionary trees use current classification data and fossils.',
+  });
+  G('beco', {
+    'Communities': 'Organisms depend on each other for food, shelter, pollination and seed dispersal; in a stable community, populations stay fairly constant. Explain what happens if one species is removed — a chain reaction.',
+    'Abiotic factors': 'Light intensity, temperature, moisture, soil pH and mineral content, wind, CO2 and O2. Link each factor to a specific effect on distribution.',
+    'Biotic factors': 'Food availability, new predators, new pathogens, and competition. Explain how a new species can outcompete another, causing numbers to fall.',
+    'Adaptations': 'Structural, behavioural and functional adaptations. Extremophiles live in very extreme conditions (high salt, temperature or pressure). Always link a feature to how it helps survival in that habitat.',
+    'Food chains': 'Producers are photosynthetic organisms; energy passes along each chain. Use predator-prey cycles: prey numbers rise first, then predators, with a lag.',
+    'Sampling organisms': 'Use quadrats randomly placed (with coordinates generated randomly) to estimate population; transects show how distribution changes along a gradient. Population estimate = mean per quadrat × total area ÷ quadrat area.',
+    'The carbon cycle': 'Photosynthesis removes CO2; respiration, combustion and decay return it. Microorganisms are crucial because they decompose dead matter and release carbon back.',
+    'The water cycle': 'Evaporation, transpiration, condensation and precipitation. Fresh water flows into rivers and seas; plants and animals return it through respiration and transpiration.',
+    'Decomposition': 'Decay rate depends on temperature, water and oxygen availability, and the number of decomposers. Compost and biogas generators use these conditions on purpose.',
+    'Biodiversity': 'High biodiversity makes an ecosystem more stable, because species depend on each other. Human activity is reducing biodiversity, which threatens future survival.',
+    'Waste management and pollution': 'Pollution in water (sewage, fertilisers, toxic chemicals), air (smoke, acidic gases) and land (landfill, toxic chemicals) kills plants and animals, reducing biodiversity.',
+    'Land use and deforestation': 'Deforestation releases CO2 by burning and decay, reduces photosynthesis, and destroys habitats. Peat bogs store carbon; destroying them for compost releases it.',
+    'Global warming': 'Biological consequences: loss of habitat, changes in distribution, changes to migration patterns, and reduced biodiversity. Link back to species adaptations.',
+    'Maintaining biodiversity': 'Breeding programmes, protecting habitats, reintroducing hedgerows and field margins, reducing deforestation and carbon emissions, and recycling. Evaluate conflicting pressures: cost, food production and livelihoods.',
+    'Trophic levels': 'Producers (level 1) are eaten by primary consumers (level 2), then secondary consumers (level 3), then tertiary (level 4); apex predators are at the top. Decomposers break down dead plant and animal material.',
+    'Pyramids of biomass': 'Each bar shows the mass of living material at that level. Pyramids are almost always pyramid-shaped because only about 10% of biomass is passed on.',
+    'Transfer of biomass': 'Biomass is lost because not all is eaten, some is egested as faeces, some is lost as waste (CO2, water, urea), and much is used in respiration. Efficiency = biomass transferred ÷ biomass available × 100.',
+    'Food security': 'Threats include increasing birth rate, changing diets, new pests and pathogens, environmental changes, cost of farming inputs and conflict.',
+    'Farming techniques': 'Factory farming limits movement and keeps animals warm, reducing energy lost in respiration and increasing efficiency. Evaluate the ethical objections.',
+    'Sustainable fisheries': 'Fishing quotas and net-size rules let young fish grow and reproduce, so populations can recover and stocks stay sustainable.',
+    'Biotechnology and food': 'Mycoprotein (from the fungus Fusarium) is grown in vats with glucose syrup; GM crops can be made to resist pests or carry extra nutrients (e.g. golden rice for vitamin A).',
+  });
+  G('brp', {
+    'Microscopy': 'Magnification = size of image ÷ size of real object. Convert units carefully (1 mm = 1000 µm). The highest-mark answers mention using the coarse focus with the lowest power objective first.',
+    'Microbiology: antibiotics': 'Use aseptic technique: sterilise equipment, work near a flame, lift the lid only slightly, incubate at 25 °C to avoid growing human pathogens. Area of clear zone = πr².',
+    'Osmosis': 'Percentage change in mass lets you compare pieces of different starting masses. Where the line crosses zero percentage change is the concentration inside the cells.',
+    'Food tests practical': 'Biuret (protein), Benedict’s (reducing sugars, heated), iodine (starch) and Sudan III (lipids, red layer). Treat chemicals carefully, wearing goggles.',
+    'Enzymes: effect of pH': 'Use a buffer solution to control pH and time how long until iodine no longer turns blue-black. The rate is 1 ÷ time; plot rate against pH to find the optimum.',
+    'Photosynthesis: light intensity': 'Count oxygen bubbles or measure gas volume at different distances. Control temperature with a water bath or LED lamp; light intensity ∝ 1/d².',
+    'Reaction time': 'Use the ruler drop test; repeat and calculate a mean. Control variables: same hand, same person, same distractions.',
+    'Plant responses': 'Grow seedlings with light from one side (or different orientations) and measure the angle or length; repeat to improve reliability.',
+    'Field investigations': 'Random quadrats for estimating population; a transect for distribution along a gradient. Use the same size quadrat throughout.',
+    'Decay': 'Measure the change in pH of milk with lipase at different temperatures; fatty acids lower the pH. Rate = 1000 ÷ time.',
+  });
+  G('bsk', {
+    'Command words': '“Explain” needs a reason (because…). “Describe” needs what happens, not why. “Evaluate” needs both sides and a judgement.',
+    'Six-mark answers': 'Plan your answer in a logical sequence; include key words and link each step with “because” and “so”.',
+    'Maths skills': 'Always check units, significant figures and standard form. Show working so you can still earn method marks.',
+    'Working scientifically': 'Know the difference between repeatable (same person, same method), reproducible (different person or method) and accurate (close to true value).',
+  });
+})();
