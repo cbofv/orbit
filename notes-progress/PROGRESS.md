@@ -133,3 +133,4 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Grade 9: insights for the 115 Chemistry subtopics that had none (notes/g9-chemistry.js).
 - Grade 9: insights for the 110 Physics subtopics that had none (notes/g9-physics.js).
 - Grade 9: insights for the 101 Geography subtopics that had none (notes/g9-geography.js); case-study facts checked against the notes.
+- Grade 9: insights for the remaining Psychology (68) and Spanish (89) subtopics. Every non-maths subtopic on the site now has a Grade 9 insight.
