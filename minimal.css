@@ -387,8 +387,7 @@
 #o main { z-index: auto; }
 
 /* Dark: warm stone marks what's chosen */
-:root[data-tone="oak"] #o :is(.seg-glow, .o-dock-tip) { background: #b7ad9b; color: #000; }
-:root[data-tone="oak"] #o .o-dock-tip::after { border-top-color: #b7ad9b; }
+:root[data-tone="oak"] #o .seg-glow { background: #b7ad9b; color: #000; }
 :root[data-tone="oak"] #o .seg button[aria-selected="true"] { color: #000; }
 :root[data-tone="oak"] #o .o-dock-item::after { background: #b7ad9b; }
 :root[data-tone="oak"] #o .o-dock-line { background: #b7ad9b; opacity: .5; }
@@ -492,3 +491,63 @@
 #o .adder-panel { box-shadow: none !important; }
 #o .dot:is(.red, .amber, .green) { box-shadow: none !important; }
 #o .nb-ed-stage { background: var(--o-sunken) !important; }
+
+
+/* ==========================================================================
+   THE DOCK AS LIQUID GLASS
+   A clear, heavily blurred pane that bends the colours behind it, with a bright
+   rim, a soft sheen across the top and glassy icon tiles.
+   ========================================================================== */
+#o {
+  --lg-fill: rgba(255,255,255,.16);
+  --lg-rim: rgba(255,255,255,.55);
+  --lg-rim-low: rgba(255,255,255,.18);
+  --lg-sheen: linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 60%, rgba(255,255,255,.10) 100%);
+  --lg-shadow: 0 18px 50px -12px rgba(30,24,18,.35), 0 2px 6px rgba(30,24,18,.10);
+  --lg-blur: blur(22px) saturate(190%) brightness(1.08) contrast(1.05);
+  --lg-tile: rgba(255,255,255,.34);
+  --lg-tile-rim: rgba(255,255,255,.6);
+}
+:root[data-tone="oak"] #o {
+  --lg-fill: rgba(255,255,255,.07);
+  --lg-rim: rgba(255,255,255,.28);
+  --lg-rim-low: rgba(255,255,255,.08);
+  --lg-sheen: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 38%, rgba(255,255,255,0) 60%, rgba(255,255,255,.05) 100%);
+  --lg-shadow: 0 18px 50px -12px rgba(0,0,0,.8), 0 2px 6px rgba(0,0,0,.5);
+  --lg-blur: blur(22px) saturate(170%) brightness(.9);
+  --lg-tile: rgba(255,255,255,.08);
+  --lg-tile-rim: rgba(255,255,255,.22);
+}
+#o .o-dock, #o .o-folder, :root[data-dockopen="button"] #o .o-dock-btn {
+  position: relative; isolation: isolate;
+  background: var(--lg-fill);
+  border: 1px solid var(--lg-rim-low);
+  backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shadow), inset 0 1px 0 var(--lg-rim), inset 0 -1px 0 var(--lg-rim-low), inset 1px 0 0 var(--lg-rim-low), inset -1px 0 0 var(--lg-rim-low);
+}
+/* The sheen: light caught along the top edge */
+#o .o-dock::before, #o .o-folder::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--lg-sheen);
+}
+/* Icon tiles: little glass lozenges */
+#o .o-dock-icon {
+  background: var(--lg-tile);
+  box-shadow: inset 0 1px 0 var(--lg-tile-rim), inset 0 0 0 1px var(--lg-rim-low), 0 4px 10px -4px rgba(0,0,0,.25);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+#o .o-dock-folder { background: var(--lg-tile); }
+:root[data-tone="oak"] #o .o-dock-item, :root[data-tone="oak"] #o .o-folder-item .o-dock-icon { color: #fff; }
+
+/* Names: dark glass with white text (in dark mode especially) */
+#o .o-dock-tip { background: rgba(20,18,16,.78); color: #fff; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+#o .o-dock-tip::after { border-top-color: rgba(20,18,16,.78); }
+:root[data-tone="oak"] #o .o-dock-tip { background: rgba(60,56,52,.72); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+:root[data-tone="oak"] #o .o-dock-tip::after { border-top-color: rgba(60,56,52,.72); }
+/* Touch screens: the names sit under the icons as plain text */
+@media (hover: none) {
+  #o .o-dock-item .o-dock-tip { background: none !important; box-shadow: none !important; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); }
+  :root[data-tone="oak"] #o .o-dock-item .o-dock-tip { color: #fff; }
+}
+:root[data-tone="oak"] #o .o-folder-name, :root[data-tone="oak"] #o .o-folder-t { color: #fff; }
+:root[data-tone="oak"] #o .o-dock-item::after { background: #fff; }
