@@ -21,6 +21,10 @@ from fractions import Fraction
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAPERS = ROOT / "vault" / "papers"
 INDEX = ROOT / "vault" / "index.json"
+# Worked examples of every feature (the old "Orchard practice" papers). They are not listed on the
+# site; the smoke tests and previews read their own catalogue, vault/examples/index.json.
+EXAMPLES = ROOT / "vault" / "examples"
+EXAMPLES_INDEX = EXAMPLES / "index.json"
 
 SUBJECTS = {"English Literature", "Religious Studies", "Psychology", "Spanish", "Geography", "Maths",
             "Further Maths", "Biology", "Chemistry", "Physics"}
@@ -260,7 +264,14 @@ def bundle(out, files):
 def main():
     if len(sys.argv) > 2 and sys.argv[1] == "--bundle":
         return bundle(sys.argv[2], sys.argv[3:])
-    files = sorted(PAPERS.glob("*/*.json"))
+    ok = build(PAPERS, INDEX)
+    ok = build(EXAMPLES, EXAMPLES_INDEX) and ok
+    if not ok:
+        sys.exit(1)
+
+
+def build(papers_dir, index_path):
+    files = sorted(papers_dir.glob("*/*.json"))
     out, bad, ids = [], 0, set()
     for f in files:
         d, errs = check_paper(f)
@@ -277,11 +288,12 @@ def main():
         out.append(summary(d, f))
         print(f"✓ {rel}  ({d['totalMarks']} marks, {sum(len(q['parts']) for q in d['questions'])} parts)")
     out.sort(key=lambda p: (p["subject"], p["board"], p["tier"] or "", -(p["year"] or 0), p["series"], p["paperNum"] or 0, p["id"]))
-    INDEX.write_text(json.dumps({"schema": 1, "papers": out}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"\nWrote vault/index.json with {len(out)} paper(s).")
+    index_path.write_text(json.dumps({"schema": 1, "papers": out}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"\nWrote {index_path.relative_to(ROOT).as_posix()} with {len(out)} paper(s).\n")
     if bad:
         print(f"{bad} paper(s) have problems and were left out. Fix them and run this again.")
-        sys.exit(1)
+        return False
+    return True
 
 
 if __name__ == "__main__":

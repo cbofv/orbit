@@ -96,7 +96,7 @@
      not in the Vault's lists, searches or topic practice. They still open, mark and log here. */
   const mockOf = id => (typeof MOCKS !== "undefined" ? MOCKS : []).find(x => (x.papers || []).includes(id));
   const listed = m => !mockOf(m.id);
-  const backHTML = id => mockOf(id) ? `<a class="vt-back" href="#mock-reflection/${H(mockOf(id).view)}">${ICON.back}Mock Reflection</a>` : `<a class="vt-back" href="#vault">${ICON.back}The Vault</a>`;
+  const backHTML = id => mockOf(id) ? `<a class="vt-back" href="#mock-reflection/${H(mockOf(id).view)}">${ICON.back}Mock Reflection</a>` : `<a class="vt-back" href="#vault">${ICON.back}Papers</a>`;
   function loadPaper(id) {
     if (V.papers.has(id)) return Promise.resolve(V.papers.get(id));
     if (V.loading.has(id)) return V.loading.get(id);
@@ -270,7 +270,7 @@
     c.innerHTML = r.page === "home"
       ? `<a class="o-home" href="#home">The Orchard</a><i aria-hidden="true"></i><b>Papers</b>`
       : r.id && mockOf(r.id) ? `<a href="#mock-reflection/${H(mockOf(r.id).view)}">Mock Reflection</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`
-      : `<a href="#vault">The Vault</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`;
+      : `<a href="#vault">Papers</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`;
   }
 
   let lastRoute = "";
@@ -291,8 +291,8 @@
     if (r.id && isVirtualId(r.id) && !V.papers.has(r.id)) {
       if (isRedoId(r.id) && S.mode === "loading") { view.innerHTML = skeleton(); return; }
       view.innerHTML = skeleton();
-      buildVirtual(r.id).then(d => { if (d) render(); else view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><p class="empty">${isRedoId(r.id) ? "Nothing to redo. Every question you’ve lost marks on has been put right." : "There are no questions on that topic in the Vault yet."}</p>`; })
-        .catch(() => { view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><p class="empty">Couldn’t load those questions. Check your connection and try again.</p>`; });
+      buildVirtual(r.id).then(d => { if (d) render(); else view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}Papers</a><p class="empty">${isRedoId(r.id) ? "Nothing to redo. Every question you’ve lost marks on has been put right." : "There are no questions on that topic in the Vault yet."}</p>`; })
+        .catch(() => { view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}Papers</a><p class="empty">Couldn’t load those questions. Check your connection and try again.</p>`; });
       return;
     }
     if (r.page === "answer") return renderAnswer(r);
@@ -331,57 +331,91 @@
     return out;
   }
 
+  /* ---------- the Vault home: one subject at a time, like a subject page ----------
+     The subjects are tabs in the top bar, in the order you drag them into (saved on this device). */
+  const VORDER = "orchard-vault-order";
+  function vaultSubjects(all) {
+    const saved = readLS(VORDER, []), pos = s => { const i = saved.indexOf(s); return i < 0 ? 100 + subjectOrder(s) : i; };
+    return [...new Set(all.map(m => m.subject))].sort((a, b) => pos(a) - pos(b));
+  }
+  function subTabsHTML(subjects) {
+    return `<nav class="seg vt-subtabs" aria-label="Subjects" title="Drag to rearrange">${subjects.map(s => `<button type="button" data-seg="${H(s)}" data-vsub="${H(s)}" aria-selected="${s === ui.subject}">${H(s)}</button>`).join("")}</nav>`;
+  }
   function renderHome(r, fresh) {
     const all = V.index.filter(listed);
-    const subjects = [...new Set(all.map(m => m.subject))].sort((a, b) => subjectOrder(a) - subjectOrder(b));
-    const years = [...new Set(all.map(m => m.year).filter(Boolean))].sort((a, b) => b - a);
-    const boards = [...new Set(all.map(m => m.board))].sort();
-    const tiers = [...new Set(all.map(m => m.tier).filter(Boolean))];
-    if (ui.subject !== "all" && !subjects.includes(ui.subject)) ui.subject = "all";
-
-    const sts = all.map(statusOf);
-    const done = all.filter((m, i) => sts[i].key === "done"), going = sts.filter(s => s.key === "going").length;
+    const subjects = vaultSubjects(all);
+    if (!subjects.includes(ui.subject)) ui.subject = subjects[0] || "all";
+    ui.year = ui.board = ui.tier = "all";
+    if (!all.length) {
+      view.innerHTML = head() + `<div class="o-empty"><b>No papers yet</b><p>Past papers appear here once they’ve been uploaded on Manage papers.</p><a class="primary o-empty-go vt-adm-link" href="#vault/admin" hidden>Manage papers</a></div>`;
+      checkAdmin().then(ok => { const l = view.querySelector(".vt-adm-link"); if (l) l.hidden = !ok; });
+      crumbs(r); return;
+    }
+    const sub = ui.subject, mine = all.filter(m => m.subject === sub);
+    const sts = mine.map(statusOf), done = mine.filter((m, i) => sts[i].key === "done"), going = sts.filter(x => x.key === "going").length;
     const avg = done.length ? Math.round(done.reduce((a, m) => a + statusOf(m).pct, 0) / done.length) : null;
+    const found = search(mine.filter(m => ui.status === "all" || statusOf(m).key === ui.status), ui.q);
+    const facts = [`${mine.length} ${mine.length === 1 ? "paper" : "papers"}`, done.length ? `${done.length} done` : "", going ? `${going} in progress` : "", avg === null ? "" : `average ${avg}%`].filter(Boolean).join(" · ");
 
-    let list = all.filter(m =>
-      (ui.subject === "all" || m.subject === ui.subject) &&
-      (ui.status === "all" || statusOf(m).key === ui.status) &&
-      (ui.year === "all" || String(m.year) === ui.year) &&
-      (ui.board === "all" || m.board === ui.board) &&
-      (ui.tier === "all" || m.tier === ui.tier || !m.tier));
-    const found = search(list, ui.q);
-
-    const chip = (k, v, label, extra) => `<button type="button" class="chip sm" data-f="${k}" data-v="${H(v)}" aria-pressed="${ui[k] === v}">${extra || ""}${H(label)}</button>`;
-    const sel = (k, label, opts) => opts.length > 1 ? `<label class="vt-select"><span class="sr-only">${label}</span><select class="input" data-f="${k}">${[["all", label], ...opts].map(([v, l]) => `<option value="${H(v)}"${ui[k] === v ? " selected" : ""}>${H(l)}</option>`).join("")}</select></label>` : "";
-
-    view.innerHTML = head() + `
-      <div class="stats four vt-hero">
-        <div class="stat"><span class="v">${all.length}</span><span class="k">Papers in the Vault</span></div>
-        <div class="stat"><span class="v">${done.length}</span><span class="k">Completed</span></div>
-        <div class="stat"><span class="v">${going}</span><span class="k">In progress</span></div>
-        <div class="stat"><span class="v">${avg === null ? "–" : avg + "%"}</span><span class="k">Average score</span></div>
-      </div>
-      <div class="vt-tools">
+    view.innerHTML = head() + subTabsHTML(subjects) + `
+      <div class="vt-shead">
+        <div class="vt-stitle"><h2>${H(sub)}</h2><p>${H(facts)}</p></div>
         <div class="vt-search" role="search">${ICON.search}
-          <input id="vt-q" type="search" placeholder="Search papers, questions and topics" autocomplete="off" spellcheck="false" aria-label="Search the Vault" value="${H(ui.q)}">
+          <input id="vt-q" type="search" placeholder="Search questions" autocomplete="off" spellcheck="false" aria-label="Search ${H(sub)} papers" value="${H(ui.q)}">
           <button type="button" class="icon-btn vt-q-clear" data-vt="clear" aria-label="Clear search"${ui.q ? "" : " hidden"}>${ICON.x}</button>
         </div>
-        <div class="chips vt-chips" role="group" aria-label="Subject">${chip("subject", "all", "All subjects")}${subjects.map(s => chip("subject", s, s, `${subjectIcon(s)}`)).join("")}</div>
-        <div class="vt-row">
-          <div class="chips vt-chips" role="group" aria-label="Status">${["all", "new", "going", "done"].map(s => chip("status", s, s === "all" ? "Any status" : STATUS_LABEL[s])).join("")}</div>
-          <div class="vt-selects">${sel("year", "All years", years.map(y => [String(y), String(y)]))}${sel("board", "All exam boards", boards.map(b => [b, b]))}${sel("tier", "Both tiers", tiers.map(t => [t, t + " tier"]))}</div>
-        </div>
       </div>
+      <div class="vt-filter" role="group" aria-label="Show">${["all", "new", "going", "done"].map(x => `<button type="button" data-f="status" data-v="${x}" aria-pressed="${ui.status === x}">${x === "all" ? "All" : STATUS_LABEL[x]}</button>`).join("")}</div>
       ${continueHTML()}
       ${redoHTML()}
-      ${gradesHTML()}
       <div id="vt-list" aria-live="polite">${listHTML(found)}</div>
+      ${gradesHTML()}
       ${practiseHTML()}
       ${progressHTML(done.length, going)}
-      <p class="vt-foot">${autoRate() ? "Your red, amber and green topic ratings update automatically from your results. You can turn this off in <a href=\"#settings\">Settings → General</a>. " : ""}Every paper is marked against its mark scheme. Orchard practice papers follow the exam board’s format but aren’t official papers. <a href="#vault/check">Check papers</a><span class="vt-adm-link" hidden> · <a href="#vault/admin">Manage papers</a></span></p>`;
-    checkAdmin().then(ok => { const l = view.querySelector(".vt-adm-link"); if (l) l.hidden = !ok; });
+      <p class="vt-foot">${autoRate() ? "Your topic ratings update from your results (<a href=\"#settings\">Settings</a>). " : ""}Every paper is marked against its mark scheme. <a class="vt-adm-link" href="#vault/admin" hidden>Manage papers</a></p>`;
+    checkAdmin().then(ok => { view.querySelectorAll(".vt-adm-link").forEach(l => { l.hidden = !ok; }); });
     crumbs(r);
+    if (window.orchardFitTabs) window.orchardFitTabs();
   }
+
+  /* Dragging the subject tabs into your own order (mouse: press and move; touch: hold, then move) */
+  (function subTabDrag() {
+    let d = null, suppress = false;
+    const tabs = bar => [...bar.querySelectorAll(":scope > [data-vsub]:not(.o-seg-off)")];
+    view.addEventListener("pointerdown", e => {
+      const t = e.target.closest(".vt-subtabs > [data-vsub]"); if (!t || e.button > 0) return;
+      d = { t, bar: t.parentElement, x0: e.clientX, y0: e.clientY, on: false, touch: e.pointerType !== "mouse", timer: 0 };
+      if (d.touch) d.timer = setTimeout(() => { if (d && !d.on) { d.on = true; d.t.classList.add("dragging"); } }, 320);
+    });
+    addEventListener("pointermove", e => {
+      if (!d) return;
+      const moved = Math.abs(e.clientX - d.x0) + Math.abs(e.clientY - d.y0);
+      if (!d.on) { if (d.touch) { if (moved > 8) { clearTimeout(d.timer); d = null; } return; } if (moved < 6) return; d.on = true; d.t.classList.add("dragging"); d.bar.classList.add("o-sorting"); }
+      e.preventDefault();
+      const over = tabs(d.bar).find(x => { if (x === d.t) return false; const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
+      if (over) { const list = tabs(d.bar), after = list.indexOf(over) > list.indexOf(d.t); d.bar.insertBefore(d.t, after ? over.nextSibling : over); }
+    }, { passive: false });
+    const end = () => {
+      if (!d) return; clearTimeout(d.timer);
+      if (d.on) {
+        d.t.classList.remove("dragging"); d.bar.classList.remove("o-sorting");
+        const order = [...d.bar.querySelectorAll(":scope > [data-vsub]")].map(x => x.dataset.vsub);
+        writeLS(VORDER, order);
+        suppress = true; setTimeout(() => { suppress = false; }, 60);
+        if (window.orchardFitTabs) window.orchardFitTabs();
+      }
+      d = null;
+    };
+    addEventListener("pointerup", end); addEventListener("pointercancel", end);
+    view.addEventListener("click", e => {
+      const t = e.target.closest("[data-vsub]"); if (!t) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (suppress) return;
+      if (ui.subject !== t.dataset.vsub) { ui.subject = t.dataset.vsub; ui.q = ""; ui.status = "all"; saveUI(); render(); scrollTo(0, 0); }
+    }, true);
+    view.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false });
+    view.addEventListener("contextmenu", e => { if (d) e.preventDefault(); });
+  })();
 
   /* Papers you're partway through, most recent first */
   function continueHTML() {
@@ -407,37 +441,22 @@
       </div>
     </section>`;
   }
-  const openSubs = new Set(readLS("orchard-vault-open", []));
   function listHTML(found) {
-    if (!found.length) {
-      const any = ui.q || ui.subject !== "all" || ui.status !== "all" || ui.year !== "all" || ui.board !== "all" || ui.tier !== "all";
-      return `<p class="empty">${any ? `No papers match. <button type="button" class="chip sm" data-vt="reset">Clear filters</button>` : "No papers in the Vault yet."}</p>`;
-    }
+    if (!found.length) return ui.q || ui.status !== "all"
+      ? `<p class="empty">No papers match. <button type="button" class="chip sm" data-vt="reset">Show all</button></p>`
+      : `<p class="empty">No ${H(ui.subject)} papers yet.</p>`;
     const T = topics();
-    const bySub = new Map();
-    found.forEach(f => { if (!bySub.has(f.m.subject)) bySub.set(f.m.subject, []); bySub.get(f.m.subject).push(f); });
-    return [...bySub.entries()].sort((a, b) => subjectOrder(a[0]) - subjectOrder(b[0])).map(([sub, fs]) => {
-      const groups = new Map();
-      fs.forEach(f => { const k = [f.m.board, f.m.spec, f.m.tier].join("|"); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); });
-      const nDone = fs.filter(f => statusOf(f.m).key === "done").length, nGoing = fs.filter(f => statusOf(f.m).key === "going").length;
-      // With every subject showing, subjects start folded (unless searching); one subject is always open
-      const open = bySub.size === 1 || !!ui.q || openSubs.has(sub);
-      return `<section class="vt-subj" style="--c:${subjectColour(sub)}">
-        <button type="button" class="vt-subj-head" data-vt="subj" data-sub="${H(sub)}" aria-expanded="${open}"${bySub.size === 1 || ui.q ? " disabled" : ""}>${subjectIcon(sub)}<h2>${H(sub)}</h2><span>${fs.length} ${fs.length === 1 ? "paper" : "papers"}${nGoing ? ` · ${nGoing} in progress` : ""}${nDone ? ` · ${nDone} completed` : ""}</span>${bySub.size === 1 || ui.q ? "" : CHEV}</button>
-        <div class="vt-subj-body"${open ? "" : " hidden"}>
-        ${[...groups.values()].map(g => {
-          const m0 = g[0].m;
-          const series = new Map();
-          g.forEach(f => { const k = `${f.m.year || ""}|${f.m.series}`; if (!series.has(k)) series.set(k, []); series.get(k).push(f); });
-          return `<div class="vt-board">
-            <p class="vt-board-h">${H([m0.qualification, m0.board, m0.spec, m0.tier && m0.tier + " tier"].filter(Boolean).join(" · "))}</p>
-            ${[...series.values()].map(sf => `<div class="vt-series">
-              <h3 class="vt-series-h">${H(sf[0].m.series)}${sf[0].m.year && !String(sf[0].m.series).includes(String(sf[0].m.year)) ? ` <span>${sf[0].m.year}</span>` : ""}${sf[0].m.official ? "" : ` <span class="vt-badge">Practice</span>`}</h3>
-              ${sf.map(f => paperRow(f, T)).join("")}
-            </div>`).join("")}
-          </div>`;
-        }).join("")}
-        </div>
+    const groups = new Map();
+    found.forEach(f => { const k = [f.m.board, f.m.spec, f.m.tier].join("|"); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); });
+    return [...groups.values()].map(g => {
+      const m0 = g[0].m, series = new Map();
+      g.forEach(f => { const k = `${f.m.year || ""}|${f.m.series}`; if (!series.has(k)) series.set(k, []); series.get(k).push(f); });
+      return `<section class="vt-board">
+        ${groups.size > 1 ? `<p class="vt-board-h">${H([m0.board, m0.spec, m0.tier && m0.tier + " tier"].filter(Boolean).join(" · "))}</p>` : ""}
+        ${[...series.values()].map(sf => `<div class="vt-series">
+          <h3 class="vt-series-h">${H(sf[0].m.series)}${sf[0].m.year && !String(sf[0].m.series).includes(String(sf[0].m.year)) ? ` <span>${sf[0].m.year}</span>` : ""}</h3>
+          ${sf.map(f => paperRow(f, T)).join("")}
+        </div>`).join("")}
       </section>`;
     }).join("");
   }
@@ -649,7 +668,7 @@
     if (!A || A.id !== id || !host.isConnected) return;
     host.innerHTML = "";
     const lines = p.lines || (p.type === "diagram" ? 12 : p.marks * 2 + 2);
-    const api = VaultInk.mount(host, { data, background: p.background || (p.type === "diagram" ? "grid" : "lined"), height: Math.max(260, Math.min(1400, lines * 44 + 40)), label: `Handwritten answer for ${p.label}`, onChange: x => inkChanged(pid, x) });
+    const api = VaultInk.mount(host, { data, background: p.background || (p.type === "diagram" ? "grid" : "lined"), height: Math.max(260, Math.min(1400, lines * 44 + 40)), label: `Handwritten answer for ${p.label}`, figures: [...(p.figures || []), ...((p.q && p.q.figures) || [])].filter(f => f.type === "image"), onChange: x => inkChanged(pid, x) });
     A.inks.set(pid, api);
   }
   function updateProgress() {
@@ -752,7 +771,7 @@
   }
   function renderCheck(r) {
     crumbs(r, "Check papers");
-    view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><div class="page-head"><h1 class="page-title">Check papers</h1><p class="page-sub">Makes sure every topic tag matches a subtopic on the site.</p></div><div id="vt-check"><div class="vt-skel" aria-hidden="true"><i></i></div></div>`;
+    view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}Papers</a><div class="page-head"><h1 class="page-title">Check papers</h1><p class="page-sub">Makes sure every topic tag matches a subtopic on the site.</p></div><div id="vt-check"><div class="vt-skel" aria-hidden="true"><i></i></div></div>`;
     const T = topics();
     Promise.all(V.index.map(m => loadPaper(m.id).then(d => [m, d], () => [m, null]))).then(rows => {
       const out = rows.map(([m, d]) => {
@@ -1303,7 +1322,7 @@
   }
   function redoHTML() {
     if (ui.q || S.mode === "loading") return "";
-    const all = redoHits("all");
+    const all = redoHits("all").filter(h => h.m.subject === ui.subject);
     if (!all.length) return "";
     const bySub = new Map();
     all.forEach(h => bySub.set(h.m.subject, (bySub.get(h.m.subject) || 0) + 1));
@@ -1311,7 +1330,7 @@
     const going = Object.keys(S.attempts).filter(id => isRedoId(id) && S.attempts[id].status !== "completed");
     return `<section class="vt-redo glass" aria-label="Questions to redo">
       <div><p class="vt-k">Questions to redo</p><p class="vt-note">${all.length} ${all.length === 1 ? "question" : "questions"} where you lost marks. Get full marks and it drops off the list.</p></div>
-      <div class="vt-pr-chips">${subs.length > 1 ? `<a class="chip sm" href="#vault/redo">All subjects<span>${all.length}</span></a>` : ""}${subs.map(([sub, n]) => `<a class="chip sm" href="#vault/redo/${encodeURIComponent(sub)}">${subjectIcon(sub)}${H(sub)}<span>${n}</span></a>`).join("")}</div>
+      <div class="vt-pr-chips">${subs.map(([sub, n]) => `<a class="chip sm" href="#vault/redo/${encodeURIComponent(sub)}">${subjectIcon(sub)}${H(sub)}<span>${n}</span></a>`).join("")}</div>
       ${going.length ? `<p class="vt-note">You have a redo set in progress: ${going.map(id => `<a href="#vault/paper/${encodeURIComponent(id)}/answer">${H(id === "redo--all" ? "all subjects" : (subs.find(([s]) => slug(s) === id.slice(6)) || [id.slice(6)])[0])}</a>`).join(", ")}.</p>` : ""}
     </section>`;
   }
@@ -1400,7 +1419,9 @@
     (V.index || []).filter(listed).forEach(m => m.parts.forEach(p => p.topics.forEach(k => counts.set(k, (counts.get(k) || 0) + 1))));
     const bySub = new Map();
     counts.forEach((n, k) => { const t = T.get(k); if (!t) return; if (!bySub.has(t.subject)) bySub.set(t.subject, new Map()); const g = bySub.get(t.subject); if (!g.has(t.topic)) g.set(t.topic, []); g.get(t.topic).push({ k, t, n }); });
+    [...bySub.keys()].forEach(k => { if (k !== ui.subject) bySub.delete(k); });
     if (!bySub.size) return "";
+    tpOpen.add(ui.subject);
     return `<section class="vt-practise" aria-label="Practise by topic"><p class="block-label">Practise by topic</p><p class="vt-note">Every question on one subtopic, from every paper.</p>
       ${[...bySub.entries()].sort((a, b) => subjectOrder(a[0]) - subjectOrder(b[0])).map(([sub, g]) => `<div class="vt-pr-sub glass" style="--c:${subjectColour(sub)}">
         <button type="button" class="vt-pr-head" data-vt="tp-toggle" data-sub="${H(sub)}" aria-expanded="${tpOpen.has(sub)}">${subjectIcon(sub)}<b>${H(sub)}</b><span>${[...g.values()].reduce((t, xs) => t + xs.length, 0)} subtopics</span>${CHEV}</button>
@@ -1536,7 +1557,7 @@
   }
   async function renderAdmin(r) {
     crumbs(r, "Manage papers");
-    const back = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><div class="page-head"><h1 class="page-title">Manage papers</h1><p class="page-sub">Exam board papers are kept here, readable only by people who are signed in.</p></div>`;
+    const back = `<a class="vt-back" href="#vault">${ICON.back}Papers</a><div class="page-head"><h1 class="page-title">Manage papers</h1><p class="page-sub">Exam board papers are kept here, readable only by people who are signed in.</p></div>`;
     if (S.mode === "loading") { view.innerHTML = back + `<div class="vt-skel" aria-hidden="true"><i></i></div>`; return; }
     if (!(await checkAdmin())) { view.innerHTML = back + `<p class="empty">Only admins can manage papers.${S.mode !== "db" ? " Sign in first." : ""}</p>`; return; }
     if (parse()?.page !== "admin") return;
@@ -1640,7 +1661,6 @@
       if (act === "tp-toggle") { const sub = b.dataset.sub, on = !tpOpen.has(sub); on ? tpOpen.add(sub) : tpOpen.delete(sub); b.setAttribute("aria-expanded", String(on)); b.nextElementSibling.hidden = !on; }
       if (act === "source") openSource(b.dataset.src, b);
       if (act === "next-mark" && A) { const p = chosenParts(A.d.parts, A.att.answers).find(x => { const an = A.att.answers[x.id]; return !(an && an.mark); }); if (p) scrollToPart(p.id, true); }
-      if (act === "subj") { const sub = b.dataset.sub, on = b.getAttribute("aria-expanded") !== "true"; on ? openSubs.add(sub) : openSubs.delete(sub); writeLS("orchard-vault-open", [...openSubs]); b.setAttribute("aria-expanded", String(on)); b.nextElementSibling.hidden = !on; }
       if (act === "clear-going" || act === "clear-done" || act === "clear-all") {
         const which = act.slice(6), keep = clearFilter(which), n = Object.keys(S.attempts).filter(id => keep(id, S.attempts[id])).length;
         if (!n || !sure(b, `Clear ${n} ${n === 1 ? "paper" : "papers"}? Tap again`)) return;
@@ -1708,7 +1728,7 @@
     qTimer = setTimeout(() => {
       const box = document.getElementById("vt-list");
       if (!box) return;
-      const list = V.index.filter(m => listed(m) && (ui.subject === "all" || m.subject === ui.subject) && (ui.status === "all" || statusOf(m).key === ui.status) && (ui.year === "all" || String(m.year) === ui.year) && (ui.board === "all" || m.board === ui.board) && (ui.tier === "all" || m.tier === ui.tier || !m.tier));
+      const list = V.index.filter(m => listed(m) && m.subject === ui.subject && (ui.status === "all" || statusOf(m).key === ui.status) && (ui.year === "all" || String(m.year) === ui.year) && (ui.board === "all" || m.board === ui.board) && (ui.tier === "all" || m.tier === ui.tier || !m.tier));
       box.innerHTML = listHTML(search(list, ui.q));
       view.querySelector(".vt-q-clear").hidden = !ui.q;
     }, 120);
