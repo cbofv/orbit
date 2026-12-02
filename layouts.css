@@ -34,7 +34,7 @@
   #o #prefs.prefs-page .pp-tabs button { width: 100%; text-align: left; padding: 9px 12px; border-radius: var(--o-r-sm); font-size: .9rem; }
   #o #prefs.prefs-page .pp-section:first-of-type > .pp-sec { margin-top: 0; }
 }
-@media (min-width: 1200px) { #o #prefs .theme-cards, #o #prefs .font-cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
+
 
 /* ==========================================================================
    SUBJECT NOTES: when a subtopic is open on a wider screen, every topic sits

@@ -297,11 +297,11 @@
 #o .nb-hwrap { display: flex; align-items: center; gap: 4px; }
 #o .nb-hwrap span { color: var(--ink-faint); font-weight: 600; }
 #o .nb-hwrap .input { flex: 1; min-width: 0; }
-#o .nb-opt { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: center; }
-#o .nb-opt > span { font-size: .8rem; font-weight: 500; color: var(--ink-soft); }
-#o .nb-opts { display: flex; flex-wrap: wrap; gap: 6px; }
-#o .nb-sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--o-surface); background: var(--c); box-shadow: 0 0 0 1px var(--o-border); cursor: pointer; }
-#o .nb-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--acc); }
+
+
+
+
+
 #o .nb-toggle { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 10px; background: var(--o-sunken); cursor: pointer; }
 #o .nb-toggle input { margin-top: 3px; accent-color: var(--acc); }
 #o .nb-toggle > span { display: grid; gap: 2px; font-size: .86rem; }
@@ -344,32 +344,32 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px rgb(0 0 0 / .18);
   color: #fff; user-select: none;
 }
-#o .nb-avt-e { font-size: 54cqw; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .25)); }
-#o .nb-avt-i { width: 52%; height: 52%; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .96; }
+
+
 #o .nb-avt-t { font: 600 38cqw/1 var(--display); letter-spacing: -.02em; color: rgb(255 255 255 / .96); }
 #o .nb-mini .nb-avt, #o .nb-me-av .nb-avt, #o .nb-pop-av .nb-avt, #o .nb-fav .nb-avt { width: 100%; }
 #o .nb-ed-stage .nb-avt.xl { width: 58%; box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 0 0 4px var(--o-surface), 0 0 0 5px var(--o-border), 0 24px 40px -18px rgb(0 0 0 / .6); }
 #o .nb-ed-cap { margin: 0; }
-#o .nb-pick { display: grid; gap: 14px; padding: 16px; border-radius: 12px; border: 1px solid var(--o-border); background: color-mix(in srgb, var(--o-sunken) 60%, transparent); }
-#o .nb-pick-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-#o .nb-pick-head > span { font-size: .84rem; font-weight: 600; }
-#o .nb-kind { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--o-sunken); border: 1px solid var(--o-border); }
-#o .nb-kind button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--ink-soft); font: 500 .82rem var(--body); cursor: pointer; }
-#o .nb-kind button[aria-selected="true"] { background: var(--o-raised); color: var(--ink); box-shadow: 0 0 0 1px var(--o-border), var(--o-shadow-sm); }
-#o .nb-pick-body[hidden] { display: none; }
-#o .nb-pick-body { display: grid; gap: 12px; max-height: 340px; overflow-y: auto; padding-right: 4px; }
-#o .nb-pick-group > span { display: block; margin-bottom: 6px; font-size: .74rem; font-weight: 600; color: var(--ink-faint); }
-#o .nb-grid-e { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; }
-#o .nb-grid-e button { aspect-ratio: 1; border: 1px solid transparent; border-radius: 9px; background: none; font-size: 1.35rem; line-height: 1; cursor: pointer; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
-#o .nb-grid-e button:hover { background: var(--o-hover); }
-#o .nb-grid-e button[aria-pressed="true"], #o .nb-grid-i button[aria-pressed="true"] { background: color-mix(in srgb, var(--acc) 16%, transparent); border-color: var(--acc); }
-#o .nb-grid-i { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
-#o .nb-grid-i button { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--o-border); border-radius: 10px; background: var(--o-surface); color: var(--ink-soft); cursor: pointer; }
-#o .nb-grid-i button:hover { color: var(--ink); border-color: var(--o-border-strong); }
-#o .nb-grid-i svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#o .nb-sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--o-surface); background: radial-gradient(120% 90% at 30% 15%, color-mix(in srgb, #fff 16%, var(--c)), var(--c) 60%); box-shadow: 0 0 0 1px var(--o-border); cursor: pointer; }
-#o .nb-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--acc); }
-#o .nb-opt { grid-template-columns: 90px 1fr; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Admin badge: olive coin */
 #o .nb-b-admin circle:first-of-type { fill: #10140b; }
 

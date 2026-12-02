@@ -139,7 +139,7 @@
   width: 22px; height: 22px; border-radius: 6px; transform: none; box-shadow: none; flex: none;
   background: var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8.2c-1.6-1.2-5.6-1.2-6.2 3 -.5 3.6 2.3 7.6 4.3 7.6 .9 0 1.2-.5 1.9-.5s1 .5 1.9.5c2 0 4.8-4 4.3-7.6-.6-4.2-4.6-4.2-6.2-3z'/%3E%3Cpath d='M12 8V5.5c0-1 .6-2 1.6-2.3'/%3E%3C/svg%3E") center / 15px no-repeat;
 }
-:root[data-theme="black-glass"] #o .brand-mark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8.2c-1.6-1.2-5.6-1.2-6.2 3 -.5 3.6 2.3 7.6 4.3 7.6 .9 0 1.2-.5 1.9-.5s1 .5 1.9.5c2 0 4.8-4 4.3-7.6-.6-4.2-4.6-4.2-6.2-3z'/%3E%3Cpath d='M12 8V5.5c0-1 .6-2 1.6-2.3'/%3E%3C/svg%3E"); }
+
 #o .nav-search { margin: 0 0 14px; }
 #o .nav-search input {
   height: 34px; padding-left: 34px; border-radius: var(--o-r-sm); font-size: .875rem;
@@ -177,7 +177,7 @@
 #o .page-title {
   font: 600 clamp(1.6rem, 1.2rem + 1vw, 2rem)/1.15 var(--display); letter-spacing: -.025em; color: var(--ink);
 }
-:root[data-font="editorial"] #o .page-title { font-weight: 500; letter-spacing: -.01em; }
+
 #o .page-sub { margin-top: 6px; font-size: .95rem; color: var(--ink-soft); max-width: 70ch; }
 #o .section { padding: 28px 0; border-top: 1px solid var(--o-border); }
 #o .section-head { margin-bottom: 14px; align-items: center; }
@@ -247,8 +247,8 @@
 #o .toast button { border-radius: var(--o-r-xs); color: var(--bg); }
 
 /* Theme and font pickers in Settings */
-#o .theme-card, #o .font-card { background: var(--o-surface); border: 1px solid var(--o-border); box-shadow: none; }
-#o .theme-card[aria-pressed="true"], #o .font-card[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+
+
 #o .pref-group h3 { font: 600 .95rem var(--display); letter-spacing: -.01em; }
 
 /* Stats */
@@ -660,7 +660,7 @@
    own rules in phone.css.
    ========================================================================== */
 :root { --o-safe-top: env(safe-area-inset-top, 0px); }
-:root.no-ipad-mode { --o-safe-top: 0px; } /* Settings → iPad mode: Off */
+ /* Settings → iPad mode: Off */
 :root:not([data-device="phone"]) #o .topbar { height: calc(var(--o-head) + var(--o-safe-top)); padding-top: var(--o-safe-top); }
 :root:not([data-device="phone"]) #o .drawer { padding-top: calc(14px + var(--o-safe-top)); }
 /* A solid strip under the status bar, above the frosted header and sidebar,
@@ -697,15 +697,15 @@
 #o #prefs.prefs-page .pref-group { padding-left: 0; padding-right: 0; }
 
 /* ---------- Large sidebar (Settings → General → Sidebar → Size) ---------- */
-.side-large #o .drawer nav { gap: 3px; }
+
 /* Rows keep their full size (Standard lets them shrink to fit); the list scrolls instead */
-.side-large #o .drawer nav a { height: 48px; flex-shrink: 0; padding: 0 12px; gap: 13px; font-size: 1.04rem; }
-.side-large #o .drawer nav .nav-label { flex-shrink: 0; }
-.side-large #o .drawer nav a svg { width: 21px; height: 21px; }
-.side-large #o .drawer nav a.o-subj::before { width: 13px; height: 13px; margin: 0 4px; border-radius: 4px; }
-.side-large #o .nav-label, .side-large #o .nav-label.o-group { margin: 22px 10px 8px; font-size: .82rem; }
-.side-large #o .drawer-title { font-size: 1.06rem; }
-.side-large #o .drawer .o-meta { font-size: .82rem; }
+
+
+
+
+
+
+
 
 /* No sideways page movement on iPad: page-entry effects and wide cards are clipped
    to the screen. Horizontal scrollers inside the page (chips, tables) still scroll. */

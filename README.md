@@ -116,7 +116,10 @@ Then reload the site. A **Badges** tab appears in Social.
 - **Admin tab** (admins only): an overview of accounts and activity, **announcements** shown as a banner at the top of the site for everyone (with an end date), and badges.
 - **Notifications**: turn them on in Social → Profile. You get alerts for new messages, friend requests, badges and friends' study rooms while The Orchard is open in a tab or installed as an app. The tab title and icon also show a count.
 
-## The Vault (past papers, marked question by question)
+## Papers: the Vault and logged papers
+**Papers** (one icon in the dock) has two tabs: **The Vault**, for papers you answer on the site, and **Logged
+papers**, for papers you sat on paper at home and want to record (mark, grade, time and where marks went).
+
 The **Vault** tab is a library of past papers that students answer on the site, by typing or by writing
 with Apple Pencil, and mark question by question.
 - **Adding papers:** each paper is one JSON file. See [`vault/README.md`](vault/README.md) for the format,
@@ -167,8 +170,10 @@ A timetable from today to your last exam, rebuilt from today every time you open
 - **Quiz** (multiple choice from the flashcards): every question names its subject and subtopic, and vague prompts such as
   "Method" or "Effect" say what they belong to. Wrong answers are chosen to look like the right one: the same kind of
   fact from the same part of the course, a similar length and shape, never answers from a different set text. Number
-  answers get believable slips (×10, ÷10, doubled, halved). Sentence-completion and Grade 9 insight cards stay in
-  flashcard mode only, and a card with no believable wrong answers is left out of the quiz. (`makeQuestion` in `app.js`.)
+  answers get believable slips (×10, ÷10, doubled, halved). Grade 9 insight cards stay in flashcard mode only, and
+  a card with no believable wrong answers is left out of the quiz. (`makeQuestion` in `app.js`.)
+- **Flashcards** come from the notes: questions, key terms, summaries, quotations and Grade 9 insights.
+  "Finish the sentence" cards (a point split in two) are only used where a subtopic has fewer than three others.
 - **Teach it back** (on each topic): explain it in your own words (typed or spoken), then tick off the points from the notes you
   covered and rate the topic.
 - **Revision sheet** (on each topic): that part, or the whole topic, laid out to print or save as a PDF.
@@ -183,7 +188,9 @@ A timetable from today to your last exam, rebuilt from today every time you open
 - **Krillion** (in the dock) is rare-answer trivia: name the answer nobody else would. It opens full screen
   (`games/krillion.html` in a frame that takes on the site's look) and remembers your deepest dive. There are 391
   prompts, most with well over 100 accepted answers. After a dive, **See all answers** under each prompt lists every
-  accepted answer, rarest first, with yours highlighted (**Open all** opens every list at once).
+  accepted answer, rarest first, with yours highlighted (**Open all** opens every list at once). **Report a
+  problem** under a prompt flags a wrong answer or one that should count; reports are saved to your account
+  and listed on the Krillion page, with **Copy all** to send them on.
 - **Adding Krillion prompts:** write them in a text file like the ones in `tools/krillion/` (category, prompt, then
   answers by rarity from 1 to 6, with exactly one rarity-6 "One in a Krillion"), then run
   `python3 tools/krillion_add.py file.txt` to check them and `python3 tools/krillion_add.py --write file.txt` to add
@@ -209,6 +216,7 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
   your goal and a button to log a session.
 - **Empty pages** say what will appear there and give one button to get started.
 - **Subject pages:** the tabs (Topics, Flashcards, Mistakes and so on) sit in the bar at the very top of the screen.
+  When the window is too narrow for them all, the last ones go into a **More** menu.
 - **Search** (⌘K, Ctrl+K or /) opens in the middle of the screen.
 - **"The Orchard"** at the top left always takes you back to Home (on Home, back to the top).
 
@@ -245,7 +253,10 @@ npm test
 ```
 The tests ([`tests/smoke.mjs`](tests/smoke.mjs)) open the site in a real browser, signed in to a fake
 Supabase that lives in memory, and check that every tab opens without an error on a computer and a phone,
-that saving works online, offline and across two devices, and that the Vault's self-marking works.
+that saving works online, offline and across two devices, and that the Vault's self-marking works. They
+also check the dock (opening, folders and rearranging by dragging), the top-bar widget, the Papers tabs, the
+subject tabs' More menu, that quiz questions are fair (four different options, the right one marked), and
+that every Krillion answer is recognised, with one gem per prompt and a working Report button.
 
 ## Deeper notes (notes/)
 Each subject's notes in `app.js` are extended by `notes/<subject>.js`, loaded just before `app.js`. A file pushes

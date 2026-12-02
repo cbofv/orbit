@@ -123,7 +123,7 @@
 .vt-fig figcaption { font-size: .8rem; color: var(--ink-faint); margin: 0 0 8px; font-weight: 500; }
 .vt-fig img { display: block; max-width: min(100%, 440px); height: auto; }
 .vt-fig img + figcaption { margin: 6px 0 0; }
-[data-theme="tinted"] .vt-fig.line-art img, [data-theme="black-glass"] .vt-fig.line-art img { filter: invert(1) brightness(.92); }
+[data-theme="tinted"] .vt-fig.line-art img { filter: invert(1) brightness(.92); }
 .vt-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .vt-table { border-collapse: collapse; font-size: .9rem; min-width: 280px; }
 .vt-table th, .vt-table td { padding: 8px 14px; border: 1px solid var(--line); text-align: center; }
@@ -271,9 +271,9 @@
 .vt-result:empty { display: none; }
 .vt-markbar { display: flex; justify-content: flex-end; }
 .vt-res { padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--glass) 60%, transparent); }
-.vt-res[data-tone="full"] { border-color: color-mix(in srgb, #2f9e5f 45%, var(--line)); }
-.vt-res[data-tone="part"] { border-color: color-mix(in srgb, #d9a02b 45%, var(--line)); }
-.vt-res[data-tone="none"] { border-color: color-mix(in srgb, #e5484d 40%, var(--line)); }
+
+
+
 .vt-res-err p { margin: 0 0 10px; color: var(--ink-soft); }
 .vt-res-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .vt-score { font-family: var(--display); font-size: 1.15rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
@@ -363,7 +363,7 @@
 .vt-rv-acts { display: flex; gap: 6px; flex-wrap: wrap; }
 .vt-rv-acts a.chip { text-decoration: none; }
 .vt-rv { border-radius: var(--vt-r); padding: 18px 22px; margin-bottom: 12px; border-left: 3px solid transparent; }
-.vt-rv[data-tone="full"] { border-left-color: #3fb877; } .vt-rv[data-tone="part"] { border-left-color: #d9a02b; } .vt-rv[data-tone="none"] { border-left-color: #e5484d; }
+  
 .vt-rv-top { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 10px; align-items: start; }
 .vt-rv-top .vt-text p { margin: 0 0 .5em; line-height: 1.55; }
 .vt-rv-stem { color: var(--ink-soft); }
@@ -479,7 +479,7 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 /* Scans of exam papers: full width, and in dark themes the inverted page blends into the background */
 .vt-fig img[src^="data:"] { max-width: 100%; cursor: zoom-in; }
 .vt-fig img { cursor: zoom-in; }
-[data-theme="tinted"] .vt-fig.line-art img, [data-theme="black-glass"] .vt-fig.line-art img { mix-blend-mode: screen; }
+[data-theme="tinted"] .vt-fig.line-art img { mix-blend-mode: screen; }
 .vt-ms-body .vt-fig { margin-top: 8px; }
 
 /* Full-screen figure */
@@ -487,7 +487,7 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 .vt-zoom[hidden] { display: none; }
 .vt-zoom-body { min-height: 100%; display: grid; place-items: center; padding: calc(56px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .vt-zoom img { width: min(100%, 1100px); height: auto; cursor: default; touch-action: pinch-zoom; }
-[data-theme="tinted"] .vt-zoom.line-art img, [data-theme="black-glass"] .vt-zoom.line-art img { filter: invert(1) brightness(.92); mix-blend-mode: screen; }
+[data-theme="tinted"] .vt-zoom.line-art img { filter: invert(1) brightness(.92); mix-blend-mode: screen; }
 .vt-zoom-x { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 1; }
 .vt-zoomed, .vt-zoomed body { overflow: hidden; }
 

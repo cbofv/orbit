@@ -19,7 +19,7 @@
     return `<div class="page-head"><h1 class="page-title">Krillion</h1><p class="page-sub">${H(G.blurb)}</p></div>
       <section class="gm-one glass">${ico(G.icon)}
         <div><b>Dive in</b><span>${b !== undefined ? `Your deepest dive: ${Number(b).toLocaleString("en-GB")} m` : "Opens full screen. Press Esc to come back."}</span></div>
-        <button type="button" class="primary" data-game="krillion">Play</button></section>`;
+        <button type="button" class="primary" data-game="krillion">Play</button></section>${reportsHTML()}`;
   }
 
   /* ----- the full-screen stage ----- */
@@ -92,7 +92,31 @@
     if (best.data.best.krillion === undefined || metres > best.data.best.krillion) best.data.best.krillion = metres;
     best.data.played = (best.data.played || 0) + 1; best.save();
   });
+  /* Reports from Krillion's results ("this answer is wrong", "mine should count"), saved to your account */
+  const reports = Doc("krillion-reports", { list: [] });
+  reports.on(() => { if (root && location.hash === "#games" && !open) root.innerHTML = hub(); });
+  addEventListener("message", e => {
+    const d = e.data, fr = ov && ov.querySelector(".gm-frame");
+    if (e.origin !== location.origin || !d || d.krillion !== "report" || !fr || e.source !== fr.contentWindow || !d.report) return;
+    const r = d.report, clean = x => String(x || "").slice(0, 200);
+    reports.data.list = (reports.data.list || []).concat({ q: clean(r.q), p: clean(r.p), kind: clean(r.kind), text: clean(r.text), mine: clean(r.mine), at: +r.at || Date.now() }).slice(-200);
+    reports.save();
+  });
+  const KIND = { wrong: "Wrong answer", missing: "Should count", other: "Other" };
+  const reportText = () => (reports.data.list || []).map(r => `${r.p} | ${KIND[r.kind] || r.kind}${r.mine ? ` (I said: ${r.mine})` : ""} | ${r.text}`).join("\n");
+  function reportsHTML() {
+    const list = reports.data.list || [];
+    if (!list.length) return "";
+    return `<section class="gm-reps glass"><div class="gm-reps-head"><b>Your reports</b><span>${list.length}</span>
+        <button type="button" class="chip sm" data-rep-copy>Copy all</button><button type="button" class="chip sm" data-rep-clear>Clear</button></div>
+      <ul>${list.slice().reverse().map(r => `<li><b>${H(r.p)}</b><span>${H(KIND[r.kind] || r.kind)}${r.mine ? ` · you said “${H(r.mine)}”` : ""}</span><p>${H(r.text)}</p></li>`).join("")}</ul>
+      <p class="gm-reps-hint">Copy these and send them on, so the answers can be fixed.</p></section>`;
+  }
   if (root) {
+    root.addEventListener("click", e => {
+      if (e.target.closest("[data-rep-copy]")) { navigator.clipboard?.writeText(reportText()).then(() => { if (typeof toast === "function") toast("Reports copied."); }, () => {}); return; }
+      if (e.target.closest("[data-rep-clear]")) { if (confirm("Clear your Krillion reports?")) { reports.data.list = []; reports.save(); root.innerHTML = hub(); } return; }
+    });
     root.addEventListener("click", e => { if (e.target.closest("[data-game]")) openStage(); });
     addEventListener("hashchange", () => { if (location.hash === "#games" && !open) root.innerHTML = hub(); if (location.hash !== "#games" && open) closeStage(); });
     if (location.hash === "#games") root.innerHTML = hub();

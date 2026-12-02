@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
-<meta name="theme-color" content="#080907">
+<meta name="theme-color" content="#b7ad9b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Orchard · Sign in</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -16,18 +16,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
-/* Use the theme chosen in the app, so signing in looks like The Orchard you know */
+/* One look: warm stone and black, light or dark to match the device */
 (function () {
   var p = {}; try { p = JSON.parse(localStorage.getItem("orchard-prefs") || "{}") || {}; } catch (e) {}
-  var light = { sage: 1, rose: 1, lavender: 1, apricot: 1, sky: 1, paper: 1 }, dark = { oak: 1, midnight: 1, forest: 1, plum: 1, ember: 1, slate: 1, navy: 1 };
-  var builtLight = { "olive-white": 1, "ivory-navy": 1, daylight: 1, "white-sand": 1 };
-  var d = document.documentElement;
-  if (light[p.theme] || dark[p.theme]) d.dataset.tone = p.theme;
-  else if (builtLight[p.theme]) d.dataset.tone = "paper";
+  var d = document.documentElement, dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  d.dataset.tone = dark ? "oak" : "paper";
   if (p.motion === "reduce" || (p.motion !== "full" && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) d.classList.add("reduce-motion");
 })();
 </script>
-<link rel="stylesheet" href="prefs.css?v=3112f94fa7">
 <style>
 /* The default look (Olive), used until a theme is chosen in the app */
 :root {
@@ -118,6 +114,24 @@ code { font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(-
 .legal a { color: var(--ink-soft); text-decoration: none; }
 .legal a:hover { text-decoration: underline; }
 
+/* Warm stone and black (the same palette as the app) */
+:root[data-tone="paper"] {
+  color-scheme: light;
+  --bg: #b7ad9b; --ink: #121110; --ink-soft: rgba(18,17,16,.74); --ink-faint: rgba(18,17,16,.56);
+  --line: rgba(59,47,36,.14); --glass: #d7cec1; --glass-edge: rgba(59,47,36,.16); --glass-highlight: transparent;
+  --glow: transparent; --orb: transparent; --acc: #121110; --acc2: #3b2f24; --acc-ink: #e8e2d9; --acc-soft: rgba(18,17,16,.08); --acc-glow: transparent;
+  --err: #9b2c1f;
+}
+:root[data-tone="oak"] {
+  color-scheme: dark;
+  --bg: #000; --ink: #e8e2d9; --ink-soft: rgba(232,226,217,.74); --ink-faint: rgba(232,226,217,.48);
+  --line: rgba(183,173,155,.14); --glass: #12100d; --glass-edge: rgba(183,173,155,.16); --glass-highlight: transparent;
+  --glow: transparent; --orb: transparent; --acc: #b7ad9b; --acc2: #d7cec1; --acc-ink: #000; --acc-soft: rgba(183,173,155,.14); --acc-glow: transparent;
+  --err: #ff9a8a;
+}
+.sky { display: none; }
+.card { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.primary { box-shadow: none; }
 @media (min-width: 960px) {
   .split { grid-template-columns: minmax(440px, 1.05fr) minmax(480px, 1fr); }
   .pitch { display: flex; flex-direction: column; justify-content: space-between; padding: 48px clamp(40px, 5vw, 84px); border-right: 1px solid var(--line); }

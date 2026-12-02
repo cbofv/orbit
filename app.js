@@ -5,8 +5,8 @@ const TABS = [
   { id: "calendar", label: "Calendar" },
   { id: "exams", label: "Exams" },
   { id: "grades",   label: "Grades" },
-  { id: "past-papers", label: "Past papers" },
-  { id: "vault", label: "The Vault" },
+  { id: "past-papers", label: "Papers" },
+  { id: "vault", label: "Papers" },
   { id: "study-log", label: "Study log" },
   { id: "quests", label: "Quests" },
   { id: "guide", label: "The Guide" },
@@ -8219,8 +8219,13 @@ function buildCards() {
     else if (isRS && q.who) add({ ...base, kind: 'source', prompt: 'Which source teaches this?', front: text, back: q.who });
     if (q.shows) add({ ...base, kind: 'meaning', prompt: 'What does this show?', front: text, back: stripTags(q.shows) });
   });
-  CARD_CACHE = cards;
-  return cards;
+  /* "Finish the sentence" cards (a point split in two) are only kept where a subtopic has
+     few other cards: elsewhere the question, term, summary and quotation cards cover the
+     same notes more clearly. */
+  const others = new Map();
+  cards.forEach(c => { if (c.kind !== 'point') others.set(c.subKeys[0], (others.get(c.subKeys[0]) || 0) + 1); });
+  CARD_CACHE = cards.filter(c => c.kind !== 'point' || (others.get(c.subKeys[0]) || 0) < 3);
+  return CARD_CACHE;
 }
 
 function deckFilter(key) {

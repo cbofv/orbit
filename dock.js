@@ -16,7 +16,8 @@
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
   const reduce = () => root.classList.contains("reduce-motion");
   const FOLDERS = ["Subjects", "Revision"];
-  const MAIN = TABS.filter(t => !t.group && t.id !== "settings");
+  // Past papers and the Vault are one Papers page (two tabs), so one icon
+  const MAIN = TABS.filter(t => !t.group && t.id !== "settings" && t.id !== "past-papers");
   // Each folder's order, as you arranged it (saved on this device)
   const ORDER_KEY = "orchard-folder-order";
   const readOrder = () => { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch (e) { return {}; } };
@@ -126,7 +127,7 @@
       if (reduce()) return;
       others.forEach(x => {
         const a = before.get(x), b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
-        if (dx || dy) x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+        if (dx || dy) x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)", id: "o-flip" });
       });
     };
     // Keep the dragged icon under the pointer, wherever it now sits
@@ -142,7 +143,8 @@
     }
     function place(e) {
       follow(e);
-      const over = items().find(x => { if (x === d.el) return false; const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+      // (Icons still sliding into place are skipped, or a swap could flip straight back)
+      const over = items().find(x => { if (x === d.el || x.getAnimations().some(an => an.id === "o-flip" && an.playState === "running")) return false; const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
       if (!over) return;
       const list = items(), after = list.indexOf(over) > list.indexOf(d.el);
       flip(() => box.insertBefore(d.el, after ? over.nextSibling : over));
@@ -225,7 +227,8 @@
   /* ---------- Which page you're on ---------- */
   function mark() {
     const id = currentId(), t = TABS.find(x => x.id === id);
-    dock.querySelectorAll("a[data-tab]").forEach(a => a.dataset.tab === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    const here = id === "past-papers" ? "vault" : id;
+    dock.querySelectorAll("a[data-tab]").forEach(a => a.dataset.tab === here ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     dock.querySelectorAll("[data-folder]").forEach(b => b.classList.toggle("here", !!t && t.group === b.dataset.folder));
   }
   addEventListener("hashchange", () => { mark(); setDock(false); });
@@ -320,4 +323,63 @@
   // Roll over at midnight
   setInterval(draw, 60000);
 })();
+})();
+
+/* ==========================================================================
+   Subject tabs in the top bar: when they don't all fit, the last ones go into
+   a "More" menu instead of scrolling sideways. (Phones keep the scrolling strip.)
+   ========================================================================== */
+(function () {
+  "use strict";
+  const wide = matchMedia("(min-width: 761px)");
+  const isPhone = () => document.documentElement.dataset.device === "phone";
+  const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
+  function setup(seg) {
+    if (seg.querySelector(".o-seg-more")) return;
+    const more = document.createElement("span");
+    more.className = "o-seg-more";
+    more.innerHTML = `<button type="button" class="o-seg-more-btn" aria-haspopup="true" aria-expanded="false"><span>More</span>${CHEV}</button><span class="o-seg-menu" role="menu" hidden></span>`;
+    seg.appendChild(more);
+    const btn = more.firstElementChild, menu = more.lastElementChild;
+    btn.addEventListener("click", e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); });
+    document.addEventListener("click", e => { if (!more.contains(e.target)) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
+    menu.addEventListener("click", e => { if (e.target.closest("[data-seg]")) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
+    new MutationObserver(() => mark(seg)).observe(seg, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+  }
+  // The More button shows which hidden tab you're on
+  function mark(seg) {
+    const more = seg.querySelector(".o-seg-more"); if (!more) return;
+    const cur = [...seg.querySelectorAll(":scope > [data-seg]")].find(b => b.getAttribute("aria-selected") === "true");
+    const hiddenCur = cur && cur.classList.contains("o-seg-off");
+    more.classList.toggle("on", !!hiddenCur);
+    more.querySelector(".o-seg-more-btn").title = hiddenCur ? `More (you're on ${cur.textContent})` : "More";
+    seg.classList.toggle("o-seg-glow-off", !!hiddenCur);
+  }
+  function fit(seg) {
+    if (!seg || !seg.getClientRects().length) return;
+    setup(seg);
+    const tabs = [...seg.querySelectorAll(":scope > [data-seg]")], more = seg.querySelector(".o-seg-more"), menu = more.querySelector(".o-seg-menu");
+    tabs.forEach(b => b.classList.remove("o-seg-off"));
+    seg.classList.remove("o-seg-fit"); more.hidden = true; menu.innerHTML = "";
+    if (!wide.matches || isPhone() || seg.scrollWidth <= seg.clientWidth + 1) { mark(seg); return; }
+    seg.classList.add("o-seg-fit"); more.hidden = false;
+    const room = seg.clientWidth - more.offsetWidth - 12;
+    let used = 0, cut = tabs.length;
+    for (let i = 0; i < tabs.length; i++) { used += tabs[i].offsetWidth; if (used > room) { cut = i; break; } }
+    tabs.slice(cut).forEach(b => {
+      b.classList.add("o-seg-off");
+      const c = b.cloneNode(true); c.classList.remove("o-seg-off"); c.setAttribute("role", "menuitem"); c.removeAttribute("id");
+      menu.appendChild(c);
+    });
+    mark(seg);
+    const def = typeof SUBJECTS !== "undefined" && SUBJECTS.find(d => d.el && d.el.root.contains(seg));
+    if (def && typeof positionSeg === "function") positionSeg(def);
+  }
+  const current = () => document.querySelector(".subject-view:not([hidden]) > .s-main > .seg");
+  let t = 0;
+  const later = () => { clearTimeout(t); t = setTimeout(() => fit(current()), 80); };
+  addEventListener("resize", later);
+  addEventListener("hashchange", later);
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".seg [data-seg]")) setTimeout(() => mark(current() || document.createElement("i")), 0); });
+  setTimeout(later, 600);
 })();

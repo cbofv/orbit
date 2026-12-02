@@ -153,6 +153,16 @@
 .kr-chips{display:flex;flex-wrap:wrap;gap:5px}
 .kr-chip{padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:#e2e8f0;font-size:.76rem;line-height:1.35}
 .kr-chip.me{background:#fde047;color:#0b1220;font-weight:800}
+.kr-rep-wrap{margin-top:6px}
+.kr-rep-btn{padding:2px 0;border:0;background:none;color:#94a3b8;font:600 .74rem inherit;cursor:pointer}
+.kr-rep-btn:hover{color:#e2e8f0}
+.kr-rep{display:grid;gap:8px;margin-top:6px;padding:10px;border-radius:10px;background:rgba(255,255,255,.05)}
+.kr-rep[hidden],.kr-rep-done[hidden],.kr-rep-btn[hidden]{display:none}
+.kr-rep-kinds{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:#e2e8f0}
+.kr-rep-kinds input{accent-color:#fde047;margin-right:4px}
+.kr-rep-text{width:100%;padding:8px 10px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:.82rem}
+.kr-rep .btn{padding:6px 12px;font-size:.78rem}
+.kr-rep-done{margin:4px 0 0;font-size:.76rem}
 @media(max-width:760px){
   .kr-grid2{grid-template-columns:1fr}
   .kr-sea{padding:14px 44px 14px 14px;min-height:380px}
@@ -732,7 +742,7 @@ function krResultsHTML(){
     const common=q.list.filter(e=>e.tier===1).slice(0,3).map(e=>esc(e.name)).join(', ');
     return `<div class="kr-a"><div class="p">${esc(q.p)}</div>
       <div class="y">${a.t?`<span class="kr-badge" style="background:${t.c}">${t.e} ${t.n}</span><b>${esc(a.a)}</b><span class="ga-muted">+${t.p}</span>`:`<span class="kr-badge" style="background:${t.c};color:#fff">⬛ ${a.skip?'Skipped':'Missed'}</span>`}</div>
-      ${q.gem?`<div class="g">💎 One in a Krillion: <b>${esc(q.gem.name)}</b></div>`:''}${common?`<div class="c">Most people say: ${common}</div>`:''}${krAllAnswers(q,a)}</div>`; }).join('');
+      ${q.gem?`<div class="g">💎 One in a Krillion: <b>${esc(q.gem.name)}</b></div>`:''}${common?`<div class="c">Most people say: ${common}</div>`:''}${krAllAnswers(q,a)}${krReportHTML(q,a)}</div>`; }).join('');
   const perfect=depth>=KR_N*1000;
   return `<div class="kr-sea kr-res" style="background-color:${krSea(depth)}">
     <div class="kr-res-head"><div class="ga-muted">${esc(r.title)}</div><div class="kr-big">${krFmt(depth)}</div>
@@ -743,6 +753,32 @@ function krResultsHTML(){
         <button class="btn btn-ghost" onclick="krStartUnlimited()">♾️ Dive again</button><button class="btn btn-ghost" onclick="krGo('lobby')">⌂ Lobby</button></div></div>
     <div class="kr-ans-bar"><span>Every answer</span><button class="btn btn-ghost" onclick="krToggleAll(this)">Open all</button></div>
     <div class="kr-ans">${rows}</div></div>`;
+}
+/* Report a problem with a prompt's answers. Kept on this device (kr_reports) and, inside
+   The Orchard, sent to the site, which saves it to your account and lists it on the Krillion page. */
+function krReportHTML(q,a){
+  const mine=a&&a.a?esc(a.a):'';
+  return `<div class="kr-rep-wrap"><button type="button" class="kr-rep-btn" onclick="krReportToggle(this)">⚑ Report a problem</button>
+    <form class="kr-rep" hidden onsubmit="return krReportSend(event,this)" data-q="${esc(q.id)}" data-p="${esc(q.p)}" data-mine="${mine}">
+      <div class="kr-rep-kinds">
+        <label><input type="radio" name="kind" value="wrong" checked> An answer here is wrong</label>
+        <label><input type="radio" name="kind" value="missing"> My answer should count</label>
+        <label><input type="radio" name="kind" value="other"> Something else</label>
+      </div>
+      <input class="kr-rep-text" name="text" maxlength="200" placeholder="Which answer, and what's wrong? e.g. “Monaco isn't in France”" autocomplete="off">
+      <div class="kr-row"><button class="btn btn-primary" type="submit">Send</button><button class="btn btn-ghost" type="button" onclick="krReportToggle(this.closest('.kr-rep-wrap').querySelector('.kr-rep-btn'))">Cancel</button></div>
+    </form><p class="kr-rep-done ga-muted" hidden>Thanks. Reported.</p></div>`;
+}
+function krReportToggle(btn){ const f=btn.parentElement.querySelector('.kr-rep'); f.hidden=!f.hidden; if(!f.hidden){ const t=f.querySelector('.kr-rep-text'); t&&t.focus(); } }
+function krReportSend(e,f){
+  e.preventDefault();
+  const text=String(f.text.value||'').trim().slice(0,200), kind=(f.querySelector('input[name=kind]:checked')||{}).value||'other';
+  if(!text){ toast('Say which answer, so it can be fixed.'); return false; }
+  const rep={q:f.dataset.q,p:f.dataset.p,kind,text,mine:f.dataset.mine||'',at:Date.now()};
+  try{ const all=JSON.parse(localStorage.getItem('kr_reports')||'[]'); all.push(rep); localStorage.setItem('kr_reports',JSON.stringify(all.slice(-200))); }catch(err){}
+  try{ if(window.parent!==window) window.parent.postMessage({krillion:'report',report:rep},location.origin); }catch(err){}
+  const wrap=f.closest('.kr-rep-wrap'); f.hidden=true; wrap.querySelector('.kr-rep-btn').hidden=true; wrap.querySelector('.kr-rep-done').hidden=false;
+  return false;
 }
 /* Every accepted answer to a prompt, rarest first, with yours marked */
 function krAllAnswers(q,a){
