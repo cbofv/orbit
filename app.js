@@ -60,6 +60,24 @@ const NAV_ICONS = {
   maths: '<path d="M5 7.5h5M7.5 5v5M14 7.5h5M5.2 15.2l4.6 4.6M9.8 15.2l-4.6 4.6M14 16h5M14 19h5"/>'
 };
 const navIcon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[id] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
+/* An empty page or panel: what goes here, and the one thing to do next.
+   act: [label, { href }] or [label, { click: "#button-to-press" }] or [label, { attrs: 'data-…' }] */
+function emptyState(title, text, act, cls) {
+  let btn = "";
+  if (act) {
+    const [label, how] = act;
+    btn = how.href ? `<a class="primary o-empty-go" href="${how.href}">${label}</a>`
+      : `<button type="button" class="primary o-empty-go"${how.click ? ` data-o-click="${how.click}"` : ""}${how.attrs ? " " + how.attrs : ""}>${label}</button>`;
+  }
+  return `<div class="o-empty${cls ? " " + cls : ""}"><b>${title}</b>${text ? `<p>${text}</p>` : ""}${btn}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-o-click]"); if (!b) return;
+  const t = document.querySelector(b.dataset.oClick); if (!t) return;
+  if (t.matches("input, textarea, select")) { t.scrollIntoView({ block: "center", behavior: "smooth" }); t.focus({ preventScroll: true }); }
+  else t.click();
+});
+window.emptyState = emptyState;
 /* A subject's own icon (leaf for Biology, flask for Chemistry...), for lists and
    chips that name a subject. Takes a page id ("biology") or a name ("Biology"). */
 window.orchardSubjectIcon = key => {
@@ -490,7 +508,7 @@ function renderLog() {
   } else topicsEl.innerHTML = "";
 
   if (!list.length) {
-    listEl.innerHTML = `<p class="empty">${activeSubject === "all" ? "No sessions yet. Log your first one above." : `No ${esc(activeSubject)} sessions yet.`}</p>`;
+    listEl.innerHTML = activeSubject === "all" ? emptyState("No sessions yet", "Every session you log shows up here, with your time per topic.", ["Log your first session", { click: "#f-topic" }]) : emptyState(`No ${esc(activeSubject)} sessions yet`, "", ["Log one now", { click: "#f-topic" }]);
     return;
   }
   const shown = list.slice(0, showCount);
@@ -643,7 +661,7 @@ function renderDayPanel(animate) {
     `<button type="button" class="chip" id="dp-add">+ Add</button></div>` +
     `<p class="block-label">Events</p>` +
     (evs.length ? evs.map(e => `<div class="entry"><i class="ev-dot ${esc(e.type)}"></i><div class="main"><div class="topic">${esc(e.title)}</div><div class="meta">${[EV_TYPES[e.type], e.subject].filter(Boolean).map(esc).join(" · ")}</div></div><span class="dur">${esc(e.time || "")}</span><button type="button" class="del" data-ev="${esc(e.id)}" aria-label="Delete event">${x}</button></div>`).join("")
-      : `<p class="empty">No events on this day.</p>`) +
+      : emptyState("Nothing on this day", "", ["Add an event", { click: "#dp-add" }], "sm")) +
     `<p class="block-label dp-study">Study${tot ? ` · ${fmtTime(tot)}` : ""}</p>` +
     (ss.length ? ss.map(s => `<div class="entry"><i class="dot ${s.rag || "none"}"></i><div class="main"><div class="topic">${esc(s.topic || "General revision")}</div><div class="meta">${esc(s.subject)}</div></div><span class="dur">${fmtTime(s.minutes)}</span><span></span></div>`).join("")
       : `<p class="empty">Nothing logged${selDate > iso(new Date()) ? " yet" : ""}.</p>`);
@@ -654,7 +672,7 @@ function renderUpcoming() {
   const up = upcomingEvents().slice(0, 6);
   $("upcoming").innerHTML = `<p class="block-label">Coming up</p>` + (up.length
     ? up.map(e => `<button type="button" class="up-row ${esc(e.type)}" data-d="${e.date}"><span class="up-when">${countdown(e.date)}</span><span class="up-title">${esc(e.title)}</span><span class="up-date">${parseDay(e.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span></button>`).join("")
-    : `<p class="empty">Add exams and deadlines to see a countdown here.</p>`);
+    : emptyState("Nothing coming up", "Add exams and deadlines to count down to them.", ["Add an event", { click: "#add-btn" }], "sm"));
 }
 
 function renderHomeCal() {
@@ -889,7 +907,7 @@ const RENDER = {
     const up = upcomingEvents().filter(e => e.type === "exam" || e.type === "mock");
     if (!up.length) return {
       sum: `<span>No exams added</span>`,
-      body: `<p class="empty dc-item" style="margin-top:0">Add your exams and mocks to the calendar to see a live countdown here.</p><a class="chip dc-item" style="--i:1;margin-top:12px" href="#calendar">Open calendar</a>`
+      body: emptyState("No exams added", "Your exams count down here.", ["See the exam timetable", { href: "#exams" }], "sm dc-item")
     };
     const n0 = daysBetween(today, up[0].date);
     const recent = {}; const cut = new Date(); cut.setDate(cut.getDate() - 13); const c = iso(cut);
@@ -909,7 +927,7 @@ const RENDER = {
     const today = iso(new Date()), up = upcomingEvents();
     if (!store.sessions.length && !up.length) return {
       sum: `<span>Log sessions to get suggestions</span>`,
-      body: `<p class="empty dc-item" style="margin-top:0">Once you’ve logged some sessions and added exams, this suggests what to revise next, based on how long it’s been, how you rated each topic and what’s coming up.</p>`
+      body: emptyState("Nothing to suggest yet", "Log a few sessions and this picks what to revise next.", ["Log a session", { href: "#study-log" }], "sm dc-item")
     };
     const latest = {};
     store.sessions.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0))
@@ -975,7 +993,7 @@ const RENDER = {
     const ss = store.sessions;
     if (ss.length < 3) return {
       sum: `<span>Needs a few more sessions</span>`,
-      body: `<p class="empty dc-item" style="margin-top:0">After a few sessions this shows your strongest days, typical session length and how your confidence is trending.</p>`
+      body: emptyState("Needs a few more sessions", "After three sessions this shows your best days and how you’re improving.", ["Log a session", { href: "#study-log" }], "sm dc-item")
     };
     const dow = [0, 0, 0, 0, 0, 0, 0];
     ss.forEach(s => { dow[(parseDay(s.date).getDay() + 6) % 7] += s.minutes; });
@@ -1226,7 +1244,7 @@ function renderGradeInsights() {
   if (graded.length && missingTargets && cards.length < 4) cards.push(["Set targets", `${missingTargets} subject${missingTargets === 1 ? "" : "s"}`, "Open a subject above and pick a target grade to unlock gap tracking."]);
   $("g-insights").innerHTML = cards.length
     ? cards.slice(0, 4).map(([k, v, p], i) => `<div class="icard glass" style="--i:${i}"><div class="k">${k}</div><div class="v">${esc(v)}</div><p>${esc(p)}</p></div>`).join("")
-    : `<p class="empty" style="grid-column:1/-1;margin:0">Add a few results and targets to unlock insights: furthest from target, biggest improvement and where to spend more time.</p>`;
+    : emptyState("No results yet", "Add a mock or test result to see where you stand and what to work on.", ["Add a result", { click: "#g-add-btn" }], "wide");
 }
 
 function renderGradeTrend() {
@@ -1240,7 +1258,7 @@ function renderGradeTrend() {
   });
   $("g-trend").innerHTML = `<h3>Average grade over time</h3>` + (points.length > 1
     ? gradeChart(points, avgTarget(), "Average grade over time")
-    : `<p class="empty" style="margin-top:0">Your overall trend appears once you’ve added results on two or more dates.</p>`);
+    : `<p class="empty" style="margin-top:0">Your trend appears once you’ve added results on two dates.</p>`);
 }
 
 function renderGrades() {
@@ -8323,21 +8341,127 @@ $('sheet').addEventListener('click', e => {
 });
 
 /* ---------- Sessions ---------- */
-function makeQuestion(card, all) {
-  if (card.noQuiz) return null;
-  let pool = all.filter(c => c.kind === card.kind && c.back !== card.back);
-  if (card.kind === 'label') {
-    const same = pool.filter(c => c.label === card.label);
-    const local = pool.filter(c => c.topicId === card.topicId);
-    pool = same.length >= 3 ? same : local.length >= 3 ? local : pool.filter(c => c.defId === card.defId);
-  } else {
-    const local = pool.filter(c => c.topicId === card.topicId);
-    pool = local.length >= 3 ? local : pool.filter(c => c.defId === card.defId);
+/* ---------- Quiz questions ----------
+   Only cards that make a fair multiple-choice question are used, and the wrong
+   answers are chosen to look like the right one: the same kind of fact (another
+   "Method", another future-tense verb, another quotation), from the same part of
+   the course, of a similar length and shape. A card with no believable wrong
+   answers is left out of the quiz rather than padded with random ones. */
+const QUIZ_SKIP = new Set(['point', 'g9', 'model']);
+let LABEL_FREQ = null;
+/* Labels used across many subtopics ("Method", "Effect", "Example") mean nothing on their own */
+function genericLabel(label) {
+  if (!LABEL_FREQ) {
+    LABEL_FREQ = new Map();
+    buildCards().forEach(c => { if (c.kind !== 'label') return; const k = c.label.toLowerCase(), m = LABEL_FREQ.get(k) || new Set(); m.add(c.subKeys[0]); LABEL_FREQ.set(k, m); });
   }
-  const wrong = [...new Set(shuffle(pool).map(c => c.back))].slice(0, 3);
+  const n = (LABEL_FREQ.get(String(label).toLowerCase()) || new Set()).size;
+  return n >= 3 || /^(method|result|results|effect|effects|cause|causes|example|examples|definition|calculation|graph|use|uses|advantage|disadvantage|advantages|disadvantages|evaluation|strength|weakness|key point|why|how|what)$/i.test(label);
+}
+const shapeOf = t => {
+  const s = String(t);
+  return {
+    quote: /^[“"‘]/.test(s),
+    maths: /[=÷×²³√∝]|\d\s*[+\-×÷]\s*\d/.test(s),
+    num: /\d/.test(s),
+    list: (s.match(/[,;]/g) || []).length >= 2,
+    words: s.split(/\s+/).filter(Boolean).length,
+    len: s.length,
+    cap: /^[A-Z]/.test(s)
+  };
+};
+const qStem = t => String(t).toLowerCase().split(/\s+/).slice(0, 2).join(' ');
+function quizOK(card) {
+  if (card.noQuiz || QUIZ_SKIP.has(card.kind)) return false;
+  const len = card.back.length;
+  if (len < 1 || len > (card.kind === 'qa' ? 200 : 170)) return false;
+  if (card.kind === 'label') {
+    if (OPINION_LABEL.test(card.label) || /·/.test(card.prompt) && OPINION_HEADS.some(h => card.prompt.endsWith(h))) return false;
+    // The answer just repeats the question
+    if (card.back.toLowerCase().includes(card.label.toLowerCase()) && card.label.length > 4 && card.back.length < card.label.length + 12) return false;
+  }
+  return true;
+}
+/* A numerical answer ("490 N", "0.5 m/s²") gets numerical wrong answers: the
+   slips people really make (×10, ÷10, doubled, halved, a step missed) */
+const NUM_ANS = /^(\(HT\)\s*)?(-?\d[\d,]*(?:\.\d+)?)\s*(%|°C|°|[A-Za-zµΩ][A-Za-zµΩ\/²³⁻¹·]{0,8}(?:\s[A-Za-z\/²³⁻¹]{1,5})?)?\s*\.?$/;
+function numberQuestion(card) {
+  const m = card.back.trim().match(NUM_ANS);
+  if (!m) return null;
+  const pre = m[1] || '', raw = m[2], unit = (m[3] || '').trim(), v = parseFloat(raw.replace(/,/g, ''));
+  if (!isFinite(v) || v === 0) return null;
+  if (!unit && /^1\d{3}$|^20\d{2}$/.test(raw)) return null;          // a year: wrong years by ×10 make no sense
+  if (raw.includes(',') && !/^-?\d{1,3}(,\d{3})+$/.test(raw)) return null; // "2,8,1" is a list, not a number
+  const dp = (raw.split('.')[1] || '').length;
+  const sep = /^(%|°)/.test(unit) ? '' : ' ';
+  const fmtN = x => {
+    const r = Math.abs(x) >= 10000 ? Math.round(x).toLocaleString('en-GB') : Math.abs(x) >= 1 ? (+x.toFixed(dp)).toString() : (+x.toPrecision(2)).toString();
+    return pre + r + (unit ? sep + unit : '');
+  };
+  const right = fmtN(v);
+  const whole = Number.isInteger(v);
+  const cands = [v * 10, v / 10, v * 2, v / 2, v * 100, v / 100, v * 1.25, v * .75].filter(x => !whole || Number.isInteger(x) || Math.abs(x) >= 1 && Math.abs(x - Math.round(x)) < 1e-9).map(x => whole ? Math.round(x) : x).filter(x => x !== 0).map(fmtN).filter(x => x !== right);
+  const wrong = shuffle([...new Set(cands)]).slice(0, 3);
   if (wrong.length < 3) return null;
+  // Every option written the same way, so the format never gives the answer away
+  const options = shuffle([right, ...wrong]);
+  return { card, options, correct: options.indexOf(right) };
+}
+function makeQuestion(card, all) {
+  if (!quizOK(card)) return null;
+  if (card.kind === 'qa' || card.kind === 'label') { const nq = numberQuestion(card); if (nq) return nq; }
+  const me = shapeOf(card.back), myStem = qStem(card.front), backL = card.back.toLowerCase();
+  const seen = new Set([backL]);
+  const scored = [];
+  all.forEach(c => {
+    if (c.defId !== card.defId || c.kind !== card.kind || c === card) return;
+    const b = c.back, bl = b.toLowerCase();
+    if (seen.has(bl) || !b || b.length > 220) return;
+    // Never a second right answer: same term, or one answer inside the other
+    if (c.kind === 'label' && c.label.toLowerCase() === card.label.toLowerCase() && c.subKeys[0] === card.subKeys[0]) return;
+    if (bl.length > 3 && (backL.includes(bl) || bl.includes(backL))) return;
+    seen.add(bl);
+    const sh = shapeOf(b);
+    let sc = 0;
+    if (c.kind === 'label' && c.label.toLowerCase() === card.label.toLowerCase()) sc += 6;   // another "Method", another "Effect"
+    if (c.prompt === card.prompt) sc += 4;                                                    // same section
+    if (c.subKeys[0] === card.subKeys[0]) sc += 2;
+    if (c.topicId === card.topicId) sc += 5; else if (card.defId === 'el' || card.defId === 'rs') sc -= 6; // set texts and religions don't mix
+    if (card.kind === 'qa' && qStem(c.front) === myStem) sc += 4;                              // "Give four…" with "Give four…"
+    if (sh.quote !== me.quote) sc -= 8;
+    if (sh.maths !== me.maths) sc -= 4;
+    if (sh.num !== me.num) sc -= 1;
+    if (sh.list !== me.list) sc -= 2;
+    if (sh.cap !== me.cap) sc -= 1;
+    const ratio = Math.max(sh.len, me.len) / Math.max(1, Math.min(sh.len, me.len));
+    sc -= Math.log2(ratio) * 2.5;
+    if (ratio > 3.2) sc -= 6;                                                                // the right answer would stand out
+    scored.push([sc, b]);
+  });
+  scored.sort((x, y) => y[0] - x[0]);
+  const good = scored.filter(([sc]) => sc > -3);
+  if (good.length < 3) return null;
+  // A little variety: three from the best handful
+  const wrong = shuffle(good.slice(0, Math.max(3, Math.min(6, good.length)))).slice(0, 3).map(x => x[1]);
   const options = shuffle([card.back, ...wrong]);
   return { card, options, correct: options.indexOf(card.back) };
+}
+/* What a question says: where it's from, what it asks, and the thing to answer */
+function quizText(card) {
+  const sub = ALL_SUBS.find(x => x.key === card.subKeys[0]);
+  const def = SUBJECTS.find(d => d.id === card.defId);
+  const ctx = [def && def.title, sub ? sub.name : card.ctx].filter(Boolean).join(' · ');
+  const spanish = def && def.id === 'sp';
+  let ask = 'Choose the right answer', main = card.front;
+  if (card.kind === 'summary') { ask = 'Which sums this up?'; }
+  else if (card.kind === 'reverse') { ask = 'How do you say this in Spanish?'; }
+  else if (card.kind === 'label') {
+    if (spanish && /^[a-záéíóúñ¿¡]/.test(card.front) && !/[áéíóúñ¿¡]/i.test(card.back) && card.back.split(' ').length <= 6) ask = 'What does this mean in English?';
+    else if (genericLabel(card.label)) { main = `${card.label} · ${sub ? sub.name : card.ctx}`; ask = `${card.label}: which is right?`; }
+    else ask = 'Which goes with this?';
+  }
+  else if (card.kind === 'source' || card.kind === 'meaning' || card.kind === 'qa') ask = card.kind === 'qa' ? 'Choose the best answer' : card.prompt;
+  return { ctx, ask, main };
 }
 function startStudy(key, mode, poolOverride) {
   const all = deckCards(key);
@@ -8521,11 +8645,11 @@ function renderQ(enter) {
   if (!q) { endQuiz(); return; }
   S.answered = false;
   const c = q.card;
-  const prompt = c.kind === 'summary' ? 'Which summary fits?' : c.kind === 'g9' ? 'Which Grade 9 insight fits?' : c.kind === 'point' ? `${c.prompt}: how does it go on?` : c.kind === 'label' ? `${c.prompt}: which is right?` : c.prompt;
+  const qt = quizText(c), prompt = qt.ask;
   $('st-count').textContent = `${S.i + 1}/${S.qs.length}`;
   $('st-bar').style.width = (S.i / S.qs.length * 100) + '%';
   $('st-body').innerHTML = `<div class="quiz-wrap">
-      <div class="q3d${enter && !reduceMotion ? ' in' : ''}" id="qcard"><div class="face-head"><span class="face-kicker"><i></i>${esc(prompt)}</span><span class="q-num">Q${S.i + 1}</span></div><div class="face-main${c.quote ? ' is-quote' : ''}${c.front.length > 140 ? ' is-long' : ''}">${esc(c.front)}</div><span class="face-ctx">${esc(c.ctx)}</span></div>
+      <div class="q3d${enter && !reduceMotion ? ' in' : ''}" id="qcard"><div class="face-head"><span class="face-kicker"><i></i>${esc(prompt)}</span><span class="q-num">Q${S.i + 1}</span></div><div class="face-main${c.quote ? ' is-quote' : ''}${qt.main.length > 140 ? ' is-long' : ''}">${esc(qt.main)}</div><span class="face-ctx">${esc(qt.ctx)}</span></div>
       <div class="opts">${q.options.map((o, i) => `<button type="button" class="opt" data-opt="${i}" style="--i:${i}"><span class="opt-key">${'ABCD'[i]}</span><span class="opt-text">${esc(o)}</span><i class="opt-mark" aria-hidden="true"></i></button>`).join('')}</div>
       <div class="quiz-foot"><span class="streak" id="streak" hidden></span><button type="button" class="primary next-btn" data-act="next" hidden>${S.i + 1 < S.qs.length ? 'Next question' : 'See results'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button></div>
     </div>`;
@@ -8596,7 +8720,7 @@ function doAct(act) {
     case 'cards-deck': startStudy(S.key, 'cards'); break;
     case 'new-quiz': startStudy(S.key, 'quiz'); break;
     case 'retry': {
-      const qs = shuffle(S.wrong).map(q => { const options = shuffle(q.options); return { card: q.card, options, correct: options.indexOf(q.card.back) }; });
+      const qs = shuffle(S.wrong).map(q => { const right = q.options[q.correct], options = shuffle(q.options); return { card: q.card, options, correct: options.indexOf(right) }; });
       S = { mode: 'quiz', key: S.key, qs, i: 0, score: 0, streak: 0, best: 0, answered: false, wrong: [] };
       openStudy(); break;
     }
@@ -9875,7 +9999,7 @@ function renderMP() {
     ${any ? `<div class="mp-chart glass">
       <div class="mp-legend"><span><i class="mp-m"></i>Mock</span><span><i class="mp-p"></i>Predicted</span><span><i class="mp-t"></i>Target</span><span class="mp-scale"><span>U</span><span>9</span></span></div>
       ${rows.map(row).join('')}
-    </div>` : `<p class="empty">Add your mock grades in one go with <b>Enter mock results</b>, then your predicted grades. You’ll see where each subject stands and what to work on.</p>`}
+    </div>` : emptyState("No mock grades yet", "Enter every subject’s mock grade in one go.", ["Enter mock results", { attrs: 'data-mpenter="mock"' }])}
     ${focus.length ? `<div class="mp-focus"><p class="block-label">Where to focus</p><div class="mp-fgrid">${focus.map((r, i) => {
       const w = weakTopics(r.sub, 2), def = exDefOf(r.sub);
       return `<div class="icard glass" style="--i:${i}"><div class="k">${r.aim - r.m.grade} grade${r.aim - r.m.grade === 1 ? '' : 's'} to gain</div><div class="v">${esc(r.sub)}</div>
@@ -10728,9 +10852,9 @@ function renderToday() {
     const plan = `<div class="tc glass">
       <p class="tc-k">On today</p>
       ${evs.length ? `<ul class="tc-list">${evs.map(e => `<li><span class="tc-time">${esc(e.time || "All day")}</span><span class="tc-name">${esc(e.title)}</span>${EV_TYPES[e.type] ? `<span class="tc-tag ${esc(e.type)}">${esc(EV_TYPES[e.type])}</span>` : ""}</li>`).join("")}</ul>`
-        : `<p class="tc-empty">Nothing in the calendar today.</p>`}
+        : emptyState("Nothing on today", "", ["Add to the calendar", { href: "#calendar" }], "sm")}
       ${nextExam ? (() => { const n = daysBetween(today, nextExam.date); return `<div class="tc-next"><b>${n}</b><span>${n === 1 ? "day" : "days"} until<br>${esc(nextExam.title)}</span></div>`; })()
-        : `<div class="tc-next"><span>Add exams and mocks to the calendar to see a countdown here.</span></div>`}
+        : ""}
       <a class="tc-link" href="#calendar">Calendar</a>
     </div>`;
 
@@ -10756,7 +10880,7 @@ function renderToday() {
     const revise = `<div class="tc glass tc-wide">
       <p class="tc-k">Revise next</p>
       ${picks.length ? `<div class="tc-subs">${picks.map(({ s, def }) => `<button type="button" class="tc-sub" data-go="${esc(s.key)}"><span class="dot ${syl.ratings[s.key]}"></span><span><b>${esc(s.name)}</b><small>${esc(def.title)} · ${esc(s.topic.name)}</small></span></button>`).join("")}</div>`
-        : `<p class="tc-empty">Rate subtopics red, amber or green in any subject. Your weakest ones will show up here, with a new mix each day.</p>`}
+        : emptyState("Rate a few topics", "Your weakest ones show up here each day.", ["Choose a subject", { attrs: "data-o-subjects" }], "sm")}
     </div>`;
 
     /* Quick start */
@@ -11453,7 +11577,7 @@ function renderMistakes(def) {
       </div>
     </div>`;
   if (!list.length) {
-    el.innerHTML = head + `<p class="empty mk-empty">Nothing here yet. Any flashcard or quiz question you get wrong in ${esc(def.title)} will appear here, so you can go back over just those.</p>`;
+    el.innerHTML = head + emptyState("No mistakes yet", `Questions you get wrong in ${esc(def.title)} collect here to go over again.`, ["Take a quiz", { attrs: `data-deck="subject:${esc(def.id)}" data-mode="quiz"` }], "mk-empty");
     return;
   }
   const byTopic = {};
@@ -11632,7 +11756,7 @@ function renderPapers() {
         <span role="cell" class="pp-grade">${x.grade ? esc(x.grade) : "–"}</span>
         <span role="cell"><button type="button" class="del" data-ppdel="${esc(x.id)}" aria-label="Delete this paper"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
       </div>`).join("")}
-    </div>` : `<p class="empty">No past papers logged yet. Do one under timed conditions, mark it with the official mark scheme, then add it here.</p>`;
+    </div>` : emptyState("No past papers logged", "Sit one timed, mark it with the mark scheme, then log your score.", ["Log a paper", { click: "#pp-add-btn" }]);
 }
 function openPPAdder(open) {
   const a = $("pp-adder"), b = $("pp-add-btn");
