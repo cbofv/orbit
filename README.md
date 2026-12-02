@@ -172,15 +172,9 @@ A timetable from today to your last exam, rebuilt from today every time you open
   and a model answer. Cards you know and your 9-mark drafts are saved to your account. The content is in
   `psy-studies-data.js` (Paper 1) and `psy-studies-data2.js` (Paper 2).
 
-## Play
-- **Games** open full screen, each with a start screen, the game and a results screen, and pay cash into My Empire:
-  Match-up (three rounds of terms and meanings, each round from one topic), Crossword (a new one from a subject’s key terms),
-  Conjugation sprint (60 seconds of Spanish verbs, tenses you choose), Who said it? (quotes from your texts, three lives) and
-  Higher or lower (real science numbers such as densities, pH and atomic numbers, three lives).
-- **My Empire**: studying makes money. $100 a minute of logged study, daily bonuses for an hour or two, $2,500 per Confident topic,
-  plus cash from drills, ticked plan sessions, Teach it back, the Exam mixer and games. Spend it on 44 things across the city,
-  the garage, the armoury, air and sea, and bling. Businesses pay out every day you study 30 minutes or more. Ranks run from
-  Nobody to Legend; owning everything takes over $80M. A summary is on Home.
+## Krillion
+- **Krillion** (in the dock) is rare-answer trivia: name the answer nobody else would. It opens full screen
+  (`games/krillion.html` in a frame that takes on the site's look) and remembers your deepest dive.
 - **Focus sounds**: rain, waves or brown noise in the focus timer, made on your device, playing only while you focus.
 
 ## Read aloud and Spanish pronunciation
@@ -194,8 +188,10 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
 ## Look and navigation
 - **One look:** clean and minimal, light or dark to match your device. There are no themes or accent colours.
 - **The dock:** pages live in a dock at the bottom of the screen, like an iPhone's. Click the thin line at the bottom
-  (or the round button, if you pick that in Settings) to bring it up; hover over an icon to see its name. Subjects,
-  Revision and Play are folders. Esc, clicking away or picking a page puts it away. ⌘\ or Ctrl+\ opens it too.
+  (or the round button, if you pick that in Settings) to bring it up; hover over an icon to see its name. Subjects and
+  Revision are folders: drag inside one (on a phone or iPad, hold then drag) to put its pages in your own order.
+  Esc, clicking away or picking a page puts it away. ⌘\ or Ctrl+\ opens it too.
+- **Subject pages:** the tabs (Topics, Flashcards, Mistakes and so on) sit in the bar at the very top of the screen.
 - **Search** (⌘K, Ctrl+K or /) opens in the middle of the screen.
 
 ## Settings
@@ -206,23 +202,17 @@ Settings (the gear icon) is split into Dock, Reading, Motion, General and Accoun
 - **General:** start page (including "where I left off"), keyboard shortcuts on or off, Vault ratings and a reset button.
 Settings are remembered on each device. The extra ones live in `prefs.js` and `prefs.css`.
 
-## Long Shot (game)
-The **Long Shot** tab (under Play) is a revision game: name a correct answer to a prompt, and the fewer people who'd think of it, the more it scores, from a Windfall (10) to a Golden Apple (100). You can keep guessing until the 20-second clock runs out, and small typos are forgiven.
-- **Daily:** seven prompts, the same for everyone that day, one go. Share your result, keep a streak, and see friends' scores (and a "Long Shot today" leaderboard in Social).
-- **Unlimited:** endless prompts with three lives; pick a category or play relaxed with no timer.
-- Prompts live in `game-prompts.js` (subject, prompt, answers with a rarity from 1 to 6). Add more in the same format, then run `python3 tools/stamp.py`.
-
 ## Phone mode
 On a phone, The Orchard switches to a layout made for it (`phone.js`, `phone.css`); iPads and computers keep the full layout.
-- **Upright:** a tab bar at the bottom (Home, Log, Subjects, Social, More). Subjects opens a sheet of your subjects with how confident you are in each; More opens the full menu. The header tucks away as you scroll down and shows the page name.
-- **Sideways:** the tab bar becomes a slim rail on the left so pages keep their height.
-- Sheets (Subjects, settings, focus timer) can be swiped down to close, and typing never zooms the page.
+- The dock wraps into rows, with each page's name under its icon. The header tucks away as you scroll down and shows the page name.
+- A subject's tabs stick to the top of the screen as you scroll.
+- Sheets (settings, focus timer) can be swiped down to close, and typing never zooms the page.
 
 ## Speed
 - The app's code and styles live in their own files (`app.js`, `app.css` and so on) rather than inside `index.html`. Each is linked with a fingerprint, e.g. `app.js?v=1a2b3c4d5e`, so a device keeps it until it actually changes. After an update, people only download the files that changed.
 - Subject pages are drawn when you open them, not all at start-up.
 - The scripts load with `defer`, so the page appears without waiting for them, and installing the app
-  only saves the files every page needs; the rest (such as the Long Shot prompts) is saved the first
+  only saves the files every page needs; the rest is saved the first
   time it's used.
 - **After editing any `.js` or `.css` file, run** `python3 tools/stamp.py` and commit what it changes. If you forget, people may keep the old version of that file. To be stopped before committing if you forget, run `git config core.hooksPath tools/hooks` once.
 
@@ -277,11 +267,10 @@ alongside the format guide; one set covers every subject and paper. Official AQA
 | `dock.js`, `minimal.css` | The dock, search panel and the minimal look (loaded last) |
 | `glow.js`, `glow.css` | The Glow style (the default look) |
 | `prefs.js`, `prefs.css` | Extra settings |
-| `game.js`, `game.css`, `game-prompts.js` | The Long Shot game and its prompts |
 | `plan.js`, `plan.css` | The Revision plan and its calendar file |
 | `revision.js`, `revision.css`, `revision-data.js` | Equation drill, Exam mixer, Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
 | `psy-studies.js`, `psy-studies.css`, `psy-studies-data*.js` | Psychology’s Named Studies tab and its content |
-| `fun.js`, `fun.css` | Games, My Empire and focus sounds |
+| `fun.js`, `fun.css` | Krillion and focus sounds |
 | `phone.js`, `phone.css` | Phone mode (see above) |
 | `vault.js`, `vault.css` | The Vault: browsing, answering, marking |
 | `vault-ink.js` | The Vault's Apple Pencil writing canvas |

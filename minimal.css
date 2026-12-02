@@ -302,3 +302,78 @@
 #o :is(.vt-subj-head, .vt-pr-head, .vt-cont-sub, .vt-gcard-top > span, .vt-title) > .o-sicon { margin: 0; }
 #o #view-mixer .mx-set .chip[data-mxs] { border-color: var(--o-border); background: none; box-shadow: none; color: var(--ink-soft); }
 #o #view-mixer .mx-set .chip[data-mxs][aria-pressed="true"] { border-color: var(--ink); background: var(--o-hover); color: var(--ink); }
+
+/* Folders: drag to rearrange */
+#o .o-folder-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 12px; }
+#o .o-folder-head .o-folder-t { margin: 0; }
+#o .o-folder-hint { font-size: .72rem; color: var(--ink-faint); }
+#o .o-fh-touch { display: none; }
+@media (hover: none) { #o .o-fh-touch { display: inline; } #o .o-fh-mouse { display: none; } }
+#o .o-folder-item { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#o .o-folder-item.dragging { position: relative; z-index: 2; transition: none; cursor: grabbing; }
+#o .o-folder-item.dragging .o-dock-icon { box-shadow: 0 12px 28px -6px rgba(0,0,0,.3), inset 0 0 0 1px var(--o-dock-edge); }
+#o .o-folder.o-folder-drag .o-folder-item:not(.dragging) { animation: o-jiggle .28s ease-in-out infinite alternate; }
+#o .o-folder.o-folder-drag .o-folder-item:nth-child(2n) { animation-delay: -.14s; }
+@keyframes o-jiggle { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
+:root.reduce-motion #o .o-folder.o-folder-drag .o-folder-item { animation: none; }
+
+/* ==========================================================================
+   SUBJECT PAGES
+   ========================================================================== */
+/* The tabs (Topics, Flashcards, Mistakes...) sit in the bar at the very top */
+#o .subject-view > .s-main > .seg {
+  margin: 0; padding: 3px; gap: 0; border: 0; border-radius: 999px;
+  background: var(--o-hover); box-shadow: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+}
+#o .subject-view > .s-main > .seg::-webkit-scrollbar { display: none; }
+#o .subject-view > .s-main > .seg button { flex: none; padding: 6px 14px; border-radius: 999px; font: 500 .85rem var(--body); white-space: nowrap; }
+#o .subject-view > .s-main > .seg .seg-glow { top: 3px; bottom: 3px; border-radius: 999px; background: var(--o-raised); box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 0 0 .5px var(--o-border); }
+@media (min-width: 761px) {
+  :root:not([data-device="phone"]) #o .subject-view > .s-main > .seg {
+    position: fixed; z-index: 31; top: calc(env(safe-area-inset-top, 0px) + (var(--o-head) - 36px) / 2); left: 50%; transform: translateX(-50%);
+    height: 36px; max-width: calc(100vw - 2 * (var(--o-gutter) + 210px));
+  }
+  /* Room for the tabs: search shrinks to its icon on subject pages */
+  #o:has(.subject-view:not([hidden]) > .s-main:not([hidden])) .o-search { width: 34px; padding: 0; justify-content: center; }
+  #o:has(.subject-view:not([hidden]) > .s-main:not([hidden])) .o-search span { display: none; }
+}
+/* Phones and small windows: a strip that sticks to the top as you scroll */
+@media (max-width: 760px) {
+  #o .subject-view > .s-main > .seg { position: sticky; z-index: 25; top: calc(var(--o-head) + env(safe-area-inset-top, 0px)); display: flex; width: 100%; margin: 0 0 18px; background: var(--o-head-bg); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); box-shadow: 0 0 0 1px var(--o-border); -webkit-mask-image: none; mask-image: none; transition: top .28s var(--o-ease); }
+  #o.o-head-away .subject-view > .s-main > .seg { top: calc(6px + env(safe-area-inset-top, 0px)); }
+}
+:root[data-device="phone"] #o .subject-view > .s-main > .seg { position: sticky; z-index: 25; top: calc(var(--o-head) + var(--o-safe-t, 0px)); display: flex; width: 100%; margin: 0 0 18px; background: var(--o-head-bg); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); box-shadow: 0 0 0 1px var(--o-border); -webkit-mask-image: none; mask-image: none; transition: top .28s var(--o-ease); }
+:root[data-device="phone"] #o.o-head-away .subject-view > .s-main > .seg { top: calc(6px + var(--o-safe-t, 0px)); }
+
+/* Header: just the title, top left */
+#o .o-shead { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "eyebrow actions" "title actions" "sub actions"; padding: 28px 0 22px; }
+#o .o-shead > .o-sicon { display: none; }
+#o .o-shead > .eyebrow { color: var(--ink-faint); font-weight: 500; font-size: .8rem; }
+#o .o-shead .o-sactions .chip { background: none; }
+@media (max-width: 760px) { #o .o-shead { grid-template-areas: "eyebrow" "title" "sub" "actions"; grid-template-columns: minmax(0, 1fr); } }
+
+/* Topics: no separate stats card (the Progress card already has it) */
+#o .subject-view .syl-ov { display: none; }
+/* Each paper: one quiet card with a one-line heading */
+#o .subject-view .paper { margin-bottom: 18px; border-radius: var(--o-r-lg); }
+#o .subject-view .paper-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 16px 22px 12px; background: none; border-bottom: 1px solid var(--o-border); }
+#o .subject-view .paper-num { flex: none; color: var(--ink-faint); font-weight: 500; font-size: .78rem; letter-spacing: 0; text-transform: none; }
+#o .subject-view .paper-title { flex: 1; min-width: 0; margin: 0; font-size: 1.02rem; font-weight: 600; }
+#o .subject-view .paper-meta { margin: 0; }
+#o .subject-view .paper-meta .tag { padding: 0; border: 0; background: none; color: var(--ink-faint); font-size: .8rem; font-weight: 500; }
+#o .subject-view .paper .drop.topic { padding: 0 22px; }
+#o .subject-view .topic-head { padding: 12px 0; gap: 14px; }
+#o .subject-view .topic-name { font-weight: 500; font-size: .95rem; }
+#o .subject-view .topic-kind { font-size: .76rem; }
+#o .subject-view .topic-head .ragbar { width: 110px; height: 4px; }
+#o .subject-view .topic-pct { font-weight: 500; font-size: .84rem; color: var(--ink-soft); }
+#o .subject-view .topic-head .chev { opacity: .5; }
+#o .subject-view .rag-key { margin-top: 4px; font-size: .76rem; }
+/* Side rail: same quiet cards, numbers in plain ink */
+#o .o-srail > * { box-shadow: none; }
+#o .o-exams li.o-next em { color: var(--ink); }
+/* The page's entrance animation must not move subject pages: it would pin the tabs to the page, not the top bar */
+#o main > .subject-view:not([hidden]) { animation: o-fade .35s ease backwards; }
+@keyframes o-fade { from { opacity: 0; } }
+/* main no longer needs its own layer (it sat above the old background light); without it the tabs can sit on the top bar */
+#o main { z-index: auto; }

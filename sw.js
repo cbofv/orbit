@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-06d33107";
+const CACHE = "orchard-ca06b7c0";
 const SHELL = [
   "./",
   "index.html",
@@ -20,17 +20,15 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=9a7b03b549",
   "app.css?v=4d268506be",
-  "app.js?v=e1bdd78cf4",
-  "dock.js?v=6724f56fef",
+  "app.js?v=83d17e03cf",
+  "dock.js?v=ba23155bf5",
   "fc.css?v=95b139438d",
-  "fun.css?v=ad978aab9b",
-  "fun.js?v=e17f2a8880",
-  "game.css?v=ccb8bfb87d",
-  "game.js?v=8bd25d0ae6",
+  "fun.css?v=79c5cda947",
+  "fun.js?v=6ed3cf72b7",
   "glow.css?v=2fe63d86a4",
   "glow.js?v=2b4423c270",
   "layouts.css?v=015ebb0ea7",
-  "minimal.css?v=d5c6df8409",
+  "minimal.css?v=369c907c1c",
   "mock-data.js?v=78d7646716",
   "mock.css?v=6022dbb321",
   "mock.js?v=8523e1fa92",
@@ -73,7 +71,7 @@ const SHELL = [
   "revision.css?v=37ed8aa81c",
   "revision.js?v=14d52481cf",
   "social.css?v=961a45bd54",
-  "social.js?v=82b833558a",
+  "social.js?v=edfee05a53",
   "spanish-data.js?v=f879f8bda6",
   "spanish-verbs.js?v=733a52669e",
   "spanish.css?v=55ab4688ed",
