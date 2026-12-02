@@ -48,3 +48,12 @@ html.gm-open, html.gm-open body { overflow: hidden; }
 .ft-sounds { margin: 0 0 14px; }
 .ft-vol { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-size: .85rem; color: var(--ink-soft); }
 .ft-vol input { flex: 1; accent-color: var(--acc); }
+/* Krillion reports */
+#o .gm-reps { max-width: 640px; margin-top: 16px; padding: 16px 20px; border: 1px solid var(--o-border); border-radius: var(--o-r-lg); background: var(--o-surface); }
+#o .gm-reps-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#o .gm-reps-head > span { color: var(--ink-faint); font-size: .85rem; margin-right: auto; }
+#o .gm-reps ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-height: 320px; overflow: auto; }
+#o .gm-reps li { display: grid; gap: 2px; padding-top: 10px; border-top: 1px solid var(--o-border); font-size: .88rem; }
+#o .gm-reps li span { color: var(--ink-faint); font-size: .78rem; }
+#o .gm-reps li p { margin: 0; }
+#o .gm-reps-hint { margin: 10px 0 0; color: var(--ink-faint); font-size: .8rem; }

@@ -14,7 +14,7 @@
   --o-safe-t: env(safe-area-inset-top, 0px);
   -webkit-tap-highlight-color: transparent;
 }
-.o-tabbar, .o-ptitle { display: none; }
+.o-ptitle { display: none; }
 
 /* ---------- Header ---------- */
 :root[data-device="phone"] #o .topbar {
@@ -82,64 +82,36 @@
 #o.o-sheet-open { overflow: hidden; }
 
 /* ---------- Tab bar ---------- */
-:root[data-device="phone"] #o .o-tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
-  display: grid; grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--o-tab-h) + var(--o-safe-b));
-  padding: 0 var(--o-safe-r) var(--o-safe-b) var(--o-safe-l);
-  background: var(--o-head-bg); border-top: 1px solid var(--o-border);
-  backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
-}
-#o .o-tab {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  min-width: 0; color: var(--ink-faint); text-decoration: none;
-  font: 500 .68rem/1 var(--body); letter-spacing: .01em;
-  -webkit-user-select: none; user-select: none; touch-action: manipulation;
-}
-#o .o-tab svg {
-  width: 44px; height: 28px; padding: 3px 10px; border-radius: 999px; box-sizing: border-box;
-  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
-  transition: background .2s, color .2s;
-}
-#o .o-tab[data-ptab="more"] svg { fill: currentColor; stroke: none; }
-#o .o-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#o .o-tab.on { color: var(--ink); }
-#o .o-tab.on svg { color: var(--acc); background: color-mix(in srgb, var(--acc) 17%, transparent); }
-#o .o-tab:active svg { transform: scale(.94); }
-#o .o-tab:focus-visible { outline: none; }
-#o .o-tab:focus-visible svg { box-shadow: 0 0 0 2px var(--acc); }
+
+
+
+
+
+
+
+
+
+
 
 /* ---------- Subjects sheet ---------- */
-#o .o-subsheet-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
-#o .o-subsheet-head h2 { margin: 0; font: 600 1.15rem/1.2 var(--display); letter-spacing: -.015em; color: var(--ink); }
-#o .o-subgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-#o .o-subcard {
-  display: grid; gap: 8px; align-content: start; padding: 14px; min-height: 112px;
-  border: 1px solid var(--o-border); border-radius: var(--o-r-lg); background: var(--o-surface);
-  color: var(--ink); text-decoration: none; transition: border-color .15s, background .15s, transform .12s;
-}
-#o .o-subcard:active { transform: scale(.98); background: var(--o-hover); }
-#o .o-subcard.on { border-color: color-mix(in srgb, var(--o-subj) 70%, transparent); }
-#o .o-subicon {
-  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
-  color: var(--o-subj); background: color-mix(in srgb, var(--o-subj) 16%, transparent);
-}
-#o .o-subicon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#o .o-subname { font: 600 .95rem/1.25 var(--display); letter-spacing: -.01em; }
-#o .o-subpct { display: block; height: 4px; border-radius: 4px; background: var(--o-sunken); overflow: hidden; margin-top: auto; }
-#o .o-subpct i { display: block; height: 100%; border-radius: inherit; background: var(--o-subj); }
-#o .o-subnum { font-size: .75rem; color: var(--ink-faint); }
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ---------- Sideways: a slim rail on the left instead of a bottom bar ---------- */
 :root[data-device="phone"][data-orient="landscape"] #o { --o-head: 44px; --o-rail: 76px; }
-:root[data-device="phone"][data-orient="landscape"] #o .o-tabbar {
-  top: 0; right: auto; bottom: 0; width: calc(var(--o-rail) + var(--o-safe-l)); height: auto;
-  grid-template-columns: 1fr; grid-template-rows: repeat(5, minmax(0, 52px)); align-content: center; gap: 4px;
-  padding: var(--o-safe-t) 0 var(--o-safe-b) var(--o-safe-l);
-  border-top: 0; border-right: 1px solid var(--o-border);
-}
-:root[data-device="phone"][data-orient="landscape"] #o .o-tab { font-size: .62rem; }
-:root[data-device="phone"][data-orient="landscape"] #o .o-tab svg { width: 40px; height: 26px; }
+
+
+
 :root[data-device="phone"][data-orient="landscape"] #o .topbar { left: calc(var(--o-rail) + var(--o-safe-l)); padding-left: 20px; padding-top: 0; height: var(--o-head); }
 :root[data-device="phone"][data-orient="landscape"] #o main {
   padding: var(--o-head) calc(20px + var(--o-safe-r)) calc(24px + var(--o-safe-b)) calc(var(--o-rail) + var(--o-safe-l) + 20px);
@@ -150,11 +122,11 @@
 :root[data-device="phone"][data-orient="landscape"] #o .sheet-wrap > .sheet {
   width: min(620px, 100% - var(--o-rail) - var(--o-safe-l)); margin-left: calc(var(--o-rail) + var(--o-safe-l)); max-height: 92dvh;
 }
-:root[data-device="phone"][data-orient="landscape"] #o .o-subgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-:root[data-device="phone"][data-orient="landscape"] #o .o-subcard { min-height: 96px; padding: 12px; }
+
+
 
 @media (prefers-reduced-motion: reduce) {
-  #o .topbar, #o .o-ptitle > span, #o .o-tab svg { transition: none !important; }
+  #o .topbar, #o .o-ptitle > span { transition: none !important; }
 }
 
 /* ---------- Pages that were wider than a phone ---------- */

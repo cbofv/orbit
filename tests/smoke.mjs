@@ -16,7 +16,13 @@
      7. Nothing is sent anywhere but this site and Supabase.
      8. Saving still works on a database that hasn't been updated yet.
      9. Psychology Named Studies open and save.
-    10. The Vault: questions to redo, grades over time, automatic ratings and examiner reports. */
+    10. The Vault: questions to redo, grades over time, automatic ratings and examiner reports.
+    11. The dock: opens and closes, goes to a page, opens a folder, and both the dock and a
+        folder can be rearranged by dragging (and the order is remembered).
+    12. The top-bar widget, the Papers tabs and the subject tabs' More menu.
+    13. Quiz questions: four different options, the right one marked, no sentence-completion or
+        Grade 9 cards, and number answers all written the same way.
+    14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -274,6 +280,106 @@ await check("saving still works before the database is updated", async () => {
   oldDatabase = false;
 });
 
+await check("the dock opens, navigates, opens folders and can be rearranged", async () => {
+  await page.evaluate(() => { location.hash = "#home"; localStorage.removeItem("orchard-folder-order"); });
+  await page.waitForTimeout(300);
+  const isOpen = () => page.evaluate(() => document.querySelector(".o-dock-wrap").classList.contains("open"));
+  await page.click(".o-dock-open"); await page.waitForTimeout(500);
+  if (!(await isOpen())) throw new Error("The dock didn't open");
+  await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+  if (await isOpen()) throw new Error("Esc didn't close the dock");
+  await page.click(".o-dock-open"); await page.waitForTimeout(500);
+  await page.click('.o-dock-item[data-tab="calendar"]'); await page.waitForTimeout(300);
+  if ((await page.evaluate(() => location.hash)) !== "#calendar" || await isOpen()) throw new Error("Picking Calendar didn't go there and close the dock");
+  // Drag one dock icon past another
+  await page.click(".o-dock-open"); await page.waitForTimeout(500);
+  const order = () => page.$$eval(".o-dock > .o-dock-item", a => a.map(x => x.dataset.tab || "folder:" + x.dataset.folder));
+  const before = await order();
+  const a = await (await page.$('.o-dock-item[data-tab="exams"]')).boundingBox(), b = await (await page.$('.o-dock-item[data-tab="grades"]')).boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2, { steps: 3 });
+  await page.mouse.move(b.x + b.width - 6, b.y + b.height / 2, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(300);
+  const after = await order();
+  if (after.indexOf("exams") <= after.indexOf("grades")) throw new Error("Dragging didn't move Exams after Grades: " + after.join(","));
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("orchard-folder-order") || "{}")._dock || []);
+  if (saved.indexOf("exams") <= saved.indexOf("grades")) throw new Error("The new dock order wasn't saved");
+  // A folder opens and its pages can be rearranged
+  await page.click('[data-folder="Subjects"]'); await page.waitForTimeout(400);
+  const fOrder = () => page.$$eval(".o-folder-item", a => a.map(x => x.dataset.tab));
+  const f0 = await fOrder();
+  if (f0.length < 8) throw new Error("The Subjects folder shows " + f0.length + " pages");
+  const p = await (await page.$(`.o-folder-item[data-tab="${f0[f0.length - 1]}"]`)).boundingBox(), q = await (await page.$(`.o-folder-item[data-tab="${f0[0]}"]`)).boundingBox();
+  await page.mouse.move(p.x + p.width / 2, p.y + 20); await page.mouse.down();
+  await page.mouse.move(p.x + p.width / 2 + 10, p.y + 25, { steps: 3 });
+  await page.mouse.move(q.x + 8, q.y + 20, { steps: 15 }); await page.mouse.up(); await page.waitForTimeout(300);
+  const f1 = await fOrder();
+  if (f1.indexOf(f0[f0.length - 1]) >= f0.length - 1) throw new Error("Dragging inside the folder didn't move anything");
+  if ((await page.evaluate(() => location.hash)) !== "#calendar") throw new Error("Dragging opened a page");
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+  await page.evaluate(() => localStorage.removeItem("orchard-folder-order"));
+});
+
+await check("the top-bar widget, the Papers tabs and the subject tabs' More menu work", async () => {
+  await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(400);
+  await page.click(".o-widget"); await page.waitForTimeout(300);
+  const pop = await page.evaluate(() => { const p = document.querySelector(".o-widget-pop"); return p && !p.hidden ? p.innerText : ""; });
+  if (!/streak/i.test(pop) || !/Log a session/.test(pop)) throw new Error("The widget's panel didn't open: " + pop.slice(0, 80));
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => { location.hash = "#vault"; }); await page.waitForTimeout(800);
+  await page.click('#view-vault .o-ptabs a[href="#past-papers"]'); await page.waitForTimeout(400);
+  const pp = await page.evaluate(() => !document.getElementById("view-past-papers").hidden && document.querySelector("#view-past-papers .o-ptabs [aria-selected=true]").textContent);
+  if (pp !== "Logged papers") throw new Error("The Logged papers tab didn't open");
+  // At 1100px, English Literature's tabs don't all fit in the top bar
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.evaluate(() => { location.hash = "#english-lit"; }); await page.waitForTimeout(900);
+  const hidden = await page.$$eval("#view-english-lit .seg > .o-seg-off", a => a.length);
+  if (!hidden) throw new Error("No tabs moved into the More menu at 1100px");
+  await page.click("#view-english-lit .o-seg-more-btn"); await page.waitForTimeout(200);
+  const last = await page.$eval("#view-english-lit .o-seg-menu [data-seg]:last-child", b => b.dataset.seg);
+  await page.click(`#view-english-lit .o-seg-menu [data-seg="${last}"]`); await page.waitForTimeout(400);
+  const shownPane = await page.evaluate(id => !document.querySelector(`#view-english-lit [data-pane="${id}"]`).hidden, last);
+  if (!shownPane) throw new Error("Choosing a tab from More didn't open it");
+  await page.setViewportSize({ width: 1280, height: 900 });
+});
+
+await check("quiz questions are fair: four different options and the right one marked", async () => {
+  const bad = await page.evaluate(() => {
+    const all = buildCards(), out = [];
+    if (all.some(c => c.kind === "g9" && quizOK(c))) out.push("a Grade 9 card is quizzed");
+    all.filter(quizOK).forEach((c, i) => {
+      if (i % 3) return; // a third of them is plenty
+      const q = makeQuestion(c, all); if (!q) return;
+      if (q.options.length !== 4 || new Set(q.options).size !== 4) out.push("options: " + c.front);
+      if (!(q.correct >= 0 && q.correct < 4)) out.push("no right answer: " + c.front);
+      if (["point", "g9", "model"].includes(c.kind)) out.push("excluded kind quizzed: " + c.kind);
+      const nums = q.options.filter(o => /^\(?HT?\)?\s*-?\d/.test(o));
+      if (nums.length === 4 && new Set(q.options.map(o => /\.$/.test(o))).size > 1) out.push("numbers written differently: " + q.options.join(" | "));
+      const t = quizText(c); if (!t.ctx || !t.ask || !t.main) out.push("no context: " + c.front);
+    });
+    return out.slice(0, 5);
+  });
+  if (bad.length) throw new Error(bad.join("\n"));
+});
+
+await check("Krillion: every answer matches itself, one gem per prompt, and answers can be reported", async () => {
+  const kp = await context.newPage();
+  await kp.goto(SITE + "games/krillion.html"); await kp.waitForFunction(() => typeof krLoad === "function", null, { timeout: 10000 });
+  const res = await kp.evaluate(() => {
+    const db = krLoad(), bad = [];
+    db.qs.filter(q => q.raw.a).forEach(q => {
+      if (q.list.filter(e => e.tier === 6).length > 1) bad.push("more than one gem: " + q.p);
+      q.list.forEach(e => e.names.forEach(nm => { const m = krMatch(q, nm); if (!m.ok || m.ent !== e) bad.push(q.p + " :: " + nm); }));
+    });
+    krStartUnlimited();
+    for (let i = 0; i < 20 && KR.run; i++) { if (KR.run.phase === "q") { const q = krLoad().byId.get(KR.run.ids[KR.run.i]); krLock({ ent: q.list[0], fz: false, inp: q.list[0].name }); } else { try { krNextQ(); } catch (e) { krFinish(); } } }
+    if (KR.run) krFinish();
+    return { n: db.qs.length, bad: bad.slice(0, 5), nbad: bad.length, report: !!document.querySelector(".kr-rep-btn"), all: !!document.querySelector(".kr-all") };
+  });
+  await kp.close();
+  if (res.nbad) throw new Error(res.nbad + " answers don't match: " + res.bad.join("; "));
+  if (!res.report || !res.all) throw new Error("The results screen is missing See all answers or Report");
+});
+
 await check("on a phone, every tab opens without a script error", async () => {
   const phone = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
   await phone.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
@@ -283,7 +389,7 @@ await check("on a phone, every tab opens without a script error", async () => {
   const pg = await phone.newPage();
   pg.on("pageerror", e => errors.push(String(e && e.stack || e)));
   await pg.goto(SITE + "index.html");
-  await pg.waitForFunction(() => document.documentElement.dataset.device === "phone" && document.querySelector(".o-tabbar"), null, { timeout: 15000 });
+  await pg.waitForFunction(() => document.documentElement.dataset.device === "phone" && document.querySelector(".o-dock-wrap"), null, { timeout: 15000 });
   const tabs = await pg.$$eval("#nav a[data-tab]", as => as.map(a => a.dataset.tab));
   for (const id of tabs) {
     await pg.evaluate(id => { location.hash = "#" + id; }, id);

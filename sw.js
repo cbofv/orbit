@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-1b99b462";
+const CACHE = "orchard-98a2d47d";
 const SHELL = [
   "./",
   "index.html",
@@ -19,19 +19,17 @@ const SHELL = [
   "manifest.webmanifest",
   "account.css?v=f863a7c262",
   "account.js?v=256b158a4e",
-  "app.css?v=4d268506be",
-  "app.js?v=21179c5394",
-  "dock.js?v=45b25631ec",
+  "app.css?v=0df9ae933a",
+  "app.js?v=abf465ba60",
+  "dock.js?v=4c6dd11a61",
   "fc.css?v=95b139438d",
-  "fun.css?v=79c5cda947",
-  "fun.js?v=6ed3cf72b7",
-  "glow.css?v=2fe63d86a4",
-  "glow.js?v=2b4423c270",
-  "layouts.css?v=015ebb0ea7",
-  "minimal.css?v=f066d6ae45",
-  "mock-data.js?v=9265dbf1dc",
+  "fun.css?v=841248b870",
+  "fun.js?v=8594fc731d",
+  "layouts.css?v=7e4c487ac7",
+  "minimal.css?v=ae209a003e",
+  "mock-data.js?v=bf896a805f",
   "mock.css?v=6022dbb321",
-  "mock.js?v=ac1305b277",
+  "mock.js?v=5d4947f94a",
   "notes/biology.js?v=ad2ba8a8c1",
   "notes/cards-biology.js?v=254266d14f",
   "notes/cards-chemistry.js?v=0c49937eb9",
@@ -56,11 +54,11 @@ const SHELL = [
   "notes/psychology.js?v=850b304577",
   "notes/religious-studies.js?v=47ae4a0203",
   "notes/spanish.js?v=a3fe7934d9",
-  "phone.css?v=f690546a58",
-  "phone.js?v=9876922a28",
+  "phone.css?v=12618da1e1",
+  "phone.js?v=85c300dff7",
   "plan.css?v=8416088b7f",
   "plan.js?v=eaf343014a",
-  "prefs.css?v=3112f94fa7",
+  "prefs.css?v=9c42932801",
   "prefs.js?v=679a817c9e",
   "psy-studies-data.js?v=6003fbd110",
   "psy-studies-data2.js?v=aa253d06f4",
@@ -70,20 +68,20 @@ const SHELL = [
   "revision-data.js?v=4dc319c230",
   "revision.css?v=37ed8aa81c",
   "revision.js?v=460343facf",
-  "social.css?v=961a45bd54",
-  "social.js?v=b5b762c89c",
+  "social.css?v=d86babd17d",
+  "social.js?v=d21856d906",
   "spanish-data.js?v=f879f8bda6",
   "spanish-verbs.js?v=733a52669e",
   "spanish.css?v=55ab4688ed",
   "spanish.js?v=66271018b9",
   "study.css?v=e2a62e53da",
   "supabase.js?v=59d39487c3",
-  "ui.css?v=2321f3cb66",
+  "ui.css?v=e2b3572498",
   "ui.js?v=98d8c12a0c",
   "util.js?v=085e4e0b32",
   "vault-ink.js?v=f08718b298",
-  "vault.css?v=f8aeae4c62",
-  "vault.js?v=524d89be51"
+  "vault.css?v=81fb0df485",
+  "vault.js?v=99ad795c5a"
 ];
 /* stamp:end */
 

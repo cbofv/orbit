@@ -1,27 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="olive">
+<html lang="en" data-theme="stone">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Orchard · GCSE revision, sorted</title>
 <meta name="description" content="The Orchard brings your GCSE timetable, topics, grades, flashcards and friends into one calm place. Free to use.">
-<meta name="theme-color" content="#0b0d07">
+<meta name="theme-color" content="#b7ad9b">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-/* Use the theme picked here before; otherwise match the theme chosen inside the app */
+/* One look: warm stone and black, light or dark to match the device */
 (function () {
-  var t = null;
-  try {
-    t = localStorage.getItem("orchard-landing-theme");
-    if (!t) {
-      var p = JSON.parse(localStorage.getItem("orchard-prefs") || "{}") || {}, a = p.theme || "olive-noir";
-      t = /^(midnight|plum|blue-coral|slate|navy)$/.test(a) ? "midnight" : /^(black-glass|oak|anthracite)$/.test(a) ? "mono"
-        : /^(olive-white|ivory-navy|daylight|white-sand|sage|rose|lavender|apricot|sky|paper)$/.test(a) ? "day" : "olive";
-    }
-  } catch (e) {}
-  if (t) document.documentElement.dataset.theme = t;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "stone-dark" : "stone";
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,9 +22,7 @@
 <style>
 /* ============================================================
    THE ORCHARD — Homepage (desktop-first)
-   Themes: olive (default), midnight, mono, sage-day
-   To add a theme: copy a [data-theme] block, change the values,
-   and add a button to the theme menu with data-set="yourname".
+   One look: warm stone (light) or stone-dark, following the device.
    ============================================================ */
 :root,[data-theme="olive"]{
   --bg:#0b0d07; --bg2:#12150a; --ink:#f3f5e6; --ink-rgb:243,245,230;
@@ -49,6 +39,14 @@
 [data-theme="day"]{
   --bg:#f3f2e8; --bg2:#e9e8da; --ink:#15180c; --ink-rgb:21,24,12;
   --acc:#4f5c1c; --acc2:#9aab55; --acc3:#2f3810; --glow:154,171,85; --on-acc:#f3f2e8;
+}
+[data-theme="stone"]{
+  --bg:#b7ad9b; --bg2:#d7cec1; --ink:#121110; --ink-rgb:18,17,16;
+  --acc:#121110; --acc2:#3b2f24; --acc3:#3b2f24; --glow:59,47,36; --on-acc:#e8e2d9;
+}
+[data-theme="stone-dark"]{
+  --bg:#000; --bg2:#12100d; --ink:#e8e2d9; --ink-rgb:232,226,217;
+  --acc:#b7ad9b; --acc2:#8a7a68; --acc3:#d7cec1; --glow:183,173,155; --on-acc:#000;
 }
 
 *{box-sizing:border-box;min-width:0}
@@ -257,17 +255,6 @@ h2 .dim{color:rgba(var(--ink-rgb),.32)}
     <a href="#calendar">Calendar</a><a href="#grades">Grades</a><a href="#quizzes">Quizzes</a><a href="#friends">Friends</a>
   </div>
   <div class="right">
-    <div class="theme">
-      <button class="theme-btn" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-label="Change theme">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
-      </button>
-      <div class="menu" id="menu" role="radiogroup" aria-label="Theme">
-        <button class="sw" role="radio" data-set="olive"><b style="background:linear-gradient(135deg,#f4ecc2,#8e9d4a 60%,#0b0d07 60%)"></b>Olive</button>
-        <button class="sw" role="radio" data-set="midnight"><b style="background:linear-gradient(135deg,#a5b4ff,#7c5cf6 60%,#05060c 60%)"></b>Midnight</button>
-        <button class="sw" role="radio" data-set="mono"><b style="background:linear-gradient(135deg,#fff 50%,#000 50%)"></b>Black &amp; white</button>
-        <button class="sw" role="radio" data-set="day"><b style="background:linear-gradient(135deg,#9aab55,#4f5c1c 60%,#f3f2e8 60%)"></b>Daylight</button>
-      </div>
-    </div>
     <a href="login.html" class="btn mag" id="navIn" style="padding:13px 16px">Sign in</a>
     <a href="login.html?signup" class="btn btn-acc mag" id="navUp">Get started</a>
   </div>
@@ -392,19 +379,11 @@ h2 .dim{color:rgba(var(--ink-rgb),.32)}
   const setTheme = (t) => {
     root.dataset.theme = t;
     $$('.sw').forEach((s) => s.setAttribute('aria-checked', s.dataset.set === t));
-    try { localStorage.setItem('orchard-landing-theme', t); } catch (e) {}
     const acc = getComputedStyle(root).getPropertyValue('--acc').trim();
     const m = acc.match(/^#(..)(..)(..)$/);
     if (m) seedColour = m.slice(1).map((h) => parseInt(h, 16)).join(',');
   };
-  let saved = root.dataset.theme || 'olive';
-  setTheme(saved);
-  const menu = $('#menu'), tBtn = $('#themeBtn');
-  const toggle = (open) => { menu.classList.toggle('open', open); tBtn.setAttribute('aria-expanded', open); };
-  tBtn.addEventListener('click', (e) => { e.stopPropagation(); toggle(!menu.classList.contains('open')); });
-  $$('.sw').forEach((s) => s.addEventListener('click', () => { setTheme(s.dataset.set); toggle(false); }));
-  document.addEventListener('click', (e) => { if (!menu.contains(e.target)) toggle(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
+  setTheme(root.dataset.theme || 'stone');
 
   /* ---------- already signed in: buttons open the app ---------- */
   let signedIn = false;

@@ -268,7 +268,7 @@
     const c = document.querySelector(".o-crumbs");
     if (!c) return;
     c.innerHTML = r.page === "home"
-      ? `<span>The Orchard</span><i aria-hidden="true"></i><b>The Vault</b>`
+      ? `<a class="o-home" href="#home">The Orchard</a><i aria-hidden="true"></i><b>Papers</b>`
       : r.id && mockOf(r.id) ? `<a href="#mock-reflection/${H(mockOf(r.id).view)}">Mock Reflection</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`
       : `<a href="#vault">The Vault</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`;
   }
@@ -303,7 +303,8 @@
     if (r.page === "admin") return renderAdmin(r);
     renderHome(r, fresh);
   }
-  const head = () => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>`;
+  const TABS = `<div class="o-ptabs" role="tablist" aria-label="Papers"><a href="#vault" role="tab" aria-selected="CUR1">The Vault</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
+  const head = () => `<div class="page-head"><h1 class="page-title">Papers</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}`;
   const skeleton = () => head() + `<div class="vt-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
 
   /* ---------- browse ---------- */
