@@ -362,7 +362,7 @@ const MOCKS = [
     view: "maths",
     title: "Maths mock",
     when: "Autumn 2026",
-    pct: 85,
+    pct: 86,
     grade: "8",
     noun: "paper",
     retestEg: "e.g. June 2023 Paper 1",
@@ -377,7 +377,7 @@ const MOCKS = [
        (topics below), aimed at the content that separates a grade 8 from a grade 9. */
     sections: [
       { id: "p1", name: "Paper 1 (non-calculator)", score: 68, out: 80 },
-      { id: "p2", name: "Paper 2 (calculator)", score: 68, out: 80 }
+      { id: "p2", name: "Paper 2 (calculator)", score: 53, out: 60 }
     ],
     topics: [
       {
@@ -610,6 +610,26 @@ const MOCKS = [
         ["", "Go through every mark you lost and write down whether it was a slip or a gap. Redo the gaps here."],
         ["", "Re-test: do a Paper 1 and a Paper 2 in the Vault or the Exam mixer, then log your scores below."]
       ] }
+    ]
+  },
+  {
+    id: "chem-mock-2026",
+    subject: "Chemistry",
+    view: "chemistry",
+    title: "Chemistry mock",
+    when: "Autumn 2026",
+    pct: 54,
+    grade: "7",
+    noun: "paper",
+    /* One overall score so far. Add sections here (id, name, score, out) to see where the marks went. */
+    split: [
+      ["Calculations (moles, rates, energy)", 30],
+      ["Six-mark answers", 25],
+      ["Required practicals", 25],
+      ["Quick recall", 20]
+    ],
+    sections: [
+      { id: "mock", name: "Mock paper", score: 54, out: 100 }
     ]
   }
 ];
