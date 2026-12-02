@@ -54,8 +54,10 @@ This makes the links in confirmation and password-reset emails take people back 
 - **Settings → Account** shows when you joined, how you sign in and whether everything has synced. You can
   change your name, email (confirmed by links sent to both addresses) or password, sign out of every device
   at once, download or restore a backup, or delete your account.
-- **One profile:** your Social profile picture and name show in the header and Settings. Changing your
-  name in either place changes both.
+- **Display name:** Settings → You → **Edit name**, at the top of Settings (or the Display name field in Social →
+  Profile). It's one name everywhere: Home, the top bar, Settings and Social.
+- **Profile pictures** are two initials, warm stone on black, taken from the display name ("Charlie Orchard" is CO,
+  a single name uses its first two letters).
 - **The sign-in page** follows your device’s light or dark mode, can show or hide your password, rates new
   passwords as you type, and can resend the confirmation email.
 
@@ -95,7 +97,7 @@ The **Social** tab lets friends revise together:
 - **Leaderboards**: flashcards reviewed this week, cards mastered, study time and streaks, for you and your friends.
 - **Notice board**: short friends-only posts with cheers.
 - **Friends**: add people by their exact @handle, then accept or decline requests.
-- **Profile**: choose your display name, handle and status, plus a profile picture: your initials, one of about 90 emoji or one of 48 line icons, on one of 12 background colours.
+- **Profile**: choose your display name, handle and status. Your picture is your initials.
 - **Badges** (admins only): give Crown, Diamond, Star, Laurel, Flame and Heart badges with a note, or take them back. Badges show next to names, and someone's top badge sits on their profile pin in the plaza.
 
 **Privacy:** nothing is public. People can only find you by typing your exact handle. Only accepted friends see your notes, stats, badges or online status, and only friends can message you. Shared stats are study time, streak, top subject and flashcard counts, never grades or ratings.

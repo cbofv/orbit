@@ -54,7 +54,7 @@
 
   function showMe(me) {
     if (!me) return;
-    const initials = me.name.trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "?";
+    const initials = OrchardUtil.initials(me.name);
     if (!window.orchardProfile) document.querySelectorAll(".o-avatar").forEach(a => (a.textContent = initials));
     avatar.title = `${me.name} · ${me.email}`;
     foot.querySelector(".o-acct-who").innerHTML = `<b>${escH(me.name)}</b><span>${escH(me.email)}</span>`;
