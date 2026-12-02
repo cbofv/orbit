@@ -375,7 +375,7 @@
     const def = typeof SUBJECTS !== "undefined" && SUBJECTS.find(d => d.el && d.el.root.contains(seg));
     if (def && typeof positionSeg === "function") positionSeg(def);
   }
-  const current = () => document.querySelector(".subject-view:not([hidden]) > .s-main > .seg, #view-vault:not([hidden]) > .vt-subtabs");
+  const current = () => document.querySelector(".subject-view:not([hidden]) > .s-main > .seg, #view-vault:not([hidden]) > .vt-subtabs, #view-guide:not([hidden]) > .gx-tabs");
   let t = 0;
   const later = () => { clearTimeout(t); t = setTimeout(() => fit(current()), 80); };
   addEventListener("resize", later);
