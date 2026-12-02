@@ -4342,7 +4342,7 @@ const MA_DEF = {
   id: 'ma', subject: 'Maths', view: 'maths', title: 'Maths',
   eyebrow: 'AQA GCSE · 8300 · Higher tier', quoteTab: '', quoteNoun: 'question', allQuotesSub: '',
   searchPh: 'Search topics', partNoun: 'strands', noCards: true,
-  segs: [['topics', 'Topics'], ['practice', 'Practice'], ['papers', 'Paper maker'], ['mastery', 'Mastery']],
+  segs: [['topics', 'Topics'], ['practice', 'Practice'], ['mastery', 'Mastery']],
   papers: [
     { id: 'sn', num: 'Strand 1', title: 'Number', meta: ['About 15% of marks'], sections: [['Exam:', 'three papers, 1 hr 30 mins each, 80 marks each'], ['Paper 1:', 'non-calculator · Papers 2 and 3: calculator'], ['Every paper:', 'can test any topic']],
       topics: [
@@ -5895,6 +5895,37 @@ const MASTERY = [
 /* ============================================================
    MATHS PAGE: detail pages, practice, paper maker, mastery
    ============================================================ */
+/* Answer space on practice questions: type it, or write it with Apple Pencil (like the Vault).
+   Kept on the question set, so it survives re-drawing the card. Shared by Maths and Further Maths. */
+window.MXAns = window.MXAns || {
+  of: (set, i) => ((set.ans = set.ans || {})[i] = (set.ans[i] || {})),
+  html(set, i, it) {
+    const a = MXAns.of(set, i), mode = a.mode || 'type';
+    return `<div class="mxq-ans" data-mode="${mode}">
+      <div class="vt-mode mx-mode" role="group" aria-label="Answer by"><button type="button" data-mx="amode" data-i="${i}" data-v="type" aria-pressed="${mode === 'type'}">Type</button><button type="button" data-mx="amode" data-i="${i}" data-v="ink" aria-pressed="${mode === 'ink'}">Write</button></div>
+      ${mode === 'ink' ? `<div class="mx-ink" data-mx-ink="${i}"></div>` : `<textarea class="mx-ta" data-mx-ta="${i}" rows="${Math.max(2, Math.min(8, it.m * 2))}" placeholder="Show your working" aria-label="Your working for question ${i + 1}" spellcheck="false" autocapitalize="off" autocorrect="off">${esc(a.text || '')}</textarea>`}
+    </div>`;
+  },
+  live: new Set(),
+  /* Mount any writing canvases that aren't up yet, and let go of ones no longer on the page */
+  mount(root, setOf) {
+    MXAns.live.forEach(api => { if (!api.el.isConnected) { api.destroy(); MXAns.live.delete(api); } });
+    if (!window.VaultInk) return;
+    root.querySelectorAll('[data-mx-ink]').forEach(host => {
+      if (host.firstChild) return;
+      const set = setOf(host); if (!set) return;
+      const i = +host.dataset.mxInk, a = MXAns.of(set, i), it = set.items[i];
+      const api = VaultInk.mount(host, { data: a.ink || null, background: 'grid', height: Math.max(260, Math.min(700, it.m * 110 + 120)), label: `Working for question ${i + 1}`, onChange: x => { a.ink = x.data(); } });
+      MXAns.live.add(api);
+    });
+  },
+  /* Typing and new canvases, for one subject page */
+  watch(root, setOf) {
+    root.addEventListener('input', e => { const t = e.target.closest('[data-mx-ta]'); if (!t) return; const set = setOf(t); if (set) MXAns.of(set, +t.dataset.mxTa).text = t.value; });
+    let q = 0;
+    new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; MXAns.mount(root, setOf); }); }).observe(root, { childList: true, subtree: true });
+  },
+};
 const LV = ['', 'Warm-up', 'Core', 'Stretch', 'Hard', 'Grade 9'];
 const LV_RANGE = { all: [1, 5], g45: [1, 3], g67: [2, 4], g89: [3, 5] };
 const GRADE_PCT = [[9, 219], [8, 192], [7, 166], [6, 131], [5, 97], [4, 63]].map(([g, m]) => [g, m / 240]);
@@ -5926,7 +5957,7 @@ const dots = d => `<span class="mx-lv" title="Level ${d}: ${LV[d]}">${[1, 2, 3, 
 function qCard(it, n, mode, set, idx, showSub) {
   const open = set.open.has(idx), mark = set.marks[idx];
   const sub = showSub ? `<span class="mx-sub">${esc(it.key.split('|')[1])}</span>` : '';
-  const sol = `<div class="mx-sol"${open ? '' : ' hidden'}><p class="mx-k">Method</p><ol class="mx-work">${it.w.map(x => `<li>${x}</li>`).join('')}</ol><p class="mx-ans"><span class="mx-k">Answer</span> ${it.a}</p></div>`;
+  const sol = `<div class="mx-sol"${open ? '' : ' hidden'}><p class="mx-k">Mark scheme · ${it.m} mark${it.m > 1 ? 's' : ''}</p><ol class="mx-work">${it.w.map(x => `<li>${x}</li>`).join('')}</ol><p class="mx-ans"><span class="mx-k">Answer</span> ${it.a}</p><p class="mx-msnote">A mark for each correct step. The right answer from correct working gets full marks.</p></div>`;
   let ctl;
   if (mode === 'paper') {
     const got = mark ?? '';
@@ -5934,10 +5965,11 @@ function qCard(it, n, mode, set, idx, showSub) {
   } else {
     ctl = `<div class="mx-self"><button type="button" class="chip sm" data-mx="right" data-i="${idx}" aria-pressed="${mark === 1}">✓ Got it</button><button type="button" class="chip sm" data-mx="wrong" data-i="${idx}" aria-pressed="${mark === 0}">✗ Not yet</button></div>`;
   }
-  const showBtn = mode === 'paper' && !set.marking ? '' : `<button type="button" class="chip sm" data-mx="toggle" data-i="${idx}" aria-expanded="${open}">${open ? 'Hide answer' : 'Show answer'}</button>`;
+  const showBtn = mode === 'paper' && !set.marking ? '' : `<button type="button" class="chip sm" data-mx="toggle" data-i="${idx}" aria-expanded="${open}">${open ? 'Hide mark scheme' : 'Mark scheme'}</button>`;
   return `<div class="mxq${mark === 1 ? ' is-right' : mark === 0 ? ' is-wrong' : ''}" style="--i:${Math.min(idx, 12)}">
     <div class="mxq-top"><span class="mxq-n">${n}</span>${dots(it.d)}${sub}<span class="mxq-m">${it.m} mark${it.m > 1 ? 's' : ''}</span></div>
     <div class="mxq-q">${it.q}</div>
+    ${mode === 'paper' ? '' : MXAns.html(set, idx, it)}
     <div class="mxq-act">${showBtn}${ctl}</div>
     ${mode === 'paper' && !set.marking ? '' : sol}
   </div>`;
@@ -5979,7 +6011,7 @@ function ladderSummary(s, L) {
   const t = tally(L);
   if (t.done < t.total) return scoreLine(L);
   const r = t.right, sug = r >= 9 ? 'green' : r >= 6 ? 'amber' : 'red';
-  return `<div class="mx-result glass"><p><b>${r}</b> / ${t.total} on this ladder.</p><p class="muted">${r >= 9 ? 'Excellent: try the paper maker or a mastery question next.' : r >= 6 ? 'Good progress. Redo the ones you missed, then try a new ladder.' : 'Reread the method and model answers, then try a new ladder.'}</p><button type="button" class="chip sm" data-mx="rate" data-r="${sug}"><i class="dot ${sug}"></i>Rate this “${RAG_LABEL[sug]}”</button></div>`;
+  return `<div class="mx-result glass"><p><b>${r}</b> / ${t.total} on this ladder.</p><p class="muted">${r >= 9 ? 'Excellent: try a practice paper in the Vault or a mastery question next.' : r >= 6 ? 'Good progress. Redo the ones you missed, then try a new ladder.' : 'Reread the method and model answers, then try a new ladder.'}</p><button type="button" class="chip sm" data-mx="rate" data-r="${sug}"><i class="dot ${sug}"></i>Rate this “${RAG_LABEL[sug]}”</button></div>`;
 }
 
 /* ---------- Pane: Practice ---------- */
@@ -6027,6 +6059,7 @@ function renderPractice() {
 /* ---------- Pane: Paper maker ---------- */
 const PM = { sel: new Set(ls.get('orchard-maths-sel', ALL_KEYS.filter(k => topicOfKey(k) !== 'mexam'))), calc: 'calc', len: 80, lv: 'all', open: new Set(), paper: null, timer: null };
 const saveSel = () => ls.set('orchard-maths-sel', [...PM.sel]);
+const openGen = code => { location.hash = '#vault/paper/' + encodeURIComponent('gen--ma--' + code) + '/answer'; };
 const LENS = [[20, 'Quick', 25], [40, 'Half paper', 45], [80, 'Full paper', 90]];
 function buildPaper(keys, o, seed) {
   const R = rng(seed), range = LV_RANGE[o.lv], nc = o.calc === 'nc', T = o.len;
@@ -6053,17 +6086,19 @@ function makePaper(seed, fromCode) {
   if (!keys.length) { toast('Pick at least one topic first.'); return; }
   if (PM.calc === 'nc' && !keys.some(k => !needsCalc(k, LV_RANGE[PM.lv][0]))) { toast('Those topics all need a calculator. Pick “Calculator”.'); return; }
   seed = seed || newSeed();
-  const items = buildPaper(keys, { calc: PM.calc, len: PM.len, lv: PM.lv }, seed);
-  const code = `${seed.toString(36)}-${PM.calc === 'nc' ? 'n' : 'c'}${PM.len}${PM.lv}-${encodeSel()}`;
-  PM.paper = newSet(items, { code, marking: false, calc: PM.calc, len: PM.len, lv: PM.lv, mins: LENS.find(l => l[0] === PM.len)[2], saved: false });
-  stopTimer(); renderPapers(); if (!fromCode) scrollToEl('.mx-paper');
+  openGen(`${seed.toString(36)}-${PM.calc === 'nc' ? 'n' : 'c'}${PM.len}${PM.lv}-${encodeSel()}`);
+}
+/* A paper code is seed-settings-topics, so the same code always makes the same paper */
+function parseCode(code) {
+  const m = /^([0-9a-z]+)-([nc])(\d+)(all|g45|g67|g89)-([0-9a-z]+)$/.exec(String(code || '').trim().toLowerCase());
+  if (!m || !LENS.some(l => l[0] === +m[3])) return null;
+  const sel = decodeSel(m[5]); if (!sel || !sel.size) return null;
+  return { code: m[0], seed: parseInt(m[1], 36), calc: m[2] === 'n' ? 'nc' : 'calc', len: +m[3], lv: m[4], sel };
 }
 function loadCode(code) {
-  const m = /^([0-9a-z]+)-([nc])(\d+)(all|g45|g67|g89)-([0-9a-z]+)$/.exec(code.trim().toLowerCase());
-  if (!m) { toast('That paper code isn’t valid.'); return; }
-  const sel = decodeSel(m[5]); if (!sel || !sel.size) { toast('That paper code isn’t valid.'); return; }
-  PM.sel = sel; PM.calc = m[2] === 'n' ? 'nc' : 'calc'; PM.len = +m[3]; PM.lv = m[4]; saveSel();
-  makePaper(parseInt(m[1], 36)); scrollToEl('.mx-paper');
+  const c = parseCode(code);
+  if (!c) { toast('That paper code isn’t valid.'); return; }
+  openGen(c.code);
 }
 function gradeFor(p) { const g = GRADE_PCT.find(([, t]) => p >= t); return g ? g[0] : p >= .15 ? 3 : null; }
 function paperSummary(P) {
@@ -6077,7 +6112,7 @@ function history() { return Object.keys(syl.cards).filter(k => k.startsWith('mx_
 function stopTimer() { if (PM.timer) { clearInterval(PM.timer.id); PM.timer = null; } }
 function renderTimer() { const el = MA_DEF.el.root.querySelector('[data-r="timer"]'); if (!el || !PM.timer) return; const left = Math.max(0, PM.timer.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60; el.textContent = `${m}:${String(s).padStart(2, '0')}`; if (!left) { stopTimer(); toast('Time’s up. Switch to marking when you’re ready.'); } }
 function renderPapers() {
-  const el = MA_DEF.el.panes.papers; if (!el) return;
+  const el = PM.host; if (!el || !el.isConnected) return;
   const strands = MA_DEF.papers.map(p => {
     const keys = p.topics.flatMap(t => t.subs.map(keyOfSub)).filter(k => G[k]); if (!keys.length) return '';
     const on = keys.filter(k => PM.sel.has(k)).length;
@@ -6086,18 +6121,18 @@ function renderPapers() {
         return `<div class="mx-tp"><div class="mx-tp-h"><button type="button" class="mx-chk${tOn && tOn < tk.length ? ' part' : ''}" data-mx="seltopic" data-t="${t.id}" aria-pressed="${tOn === tk.length}" aria-label="Select all of ${esc(t.name)}"><i></i></button><button type="button" class="mx-tp-name" data-mx="opentopic" data-t="${t.id}" aria-expanded="${open}">${esc(t.name)} <span class="muted">${tOn}/${tk.length}</span>${chev}</button></div>
           ${open ? `<div class="chips mx-tp-subs">${tk.map(k => `<button type="button" class="chip sm" data-mx="selsub" data-k="${esc(k)}" aria-pressed="${PM.sel.has(k)}">${esc(k.split('|')[1])}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
   }).join('');
-  const P = PM.paper, hist = history();
+  const P = null, hist = [];
   const paper = P ? `<div class="mx-paper" id="mx-paper">
       <div class="mx-ph"><div><p class="eyebrow">Practice paper · ${P.calc === 'nc' ? 'Non-calculator' : 'Calculator allowed'}</p><h2 class="paper-title">${P.items.length} questions · ${P.items.reduce((a, it) => a + it.m, 0)} marks · ${P.mins} minutes</h2><p class="muted mx-code">Paper code: <b>${P.code}</b></p></div>
       <div class="mx-ph-act">${P.marking ? '' : `<span class="mx-timer" data-r="timer">${PM.timer ? '' : P.mins + ':00'}</span><button type="button" class="chip sm" data-mx="timer">${PM.timer ? 'Stop timer' : 'Start timer'}</button>`}<button type="button" class="chip sm" data-mx="print">Print</button><button type="button" class="chip sm" data-mx="pmode" aria-pressed="${P.marking}">${P.marking ? 'Back to questions' : 'Finish and mark'}</button></div></div>
       ${P.marking ? '<p class="muted">Open each answer, compare with your working and award the marks you would get. Method marks count, so give yourself credit for correct steps.</p>' : '<p class="muted">Work on paper. Show every step. When you finish, press “Finish and mark”.</p>'}
       <div class="mx-list" data-set="paper">${P.items.map((it, i) => qCard(it, i + 1, 'paper', P, i, true)).join('')}</div>
       <div data-r="psum">${paperSummary(P)}</div></div>` : '';
-  el.innerHTML = `<div class="mx-block"><p class="block-label">1. Choose your topics</p>
+  el.innerHTML = `<div class="mx-block"><p class="block-label">Choose your topics</p>
       <div class="chips mx-quick"><button type="button" class="chip sm" data-mx="selall">Everything</button><button type="button" class="chip sm" data-mx="selnone">Clear</button><button type="button" class="chip sm" data-mx="selweak">My red and amber</button><button type="button" class="chip sm" data-mx="selunrated">Not rated yet</button></div>
       <p class="mx-selcount"><b>${[...PM.sel].filter(k => G[k]).length}</b> of ${ALL_KEYS.length} subtopics selected</p>
       <div class="mx-tree">${strands}</div></div>
-    <div class="mx-block"><p class="block-label">2. Set up the paper</p>
+    <div class="mx-block"><p class="block-label">Set up the paper</p>
       <div class="field"><span>Calculator</span><div class="chips">${[['calc', 'Calculator (Papers 2 and 3)'], ['nc', 'Non-calculator (Paper 1)']].map(([v, l]) => `<button type="button" class="chip sm" data-mx="pcalc" data-v="${v}" aria-pressed="${PM.calc === v}">${l}</button>`).join('')}</div></div>
       <div class="field"><span>Length</span><div class="chips">${LENS.map(([v, l, m]) => `<button type="button" class="chip sm" data-mx="plen" data-v="${v}" aria-pressed="${PM.len === v}">${l} · ${v} marks · ${m} min</button>`).join('')}</div></div>
       <div class="field"><span>Difficulty</span><div class="chips">${[['all', 'Like the real exam (easy to hard)'], ['g45', 'Grades 4–5'], ['g67', 'Grades 6–7'], ['g89', 'Grades 8–9']].map(([v, l]) => `<button type="button" class="chip sm" data-mx="plv" data-v="${v}" aria-pressed="${PM.lv === v}">${l}</button>`).join('')}</div></div>
@@ -6141,13 +6176,14 @@ function refreshCard(btn, set, mode, showSub) {
 function onClick(e) {
   const b = e.target.closest('[data-mx]'); if (!b) return false;
   const a = b.dataset.mx;
-  const set = ['toggle', 'right', 'wrong', 'pmark'].includes(a) ? setOf(b) : null;
+  const set = ['toggle', 'right', 'wrong', 'pmark', 'amode'].includes(a) ? setOf(b) : null;
   const mode = b.closest('[data-set="paper"]') ? 'paper' : 'practice', showSub = !b.closest('[data-set="ladder"]');
   if (set) {
     const i = +b.dataset.i;
     if (a === 'toggle') { set.open.has(i) ? set.open.delete(i) : set.open.add(i); }
     if (a === 'right' || a === 'wrong') { const v = a === 'right' ? 1 : 0; if (set.marks[i] === v) delete set.marks[i]; else set.marks[i] = v; }
     if (a === 'pmark') set.marks[i] = +b.dataset.v;
+    if (a === 'amode') { const x = MXAns.of(set, i); if (x.mode === b.dataset.v) return true; x.mode = b.dataset.v; }
     refreshCard(b, set, mode, showSub); return true;
   }
   const key = MA_DEF.ui.detailKey && keyOfSub(MA_DEF.subs.find(x => x.key === MA_DEF.ui.detailKey));
@@ -6191,6 +6227,30 @@ MA_DEF.onSeg = name => { if (name === 'practice') renderPractice(); if (name ===
 MA_DEF.groupLabel = (t, g) => `<h4>${g}</h4>`;
 MA_DEF.mxn = MXN;
 registerSubject(MA_DEF);
+MXAns.watch(MA_DEF.el.root, setOf);
+/* The paper maker lives in the Vault (Papers → Maths). Papers it makes open there. */
+window.orchardPaperMaker = window.orchardPaperMaker || {};
+window.orchardPaperMaker['ma'] = {
+  subject: 'Maths',
+  mount(host) {
+    PM.host = host;
+    if (!host.dataset.pm) {
+      host.dataset.pm = '1';
+      host.addEventListener('click', e => { if (e.target.closest('[data-mx]')) onClick(e); });
+      host.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-r="code"]')) { e.preventDefault(); loadCode(e.target.value); } });
+    }
+    renderPapers();
+  },
+  /* Everything the Vault needs to show a made paper */
+  fromCode(code) {
+    const c = parseCode(code); if (!c) return null;
+    const keys = [...c.sel].filter(k => G[k]); if (!keys.length) return null;
+    const items = buildPaper(keys, { calc: c.calc, len: c.len, lv: c.lv }, c.seed);
+    if (!items.length) return null;
+    return { code: c.code, calc: c.calc, len: c.len, lv: c.lv, mins: LENS.find(l => l[0] === c.len)[2], lenName: LENS.find(l => l[0] === c.len)[1], items: items.map(it => Object.assign({}, it, { sub: subOfKey(it.key) })), gradePct: GRADE_PCT };
+  },
+  levelName: d => LV[d],
+};
 MA_DEF.el.root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-r="code"]')) { e.preventDefault(); loadCode(e.target.value); } });
 window.MATHS = { G, ALL_KEYS, genItem, buildPaper, MASTERY, MXN, needsCalc, rng };
 })();
@@ -6323,7 +6383,7 @@ const FM_DEF = {
   id: 'fm', subject: 'Further Maths', view: 'further-maths', title: 'Further Maths',
   eyebrow: 'AQA Level 2 Certificate · 8365', quoteTab: '', quoteNoun: 'question', allQuotesSub: '',
   searchPh: 'Search topics', partNoun: 'strands', noCards: true,
-  segs: [['topics', 'Topics'], ['practice', 'Practice'], ['papers', 'Paper maker'], ['mastery', 'Mastery']],
+  segs: [['topics', 'Topics'], ['practice', 'Practice'], ['mastery', 'Mastery']],
   papers: [
     { id: 'fa', num: 'Strand 1', title: 'Number and algebra', meta: ['The biggest strand'], sections: [['Exam:', 'two papers, 1 hr 45 mins each, 80 marks each'], ['Paper 1:', 'non-calculator · Paper 2: calculator'], ['Assumed:', 'all of GCSE Higher. Use the Maths tab for that']],
       topics: [
@@ -7130,7 +7190,7 @@ const dots = d => `<span class="mx-lv" title="Level ${d}: ${LV[d]}">${[1, 2, 3, 
 function qCard(it, n, mode, set, idx, showSub) {
   const open = set.open.has(idx), mark = set.marks[idx];
   const sub = showSub ? `<span class="mx-sub">${esc(it.key.split('|')[1])}</span>` : '';
-  const sol = `<div class="mx-sol"${open ? '' : ' hidden'}><p class="mx-k">Method</p><ol class="mx-work">${it.w.map(x => `<li>${x}</li>`).join('')}</ol><p class="mx-ans"><span class="mx-k">Answer</span> ${it.a}</p></div>`;
+  const sol = `<div class="mx-sol"${open ? '' : ' hidden'}><p class="mx-k">Mark scheme · ${it.m} mark${it.m > 1 ? 's' : ''}</p><ol class="mx-work">${it.w.map(x => `<li>${x}</li>`).join('')}</ol><p class="mx-ans"><span class="mx-k">Answer</span> ${it.a}</p><p class="mx-msnote">A mark for each correct step. The right answer from correct working gets full marks.</p></div>`;
   let ctl;
   if (mode === 'paper') {
     const got = mark ?? '';
@@ -7138,10 +7198,11 @@ function qCard(it, n, mode, set, idx, showSub) {
   } else {
     ctl = `<div class="mx-self"><button type="button" class="chip sm" data-mx="right" data-i="${idx}" aria-pressed="${mark === 1}">✓ Got it</button><button type="button" class="chip sm" data-mx="wrong" data-i="${idx}" aria-pressed="${mark === 0}">✗ Not yet</button></div>`;
   }
-  const showBtn = mode === 'paper' && !set.marking ? '' : `<button type="button" class="chip sm" data-mx="toggle" data-i="${idx}" aria-expanded="${open}">${open ? 'Hide answer' : 'Show answer'}</button>`;
+  const showBtn = mode === 'paper' && !set.marking ? '' : `<button type="button" class="chip sm" data-mx="toggle" data-i="${idx}" aria-expanded="${open}">${open ? 'Hide mark scheme' : 'Mark scheme'}</button>`;
   return `<div class="mxq${mark === 1 ? ' is-right' : mark === 0 ? ' is-wrong' : ''}" style="--i:${Math.min(idx, 12)}">
     <div class="mxq-top"><span class="mxq-n">${n}</span>${dots(it.d)}${sub}<span class="mxq-m">${it.m} mark${it.m > 1 ? 's' : ''}</span></div>
     <div class="mxq-q">${it.q}</div>
+    ${mode === 'paper' ? '' : MXAns.html(set, idx, it)}
     <div class="mxq-act">${showBtn}${ctl}</div>
     ${mode === 'paper' && !set.marking ? '' : sol}
   </div>`;
@@ -7183,7 +7244,7 @@ function ladderSummary(s, L) {
   const t = tally(L);
   if (t.done < t.total) return scoreLine(L);
   const r = t.right, sug = r >= 9 ? 'green' : r >= 6 ? 'amber' : 'red';
-  return `<div class="mx-result glass"><p><b>${r}</b> / ${t.total} on this ladder.</p><p class="muted">${r >= 9 ? 'Excellent: try the paper maker or a mastery question next.' : r >= 6 ? 'Good progress. Redo the ones you missed, then try a new ladder.' : 'Reread the method and model answers, then try a new ladder.'}</p><button type="button" class="chip sm" data-mx="rate" data-r="${sug}"><i class="dot ${sug}"></i>Rate this “${RAG_LABEL[sug]}”</button></div>`;
+  return `<div class="mx-result glass"><p><b>${r}</b> / ${t.total} on this ladder.</p><p class="muted">${r >= 9 ? 'Excellent: try a practice paper in the Vault or a mastery question next.' : r >= 6 ? 'Good progress. Redo the ones you missed, then try a new ladder.' : 'Reread the method and model answers, then try a new ladder.'}</p><button type="button" class="chip sm" data-mx="rate" data-r="${sug}"><i class="dot ${sug}"></i>Rate this “${RAG_LABEL[sug]}”</button></div>`;
 }
 
 /* ---------- Pane: Practice ---------- */
@@ -7231,6 +7292,7 @@ function renderPractice() {
 /* ---------- Pane: Paper maker ---------- */
 const PM = { sel: new Set(ls.get('orchard-fm-sel', ALL_KEYS.filter(k => topicOfKey(k) !== 'fexam'))), calc: 'calc', len: 80, lv: 'all', open: new Set(), paper: null, timer: null };
 const saveSel = () => ls.set('orchard-fm-sel', [...PM.sel]);
+const openGen = code => { location.hash = '#vault/paper/' + encodeURIComponent('gen--fm--' + code) + '/answer'; };
 const LENS = [[20, 'Quick', 26], [40, 'Half paper', 53], [80, 'Full paper', 105]];
 function buildPaper(keys, o, seed) {
   const R = rng(seed), range = LV_RANGE[o.lv], nc = o.calc === 'nc', T = o.len;
@@ -7257,17 +7319,19 @@ function makePaper(seed, fromCode) {
   if (!keys.length) { toast('Pick at least one topic first.'); return; }
   if (PM.calc === 'nc' && !keys.some(k => !needsCalc(k, LV_RANGE[PM.lv][0]))) { toast('Those topics all need a calculator. Pick “Calculator”.'); return; }
   seed = seed || newSeed();
-  const items = buildPaper(keys, { calc: PM.calc, len: PM.len, lv: PM.lv }, seed);
-  const code = `${seed.toString(36)}-${PM.calc === 'nc' ? 'n' : 'c'}${PM.len}${PM.lv}-${encodeSel()}`;
-  PM.paper = newSet(items, { code, marking: false, calc: PM.calc, len: PM.len, lv: PM.lv, mins: LENS.find(l => l[0] === PM.len)[2], saved: false });
-  stopTimer(); renderPapers(); if (!fromCode) scrollToEl('.mx-paper');
+  openGen(`${seed.toString(36)}-${PM.calc === 'nc' ? 'n' : 'c'}${PM.len}${PM.lv}-${encodeSel()}`);
+}
+/* A paper code is seed-settings-topics, so the same code always makes the same paper */
+function parseCode(code) {
+  const m = /^([0-9a-z]+)-([nc])(\d+)(all|g45|g67|g89)-([0-9a-z]+)$/.exec(String(code || '').trim().toLowerCase());
+  if (!m || !LENS.some(l => l[0] === +m[3])) return null;
+  const sel = decodeSel(m[5]); if (!sel || !sel.size) return null;
+  return { code: m[0], seed: parseInt(m[1], 36), calc: m[2] === 'n' ? 'nc' : 'calc', len: +m[3], lv: m[4], sel };
 }
 function loadCode(code) {
-  const m = /^([0-9a-z]+)-([nc])(\d+)(all|g45|g67|g89)-([0-9a-z]+)$/.exec(code.trim().toLowerCase());
-  if (!m) { toast('That paper code isn’t valid.'); return; }
-  const sel = decodeSel(m[5]); if (!sel || !sel.size) { toast('That paper code isn’t valid.'); return; }
-  PM.sel = sel; PM.calc = m[2] === 'n' ? 'nc' : 'calc'; PM.len = +m[3]; PM.lv = m[4]; saveSel();
-  makePaper(parseInt(m[1], 36)); scrollToEl('.mx-paper');
+  const c = parseCode(code);
+  if (!c) { toast('That paper code isn’t valid.'); return; }
+  openGen(c.code);
 }
 function gradeFor(p) { const g = GRADE_PCT.find(([, t]) => p >= t); return g ? g[0] : null; }
 function paperSummary(P) {
@@ -7281,7 +7345,7 @@ function history() { return Object.keys(syl.cards).filter(k => k.startsWith('fx_
 function stopTimer() { if (PM.timer) { clearInterval(PM.timer.id); PM.timer = null; } }
 function renderTimer() { const el = FM_DEF.el.root.querySelector('[data-r="timer"]'); if (!el || !PM.timer) return; const left = Math.max(0, PM.timer.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60; el.textContent = `${m}:${String(s).padStart(2, '0')}`; if (!left) { stopTimer(); toast('Time’s up. Switch to marking when you’re ready.'); } }
 function renderPapers() {
-  const el = FM_DEF.el.panes.papers; if (!el) return;
+  const el = PM.host; if (!el || !el.isConnected) return;
   const strands = FM_DEF.papers.map(p => {
     const keys = p.topics.flatMap(t => t.subs.map(keyOfSub)).filter(k => G[k]); if (!keys.length) return '';
     const on = keys.filter(k => PM.sel.has(k)).length;
@@ -7290,18 +7354,18 @@ function renderPapers() {
         return `<div class="mx-tp"><div class="mx-tp-h"><button type="button" class="mx-chk${tOn && tOn < tk.length ? ' part' : ''}" data-mx="seltopic" data-t="${t.id}" aria-pressed="${tOn === tk.length}" aria-label="Select all of ${esc(t.name)}"><i></i></button><button type="button" class="mx-tp-name" data-mx="opentopic" data-t="${t.id}" aria-expanded="${open}">${esc(t.name)} <span class="muted">${tOn}/${tk.length}</span>${chev}</button></div>
           ${open ? `<div class="chips mx-tp-subs">${tk.map(k => `<button type="button" class="chip sm" data-mx="selsub" data-k="${esc(k)}" aria-pressed="${PM.sel.has(k)}">${esc(k.split('|')[1])}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
   }).join('');
-  const P = PM.paper, hist = history();
+  const P = null, hist = [];
   const paper = P ? `<div class="mx-paper" id="fx-paper">
       <div class="mx-ph"><div><p class="eyebrow">Practice paper · ${P.calc === 'nc' ? 'Non-calculator' : 'Calculator allowed'}</p><h2 class="paper-title">${P.items.length} questions · ${P.items.reduce((a, it) => a + it.m, 0)} marks · ${P.mins} minutes</h2><p class="muted mx-code">Paper code: <b>${P.code}</b></p></div>
       <div class="mx-ph-act">${P.marking ? '' : `<span class="mx-timer" data-r="timer">${PM.timer ? '' : P.mins + ':00'}</span><button type="button" class="chip sm" data-mx="timer">${PM.timer ? 'Stop timer' : 'Start timer'}</button>`}<button type="button" class="chip sm" data-mx="print">Print</button><button type="button" class="chip sm" data-mx="pmode" aria-pressed="${P.marking}">${P.marking ? 'Back to questions' : 'Finish and mark'}</button></div></div>
       ${P.marking ? '<p class="muted">Open each answer, compare with your working and award the marks you would get. Method marks count, so give yourself credit for correct steps.</p>' : '<p class="muted">Work on paper. Show every step. When you finish, press “Finish and mark”.</p>'}
       <div class="mx-list" data-set="paper">${P.items.map((it, i) => qCard(it, i + 1, 'paper', P, i, true)).join('')}</div>
       <div data-r="psum">${paperSummary(P)}</div></div>` : '';
-  el.innerHTML = `<div class="mx-block"><p class="block-label">1. Choose your topics</p>
+  el.innerHTML = `<div class="mx-block"><p class="block-label">Choose your topics</p>
       <div class="chips mx-quick"><button type="button" class="chip sm" data-mx="selall">Everything</button><button type="button" class="chip sm" data-mx="selnone">Clear</button><button type="button" class="chip sm" data-mx="selweak">My red and amber</button><button type="button" class="chip sm" data-mx="selunrated">Not rated yet</button></div>
       <p class="mx-selcount"><b>${[...PM.sel].filter(k => G[k]).length}</b> of ${ALL_KEYS.length} subtopics selected</p>
       <div class="mx-tree">${strands}</div></div>
-    <div class="mx-block"><p class="block-label">2. Set up the paper</p>
+    <div class="mx-block"><p class="block-label">Set up the paper</p>
       <div class="field"><span>Calculator</span><div class="chips">${[['calc', 'Calculator (Paper 2)'], ['nc', 'Non-calculator (Paper 1)']].map(([v, l]) => `<button type="button" class="chip sm" data-mx="pcalc" data-v="${v}" aria-pressed="${PM.calc === v}">${l}</button>`).join('')}</div></div>
       <div class="field"><span>Length</span><div class="chips">${LENS.map(([v, l, m]) => `<button type="button" class="chip sm" data-mx="plen" data-v="${v}" aria-pressed="${PM.len === v}">${l} · ${v} marks · ${m} min</button>`).join('')}</div></div>
       <div class="field"><span>Difficulty</span><div class="chips">${[['all', 'Like the real exam (easy to hard)'], ['g45', 'Grades 4–5'], ['g67', 'Grades 6–7'], ['g89', 'Grades 8–9']].map(([v, l]) => `<button type="button" class="chip sm" data-mx="plv" data-v="${v}" aria-pressed="${PM.lv === v}">${l}</button>`).join('')}</div></div>
@@ -7345,13 +7409,14 @@ function refreshCard(btn, set, mode, showSub) {
 function onClick(e) {
   const b = e.target.closest('[data-mx]'); if (!b) return false;
   const a = b.dataset.mx;
-  const set = ['toggle', 'right', 'wrong', 'pmark'].includes(a) ? setOf(b) : null;
+  const set = ['toggle', 'right', 'wrong', 'pmark', 'amode'].includes(a) ? setOf(b) : null;
   const mode = b.closest('[data-set="paper"]') ? 'paper' : 'practice', showSub = !b.closest('[data-set="ladder"]');
   if (set) {
     const i = +b.dataset.i;
     if (a === 'toggle') { set.open.has(i) ? set.open.delete(i) : set.open.add(i); }
     if (a === 'right' || a === 'wrong') { const v = a === 'right' ? 1 : 0; if (set.marks[i] === v) delete set.marks[i]; else set.marks[i] = v; }
     if (a === 'pmark') set.marks[i] = +b.dataset.v;
+    if (a === 'amode') { const x = MXAns.of(set, i); if (x.mode === b.dataset.v) return true; x.mode = b.dataset.v; }
     refreshCard(b, set, mode, showSub); return true;
   }
   const key = FM_DEF.ui.detailKey && keyOfSub(FM_DEF.subs.find(x => x.key === FM_DEF.ui.detailKey));
@@ -7395,6 +7460,30 @@ FM_DEF.onSeg = name => { if (name === 'practice') renderPractice(); if (name ===
 FM_DEF.groupLabel = (t, g) => `<h4>${g}</h4>`;
 FM_DEF.mxn = MXN;
 registerSubject(FM_DEF);
+MXAns.watch(FM_DEF.el.root, setOf);
+/* The paper maker lives in the Vault (Papers → Further Maths). Papers it makes open there. */
+window.orchardPaperMaker = window.orchardPaperMaker || {};
+window.orchardPaperMaker['fm'] = {
+  subject: 'Further Maths',
+  mount(host) {
+    PM.host = host;
+    if (!host.dataset.pm) {
+      host.dataset.pm = '1';
+      host.addEventListener('click', e => { if (e.target.closest('[data-mx]')) onClick(e); });
+      host.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-r="code"]')) { e.preventDefault(); loadCode(e.target.value); } });
+    }
+    renderPapers();
+  },
+  /* Everything the Vault needs to show a made paper */
+  fromCode(code) {
+    const c = parseCode(code); if (!c) return null;
+    const keys = [...c.sel].filter(k => G[k]); if (!keys.length) return null;
+    const items = buildPaper(keys, { calc: c.calc, len: c.len, lv: c.lv }, c.seed);
+    if (!items.length) return null;
+    return { code: c.code, calc: c.calc, len: c.len, lv: c.lv, mins: LENS.find(l => l[0] === c.len)[2], lenName: LENS.find(l => l[0] === c.len)[1], items: items.map(it => Object.assign({}, it, { sub: subOfKey(it.key) })), gradePct: GRADE_PCT };
+  },
+  levelName: d => LV[d],
+};
 FM_DEF.el.root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-r="code"]')) { e.preventDefault(); loadCode(e.target.value); } });
 window.FMATHS = { G, ALL_KEYS, genItem, buildPaper, MASTERY, MXN, needsCalc, rng };
 })();

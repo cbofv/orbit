@@ -384,6 +384,43 @@ await check("Krillion: every answer matches itself, one gem per prompt, and answ
   if (!res.report || !res.all) throw new Error("The results screen is missing See all answers or Report");
 });
 
+await check("the Vault: the Maths paper maker makes a paper you answer and mark in the Vault", async () => {
+  await page.evaluate(() => { location.hash = "#vault"; });
+  await page.locator('#view-vault [data-vsub="Maths"]').first().waitFor({ state: "attached", timeout: 10000 });
+  await page.evaluate(() => document.querySelector('#view-vault [data-vsub="Maths"]').click());
+  await page.locator('.vt-gen-host [data-mx="make"]').click();
+  const part = page.locator("#view-vault .vt-part").first();
+  await part.waitFor({ timeout: 10000 });
+  const hash = decodeURIComponent(await page.evaluate(() => location.hash));
+  if (!/^#vault\/paper\/gen--ma--/.test(hash)) throw new Error("Opened " + hash);
+  if (!(await part.locator('.vt-mode [data-mode="ink"]').count())) throw new Error("No Write option");
+  await part.locator("textarea").fill("my working");
+  await part.locator("[data-final]").fill("1");
+  await part.locator('[data-act="mark"]').click();
+  await part.locator(".vt-ms-body").waitFor({ timeout: 5000 });
+  const ms = await part.locator(".vt-ms-body").innerText();
+  if (!/Method/.test(ms) || !/Answer/.test(ms)) throw new Error("Mark scheme says: " + ms);
+  await page.evaluate(() => { location.hash = "#vault"; });
+  await page.locator(".vt-gen-list .vt-paper").first().waitFor({ timeout: 10000 });
+});
+
+await check("Maths practice questions: type or write, and a mark scheme", async () => {
+  await page.evaluate(() => { location.hash = "#maths"; });
+  await page.waitForTimeout(400);
+  await page.evaluate(() => document.querySelector('#view-maths .seg [data-seg="practice"]').click());
+  if (await page.locator('#view-maths .seg [data-seg="papers"]').count()) throw new Error("The paper maker is still on the Maths page");
+  await page.locator('#view-maths [data-mx="daily"]').click();
+  const q = page.locator("#view-maths .mx-run .mxq").first();
+  await q.locator("textarea").fill("2x = 6");
+  await q.locator('[data-mx="amode"][data-v="ink"]').click();
+  await q.locator(".vt-ink-pad canvas").first().waitFor({ timeout: 5000 });
+  await q.locator('[data-mx="amode"][data-v="type"]').click();
+  if (await q.locator("textarea").inputValue() !== "2x = 6") throw new Error("Typed working was lost");
+  await q.locator('[data-mx="toggle"]').click();
+  const sol = await q.locator(".mx-sol").innerText();
+  if (!/Mark scheme/i.test(sol)) throw new Error("Shows: " + sol);
+});
+
 await check("on a phone, every tab opens without a script error", async () => {
   const phone = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
   await phone.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);

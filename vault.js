@@ -336,7 +336,7 @@
   const VORDER = "orchard-vault-order";
   function vaultSubjects(all) {
     const saved = readLS(VORDER, []), pos = s => { const i = saved.indexOf(s); return i < 0 ? 100 + subjectOrder(s) : i; };
-    return [...new Set(all.map(m => m.subject))].sort((a, b) => pos(a) - pos(b));
+    return [...new Set(all.map(m => m.subject).concat(Object.values(makers()).map(x => x.subject)))].sort((a, b) => pos(a) - pos(b));
   }
   function subTabsHTML(subjects) {
     return `<nav class="seg vt-subtabs" aria-label="Subjects" title="Drag to rearrange">${subjects.map(s => `<button type="button" data-seg="${H(s)}" data-vsub="${H(s)}" aria-selected="${s === ui.subject}">${H(s)}</button>`).join("")}</nav>`;
@@ -346,7 +346,7 @@
     const subjects = vaultSubjects(all);
     if (!subjects.includes(ui.subject)) ui.subject = subjects[0] || "all";
     ui.year = ui.board = ui.tier = "all";
-    if (!all.length) {
+    if (!all.length && !subjects.length) {
       view.innerHTML = head() + `<div class="o-empty"><b>No papers yet</b><p>Past papers appear here once they’ve been uploaded on Manage papers.</p><a class="primary o-empty-go vt-adm-link" href="#vault/admin" hidden>Manage papers</a></div>`;
       checkAdmin().then(ok => { const l = view.querySelector(".vt-adm-link"); if (l) l.hidden = !ok; });
       crumbs(r); return;
@@ -355,7 +355,7 @@
     const sts = mine.map(statusOf), done = mine.filter((m, i) => sts[i].key === "done"), going = sts.filter(x => x.key === "going").length;
     const avg = done.length ? Math.round(done.reduce((a, m) => a + statusOf(m).pct, 0) / done.length) : null;
     const found = search(mine.filter(m => ui.status === "all" || statusOf(m).key === ui.status), ui.q);
-    const facts = [`${mine.length} ${mine.length === 1 ? "paper" : "papers"}`, done.length ? `${done.length} done` : "", going ? `${going} in progress` : "", avg === null ? "" : `average ${avg}%`].filter(Boolean).join(" · ");
+    const facts = [!mine.length && makerFor(sub) ? "Make your own practice papers" : `${mine.length} ${mine.length === 1 ? "paper" : "papers"}`, done.length ? `${done.length} done` : "", going ? `${going} in progress` : "", avg === null ? "" : `average ${avg}%`].filter(Boolean).join(" · ");
 
     view.innerHTML = head() + subTabsHTML(subjects) + `
       <div class="vt-shead">
@@ -365,16 +365,18 @@
           <button type="button" class="icon-btn vt-q-clear" data-vt="clear" aria-label="Clear search"${ui.q ? "" : " hidden"}>${ICON.x}</button>
         </div>
       </div>
-      <div class="vt-filter" role="group" aria-label="Show">${["all", "new", "going", "done"].map(x => `<button type="button" data-f="status" data-v="${x}" aria-pressed="${ui.status === x}">${x === "all" ? "All" : STATUS_LABEL[x]}</button>`).join("")}</div>
+      <div class="vt-filter" role="group"${mine.length ? "" : " hidden"} aria-label="Show">${["all", "new", "going", "done"].map(x => `<button type="button" data-f="status" data-v="${x}" aria-pressed="${ui.status === x}">${x === "all" ? "All" : STATUS_LABEL[x]}</button>`).join("")}</div>
       ${continueHTML()}
       ${redoHTML()}
-      <div id="vt-list" aria-live="polite">${listHTML(found)}</div>
+      ${mine.length || !makerFor(sub) ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
+      ${genHTML()}
       ${gradesHTML()}
       ${practiseHTML()}
       ${progressHTML(done.length, going)}
       <p class="vt-foot">${autoRate() ? "Your topic ratings update from your results (<a href=\"#settings\">Settings</a>). " : ""}Every paper is marked against its mark scheme. <a class="vt-adm-link" href="#vault/admin" hidden>Manage papers</a></p>`;
     checkAdmin().then(ok => { view.querySelectorAll(".vt-adm-link").forEach(l => { l.hidden = !ok; }); });
     crumbs(r);
+    mountGen();
     if (window.orchardFitTabs) window.orchardFitTabs();
   }
 
@@ -519,7 +521,7 @@
   }
   function partHTML(p, a) {
     return `<div class="vt-part" id="vt-p-${H(p.id)}" data-part="${H(p.id)}">
-      <div class="vt-part-top"><span class="vt-label">${H(p.label)}</span><div class="vt-text">${fmt(p.text)}</div><span class="vt-marks">${p.marks} ${p.marks === 1 ? "mark" : "marks"}</span></div>
+      <div class="vt-part-top"><span class="vt-label">${H(p.label)}</span><div class="vt-text">${partText(p)}</div><span class="vt-marks">${p.marks} ${p.marks === 1 ? "mark" : "marks"}</span></div>
       ${figuresHTML(p.figures)}
       <div class="vt-part-foot">${p.topics.map(tagHTML).join("")}<span class="vt-type">${TYPE_LABEL[p.type] || ""}</span></div>
       ${A && selfMode(A.d) ? `${msHTML(p)}${selfMarkInputHTML(p, a || {})}` : `${answerHTML(p, a || {})}
@@ -704,7 +706,7 @@
   function renderAnswer(r, force) {
     const m = meta(r.id);
     if (!m) return renderPaper(r);
-    crumbs(r, m.virtual ? `Practise: ${m.title}` : `${m.subject} ${m.paper}`);
+    crumbs(r, m.gen ? `${m.subject} practice paper` : m.virtual ? `Practise: ${m.title}` : `${m.subject} ${m.paper}`);
     if (!V.papers.get(r.id)) return waitForPaper(r);
     if (S.mode === "loading") { view.innerHTML = `<div class="vt-skel" aria-hidden="true"><i></i><i></i><i></i></div>`; return; }
     /* Same paper already open: just move to the question */
@@ -720,7 +722,7 @@
     view.innerHTML = `<div class="vt-sit${locked ? " vt-locked" : ""}" data-fb="${fbMode()}">
       <div class="vt-tbar glass" role="toolbar" aria-label="Paper tools">
         <a class="icon-btn vt-tbar-back" href="${d.virtual ? "#vault" : `#vault/paper/${encodeURIComponent(d.id)}`}" aria-label="${d.virtual ? "Back to the Vault" : "Back to the paper’s cover"}">${ICON.back}</a>
-        <div class="vt-tbar-t"><b>${d.virtual ? `Practise: ${H(d.title)}` : `${H(d.subject)} ${H(d.paper)}`}</b><small><span id="vt-progress"></span> · <span id="vt-save" class="vt-save" data-s="saved"></span></small></div>
+        <div class="vt-tbar-t"><b>${d.gen ? `${H(d.subject)} practice paper` : d.virtual ? `Practise: ${H(d.title)}` : `${H(d.subject)} ${H(d.paper)}`}</b><small><span id="vt-progress"></span> · <span id="vt-save" class="vt-save" data-s="saved"></span></small></div>
         ${(d.sources || []).map(s => `<button type="button" class="chip sm" data-vt="source" data-src="${H(s.id)}" aria-expanded="false">${H(s.title)}</button>`).join("")}
         ${locked ? `<a class="chip sm" href="#vault/paper/${encodeURIComponent(d.id)}/review">Review</a>` : `${selfMode(d) ? "" : `<div class="vt-fb" role="group" aria-label="When to show marks"><span class="vt-fb-k">Marks</span><button type="button" data-fb="each" aria-pressed="${fbMode() === "each"}" title="Show the mark and mark scheme as soon as you submit each question"><span class="l">After each</span><span class="s">Each</span></button><button type="button" data-fb="end" aria-pressed="${fbMode() === "end"}" title="Hide all marks until you hand in"><span class="l">At the end</span><span class="s">End</span></button></div>`}
         <button type="button" class="chip sm vt-timer" data-vt="timer" aria-expanded="false" aria-controls="vt-timerpanel"></button>`}
@@ -878,6 +880,7 @@
   }
   /* ---------- showing a mark ---------- */
   function schemeHTML(p) {
+    if (GEN.has(p)) return genScheme(p);
     const s = p.scheme, out = [];
     if (s.correct) out.push(`<p><b>Answer:</b> ${s.correct.map(k => { const o = p.options.find(x => x.key === k); return `${H(k)}${o ? ` (${inline(o.text)})` : ""}`; }).join(", ")}</p>`);
     if (s.numeric) out.push(`<p><b>Answer:</b> ${H(p.prefix ? p.prefix + " " : "")}${H(String(s.numeric.value).replace(/^(\d+)\/(\d+)$/, (m, a, b) => +a > +b && s.numeric.form === "mixed" ? `${Math.floor(a / b)} ${a % b}/${b}` : m))}${p.units ? " " + H(p.units) : ""}</p>`);
@@ -929,7 +932,7 @@
   function summaryHTML() {
     const done = A.att.status === "completed", { got, max, marked, count } = score();
     if (!done) return "";
-    const pct = Math.round(got / max * 100), waiting = count - marked, g = A.d.virtual ? null : gradeFor(A.d, got);
+    const pct = Math.round(got / max * 100), waiting = count - marked, g = A.d.virtual && !A.d.gen ? null : gradeFor(A.d, got);
     return `<div class="vt-summary glass" id="vt-summary"><div><p class="vt-k">Handed in</p><p class="vt-sum-score"><b>${got}</b>/${max} <span>${pct}%</span>${g !== null ? `<span class="vt-grade">Grade ${gradeText(g)}</span>` : ""}</p>${waiting ? `<p class="vt-note">${waiting} ${waiting === 1 ? "question still needs" : "questions still need"} a mark. <button type="button" class="chip sm" data-vt="next-mark">Mark the next one</button></p>` : ""}</div><div class="vt-sum-acts"><a class="primary" href="#vault/paper/${encodeURIComponent(A.id)}/review">See the review</a><button type="button" class="chip" data-act="retake">Try this paper again</button></div></div>`;
   }
   async function handIn(btn) {
@@ -1089,7 +1092,7 @@
     const got = rows.reduce((t, x) => t + (x.m ? x.m.awarded : 0), 0), max = d.totalMarks, pct = Math.round(got / max * 100);
     const full = rows.filter(x => x.m && x.m.awarded === x.p.marks).length, some = rows.filter(x => x.m && x.m.awarded > 0 && x.m.awarded < x.p.marks).length, none = rows.length - full - some;
     const shown = reviewLost ? rows.filter(x => !x.m || x.m.awarded < x.p.marks) : rows;
-    const time = att.timer ? att.timer.elapsed : null, grade = d.virtual ? null : gradeFor(d, got);
+    const time = att.timer ? att.timer.elapsed : null, grade = d.virtual && !d.gen ? null : gradeFor(d, got);
     const belowAll = !d.virtual && d.boundaries && grade === null;
     view.innerHTML = `<a class="vt-back" href="${back}">${ICON.back}${H(d.subject)} ${H(d.paper)}</a>
       <header class="vt-rv-head glass">
@@ -1107,7 +1110,7 @@
         const tone = !m ? "" : m.awarded === p.marks ? "full" : m.awarded > 0 ? "part" : "none";
         const lead = p.first && p.q.stem && !/^(This question|Read )/.test(p.q.stem) ? `<div class="vt-rv-stem">${fmt(p.q.stem)}${figuresHTML(p.q.figures)}</div>` : "";
         return `<section class="vt-rv glass" data-tone="${tone}" aria-label="Question ${H(p.label)}">
-          <div class="vt-rv-top"><span class="vt-label">${H(p.label)}</span><div class="vt-text">${lead}${fmt(p.text)}${figuresHTML(p.figures)}</div>
+          <div class="vt-rv-top"><span class="vt-label">${H(p.label)}</span><div class="vt-text">${lead}${partText(p)}${figuresHTML(p.figures)}</div>
             <span class="vt-rv-mark"><span>${m ? `<b>${m.awarded}</b>/${p.marks}` : `–/${p.marks}`}</span>${m && m.level ? `<small>Level ${m.level}${m.spagMax ? ` · SPaG ${m.spag}/${m.spagMax}` : ""}</small>` : ""}</span></div>
           ${selfMode(d) ? `<div class="vt-rv-cols vt-rv-one"><div class="vt-rv-col vt-rv-ms"><p class="vt-k">Mark scheme</p><div class="vt-ms-body">${schemeHTML(p)}</div></div></div>${m ? "" : `<div class="vt-rv-fb"><p class="vt-muted">You didn’t give this question a mark.</p></div>`}` : `<div class="vt-rv-cols">
             <div class="vt-rv-col"><p class="vt-k">Your answer</p>${answerReviewHTML(p, a)}</div>
@@ -1159,7 +1162,7 @@
     const answers = att.answers || {};
     const got = chosenParts(d.parts, answers).reduce((t, p) => t + (((answers[p.id] || {}).mark || {}).awarded || 0), 0);
     const total = d.totalMarks, pct = Math.round(got / total * 100);
-    return { got, total, pct, grade: d.virtual ? null : gradeFor(d, got) };
+    return { got, total, pct, grade: d.virtual && !d.gen ? null : gradeFor(d, got) };
   }
   const dayOf = ms => { const x = new Date(ms); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
 
@@ -1230,7 +1233,7 @@
   const topicId = key => "topic--" + key.split("/").join("--");
   const keyOfTopicId = id => id.slice(7).split("--").join("/");
   const isTopicId = id => /^topic--/.test(id || "");
-  const isVirtualId = id => /^(topic|redo)--/.test(id || "");
+  const isVirtualId = id => /^(topic|redo|gen)--/.test(id || "");
   function topicHits(key) { return (V.index || []).filter(listed).flatMap(m => m.parts.filter(p => p.topics.includes(key)).map(p => ({ m, p }))); }
   const topicCount = key => topicHits(key).length;
   /* Builds a practice paper from parts of other papers. hits: [{ m, pid }] */
@@ -1263,7 +1266,75 @@
     return buildFrom(id, hits.map(h => ({ m: h.m, pid: h.p.id })), { subject: t.subject, series: "Topic practice", paper: "Topic practice", title: t.name,
       instructions: [`Every question on ${t.name} from the papers in the Vault.`, "Answer them the same way as a paper. They’re marked the same way too."] });
   }
-  const buildVirtual = id => isRedoId(id) ? buildRedo(id) : buildTopic(id);
+  const buildVirtual = id => isRedoId(id) ? buildRedo(id) : isGenId(id) ? Promise.resolve(buildGen(id)) : buildTopic(id);
+
+  /* ---------- practice papers made by the Maths and Further Maths paper maker ----------
+     The id holds the paper code (gen--ma--<code>), and the same code always makes the same
+     paper, so a made paper needs nothing stored but its id. Its questions come from the
+     site's own question generators, so their text and mark schemes are trusted HTML
+     (diagrams, fractions). Parts from anywhere else never are. */
+  const isGenId = id => /^gen--(ma|fm)--/.test(id || "");
+  const makers = () => window.orchardPaperMaker || {};
+  const makerFor = sub => Object.entries(makers()).find(([, x]) => x.subject === sub);
+  const GEN = new WeakSet();
+  function buildGen(id) {
+    if (V.papers.has(id)) return V.papers.get(id);
+    const [, kind, code] = /^gen--(ma|fm)--(.+)$/.exec(id) || [], mk = makers()[kind];
+    const P = mk && mk.fromCode(code);
+    if (!P) return null;
+    const nc = P.calc === "nc", total = P.items.reduce((a, it) => a + it.m, 0);
+    const questions = P.items.map((it, i) => {
+      const part = { id: String(i + 1), label: String(i + 1), text: "", marks: it.m, type: "calc", lines: Math.max(3, it.m * 2), background: "grid",
+        topics: it.sub ? [it.sub.key] : [], scheme: {}, genQ: it.q, genW: it.w, genA: it.a };
+      GEN.add(part);
+      return { n: String(i + 1), stem: "", parts: [part] };
+    });
+    const grades = {}; P.gradePct.forEach(([g, pct]) => { grades[g] = Math.ceil(pct * total); });
+    const title = `${nc ? "Non-calculator" : "Calculator"} · ${P.lenName}`;
+    const d = { id, virtual: true, gen: true, subject: mk.subject, qualification: "GCSE", board: "AQA", spec: null, tier: "Higher", year: null, series: "Practice papers",
+      paper: "Practice paper", title, minutes: P.mins, calculator: !nc, totalMarks: total, boundaries: { grades, note: "A rough guide from typical Higher boundaries." }, selfMark: false,
+      instructions: [`${P.items.length} questions, ${total} marks, ${P.mins} minutes. ${nc ? "No calculator." : "You may use a calculator."}`, "Questions get harder as you go, like a real paper. Show your working: method marks count.", `Paper code ${P.code}. The same code always makes the same paper.`],
+      questions };
+    prepare(d);
+    V.papers.set(id, d);
+    V.virtual.set(id, { id, virtual: true, gen: true, subject: d.subject, board: d.board, paper: d.paper, title, series: d.series, minutes: d.minutes, totalMarks: total, qualification: "GCSE", calculator: !nc,
+      parts: d.parts.map(p => ({ id: p.id, label: p.label, marks: p.marks, type: p.type, topics: p.topics, text: "" })), file: "" });
+    // Remember it on the list of papers you've made (synced with the rest of the Vault)
+    const list = (S.prefs.gen || []).filter(x => x.id !== id);
+    if (!(S.prefs.gen || []).some(x => x.id === id)) savePrefs({ gen: [{ id, at: Date.now() }, ...list].slice(0, 40) });
+    return d;
+  }
+  /* Trusted text for made papers, plain text for everything else */
+  const partText = p => GEN.has(p) ? p.genQ : fmt(p.text);
+  const genScheme = p => `<p class="vt-k">Method</p><ol class="vt-ms-points">${p.genW.map(x => `<li>${x}</li>`).join("")}</ol><p><b>Answer:</b> ${p.genA}</p><p class="vt-ms-guide">A mark for each correct step, up to ${p.marks}. The right answer from correct working gets full marks.</p>`;
+  function genHTML() {
+    const mk = makerFor(ui.subject);
+    if (!mk || ui.q) return "";
+    // Papers you've made, plus any you've started or finished (in case the list is behind)
+    const seen = new Map();
+    (S.prefs.gen || []).forEach(x => seen.set(x.id, x.at));
+    Object.entries(S.attempts).forEach(([id, att]) => { if (isGenId(id) && !seen.has(id)) seen.set(id, att.startedAt || att.updatedAt || Date.now()); });
+    const mine = [...seen].map(([id, at]) => ({ id, at })).filter(x => x.id.startsWith(`gen--${mk[0]}--`)).sort((a, b) => b.at - a.at).slice(0, 12)
+      .map(x => ({ x, d: buildGen(x.id) })).filter(y => y.d);
+    const rows = mine.map(({ x, d }) => {
+      const m = meta(d.id), st = statusOf(m);
+      return `<a class="vt-paper glass" href="#vault/paper/${encodeURIComponent(d.id)}/${st.key === "done" ? "review" : "answer"}" data-s="${st.key}">
+        <span class="vt-pnum">${new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+        <span class="vt-pmain"><b>${H(d.title)}</b><small>${H([mins(d.minutes), `${d.totalMarks} marks`, `${d.parts.length} questions`].join(" · "))}</small></span>
+        <span class="vt-pside">${statusPill(st)}${st.key !== "new" ? `<span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span>` : ""}</span>
+        ${CHEV}
+      </a>`;
+    }).join("");
+    return `<section class="vt-gen" aria-label="Practice papers">
+      <div class="vt-gen-h"><h3>Practice papers</h3><p class="vt-note">New papers made from the topics you choose, ordered easy to hard like the real thing. Answer by typing or with Apple Pencil, then mark with the mark scheme.</p></div>
+      ${rows ? `<div class="vt-gen-list">${rows}</div>` : ""}
+      <details class="vt-gen-make"${ui.genOpen || !rows ? " open" : ""}><summary>${rows ? "Make another paper" : "Make a paper"}</summary><div class="vt-gen-host" data-maker="${mk[0]}"></div></details>
+    </section>`;
+  }
+  function mountGen() {
+    const host = view.querySelector(".vt-gen-host");
+    if (host) { makers()[host.dataset.maker].mount(host); host.closest("details").addEventListener("toggle", e => { ui.genOpen = e.target.open; }); }
+  }
 
   /* ---------- questions to redo: every part you lost marks on, from every paper ----------
      A part leaves the list once you get full marks on it again (here, in topic practice or

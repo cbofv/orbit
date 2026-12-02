@@ -725,3 +725,50 @@
 
 /* Settings → Look: colour swatches */
 .pp-sw i { display: block; width: 100%; height: 100%; border-radius: 10px; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: inset 0 0 0 1px rgba(127,127,127,.25); }
+
+/* ---------- Practice papers (Maths and Further Maths) in the Vault ---------- */
+#o .vt-gen { margin: 28px 0 8px; }
+#o .vt-gen-h h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
+#o .vt-gen-h .vt-note { margin: 0 0 12px; max-width: 62ch; }
+#o .vt-gen-list { margin-bottom: 14px; }
+#o .vt-gen-make > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: .9rem; cursor: pointer; list-style: none; }
+#o .vt-gen-make > summary::-webkit-details-marker { display: none; }
+#o .vt-gen-make[open] > summary { background: var(--o-hover); color: var(--ink); }
+#o .vt-gen-host { margin-top: 14px; }
+#o .vt-gen-host .mx-block { padding: 0; margin: 0 0 22px; background: none; border: 0; box-shadow: none; }
+#o .vt-gen-host .mx-tree { display: grid; gap: 6px; }
+#o .vt-gen-host .mx-st { padding: 10px 0; border-bottom: 1px solid var(--line); }
+
+/* Practice questions on the Maths pages: type or write, like the Vault */
+#o .mxq-ans { display: grid; gap: 8px; margin: 12px 0 4px; }
+#o .mx-mode { justify-self: start; display: inline-flex; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+#o .mx-mode button { padding: 5px 14px; min-height: 30px; border: 0; border-radius: 999px; background: none; color: var(--ink-faint); font: inherit; font-size: .84rem; cursor: pointer; }
+#o .mx-mode button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+#o .mx-ta { display: block; width: 100%; resize: vertical; min-height: 4.5em; padding: 12px 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.6; }
+#o .mx-ta:focus { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 30%, transparent); }
+#o .mx-msnote { margin: 8px 0 0; font-size: .82rem; color: var(--ink-faint); }
+#o .mx-ink .vt-ink-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; border: 0; background: none; padding: 0; margin-bottom: 10px; }
+#o .mx-ink .vt-ink-grp { display: flex; align-items: center; border-right: 0; gap: 2px; padding: 2px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+#o .mx-ink .vt-ib { height: 38px; min-height: 0; padding: 0 8px; flex: none; }
+#o .mx-ink .vt-ib[aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+#o .mx-ink .vt-ib-wide { display: inline-flex; gap: 6px; padding: 0 12px 0 10px; font-size: .84rem; }
+#o .mx-ink .vt-sw { display: grid; grid-template-columns: none; gap: 0; margin: 0; place-items: center; }
+#o .mx-ink .vt-sw[aria-pressed="true"] { background: none; }
+#o .mx-ink .vt-sw[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink); }
+#o .mx-ink .vt-ink-pad { border: 0; border-radius: 12px; background: var(--o-raised); box-shadow: 0 8px 24px -18px rgba(0,0,0,.45); }
+@media (pointer: coarse) { #o .mx-ink .vt-ib { height: 44px; min-width: 44px; } }
+#o #view-vault .vt-k { text-transform: none; letter-spacing: 0; font-family: inherit; font-size: .85rem; font-weight: 600; color: var(--ink); }
+/* The writing canvas outside the Vault (Maths practice) */
+#o .mx-ink svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#o .mx-ink .vt-ink-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: .82rem; color: var(--ink-faint); }
+/* The paper maker inside the Vault: lighter, no boxes */
+#o .vt-gen-host .mx-tree { gap: 0; }
+#o .vt-gen-host :is(.mx-st, .mx-tp) { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+#o .vt-gen-host .mx-st { border-top: 1px solid var(--line) !important; padding: 10px 0 4px; }
+#o .vt-gen-host :is(.mx-st-h, .mx-tp-h) { background: none !important; padding-left: 0; }
+#o .vt-gen-host .mx-tp { padding-left: 30px; }
+/* Tick boxes (paper maker): a plain tick on ink, in every colour */
+#o .mx-chk { border-color: var(--o-border-strong); }
+#o .mx-chk[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); box-shadow: none; }
+#o .mx-chk[aria-pressed="true"] i { width: 6px; height: 11px; background: none !important; border: solid var(--bg) !important; border-width: 0 2px 2px 0 !important; border-radius: 0; transform: rotate(45deg) translate(-1px, -1px); }
+#o .mx-chk.part i { background: var(--ink-soft) !important; width: 10px; height: 2px; }
