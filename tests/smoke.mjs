@@ -421,6 +421,20 @@ await check("Maths practice questions: type or write, and a mark scheme", async 
   if (!/Mark scheme/i.test(sol)) throw new Error("Shows: " + sol);
 });
 
+await check("the Guide: tabs, the 'what do you need?' picker and buttons into the app", async () => {
+  await page.evaluate(() => { location.hash = "#guide"; });
+  await page.evaluate(() => document.querySelector('#gd-seg [data-gdtab="start"]').click());
+  await page.locator('#view-guide [data-need="exam"]').click();
+  const steps = await page.locator("#view-guide .gx-recipe li").count();
+  if (steps !== 3) throw new Error("Recipe has " + steps + " steps");
+  await page.evaluate(() => document.querySelector('#gd-seg [data-gdtab="methods"]').click());
+  if (await page.locator("#view-guide .gx-row").count() !== 12) throw new Error("Not 12 methods");
+  await page.locator('#view-guide [data-row="m2"]').click();
+  await page.locator('#view-guide .gx-row.open [data-go="blurt"]').click();
+  await page.locator('#view-guide .gx-pick [data-pick="chemistry"]').click();
+  await page.waitForFunction(() => location.hash === "#chemistry" && document.querySelector('#view-chemistry .seg [data-seg="blurt"]').getAttribute("aria-selected") === "true", null, { timeout: 5000 });
+});
+
 await check("on a phone, every tab opens without a script error", async () => {
   const phone = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
   await phone.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);

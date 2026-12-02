@@ -39,7 +39,7 @@
 <script src="config.js" defer></script>
 <script src="supabase.js?v=59d39487c3" defer></script>
 <script src="account.js?v=256b158a4e" defer></script>
-<link rel="stylesheet" href="app.css?v=0df9ae933a">
+<link rel="stylesheet" href="app.css?v=405fb763d3">
 <link rel="stylesheet" href="ui.css?v=e2b3572498">
 <link rel="stylesheet" href="prefs.css?v=9c42932801">
 <link rel="stylesheet" href="vault.css?v=81fb0df485">
@@ -54,7 +54,7 @@
 <link rel="stylesheet" href="fun.css?v=841248b870">
 <link rel="stylesheet" href="phone.css?v=12618da1e1">
 <link rel="stylesheet" href="layouts.css?v=7e4c487ac7">
-<link rel="stylesheet" href="minimal.css?v=647ab0a858">
+<link rel="stylesheet" href="minimal.css?v=622980af57">
 <script src="prefs.js?v=33dd0850da"></script>
 <script src="phone.js?v=85c300dff7"></script>
 </head>
@@ -223,110 +223,12 @@
   <section class="view" id="view-social" hidden></section>
 
   <section class="view" id="view-guide" hidden>
+    <nav class="seg gx-tabs" id="gd-seg" role="tablist" aria-label="Guide sections"><button type="button" role="tab" data-seg="start" data-gdtab="start" aria-selected="true">Start here</button><button type="button" role="tab" data-seg="methods" data-gdtab="methods" aria-selected="false">Methods</button><button type="button" role="tab" data-seg="subjects" data-gdtab="subjects" aria-selected="false">Subjects</button><button type="button" role="tab" data-seg="plan" data-gdtab="plan" aria-selected="false">Planning</button><button type="button" role="tab" data-seg="exam" data-gdtab="exam" aria-selected="false">Exam day</button><button type="button" role="tab" data-seg="wellbeing" data-gdtab="wellbeing" aria-selected="false">Wellbeing</button></nav>
     <div class="page-head">
-      <p class="eyebrow">How to revise</p>
       <h1 class="page-title">The Guide</h1>
-      <p class="page-sub">Revise less, remember more. Pick a tab, or start at the beginning.</p>
+      <p class="page-sub">How to revise so it actually sticks, in plain words.</p>
     </div>
-
-    <div class="seg gd-seg" id="gd-seg" role="tablist" aria-label="Guide sections"><span class="seg-glow"></span><button type="button" role="tab" id="gdt-start" data-gdtab="start" aria-controls="gdp-start" aria-selected="true">Start here</button><button type="button" role="tab" id="gdt-methods" data-gdtab="methods" aria-controls="gdp-methods" aria-selected="false">Methods</button><button type="button" role="tab" id="gdt-subjects" data-gdtab="subjects" aria-controls="gdp-subjects" aria-selected="false">By subject</button><button type="button" role="tab" id="gdt-planning" data-gdtab="planning" aria-controls="gdp-planning" aria-selected="false">Planning</button><button type="button" role="tab" id="gdt-wellbeing" data-gdtab="wellbeing" aria-controls="gdp-wellbeing" aria-selected="false">Wellbeing</button><button type="button" role="tab" id="gdt-exam" data-gdtab="exam" aria-controls="gdp-exam" aria-selected="false">Exam day</button></div>
-
-    <div class="gd-pane" id="gdp-start" role="tabpanel" aria-labelledby="gdt-start">
-      <p class="gd-lede">Most revision time goes on things that feel productive but don’t stick. Everything here comes back to three rules.</p>
-      <div class="gd-rules">
-        <div class="gd-rule glass"><i>01</i><b>Recall it</b><span>Pull it out of your head. Don’t just read it again.</span></div>
-        <div class="gd-rule glass"><i>02</i><b>Space it</b><span>Come back after a gap, just as you’re starting to forget.</span></div>
-        <div class="gd-rule glass"><i>03</i><b>Apply it</b><span>Answer real exam questions and mark them like an examiner.</span></div>
-      </div>
-      <div class="section gd-big-steps">
-        <div class="section-head"><h2>How to revise any topic</h2></div>
-      <ol class="gd-steps">
-        <li><b>Check you understand it.</b> If it doesn’t make sense yet, fix that first with your class notes, a revision guide or a short video. Memorising something you don’t understand rarely sticks.</li>
-        <li><b>Blurt.</b> Close everything and write down all you know about the topic in 5–10 minutes.</li>
-        <li><b>Check and fill gaps.</b> Compare with your notes. Add what you missed in a different colour. The gaps are what you revise.</li>
-        <li><b>Turn gaps into flashcards.</b> One question per card, short answers. Ask “why?” on a few of them.</li>
-        <li><b>Do exam questions.</b> Find past-paper questions on that topic and answer them without notes.</li>
-        <li><b>Mark strictly.</b> Use the mark scheme, and the examiner’s report if there is one. Note the exact words that earn marks.</li>
-        <li><b>Rate it.</b> Green, amber or red, then log it in the Study log.</li>
-        <li><b>Schedule the comeback.</b> Review it again after about 1, 3, 7 and 21 days. Red topics come back sooner.</li>
-      </ol>
-      </div>
-      <div class="section">
-        <div class="section-head"><h2>Skip these</h2></div>
-        <p class="gd-note gd-note-top">They feel like work, but research rates them among the least effective uses of time.</p>
-      <div class="gd-skip">
-        <div><b>Rereading</b><span>Feels familiar, so you think you know it. Recognising is not the same as recalling.</span></div>
-        <div><b>Highlighting</b><span>Fine for spotting key points the first time, useless as revision on its own.</span></div>
-        <div><b>Copying notes</b><span>Rewriting neatly takes hours and barely tests memory. Write from memory instead.</span></div>
-        <div><b>Pretty notes</b><span>Time spent on colours and layout is time not spent recalling.</span></div>
-        <div><b>Cramming</b><span>Works for tomorrow, fades within days. GCSEs need it to last until summer.</span></div>
-        <div><b>All-nighters</b><span>Sleep is when memories get stored. Losing it undoes the revision you just did.</span></div>
-      </div>
-      </div>
-      <div class="gd-next"><button type="button" class="chip" data-gdgo="methods">Next: Methods<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    </div>
-
-    <div class="gd-pane" id="gdp-methods" role="tabpanel" aria-labelledby="gdt-methods" hidden>
-      <p class="gd-lede">Twelve methods, strongest evidence first. Tap one for the steps.</p>
-      <div class="chips gd-filter" id="gd-filter">
-        <button type="button" class="chip sm" data-f="all" aria-pressed="true">All</button>
-        <button type="button" class="chip sm" data-f="memory" aria-pressed="false">Memorising</button>
-        <button type="button" class="chip sm" data-f="understand" aria-pressed="false">Understanding</button>
-        <button type="button" class="chip sm" data-f="exam" aria-pressed="false">Exam skills</button>
-        <button type="button" class="chip sm" data-f="focus" aria-pressed="false">Focus</button>
-      </div>
-      <div class="drops" id="gd-methods"></div>
-      <div class="gd-next"><button type="button" class="chip" data-gdgo="subjects">Next: By subject<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    </div>
-
-    <div class="gd-pane" id="gdp-subjects" role="tabpanel" aria-labelledby="gdt-subjects" hidden>
-      <p class="gd-lede">The same rules, tuned for each kind of subject.</p>
-      <div class="drops" id="gd-subjects"></div>
-      <div class="gd-next"><button type="button" class="chip" data-gdgo="planning">Next: Planning<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    </div>
-
-    <div class="gd-pane" id="gdp-planning" role="tabpanel" aria-labelledby="gdt-planning" hidden>
-      <div class="section-head"><h2>A day that works</h2></div>
-      <div class="gd-routine glass">
-        <div><b>10m</b><span><em>Flashcards</em> due today, across any subjects.</span></div>
-        <div><b>25m</b><span><em>One focused block</em>: blurt a topic or do past-paper questions. Phone in another room.</span></div>
-        <div><b>5m</b><span><em>Break.</em> Move, drink water, no scrolling.</span></div>
-        <div><b>25m</b><span><em>Second block</em> on a different subject or topic.</span></div>
-        <div><b>5m</b><span><em>Mark and log.</em> Rate topics and note what comes back tomorrow.</span></div>
-      </div>
-      <p class="gd-note">About an hour on a school night. Add blocks at weekends and in holidays. Doing a little every day beats long weekend sessions.</p>
-      <div class="section">
-      <h3 class="block-label">Each week</h3>
-      <ol class="gd-steps">
-        <li>Plan which topics to cover, starting with red ones and anything due for a spaced review.</li>
-        <li>Mix subjects across the week rather than doing one subject a day.</li>
-        <li>Do at least one timed past paper or long section, closer to exams one per subject each week.</li>
-        <li>Look back at the Study log and Grades: where are the gaps to target?</li>
-      </ol>
-      </div>
-      <div class="gd-next"><button type="button" class="chip" data-gdgo="wellbeing">Next: Wellbeing<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    </div>
-
-    <div class="gd-pane" id="gdp-wellbeing" role="tabpanel" aria-labelledby="gdt-wellbeing" hidden>
-      <p class="gd-lede">Your brain stores what you learn while you rest. Look after it.</p>
-      <div class="drops" id="gd-health"></div>
-      <div class="gd-next"><button type="button" class="chip" data-gdgo="exam">Next: Exam day<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    </div>
-
-    <div class="gd-pane" id="gdp-exam" role="tabpanel" aria-labelledby="gdt-exam" hidden>
-      <div class="section-head"><h2>Before and on exam day</h2></div>
-      <div class="gd-big-steps">
-      <ol class="gd-steps">
-        <li><b>Last week:</b> past papers under timed conditions, then flashcards for anything you dropped marks on. No brand-new topics the night before.</li>
-        <li><b>Night before:</b> a light review of key flashcards, pack your bag, then a normal bedtime.</li>
-        <li><b>Morning:</b> breakfast, water, and a quick look at a few formulas or quotes, not a full topic.</li>
-        <li><b>In the exam:</b> read the question twice, underline the command word, check the marks and give that many points. Plan longer answers for a minute first.</li>
-        <li><b>Stuck?</b> Move on and come back. Write something for every question; partial marks count.</li>
-        <li><b>Leave time to check</b> units, working and that you answered what was asked.</li>
-      </ol>
-      </div>
-      <div class="gd-next"><button type="button" class="chip" data-gdgo="start">Back to the start</button></div>
-    </div>
+    <div id="gx"></div>
   </section>
 
   <section class="view" id="view-english-lit" hidden></section>
@@ -609,7 +511,7 @@
 <script src="notes/g9-geography.js?v=188182e6f3" defer></script>
 <script src="notes/g9-psychology.js?v=3ec5695202" defer></script>
 <script src="notes/g9-spanish.js?v=0a09409828" defer></script>
-<script src="app.js?v=f6e8d57914" defer></script>
+<script src="app.js?v=79b6415ed1" defer></script>
 <script src="spanish-verbs.js?v=733a52669e" defer></script>
 <script src="spanish-data.js?v=f879f8bda6" defer></script>
 <script src="spanish.js?v=66271018b9" defer></script>
@@ -660,6 +562,6 @@
 <script src="fun.js?v=8594fc731d" defer></script>
 <script src="vault-ink.js?v=c2d02d4d79" defer></script>
 <script src="vault.js?v=fdd13d18d4" defer></script>
-<script src="dock.js?v=833c38546a" defer></script>
+<script src="dock.js?v=c554bebea6" defer></script>
 </body>
 </html>

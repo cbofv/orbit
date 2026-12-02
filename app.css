@@ -1167,69 +1167,7 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 6px; border-radius: 6
 /* ============================================================
    THE GUIDE
    ============================================================ */
-.gd-lede { margin: 0 0 8px; color: var(--ink-soft); font-size: 1.02rem; }
-.gd-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 26px 0 8px; }
-.gd-rule { border-radius: 20px; padding: 18px 16px; }
-.gd-rule b { display: block; font-family: var(--display); font-weight: 500; font-size: 1.15rem; text-shadow: 0 0 14px rgba(255,255,255,.45); }
-.gd-rule span { display: block; margin-top: 4px; color: var(--ink-faint); font-size: .88rem; line-height: 1.45; }
-.gd-rule i { font-style: normal; font-family: var(--display); font-size: .78rem; color: var(--ink-faint); letter-spacing: .08em; }
-@media (max-width: 560px) { .gd-rules { grid-template-columns: 1fr; } }
-.gd-filter { margin: 0 0 14px; }
-.gd-drop .drop-head { grid-template-columns: minmax(0, 1fr) auto 18px; }
-.gd-drop .drop-title { white-space: normal; }
-.gd-tag { color: var(--ink-faint); font-size: .82rem; white-space: nowrap; }
-.gd-tag.top { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.6); }
-.gd-body p { margin: 0 0 12px; color: var(--ink-soft); }
-.gd-body h4 { margin: 16px 0 8px; font-family: var(--display); font-weight: 500; font-size: .95rem; color: var(--ink); }
-.gd-steps { margin: 0 0 4px; padding: 0; list-style: none; counter-reset: gd; }
-.gd-steps li { counter-increment: gd; position: relative; padding: 6px 0 6px 38px; color: var(--ink-soft); }
-.gd-steps li::before {
-  content: counter(gd); position: absolute; left: 0; top: 5px;
-  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-  font: 500 .8rem var(--display); color: var(--ink); border: 1px solid var(--glass-edge); background: var(--glass);
-}
-.gd-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.gd-meta span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .8rem; color: var(--ink-faint); }
-.gd-meta span b { color: var(--ink); font-weight: 400; }
-.gd-skip { display: grid; gap: 10px; }
-.gd-skip div { display: grid; grid-template-columns: 9rem 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.gd-skip div:last-child { border-bottom: 0; }
-.gd-skip b { font-family: var(--display); font-weight: 500; color: var(--ink-faint); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); }
-.gd-skip span { color: var(--ink-soft); font-size: .95rem; }
-@media (max-width: 560px) { .gd-skip div { grid-template-columns: 1fr; gap: 2px; } }
-.gd-big-steps .gd-steps li { padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.gd-big-steps .gd-steps li:last-child { border-bottom: 0; }
-.gd-big-steps .gd-steps li::before { top: 9px; }
-.gd-big-steps li b { color: var(--ink); font-weight: 400; font-family: var(--display); }
-.gd-routine { border-radius: 22px; padding: 6px 18px; }
-.gd-routine div { display: grid; grid-template-columns: 4.2rem 1fr; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-.gd-routine div:last-child { border-bottom: 0; }
-.gd-routine b { font-family: var(--display); font-weight: 500; font-size: 1.05rem; text-shadow: 0 0 10px rgba(255,255,255,.4); font-variant-numeric: tabular-nums; }
-.gd-routine span { color: var(--ink-soft); font-size: .95rem; }
-.gd-routine em { font-style: normal; color: var(--ink); }
-.gd-note { margin: 14px 0 0; color: var(--ink-faint); font-size: .88rem; }
-.gd-intervals { display: flex; align-items: center; gap: 0; margin: 6px 0 14px; }
-.gd-intervals span { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--glass-edge); background: var(--glass); font: 500 .85rem var(--display); }
-.gd-intervals i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.08)); }
-.gd-drop[hidden] { display: none; }
-
-/* ---------- The Guide: section tabs ---------- */
-.gd-seg { margin-bottom: 26px; }
-.gd-pane[hidden] { display: none; }
-.gd-pane.gd-in { animation: fade-up .5s cubic-bezier(.2,.7,.2,1) both; }
-.gd-pane > .gd-lede { margin: 0 0 18px; max-width: 46rem; }
-.gd-pane > .section-head { margin-top: 4px; }
-.gd-pane .gd-rules { margin-top: 0; }
-.gd-pane > .section:first-child { border-top: 0; padding-top: 0; }
-.gd-note-top { margin: 0 0 10px; }
-.gd-next { display: flex; justify-content: flex-end; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
-.gd-next .chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.gd-try { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--glass-edge); background: var(--acc-soft, var(--glass)); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, box-shadow .25s; }
-.gd-try:hover { border-color: var(--acc, var(--ink)); box-shadow: 0 0 22px var(--acc-glow, rgba(255,255,255,.2)); }
-.gd-try span { flex: none; font: 500 .7rem var(--mono, var(--display)); letter-spacing: .12em; text-transform: uppercase; color: var(--acc, var(--ink-faint)); }
-.gd-try b { flex: 1; font-weight: 500; font-size: .92rem; }
-.gd-try svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.reduce-motion .gd-pane.gd-in { animation: none; }
+/* The Guide is styled in minimal.css (.gx-…) */
 
 /* ---------- Maths ---------- */
 .sub-group h4.plain { padding: 6px 0; }
@@ -1971,11 +1909,6 @@ body.nav-dragging, body.nav-dragging * { cursor: grabbing !important; }
 [data-theme="daylight"] .next-btn kbd { color: rgba(255,255,255,1); border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.075); }
 [data-theme="daylight"] .rr-label b { text-shadow: 0 0 20px rgba(70,80,190,0.11); }
 [data-theme="daylight"] .spark { box-shadow: 0 0 10px rgba(70,80,190,0.176); }
-[data-theme="daylight"] .gd-rule b { text-shadow: 0 0 14px rgba(70,80,190,0.099); }
-[data-theme="daylight"] .gd-tag.top { color: rgba(14,16,40,1); text-shadow: 0 0 10px rgba(70,80,190,0.132); }
-[data-theme="daylight"] .gd-skip b { text-decoration-color: rgba(14,16,40,0.297); }
-[data-theme="daylight"] .gd-routine b { text-shadow: 0 0 10px rgba(70,80,190,0.088); }
-[data-theme="daylight"] .gd-intervals i { background-image: linear-gradient(90deg, rgba(14,16,40,0.297), rgba(14,16,40,0.068)); }
 [data-theme="daylight"] .mx-ans { background: rgba(14,16,40,0.051); }
 [data-theme="daylight"] .mxq-n { background: rgba(14,16,40,0.85); color: rgba(255,255,255,1); }
 [data-theme="daylight"] .mx-lv i { background: rgba(14,16,40,0.153); }
@@ -2483,11 +2416,6 @@ html[data-theme] .hm-cell.l4 { background: var(--acc); box-shadow: 0 0 10px var(
 :where([data-tone])[data-theme="daylight"] .streak b { color: var(--ink); text-shadow: 0 0 12px color-mix(in srgb, var(--acc) 13%, transparent); }
 :where([data-tone])[data-theme="daylight"] .rr-label b { text-shadow: 0 0 20px color-mix(in srgb, var(--acc) 11%, transparent); }
 :where([data-tone])[data-theme="daylight"] .spark { box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 18%, transparent); }
-:where([data-tone])[data-theme="daylight"] .gd-rule b { text-shadow: 0 0 14px color-mix(in srgb, var(--acc) 10%, transparent); }
-:where([data-tone])[data-theme="daylight"] .gd-tag.top { color: var(--ink); text-shadow: 0 0 10px color-mix(in srgb, var(--acc) 13%, transparent); }
-:where([data-tone])[data-theme="daylight"] .gd-skip b { text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); }
-:where([data-tone])[data-theme="daylight"] .gd-routine b { text-shadow: 0 0 10px color-mix(in srgb, var(--acc) 9%, transparent); }
-:where([data-tone])[data-theme="daylight"] .gd-intervals i { background-image: linear-gradient(90deg, color-mix(in srgb, var(--ink) 30%, transparent), color-mix(in srgb, var(--ink) 7%, transparent)); }
 :where([data-tone])[data-theme="daylight"] .mx-ans { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 :where([data-tone])[data-theme="daylight"] .mxq-n { background: color-mix(in srgb, var(--ink) 85%, transparent); color: rgba(255,255,255,1); }
 :where([data-tone])[data-theme="daylight"] .mx-lv i { background: color-mix(in srgb, var(--ink) 15%, transparent); }
