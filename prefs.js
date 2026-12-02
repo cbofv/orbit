@@ -99,11 +99,11 @@
 
     // Sections, each a grid of cards
     const SECTIONS = [
+      ["acct", "You", ["Account"]],
       ["dock", "Dock", ["Dock opener"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast", "Rating colours"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],
       ["general", "General", ["Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],
-      ["acct", "Account", ["Account"]],
     ];
     const allGroups = [...sheet.querySelectorAll(".pref-group")];
     const titleOf = g => (g.querySelector(":scope > h3")?.textContent || "").trim();
@@ -117,12 +117,12 @@
       return sec;
     });
     // Anything not listed above still shows, under General
-    allGroups.filter(g => !used.has(g)).forEach(g => sections[3].lastElementChild.insertBefore(g, sections[3].lastElementChild.lastElementChild));
+    allGroups.filter(g => !used.has(g)).forEach(g => sections[4].lastElementChild.insertBefore(g, sections[4].lastElementChild.lastElementChild));
     sheet.append(...sections);
     // The account card may arrive after this runs
     new MutationObserver(() => {
       const stray = [...sheet.querySelectorAll(":scope > .pref-group")];
-      stray.forEach(g => (titleOf(g) === "Account" ? sections[4] : sections[3]).lastElementChild.appendChild(g));
+      stray.forEach(g => (titleOf(g) === "Account" ? sections[0] : sections[4]).lastElementChild.appendChild(g));
     }).observe(sheet, { childList: true });
 
     sheet.addEventListener("click", e => {

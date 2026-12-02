@@ -119,12 +119,9 @@
     const c = Number.isInteger(a.c) && a.c >= 0 && a.c < AV_BG.length && a.t ? a.c : hashIdx(seed, AV_BG.length);
     return { t, v: t === "initials" ? "" : a.v, c };
   }
+  /* Every profile picture is two initials, warm stone on black */
   function avatar(p, cls) {
-    const a = normAv(p && p.avatar, p && (p.id || p.handle || p.display_name));
-    const inner = a.t === "emoji" ? `<span class="nb-avt-e">${a.v}</span>`
-      : a.t === "icon" ? `<svg class="nb-avt-i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.v]}</svg>`
-      : `<span class="nb-avt-t">${escH(initialsOf(p && p.display_name))}</span>`;
-    return `<span class="nb-avt${cls ? " " + cls : ""}" style="--av:${AV_BG[a.c][1]}" aria-hidden="true">${inner}</span>`;
+    return `<span class="nb-avt${cls ? " " + cls : ""}" aria-hidden="true"><span class="nb-avt-t">${escH(OrchardUtil.initials(p && p.display_name))}</span></span>`;
   }
 
   /* ---------- badges ---------- */
@@ -996,18 +993,7 @@
           <label class="field"><span>Handle</span><div class="nb-hwrap"><span>@</span><input class="input" name="handle" maxlength="20" required pattern="[a-z0-9_]{3,20}" autocapitalize="none" spellcheck="false" value="${escH(p ? p.handle : suggestHandle())}"></div></label>
           <label class="field nb-wide"><span>Status <em class="o-dim">optional</em></span><input class="input" name="status" maxlength="80" placeholder="e.g. Working through Chemistry Paper 1" value="${escH(p && p.status || "")}"></label>
         </div>
-        <div class="nb-pick">
-          <div class="nb-pick-head"><span>Profile picture</span>
-            <div class="nb-kind" role="tablist" aria-label="Picture type">${[["initials", "Initials"], ["emoji", "Emoji"], ["icon", "Icon"]].map(([k, l]) => `<button type="button" role="tab" data-kind="${k}" aria-selected="${S.draft.t === k}">${l}</button>`).join("")}</div></div>
-          <div class="nb-pick-body" data-kind-body="emoji" ${S.draft.t === "emoji" ? "" : "hidden"}>
-            ${EMOJI.map(([g, list]) => `<div class="nb-pick-group"><span>${g}</span><div class="nb-grid-e">${list.map(e => `<button type="button" data-emoji="${e}" aria-pressed="${S.draft.t === "emoji" && S.draft.v === e}" aria-label="${g} ${e}">${e}</button>`).join("")}</div></div>`).join("")}
-          </div>
-          <div class="nb-pick-body" data-kind-body="icon" ${S.draft.t === "icon" ? "" : "hidden"}>
-            <div class="nb-grid-i">${Object.keys(ICONS).map(k => `<button type="button" data-icon="${k}" aria-pressed="${S.draft.t === "icon" && S.draft.v === k}" title="${ICON_LABEL(k)}" aria-label="${ICON_LABEL(k)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg></button>`).join("")}</div>
-          </div>
-          <div class="nb-pick-body" data-kind-body="initials" ${S.draft.t === "initials" ? "" : "hidden"}><p class="o-dim o-small">Your initials, taken from your display name.</p></div>
-          <div class="nb-opt"><span>Background</span><div class="nb-opts">${AV_BG.map(([n, c], i) => `<button type="button" class="nb-sw" style="--c:${c}" data-bg="${i}" aria-pressed="${S.draft.c === i}" aria-label="${n}" title="${n}"></button>`).join("")}</div></div>
-        </div>
+        <p class="o-dim o-small nb-ed-note">Your picture is your initials, from your display name.</p>
         <label class="nb-toggle"><input type="checkbox" name="share" ${!p || p.share_stats ? "checked" : ""}><span><b>Share my study stats with friends</b><span class="o-dim">Time this week, streak, top subject and flashcard counts. Never your notes, grades or ratings.</span></span></label>
         <p class="acct-err nb-err" role="alert"></p>
         <div class="nb-ed-actions"><button class="primary" type="submit">${first ? "Join" : "Save changes"}</button></div>
@@ -1021,7 +1007,7 @@
         ${TILES.slice(0, 6).map((t, i) => `<span class="nb-tile nb-tile-static" style="--hue:${t.hue};left:${[14, 38, 62, 86, 26, 74][i]}%;top:${[28, 20, 20, 28, 58, 58][i]}%"><span class="nb-tile-face">${icon(t.icon, "nb-tile-ico")}<span class="nb-tile-shine"></span></span></span>`).join("")}
       </div>
       <section class="o-card nb-welcome-card"><h2>Join The Neighbourhood</h2>
-        <p class="o-dim">Choose a display name, a handle and a profile picture. Friends add you by your handle, and only friends can see what you share or message you.</p>
+        <p class="o-dim">Choose a display name and a handle. Your picture is your initials. Friends add you by your handle, and only friends can see what you share or message you.</p>
         ${editorHTML(null, true)}</section></div>`);
     wireEditor(root.querySelector(".nb-editor"), true);
   }
@@ -1043,7 +1029,7 @@
       const ic = e.target.closest("[data-icon]"); if (ic) { S.draft.t = "icon"; S.draft.v = ic.dataset.icon; redraw(); return; }
       const bg = e.target.closest("[data-bg]"); if (bg) { S.draft.c = +bg.dataset.bg; redraw(); }
     });
-    form.name.addEventListener("input", () => { if (S.draft.t === "initials") redraw(); });
+    form.name.addEventListener("input", redraw);
     const hin = form.handle;
     hin.addEventListener("input", () => { const v = hin.value.toLowerCase().replace(/[^a-z0-9_]/g, ""); if (v !== hin.value) hin.value = v; });
     form.addEventListener("submit", async e => {
@@ -1053,7 +1039,7 @@
       const name = form.name.value.trim().replace(/\s+/g, " ").slice(0, 40), handle = form.handle.value.trim().toLowerCase();
       if (!name) { err.textContent = "Add a name."; return; }
       if (!/^[a-z0-9_]{3,20}$/.test(handle)) { err.textContent = "Handles are 3–20 characters: lowercase letters, numbers and _."; return; }
-      const row = { id: S.uid, display_name: name, handle, avatar: { t: S.draft.t, v: S.draft.t === "initials" ? "" : S.draft.v, c: S.draft.c }, status: form.status.value.trim().slice(0, 80) || null, share_stats: form.share.checked };
+      const row = { id: S.uid, display_name: name, handle, avatar: { t: "initials", v: "", c: 0 }, status: form.status.value.trim().slice(0, 80) || null, share_stats: form.share.checked };
       row.stats = row.share_stats ? myStats() : null;
       row.last_seen = new Date().toISOString();
       btn.disabled = true;

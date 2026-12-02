@@ -460,13 +460,14 @@
     return st.waiting ? `${st.waiting} ${st.waiting === 1 ? "change" : "changes"} waiting to sync${st.online ? "…" : " (offline)"}` : "Everything is saved to your account";
   }
   function panelHTML(me) {
-    const initial = (me.name.trim()[0] || "?").toUpperCase();
+    const initial = OrchardUtil.initials(me.name);
     const how = me.google && me.hasPassword ? "Google or email" : me.google ? "Google" : "email and password";
     return `
       <h3>Account</h3>
       <div class="acct-card">
         <span class="acct-avatar" aria-hidden="true">${escH(initial)}</span>
-        <div class="acct-who"><b id="acct-name">${escH(me.name)}</b><span>${escH(me.email)}</span></div>
+        <div class="acct-who"><span class="acct-k">Display name</span><b id="acct-name">${escH(me.name)}</b><span>${escH(me.email)}</span></div>
+        <button type="button" class="chip" data-acct="name" aria-expanded="false">Edit name</button>
         <button type="button" class="chip" id="acct-signout">Sign out</button>
       </div>
       <dl class="acct-facts">
@@ -475,9 +476,8 @@
         <div><dt>Sync</dt><dd id="acct-sync">${escH(syncText())}</dd></div>
       </dl>
       ${me.pendingEmail ? `<p class="pref-hint acct-pending">Waiting for you to confirm your new email, ${escH(me.pendingEmail)}. Check both inboxes for the links.</p>` : ""}
-      <p class="pref-hint">Everything you log is saved to this account, so it follows you to any device you sign in on. Your picture and name come from your profile in <a href="#social">Social</a>.</p>
+      <p class="pref-hint">Everything you log is saved to this account, so it follows you to any device you sign in on. Your display name is the same here and in <a href="#social">Social</a>, and your picture is its initials.</p>
       <div class="chips acct-actions">
-        <button type="button" class="chip" data-acct="name" aria-expanded="false">Change name</button>
         <button type="button" class="chip" data-acct="email" aria-expanded="false">Change email</button>
         <button type="button" class="chip" data-acct="password" aria-expanded="false">${me.hasPassword ? "Change password" : "Add a password"}</button>
         <button type="button" class="chip" id="acct-export">Download my data</button>
@@ -487,10 +487,10 @@
       </div>
 
       <form class="acct-form" data-form="name" hidden>
-        <label class="field"><span>Your name</span><input class="input" name="name" autocomplete="name" maxlength="40" required value="${escH(me.name)}"></label>
-        <p class="pref-hint">Your friends in Social see this name too.</p>
+        <label class="field"><span>Display name</span><input class="input" name="name" autocomplete="nickname" maxlength="40" required value="${escH(me.name)}"></label>
+        <p class="pref-hint">Shown on Home, in the top bar and to your friends in Social. Your picture is your initials, so it changes with it.</p>
         <p class="acct-err" role="alert"></p>
-        <div class="acct-row"><button class="primary" type="submit">Save name</button><button class="chip" type="button" data-cancel>Cancel</button></div>
+        <div class="acct-row"><button class="primary" type="submit">Save display name</button><button class="chip" type="button" data-cancel>Cancel</button></div>
       </form>
 
       <form class="acct-form" data-form="email" hidden>
@@ -597,7 +597,7 @@
     };
     handle("name", async f => {
       const name = f.name.value.trim().replace(/\s+/g, " ").slice(0, 40);
-      if (!name) throw new Error("Please enter your name.");
+      if (!name) throw new Error("Please enter a display name.");
       const { error } = await sb.auth.updateUser({ data: { name } });
       if (error) throw new Error(error.message);
       // One name everywhere: your Social profile uses it too
@@ -607,8 +607,9 @@
       }
       me.name = name;
       g.querySelector("#acct-name").textContent = me.name;
-      if (!g.querySelector(".acct-avatar.has-pic")) g.querySelector(".acct-avatar").textContent = (me.name[0] || "?").toUpperCase();
-      greet(me); show(null); say("Name updated.");
+      g.querySelector(".acct-avatar").textContent = OrchardUtil.initials(me.name); g.querySelector(".acct-avatar").classList.remove("has-pic");
+      document.querySelectorAll(".o-avatar").forEach(a => { a.textContent = OrchardUtil.initials(name); a.classList.remove("has-pic"); });
+      greet(me); show(null); say("Display name updated.");
     });
     handle("email", async f => {
       const email = f.email.value.trim().toLowerCase();
