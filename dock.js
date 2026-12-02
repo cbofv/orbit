@@ -2,8 +2,8 @@
    Navigation lives in a dock at the bottom of the screen, like the one on an
    iPhone. It stays tucked away until you click the opener: a thin line (the
    default) or a small round button (Settings → Dock). Hovering an icon shows
-   its name. Subjects and Revision are folders that open above the dock; drag
-   inside a folder to put its pages in your own order.
+   its name. Subjects and Revision are folders that open above the dock. Drag
+   the dock's icons, or a folder's, to put them in your own order.
    Search opens as a panel in the middle of the screen.
    Reads the app's TABS and NAV_ICONS; the old sidebar (#drawer) stays in the
    page, hidden, because other scripts still read it. */
@@ -28,9 +28,17 @@
   function saveOrder(g, ids) {
     const o = readOrder(); o[g] = ids;
     try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) {}
+    if (g === "_dock") return;
     const tileIcon = dock.querySelector(`[data-folder="${g}"] .o-dock-folder`);
     if (tileIcon) tileIcon.innerHTML = inFolder(g).slice(0, 9).map(t => svg(ICONS[t.id])).join("");
   }
+  // The dock's own order: page ids and "folder:Name", as you arranged them
+  const DOCK_DEFAULT = [...MAIN.map(t => t.id), ...FOLDERS.map(g => "folder:" + g), "settings"];
+  const dockOrder = () => {
+    const saved = (readOrder()._dock || []).filter(x => DOCK_DEFAULT.includes(x));
+    DOCK_DEFAULT.forEach((x, i) => { if (!saved.includes(x)) saved.splice(Math.min(i, saved.length), 0, x); });
+    return saved;
+  };
   const currentId = () => (location.hash || "#home").slice(1).split("/")[0] || "home";
 
   /* ---------- Build ---------- */
@@ -51,11 +59,7 @@
       <div class="o-folder-grid"></div>
     </div>
     <nav class="o-dock" id="o-dock" aria-label="Main" inert>
-      ${MAIN.map(tile).join("")}
-      <span class="o-dock-sep" aria-hidden="true"></span>
-      ${FOLDERS.map(folderTile).join("")}
-      <span class="o-dock-sep" aria-hidden="true"></span>
-      ${tile(TABS.find(t => t.id === "settings"))}
+      ${dockOrder().map(x => x.startsWith("folder:") ? folderTile(x.slice(7)) : tile(TABS.find(t => t.id === x))).join("")}
     </nav>`;
   body.appendChild(wrap);
   const opener = wrap.querySelector(".o-dock-open"), dock = wrap.querySelector(".o-dock");
@@ -79,7 +83,9 @@
       opener.focus({ preventScroll: true });
     }
   }
-  window.orchardDock = { open: () => setDock(true, true), close: () => setDock(false), toggle: () => setDock(!isOpen(), true) };
+  window.orchardDock = { open: () => setDock(true, true), close: () => setDock(false), toggle: () => setDock(!isOpen(), true), folder: g => { setDock(true); setTimeout(() => showFolder(g), reduce() ? 0 : 200); } };
+  // "Choose a subject" buttons open the Subjects folder
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-o-subjects]")) { e.preventDefault(); window.orchardDock.folder("Subjects"); } });
   opener.addEventListener("click", e => setDock(!isOpen(), e.detail === 0));
 
   /* ---------- Folders ---------- */
@@ -109,11 +115,11 @@
     if (focusBack && btn) btn.focus({ preventScroll: true });
   }
 
-  /* ---------- Drag to rearrange a folder ---------- */
-  // Mouse: press and move. Touch: press and hold, then move. Keyboard: Alt + arrow keys.
-  (function folderDrag() {
+  /* ---------- Drag to rearrange (the dock, and inside a folder) ----------
+     Mouse: press and move. Touch: press and hold, then move. Keyboard: Alt + arrow keys. */
+  function sortable(box, itemSel, nameOf, save, liftOn) {
     let d = null, suppress = false;
-    const items = () => [...fGrid.querySelectorAll(".o-folder-item")];
+    const items = () => [...box.querySelectorAll(itemSel)];
     const flip = move => {
       const others = items().filter(x => x !== d.el), before = new Map(others.map(x => [x, x.getBoundingClientRect()]));
       move();
@@ -123,43 +129,42 @@
         if (dx || dy) x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
       });
     };
-    // Keep the dragged icon under the pointer, wherever it now sits in the grid
+    // Keep the dragged icon under the pointer, wherever it now sits
     const follow = e => {
       d.el.style.transform = "none";
       const r = d.el.getBoundingClientRect();
       d.el.style.transform = `translate(${e.clientX - d.gx - r.left}px, ${e.clientY - d.gy - r.top}px) scale(1.08)`;
     };
     function begin(e) {
-      d.on = true; folder.classList.add("o-folder-drag"); d.el.classList.add("dragging");
+      d.on = true; liftOn.classList.add("o-sorting"); d.el.classList.add("dragging");
       try { d.el.setPointerCapture(e.pointerId); } catch (err) {}
       if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
     }
     function place(e) {
       follow(e);
-      // The icon under the pointer (ignoring the one being dragged)
       const over = items().find(x => { if (x === d.el) return false; const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
       if (!over) return;
       const list = items(), after = list.indexOf(over) > list.indexOf(d.el);
-      flip(() => fGrid.insertBefore(d.el, after ? over.nextSibling : over));
+      flip(() => box.insertBefore(d.el, after ? over.nextSibling : over));
       follow(e);
     }
     function end() {
       if (!d) return;
       clearTimeout(d.timer);
       if (d.on) {
-        d.el.classList.remove("dragging"); d.el.style.transform = ""; folder.classList.remove("o-folder-drag");
-        saveOrder(openFolder, items().map(x => x.dataset.tab));
+        d.el.classList.remove("dragging"); d.el.style.transform = ""; liftOn.classList.remove("o-sorting");
+        save(items().map(nameOf));
         suppress = true; setTimeout(() => { suppress = false; }, 60);
       }
       d = null;
     }
-    fGrid.addEventListener("pointerdown", e => {
-      const el = e.target.closest(".o-folder-item"); if (!el || e.button > 0) return;
+    box.addEventListener("pointerdown", e => {
+      const el = e.target.closest(itemSel); if (!el || !box.contains(el) || e.button > 0) return;
       const r = el.getBoundingClientRect();
       d = { el, x0: e.clientX, y0: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, on: false, touch: e.pointerType !== "mouse", timer: 0 };
       if (d.touch) d.timer = setTimeout(() => { if (d && !d.on) begin(e); }, 300);
     });
-    fGrid.addEventListener("pointermove", e => {
+    box.addEventListener("pointermove", e => {
       if (!d) return;
       const moved = Math.hypot(e.clientX - d.x0, e.clientY - d.y0);
       if (!d.on) {
@@ -170,24 +175,25 @@
       e.preventDefault();
       place(e);
     });
-    fGrid.addEventListener("pointerup", end);
-    fGrid.addEventListener("pointercancel", end);
-    fGrid.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false });
-    fGrid.addEventListener("contextmenu", e => { if (d) e.preventDefault(); });
-    fGrid.addEventListener("dragstart", e => e.preventDefault());
-    fGrid.addEventListener("click", e => { if (suppress) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-    // Keyboard: Alt + arrow keys move the focused page
-    fGrid.addEventListener("keydown", e => {
-      const el = e.target.closest(".o-folder-item");
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+    box.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false });
+    box.addEventListener("contextmenu", e => { if (d) e.preventDefault(); });
+    box.addEventListener("dragstart", e => e.preventDefault());
+    box.addEventListener("click", e => { if (suppress) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    box.addEventListener("keydown", e => {
+      const el = e.target.closest(itemSel);
       if (!el || !e.altKey || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
       e.preventDefault(); e.stopPropagation();
       const back = e.key === "ArrowLeft" || e.key === "ArrowUp", sib = back ? el.previousElementSibling : el.nextElementSibling;
-      if (!sib) return;
-      fGrid.insertBefore(el, back ? sib : sib.nextSibling);
+      if (!sib || !sib.matches(itemSel)) return;
+      box.insertBefore(el, back ? sib : sib.nextSibling);
       el.focus();
-      saveOrder(openFolder, items().map(x => x.dataset.tab));
+      save(items().map(nameOf));
     });
-  })();
+  }
+  sortable(fGrid, ".o-folder-item", x => x.dataset.tab, ids => saveOrder(openFolder, ids), folder);
+  sortable(dock, ".o-dock-item", x => x.dataset.folder ? "folder:" + x.dataset.folder : x.dataset.tab, ids => saveOrder("_dock", ids), dock);
 
   wrap.addEventListener("click", e => {
     const f = e.target.closest("[data-folder]");
@@ -209,7 +215,7 @@
     // ⌘\ or Ctrl+\ opens and closes the dock (it used to toggle the sidebar)
     if ((e.metaKey || e.ctrlKey) && e.key === "\\") { e.preventDefault(); setDock(!isOpen(), true); return; }
     // Arrow keys move along the dock
-    if (isOpen() && (e.key === "ArrowLeft" || e.key === "ArrowRight") && dock.contains(document.activeElement)) {
+    if (isOpen() && !e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight") && dock.contains(document.activeElement)) {
       const items = [...dock.querySelectorAll(".o-dock-item")], i = items.indexOf(document.activeElement);
       items[(i + (e.key === "ArrowRight" ? 1 : -1) + items.length) % items.length].focus();
       e.preventDefault();
@@ -248,4 +254,70 @@
     spot.addEventListener("focusout", () => setTimeout(() => { if (!spot.contains(document.activeElement)) close(); }, 0));
     addEventListener("hashchange", () => { if (body.classList.contains("o-spot-open")) { q.blur(); close(); } });
   }
+
+/* ==========================================================================
+   Top-bar widget: your streak, today's study time and days to the next exam.
+   Click it for a little more and a way to log a session.
+   ========================================================================== */
+(function () {
+  "use strict";
+  const tools = document.querySelector(".topbar .dock");
+  if (!tools || typeof store === "undefined") return;
+  const esc = OrchardUtil.esc;
+  const I = {
+    flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.5 2 2.5-1-3 0-6 1-8z"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+  };
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const day = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const fmt = m => (typeof fmtTime === "function" ? fmtTime(m) : m + "m");
+  function stats() {
+    const sess = store.sessions || [], today = day(new Date());
+    const mins = sess.filter(s => s.date === today).reduce((a, s) => a + (+s.minutes || 0), 0);
+    const days = new Set(sess.map(s => s.date)), d = new Date();
+    if (!days.has(day(d))) d.setDate(d.getDate() - 1);
+    let streak = 0; while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
+    const x = typeof nextExam === "function" ? nextExam() : null;
+    let toExam = null;
+    if (x) { const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()); toExam = Math.max(0, Math.round((new Date(x.date + "T00:00") - t0) / 864e5)); }
+    const goal = typeof settings !== "undefined" && settings.goalMins ? settings.goalMins : 600;
+    const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+    const week = sess.filter(s => s.date >= day(weekStart)).reduce((a, s) => a + (+s.minutes || 0), 0);
+    return { mins, streak, x, toExam, goal, week, studiedToday: mins > 0 };
+  }
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "o-widget"; btn.setAttribute("aria-haspopup", "dialog"); btn.setAttribute("aria-expanded", "false");
+  const pop = document.createElement("div");
+  pop.className = "o-widget-pop"; pop.hidden = true; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Your study at a glance");
+  tools.insertBefore(btn, tools.firstChild);
+  document.body.appendChild(pop);
+  function draw() {
+    const s = stats();
+    btn.innerHTML = `<span class="ow-i${s.streak ? " on" : ""}" title="Study streak">${svg(I.flame)}<b>${s.streak}</b></span>`
+      + `<span class="ow-i" title="Studied today">${svg(I.clock)}<b>${s.mins ? fmt(s.mins) : "0m"}</b></span>`
+      + (s.x ? `<span class="ow-i" title="Days to your next exam">${svg(I.cal)}<b>${s.toExam === 0 ? "Today" : s.toExam + "d"}</b></span>` : "");
+    btn.setAttribute("aria-label", `Streak ${s.streak} days, ${s.mins ? fmt(s.mins) : "nothing"} studied today${s.x ? `, ${s.toExam} days to your next exam` : ""}. Open details`);
+    const pct = Math.min(100, Math.round(s.week / s.goal * 100));
+    pop.innerHTML = `
+      <div class="owp-row"><span class="owp-ico${s.streak ? " on" : ""}">${svg(I.flame)}</span><div><b>${s.streak ? `${s.streak}-day streak` : "No streak yet"}</b><span>${s.studiedToday ? "You’ve studied today. Nice." : s.streak ? "Study today to keep it going." : "Log a session today to start one."}</span></div></div>
+      <div class="owp-row"><span class="owp-ico">${svg(I.clock)}</span><div><b>${s.mins ? fmt(s.mins) : "Nothing yet"} today</b><span>${fmt(s.week)} of your ${fmt(s.goal)} goal this week</span><i class="owp-bar"><i style="width:${pct}%"></i></i></div></div>
+      ${s.x ? `<a class="owp-row" href="#exams"><span class="owp-ico">${svg(I.cal)}</span><div><b>${s.toExam === 0 ? "Exam today" : `${s.toExam} day${s.toExam === 1 ? "" : "s"} to go`}</b><span>${esc(s.x.subject)} ${esc(s.x.paper)}</span></div></a>` : ""}
+      <a class="primary owp-go" href="#study-log">Log a session</a>`;
+  }
+  const open = on => {
+    pop.hidden = !on; btn.setAttribute("aria-expanded", String(on));
+    if (on) { draw(); const r = btn.getBoundingClientRect(); pop.style.top = (r.bottom + 8) + "px"; pop.style.right = Math.max(12, innerWidth - r.right) + "px"; }
+  };
+  btn.addEventListener("click", () => open(pop.hidden));
+  document.addEventListener("pointerdown", e => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { open(false); btn.focus(); } });
+  pop.addEventListener("click", e => { if (e.target.closest("a")) open(false); });
+  addEventListener("hashchange", () => open(false));
+  addEventListener("resize", () => { if (!pop.hidden) open(true); });
+  document.addEventListener("orchard-data", draw);
+  draw();
+  // Roll over at midnight
+  setInterval(draw, 60000);
+})();
 })();

@@ -689,7 +689,7 @@
       if (mx.focus === "miss" && cards.length < per) { try { cards = cards.concat(deckCards("subject:" + def.id)); } catch (e) {} }
       const all = typeof buildCards === "function" ? buildCards() : [];
       const wf = c => mx.focus === "all" || mx.focus === "miss" ? 1 : W[ratingKey(c.subKeys[0])] + (typeof syl !== "undefined" && syl.miss[c.id] ? 3 : 0);
-      weightPick(cards.filter(c => !c.noQuiz), wf, per * 2).forEach(c => {
+      weightPick(cards.filter(c => (typeof quizOK === "function" ? quizOK(c) : !c.noQuiz)), wf, per * 3).forEach(c => {
         if (got.length >= per) return;
         const q = typeof makeQuestion === "function" ? makeQuestion(c, all) : null;
         if (q) got.push({ type: "mcq", def, q, sub: typeof subByKey === "function" ? subByKey(c.subKeys[0]) : null });
@@ -725,7 +725,8 @@
     let body = "";
     if (it.type === "mcq") {
       const c = it.q.card;
-      body = `<p class="eyebrow">${H(it.def.title)} · ${H(c.ctx || "")}</p><p class="dr-prompt">${c.prompt ? `<small>${H(c.prompt)}</small><br>` : ""}${H(c.front)}</p>
+      const qt = typeof quizText === "function" ? quizText(c) : { ctx: it.def.title + " · " + (c.ctx || ""), ask: c.prompt, main: c.front };
+      body = `<p class="eyebrow">${H(qt.ctx)}</p><p class="dr-prompt"><small>${H(qt.ask)}</small><br>${H(qt.main)}</p>
         <div class="dr-opts-list">${it.q.options.map((o, i) => `<button type="button" class="dr-opt${a ? (i === it.q.correct ? " right" : a.pick === i ? " wrong" : "") : ""}" data-mxpick="${i}"${a ? " disabled" : ""}>${H(o)}</button>`).join("")}</div>`;
     } else if (it.type === "eq") {
       const q = it.eq;

@@ -162,6 +162,11 @@ A timetable from today to your last exam, rebuilt from today every time you open
   each subject’s Mistakes tab.
 
 ### In every subject
+- **Quiz** (multiple choice from the flashcards): every question names its subject and subtopic, and vague prompts such as
+  "Method" or "Effect" say what they belong to. Wrong answers are chosen to look like the right one: the same kind of
+  fact from the same part of the course, a similar length and shape, never answers from a different set text. Number
+  answers get believable slips (×10, ÷10, doubled, halved). Sentence-completion and Grade 9 insight cards stay in
+  flashcard mode only, and a card with no believable wrong answers is left out of the quiz. (`makeQuestion` in `app.js`.)
 - **Teach it back** (on each topic): explain it in your own words (typed or spoken), then tick off the points from the notes you
   covered and rate the topic.
 - **Revision sheet** (on each topic): that part, or the whole topic, laid out to print or save as a PDF.
@@ -189,8 +194,12 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
 - **One look:** warm stone and black, clean and minimal. Light mode is a warm stone page with cream cards and black; dark mode is black with cream text and warm stone highlights. It follows your device. There are no other themes.
 - **The dock:** pages live in a dock at the bottom of the screen, like an iPhone's. Click the thin line at the bottom
   (or the round button, if you pick that in Settings) to bring it up; hover over an icon to see its name. Subjects and
-  Revision are folders: drag inside one (on a phone or iPad, hold then drag) to put its pages in your own order.
+  Revision are folders. Drag the dock's icons, or the pages inside a folder, to put them in your own order (on a phone
+  or iPad, hold then drag; with a keyboard, Alt and the arrow keys).
   Esc, clicking away or picking a page puts it away. ⌘\ or Ctrl+\ opens it too.
+- **Top-bar widget:** your streak, today's study time and days to your next exam. Click it for your week against
+  your goal and a button to log a session.
+- **Empty pages** say what will appear there and give one button to get started.
 - **Subject pages:** the tabs (Topics, Flashcards, Mistakes and so on) sit in the bar at the very top of the screen.
 - **Search** (⌘K, Ctrl+K or /) opens in the middle of the screen.
 
