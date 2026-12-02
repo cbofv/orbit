@@ -17,11 +17,16 @@
   function updateCrumbs() {
     const id = (location.hash || "#home").slice(1).split("/")[0];
     const t = tabs.find(x => x.id === id) || tabs[0] || { label: "Home" };
-    const group = t.group || "The Orchard";
-    crumbs.innerHTML = `<span>${escH(group)}</span><i aria-hidden="true"></i><b>${escH(t.label)}</b>`;
+    // "The Orchard" always leads home
+    crumbs.innerHTML = `<a class="o-home" href="#home" title="Home">The Orchard</a><i aria-hidden="true"></i><b>${escH(t.label)}</b>`;
   }
   addEventListener("hashchange", updateCrumbs);
   updateCrumbs();
+  // Already home: back to the top instead
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest(".o-home, a.o-pt-brand");
+    if (a && (location.hash || "#home") === "#home") { e.preventDefault(); scrollTo({ top: 0, behavior: document.documentElement.classList.contains("reduce-motion") ? "auto" : "smooth" }); }
+  });
 
   /* ---------- Header: search button (⌘K) ---------- */
   const search = el("button", { type: "button", className: "o-search", title: "Search all subjects" },

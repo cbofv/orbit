@@ -210,6 +210,7 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
 - **Empty pages** say what will appear there and give one button to get started.
 - **Subject pages:** the tabs (Topics, Flashcards, Mistakes and so on) sit in the bar at the very top of the screen.
 - **Search** (⌘K, Ctrl+K or /) opens in the middle of the screen.
+- **"The Orchard"** at the top left always takes you back to Home (on Home, back to the top).
 
 ## Settings
 Settings (the gear icon) is split into Dock, Reading, Motion, General and Account:
