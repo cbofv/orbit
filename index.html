@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-theme="tinted" data-tone="olive-noir">
+<html lang="en-GB" data-theme="daylight" data-tone="paper" data-style="basic">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,29 +8,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>
-/* Settings are applied before the page draws, so nothing flashes */
+/* Settings are applied before the page draws, so nothing flashes.
+   One look: light or dark, following the device. */
 (function () {
   var p = {};
-  try { p = JSON.parse(localStorage.getItem("orchard-prefs") || "{}") || {}; if (!p.theme && localStorage.getItem("orchard-theme") === "black-glass") p.theme = "black-glass"; } catch (e) {}
+  try { p = JSON.parse(localStorage.getItem("orchard-prefs") || "{}") || {}; } catch (e) {}
   var d = document.documentElement, sizes = { s: "93.75%", m: "100%", l: "112.5%", xl: "125%" };
-  var tones = { "olive-white": "daylight", "olive-noir": "tinted", "champagne": "tinted", "ivory-navy": "daylight", "daylight": "daylight", "rouge-noir": "tinted", "blue-coral": "tinted", "cognac": "tinted", "anthracite": "tinted", "white-sand": "daylight", "sage": "daylight", "rose": "daylight", "lavender": "daylight", "apricot": "daylight", "sky": "daylight", "paper": "daylight", "oak": "tinted", "midnight": "tinted", "forest": "tinted", "plum": "tinted", "ember": "tinted", "slate": "tinted", "navy": "tinted", "butter": "daylight", "seafoam": "daylight", "terracotta": "daylight", "indigo": "tinted", "rosewood": "tinted", "mint-noir": "tinted", "aurora": "tinted", "sunset": "tinted", "deep-sea": "tinted", "candy": "daylight", "lagoon": "daylight", "synthwave": "tinted", "cyber": "tinted", "tokyo": "tinted", "phosphor": "tinted", "amber-crt": "tinted", "ice-term": "tinted", "brutal": "daylight", "brutal-blue": "daylight", "brutal-night": "tinted", "clay": "daylight", "cloud": "daylight", "peach-clay": "daylight", "clay-night": "tinted", "newsprint": "daylight", "blueprint": "tinted", "chalkboard": "tinted", "graph": "daylight", "spring": "daylight", "summer": "daylight", "autumn": "tinted", "winter": "daylight", "lava": "tinted", "drift": "tinted", "prism": "daylight", "duo-forest": "daylight", "duo-ink": "daylight", "duo-berry": "daylight", "duo-sun": "daylight" };
-  if (!p.theme || p.theme === "nebula") p.theme = "olive-noir";
-  if (!tones[p.theme] && p.theme !== "black-glass") p.theme = "olive-noir";
-  d.dataset.theme = tones[p.theme] || "black-glass";
-  if (tones[p.theme]) d.dataset.tone = p.theme; else d.removeAttribute("data-tone");
-  if (p.font === "editorial" || p.font === "clean") {
-    d.dataset.font = p.font;
-    var l = document.createElement("link"); l.rel = "stylesheet"; l.id = "font-extra";
-    l.href = "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap";
-    document.head.appendChild(l);
-  }
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  d.dataset.theme = dark ? "tinted" : "daylight";
+  d.dataset.tone = dark ? "oak" : "paper";
+  d.dataset.style = "basic";
   d.style.fontSize = sizes[p.size] || "100%";
   var sys = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (p.motion === "reduce" || (p.motion !== "full" && sys)) d.classList.add("reduce-motion");
-  if (p.fx3d === "on") d.classList.add("fx3d");
-  if (p.ipad === "off") d.classList.add("no-ipad-mode");
-  if (p.sidebar === "large") d.classList.add("side-large");
-  try { if (localStorage.getItem("orchard-side-hidden") === "1") d.classList.add("side-hidden"); } catch (e) {}
+  if (p.dockopen === "button") d.dataset.dockopen = "button";
+  d.classList.add("side-hidden");
 })();
 </script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -51,7 +43,6 @@
 <link rel="stylesheet" href="game.css?v=ccb8bfb87d">
 <link rel="stylesheet" href="prefs.css?v=3112f94fa7">
 <link rel="stylesheet" href="glow.css?v=2fe63d86a4">
-<link rel="stylesheet" href="themes.css?v=db52400af2">
 <link rel="stylesheet" href="vault.css?v=f8aeae4c62">
 <link rel="stylesheet" href="psy-studies.css?v=5e4c32bda7">
 <link rel="stylesheet" href="quotes.css?v=042b8513ce">
@@ -63,16 +54,13 @@
 <link rel="stylesheet" href="revision.css?v=37ed8aa81c">
 <link rel="stylesheet" href="fun.css?v=ad978aab9b">
 <link rel="stylesheet" href="phone.css?v=f690546a58">
-<link rel="stylesheet" href="layouts.css?v=07f6e730b5">
-<script src="prefs.js?v=ee1ad13e7a"></script>
+<link rel="stylesheet" href="layouts.css?v=015ebb0ea7">
+<link rel="stylesheet" href="minimal.css?v=023a13a39d">
+<script src="prefs.js?v=538550063e"></script>
 <script src="phone.js?v=bf8b5c1341"></script>
 </head>
 <body id="o">
 
-<div class="ambient" aria-hidden="true">
-  <div class="orb"></div><div class="orb b"></div><div class="orb c"></div>
-  <div class="spotlight"></div>
-</div>
 
 <div class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">
@@ -485,7 +473,7 @@
   <section class="view" id="view-settings" hidden>
     <div class="page-head">
       <h1 class="page-title">Settings</h1>
-      <p class="page-sub">Make The Orchard yours. Changes save straight away.</p>
+      <p class="page-sub">Changes save straight away.</p>
     </div>
   </section>
 
@@ -582,36 +570,8 @@
   <div class="sheet glass prefs-sheet" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
     <div class="sheet-grab"></div>
     <div class="prefs-head">
-      <div><p class="eyebrow">Settings</p><h2 id="prefs-title">Make it yours</h2></div>
+      <div><h2 id="prefs-title">Settings</h2></div>
       <button type="button" class="icon-btn" data-pclose aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    </div>
-    <div class="pref-group">
-      <h3>Theme</h3>
-      <p class="theme-group-label">Light</p>
-      <div class="theme-cards">
-        <button type="button" class="theme-card" data-pref="theme" data-val="olive-white" aria-pressed="false"><span class="sw sw-olive"></span><b>Olive &amp; White</b><span>Warm white with olive green</span></button>
-        <button type="button" class="theme-card" data-pref="theme" data-val="ivory-navy" aria-pressed="false"><span class="sw sw-navy"></span><b>Ivory Navy</b><span>Ivory paper, deep navy ink</span></button>
-        <button type="button" class="theme-card" data-pref="theme" data-val="daylight" aria-pressed="false"><span class="sw sw-day"></span><b>Porcelain</b><span>Clean white and graphite</span></button>
-        <button type="button" class="theme-card" data-pref="theme" data-val="white-sand" aria-pressed="false"><span class="sw sw-sand"></span><b>White Sand</b><span>Soft sand with cognac</span></button>
-      </div>
-      <p class="theme-group-label">Dark</p>
-      <div class="theme-cards">
-        <button type="button" class="theme-card" data-pref="theme" data-val="black-glass" aria-pressed="false"><span class="sw sw-mono"></span><b>Mono</b><span>Black liquid glass</span></button>
-        <button type="button" class="theme-card" data-pref="theme" data-val="olive-noir" aria-pressed="false"><span class="sw sw-olivenoir"></span><b>Olive Noir</b><span>Near-black with sage olive</span></button>
-        <button type="button" class="theme-card" data-pref="theme" data-val="champagne" aria-pressed="false"><span class="sw sw-champ"></span><b>Champagne</b><span>Black with soft gold</span></button>
-        <button type="button" class="theme-card" data-pref="theme" data-val="rouge-noir" aria-pressed="false"><span class="sw sw-rouge"></span><b>Rouge Noir</b><span>Deep wine red</span></button>
-        <button type="button" class="theme-card" data-pref="theme" data-val="blue-coral" aria-pressed="false"><span class="sw sw-coral"></span><b>Blue Coral</b><span>Dark teal</span></button>
-        <button type="button" class="theme-card" data-pref="theme" data-val="cognac" aria-pressed="false"><span class="sw sw-cognac"></span><b>Cognac</b><span>Warm amber brown</span></button>
-        <button type="button" class="theme-card" data-pref="theme" data-val="anthracite" aria-pressed="false"><span class="sw sw-anthra"></span><b>Anthracite</b><span>Charcoal and sand</span></button>
-      </div>
-    </div>
-    <div class="pref-group">
-      <h3>Font</h3>
-      <div class="font-cards">
-        <button type="button" class="font-card fc-default" data-pref="font" data-val="default" aria-pressed="false"><span class="fc-big">Aa</span><b>Default</b><span>Geist throughout</span></button>
-        <button type="button" class="font-card fc-editorial" data-pref="font" data-val="editorial" aria-pressed="false"><span class="fc-big">Aa</span><b>Editorial</b><span>Playfair Display headings, Inter text</span></button>
-        <button type="button" class="font-card fc-clean" data-pref="font" data-val="clean" aria-pressed="false"><span class="fc-big">Aa</span><b>Clean</b><span>Inter throughout</span></button>
-      </div>
     </div>
     <div class="pref-group">
       <h3>Text size</h3>
@@ -620,26 +580,9 @@
     <div class="pref-group">
       <h3>Motion</h3>
       <div class="chips"><button type="button" class="chip" data-pref="motion" data-val="auto" aria-pressed="false">Match device</button><button type="button" class="chip" data-pref="motion" data-val="reduce" aria-pressed="false">Reduced</button><button type="button" class="chip" data-pref="motion" data-val="full" aria-pressed="false">Full</button></div>
-      <p class="pref-hint">Reduced turns off animations and moving light. “Match device” follows your iPad or computer’s own setting.</p>
+      <p class="pref-hint">Reduced turns off animations. “Match device” follows your iPad or computer’s own setting.</p>
     </div>
-    <div class="pref-group">
-      <h3>3D effects</h3>
-      <div class="chips"><button type="button" class="chip" data-pref="fx3d" data-val="on" aria-pressed="false">On</button><button type="button" class="chip" data-pref="fx3d" data-val="off" aria-pressed="false">Off</button></div>
-      <p class="pref-hint">The moving globe on Home, cards that tilt under the pointer, and charts drawn in perspective. With Reduced motion on, they stay still.</p>
     </div>
-    <div class="pref-group">
-      <h3>iPad mode</h3>
-      <div class="chips"><button type="button" class="chip" data-pref="ipad" data-val="on" aria-pressed="false">On</button><button type="button" class="chip" data-pref="ipad" data-val="off" aria-pressed="false">Off</button></div>
-      <p class="pref-hint">When The Orchard is opened from your iPad’s Home Screen, keeps the header and sidebar below the time and battery, with a solid strip behind them. It makes no difference in a normal browser tab.</p>
-    </div>
-    <div class="pref-group">
-      <h3>Sidebar</h3>
-      <div class="pp-sub" style="margin:0 0 14px"><h4>Size</h4><div class="chips"><button type="button" class="chip" data-pref="sidebar" data-val="standard" aria-pressed="false">Standard</button><button type="button" class="chip" data-pref="sidebar" data-val="large" aria-pressed="false">Large</button></div>
-      <p class="pref-hint">Large makes every option in the sidebar bigger and easier to tap. The sidebar scrolls to fit them all.</p></div>
-      <p class="pref-hint" style="margin:0 0 12px">Drag any item in the sidebar up or down to reorder it. On an iPad, press and hold first. With a keyboard, use Alt and the arrow keys.</p>
-      <button type="button" class="chip" id="nav-reset">Reset to the original order</button>
-    </div>
-  </div>
 </div>
 
 <div class="toast glass" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="toast-action" hidden>Undo</button></div>
@@ -668,7 +611,7 @@
 <script src="notes/g9-geography.js?v=188182e6f3" defer></script>
 <script src="notes/g9-psychology.js?v=3ec5695202" defer></script>
 <script src="notes/g9-spanish.js?v=0a09409828" defer></script>
-<script src="app.js?v=f1b0cad12f" defer></script>
+<script src="app.js?v=bb8a58ae9a" defer></script>
 <script src="spanish-verbs.js?v=733a52669e" defer></script>
 <script src="spanish-data.js?v=f879f8bda6" defer></script>
 <script src="spanish.js?v=66271018b9" defer></script>
@@ -711,7 +654,7 @@
 <script src="plan.js?v=9d6f27a6c3" defer></script>
 <script src="mock-data.js?v=78d7646716" defer></script>
 <script src="mock.js?v=8523e1fa92" defer></script>
-<script src="ui.js?v=de35343766" defer></script>
+<script src="ui.js?v=1590861acc" defer></script>
 <script src="revision-data.js?v=4dc319c230" defer></script>
 <script src="revision.js?v=9029da0924" defer></script>
 <script src="psy-studies-data.js?v=6003fbd110" defer></script>
@@ -721,5 +664,6 @@
 <script src="vault-ink.js?v=f08718b298" defer></script>
 <script src="vault.js?v=3605f61b04" defer></script>
 <script src="glow.js?v=2b4423c270" defer></script>
+<script src="dock.js?v=6724f56fef" defer></script>
 </body>
 </html>
