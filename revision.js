@@ -709,7 +709,7 @@
         <p class="page-sub">A mixed paper from all your subjects, like the real exam season. Weak and unrated topics turn up most. Your mistakes go into each subject’s Mistakes tab.</p></div>
       <section class="glass mx-set">
         <p class="block-label">Subjects</p>
-        <div class="chips">${defs.map(d => `<button type="button" class="chip" data-mxs="${d.id}" aria-pressed="${sel.includes(d.id)}" style="--c:${(typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[d.view]) || "var(--acc)"}">${H(d.title)}</button>`).join("")}</div>
+        <div class="chips">${defs.map(d => `<button type="button" class="chip" data-mxs="${d.id}" aria-pressed="${sel.includes(d.id)}" style="--c:${(typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[d.view]) || "var(--acc)"}">${window.orchardSubjectIcon ? orchardSubjectIcon(d.view) : ""}${H(d.title)}</button>`).join("")}</div>
         <p class="block-label">Questions</p>
         <div class="chips">${[10, 20, 30].map(n => `<button type="button" class="chip" data-mxn="${n}" aria-pressed="${mx.n === n}">${n}</button>`).join("")}</div>
         <p class="block-label">Focus on</p>
@@ -751,7 +751,7 @@
     r.items.forEach((it, i) => { const k = it.def.id; by[k] = by[k] || { def: it.def, n: 0, r: 0 }; by[k].n++; if (r.ans[i] && r.ans[i].right) by[k].r++; });
     const weak = [...new Map(r.items.filter((it, i) => !(r.ans[i] && r.ans[i].right) && it.sub).map(it => [it.sub.key, it.sub])).values()].slice(0, 8);
     return `<section class="dr-card glass dr-end"><p class="eyebrow">Mix finished</p><h2>${right} out of ${n} · ${pct}%</h2>
-      <ul class="mx-by">${Object.values(by).map(b => `<li style="--c:${(typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[b.def.view]) || "var(--acc)"}"><i></i>${H(b.def.title)}<span>${b.r} / ${b.n}</span></li>`).join("")}</ul>
+      <ul class="mx-by">${Object.values(by).map(b => `<li style="--c:${(typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[b.def.view]) || "var(--acc)"}">${window.orchardSubjectIcon ? orchardSubjectIcon(b.def.view) : "<i></i>"}${H(b.def.title)}<span>${b.r} / ${b.n}</span></li>`).join("")}</ul>
       ${weak.length ? `<p class="block-label">Go over these</p><ul class="mx-weak">${weak.map(s => `<li><span>${H(s.topic.def.title)} · ${H(s.name)}</span><button type="button" class="chip sm" data-mxopen="${H(s.key)}">Open</button></li>`).join("")}</ul>` : ""}
       <div class="dr-next"><button type="button" class="chip" data-mxquit>Back</button><button type="button" class="primary" data-mxgo>Mix another</button></div></section>`;
   }

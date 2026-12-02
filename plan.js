@@ -22,6 +22,7 @@
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const today0 = () => atDay(dayStr(new Date()));
   const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const icon = view => (window.orchardSubjectIcon ? orchardSubjectIcon(view) : "<i></i>");
   const colour = view => (typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[view]) || "var(--acc)";
   const longDay = d => d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const shortDay = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -166,7 +167,7 @@
     const done = tick(s.id, s), m = s.kind === "topic" ? METHOD[s.r || ""] : null;
     return `<li class="rp-s${done ? " done" : ""}${s.kind === "paper" ? " paper" : ""}" style="--c:${colour(s.view)}">
       <button type="button" class="rp-tick" data-tick="${H(s.id)}" aria-pressed="${done}" aria-label="${done ? "Done. Tap to undo" : "Mark as done"}">${ICON.check}</button>
-      <div class="rp-s-main"><span class="rp-s-sub"><i></i>${H(s.title)}<em>${hhmm(s.at)} · ${s.min} min</em></span><b>${H(s.topic)}</b>
+      <div class="rp-s-main"><span class="rp-s-sub">${icon(s.view)}${H(s.title)}<em>${hhmm(s.at)} · ${s.min} min</em></span><b>${H(s.topic)}</b>
         <small>${H(s.group)}${s.kind === "topic" ? ` · ${RNAME[s.r]}` : ""}</small>
         ${m ? `<span class="rp-meth" data-r="${s.r || "none"}">${H(m[0])}</span>` : ""}</div>
       ${actions ? `<span class="rp-s-acts">${s.kind === "topic" ? `<button type="button" class="chip sm" data-open="${H(s.key)}">Open</button>${s.r === "amber" ? `<button type="button" class="chip sm" data-teach="${H(s.key)}">Teach it</button>` : ""}` : `<a class="chip sm" href="#vault">Vault</a>`}${done ? "" : `<button type="button" class="primary sm" data-start="${H(s.id)}">${ICON.play}Start</button>`}</span>` : ""}
@@ -241,12 +242,12 @@
               <button type="button" class="rp-off" data-off="${d.key}" aria-pressed="${!!d.off}">${d.off ? "Day off ✓" : "Take day off"}</button></div>
             <div class="rp-dwhat">
               ${d.exams.map(x => `<p class="rp-ex" style="--c:${colour((SUBJECTS.find(s => s.subject === x.subject) || {}).view)}">📝 Exam: ${H(x.subject)} ${H(x.paper)}</p>`).join("")}
-              ${d.sessions.length ? `<ul class="rp-mini">${d.sessions.map(s => `<li class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time><i></i><span><b>${H(s.title)}</b> ${H(s.topic)}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
+              ${d.sessions.length ? `<ul class="rp-mini">${d.sessions.map(s => `<li class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time>${icon(s.view)}<span><b>${H(s.title)}</b> ${H(s.topic)}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
             </div></li>`;
         }).join("")}</ol>
         <div class="rp-week-foot"><button type="button" class="chip sm" data-addweek>Copy these days into The Orchard’s calendar</button></div>
       </section>
-      <section class="rp-count-wrap"><p class="block-label">Next exam in each subject</p><div class="rp-count">${nextBy.map(x => { const d = Math.round((atDay(x.date) - t0) / DAY); const def = SUBJECTS.find(s => s.subject === x.subject) || {}; return `<span style="--c:${colour(def.view)}"><b>${d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d + " days"}</b>${H(def.title || x.subject)}</span>`; }).join("")}</div></section>
+      <section class="rp-count-wrap"><p class="block-label">Next exam in each subject</p><div class="rp-count">${nextBy.map(x => { const d = Math.round((atDay(x.date) - t0) / DAY); const def = SUBJECTS.find(s => s.subject === x.subject) || {}; return `<span style="--c:${colour(def.view)}">${icon(def.view)}<b>${d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d + " days"}</b>${H(def.title || x.subject)}</span>`; }).join("")}</div></section>
       <details class="rp-explain glass"${explainOpen ? " open" : ""}><summary>How your plan is made</summary>
         <ol class="rp-how-list">
           <li><b>Your timetable.</b> You give ${+weekHours.toFixed(1)} hours a week, in ${+P.len} minute sessions with breaks between. Change it any time.</li>
@@ -259,7 +260,7 @@
         <ul class="rp-key">${Object.entries(METHOD).map(([r, [n, d]]) => `<li><span class="rp-meth" data-r="${r || "none"}">${H(n)}</span><span>Topics rated ${H(RNAME[r].toLowerCase())}. ${H(d)}</span></li>`).join("")}</ul>
         ${share.length ? `<p class="block-label">Where your time goes</p>
           <div class="rp-bar">${share.map(s => `<i style="--c:${colour(s.def.view)};flex:${s.mins}" title="${H(s.def.title)}: ${Math.round(s.mins / 60)} hours"></i>`).join("")}</div>
-          <ul class="rp-legend">${share.map(s => `<li style="--c:${colour(s.def.view)}"><i></i>${H(s.def.title)}${s.boost !== 1 ? `<em>${s.boost > 1 ? "more" : "less"}</em>` : ""}<span>${Math.round(s.mins / totalShare * 100)}% · ${Math.round(s.mins / 60)}h</span></li>`).join("")}</ul>` : ""}
+          <ul class="rp-legend">${share.map(s => `<li style="--c:${colour(s.def.view)}">${icon(s.def.view)}${H(s.def.title)}${s.boost !== 1 ? `<em>${s.boost > 1 ? "more" : "less"}</em>` : ""}<span>${Math.round(s.mins / totalShare * 100)}% · ${Math.round(s.mins / 60)}h</span></li>`).join("")}</ul>` : ""}
       </details>`;
   }
 
@@ -299,7 +300,7 @@
     } else {
       const subs = SUBJECTS.filter(d => d.subs && d.subs.length && EXAMS.some(x => x.subject === d.subject && x.end > new Date()));
       body = `<h2>Do any subjects need more time?</h2><p class="wz-lede">You can leave these all on Normal: the plan already gives more time to subjects where you’ve rated topics as Struggled, and to exams that come sooner. Use this if you know a subject needs extra (or less) work, or to Pause one completely.</p>
-        <div class="rp-pri">${subs.map(d => { const b = P.boost[d.subject] ?? 1; return `<div class="rp-pri-row" style="--c:${colour(d.view)}"><span><i></i>${H(d.title)}</span><div class="rp-pri-opts" role="group" aria-label="${H(d.title)} priority">${BOOST.map(([v, l]) => `<button type="button" data-boost="${H(d.subject)}" data-bv="${v}" aria-pressed="${b === v}">${l}</button>`).join("")}</div></div>`; }).join("")}</div>`;
+        <div class="rp-pri">${subs.map(d => { const b = P.boost[d.subject] ?? 1; return `<div class="rp-pri-row" style="--c:${colour(d.view)}"><span>${icon(d.view)}${H(d.title)}</span><div class="rp-pri-opts" role="group" aria-label="${H(d.title)} priority">${BOOST.map(([v, l]) => `<button type="button" data-boost="${H(d.subject)}" data-bv="${v}" aria-pressed="${b === v}">${l}</button>`).join("")}</div></div>`; }).join("")}</div>`;
     }
     return `<div class="page-head"><p class="eyebrow">Revision plan</p><h1 class="page-title">${P.setUp ? "Change your timetable" : "Set up your revision plan"}</h1></div>
       <section class="wz glass">${dots}<div class="wz-body">${body}</div>${nav}</section>`;

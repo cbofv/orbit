@@ -56,6 +56,7 @@
     return TOPICS;
   }
   const subjectDef = name => (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).find(d => d.subject === name);
+  const subjectIcon = name => (window.orchardSubjectIcon ? orchardSubjectIcon(name) : "");
   const subjectColour = name => { const d = subjectDef(name); return (d && typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[d.view]) || "var(--ink-faint)"; };
   const subjectOrder = name => { const i = (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).findIndex(d => d.subject === name); return i < 0 ? 99 : i; };
 
@@ -364,7 +365,7 @@
           <input id="vt-q" type="search" placeholder="Search papers, questions and topics" autocomplete="off" spellcheck="false" aria-label="Search the Vault" value="${H(ui.q)}">
           <button type="button" class="icon-btn vt-q-clear" data-vt="clear" aria-label="Clear search"${ui.q ? "" : " hidden"}>${ICON.x}</button>
         </div>
-        <div class="chips vt-chips" role="group" aria-label="Subject">${chip("subject", "all", "All subjects")}${subjects.map(s => chip("subject", s, s, `<i class="vt-dot" style="--c:${subjectColour(s)}"></i>`)).join("")}</div>
+        <div class="chips vt-chips" role="group" aria-label="Subject">${chip("subject", "all", "All subjects")}${subjects.map(s => chip("subject", s, s, `${subjectIcon(s)}`)).join("")}</div>
         <div class="vt-row">
           <div class="chips vt-chips" role="group" aria-label="Status">${["all", "new", "going", "done"].map(s => chip("status", s, s === "all" ? "Any status" : STATUS_LABEL[s])).join("")}</div>
           <div class="vt-selects">${sel("year", "All years", years.map(y => [String(y), String(y)]))}${sel("board", "All exam boards", boards.map(b => [b, b]))}${sel("tier", "Both tiers", tiers.map(t => [t, t + " tier"]))}</div>
@@ -389,7 +390,7 @@
     if (!going.length) return "";
     return `<section class="vt-continue"><p class="block-label">Pick up where you left off</p><div class="vt-cont-row">${going.map(m => {
       const st = statusOf(m);
-      return `<a class="vt-cont glass" href="#vault/paper/${encodeURIComponent(m.id)}/answer" style="--c:${subjectColour(m.subject)}"><span class="vt-cont-sub"><i class="vt-dot" aria-hidden="true"></i>${H(m.subject)}</span><b>${H(m.paper)}</b><small>${H(m.series)}</small><span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span><small>${H(st.label)}</small></a>`;
+      return `<a class="vt-cont glass" href="#vault/paper/${encodeURIComponent(m.id)}/answer" style="--c:${subjectColour(m.subject)}"><span class="vt-cont-sub">${subjectIcon(m.subject)}${H(m.subject)}</span><b>${H(m.paper)}</b><small>${H(m.series)}</small><span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span><small>${H(st.label)}</small></a>`;
     }).join("")}</div></section>`;
   }
   /* Starting again: clear in-progress papers, completed papers or everything */
@@ -421,7 +422,7 @@
       // With every subject showing, subjects start folded (unless searching); one subject is always open
       const open = bySub.size === 1 || !!ui.q || openSubs.has(sub);
       return `<section class="vt-subj" style="--c:${subjectColour(sub)}">
-        <button type="button" class="vt-subj-head" data-vt="subj" data-sub="${H(sub)}" aria-expanded="${open}"${bySub.size === 1 || ui.q ? " disabled" : ""}><i class="vt-dot" aria-hidden="true"></i><h2>${H(sub)}</h2><span>${fs.length} ${fs.length === 1 ? "paper" : "papers"}${nGoing ? ` · ${nGoing} in progress` : ""}${nDone ? ` · ${nDone} completed` : ""}</span>${bySub.size === 1 || ui.q ? "" : CHEV}</button>
+        <button type="button" class="vt-subj-head" data-vt="subj" data-sub="${H(sub)}" aria-expanded="${open}"${bySub.size === 1 || ui.q ? " disabled" : ""}>${subjectIcon(sub)}<h2>${H(sub)}</h2><span>${fs.length} ${fs.length === 1 ? "paper" : "papers"}${nGoing ? ` · ${nGoing} in progress` : ""}${nDone ? ` · ${nDone} completed` : ""}</span>${bySub.size === 1 || ui.q ? "" : CHEV}</button>
         <div class="vt-subj-body"${open ? "" : " hidden"}>
         ${[...groups.values()].map(g => {
           const m0 = g[0].m;
@@ -547,7 +548,7 @@
     view.innerHTML = `${backHTML(d.id)}
       <header class="vt-cover paper-head glass" style="--c:${subjectColour(d.subject)}">
         <p class="eyebrow">${H([d.qualification || "GCSE", d.board, d.spec, d.tier && d.tier + " tier"].filter(Boolean).join(" · "))}</p>
-        <h1 class="vt-title"><i class="vt-dot" aria-hidden="true"></i>${H(d.subject)} ${H(d.paper)}</h1>
+        <h1 class="vt-title">${subjectIcon(d.subject)}${H(d.subject)} ${H(d.paper)}</h1>
         <p class="vt-subtitle">${H(d.title)}</p>
         <div class="paper-meta">${facts.map(f => `<span class="tag">${H(f)}</span>`).join("")}<span class="tag">${H(d.series)}${d.year && !d.series.includes(String(d.year)) ? " " + d.year : ""}</span>${d.official ? "" : `<span class="tag">Practice paper</span>`}</div>
         <div class="vt-cover-foot">${statusPill(st)}<span class="vt-cover-acts">${st.key !== "new" ? `<button type="button" class="chip" data-vt="clear-one">Clear my answers</button>` : ""}<button type="button" class="primary" data-vt="start">${action}</button></span></div>
@@ -1072,7 +1073,7 @@
     const belowAll = !d.virtual && d.boundaries && grade === null;
     view.innerHTML = `<a class="vt-back" href="${back}">${ICON.back}${H(d.subject)} ${H(d.paper)}</a>
       <header class="vt-rv-head glass">
-        <div><p class="eyebrow">Review</p><h1 class="vt-title"><i class="vt-dot" aria-hidden="true" style="--c:${subjectColour(d.subject)}"></i>${H(d.subject)} ${H(d.paper)}</h1><p class="vt-subtitle">${H(d.title)}</p></div>
+        <div><p class="eyebrow">Review</p><h1 class="vt-title">${subjectIcon(d.subject)}${H(d.subject)} ${H(d.paper)}</h1><p class="vt-subtitle">${H(d.title)}</p></div>
         <div class="vt-rv-score"><p class="vt-sum-score"><b>${got}</b>/${max} <span>${pct}%</span>${grade !== null ? `<span class="vt-grade" title="${H(d.boundaries.note || "From the grade boundaries")}">Grade ${gradeText(grade)}</span>` : belowAll ? `<span class="vt-grade">Below grade ${Math.min(...Object.keys(d.boundaries.grades).map(Number))}</span>` : ""}</p>
           <p class="vt-rv-counts"><span><i data-t="full"></i>${full} full marks</span><span><i data-t="part"></i>${some} part marks</span><span><i data-t="none"></i>${none} no marks</span>${time ? `<span>${clock(time)} taken</span>` : ""}</p></div>
       </header>
@@ -1309,7 +1310,7 @@
     const going = Object.keys(S.attempts).filter(id => isRedoId(id) && S.attempts[id].status !== "completed");
     return `<section class="vt-redo glass" aria-label="Questions to redo">
       <div><p class="vt-k">Questions to redo</p><p class="vt-note">${all.length} ${all.length === 1 ? "question" : "questions"} where you lost marks. Get full marks and it drops off the list.</p></div>
-      <div class="vt-pr-chips">${subs.length > 1 ? `<a class="chip sm" href="#vault/redo">All subjects<span>${all.length}</span></a>` : ""}${subs.map(([sub, n]) => `<a class="chip sm" href="#vault/redo/${encodeURIComponent(sub)}"><i class="vt-dot" style="--c:${subjectColour(sub)}" aria-hidden="true"></i>${H(sub)}<span>${n}</span></a>`).join("")}</div>
+      <div class="vt-pr-chips">${subs.length > 1 ? `<a class="chip sm" href="#vault/redo">All subjects<span>${all.length}</span></a>` : ""}${subs.map(([sub, n]) => `<a class="chip sm" href="#vault/redo/${encodeURIComponent(sub)}">${subjectIcon(sub)}${H(sub)}<span>${n}</span></a>`).join("")}</div>
       ${going.length ? `<p class="vt-note">You have a redo set in progress: ${going.map(id => `<a href="#vault/paper/${encodeURIComponent(id)}/answer">${H(id === "redo--all" ? "all subjects" : (subs.find(([s]) => slug(s) === id.slice(6)) || [id.slice(6)])[0])}</a>`).join(", ")}.</p>` : ""}
     </section>`;
   }
@@ -1378,7 +1379,7 @@
       <div class="vt-grades-row">${subs.map(([sub, xs]) => {
         const p = predicted(xs), prev = xs.length > 3 ? predicted(xs.slice(0, -3)) : null, trend = prev === null ? "" : p > prev ? "up" : p < prev ? "down" : "same";
         return `<div class="vt-gcard glass" style="--c:${subjectColour(sub)}">
-          <div class="vt-gcard-top"><span><i class="vt-dot" aria-hidden="true"></i>${H(sub)}</span><span class="vt-gpred"><small>Predicted</small><b>${gradeText(p)}</b>${trend ? `<em data-t="${trend}">${trend === "up" ? "▲ up" : trend === "down" ? "▼ down" : "steady"}</em>` : ""}</span></div>
+          <div class="vt-gcard-top"><span>${subjectIcon(sub)}${H(sub)}</span><span class="vt-gpred"><small>Predicted</small><b>${gradeText(p)}</b>${trend ? `<em data-t="${trend}">${trend === "up" ? "▲ up" : trend === "down" ? "▼ down" : "steady"}</em>` : ""}</span></div>
           ${sparkSVG(xs.slice(-12), subjectColour(sub))}
           <details class="vt-gtable"><summary>${xs.length} ${xs.length === 1 ? "paper" : "papers"} · see the list</summary><ul>${xs.slice().reverse().map(x => `<li><span>${H(x.m.paper)}, ${H(x.m.series)}</span><b>${gradeText(x.g)}</b></li>`).join("")}</ul></details>
         </div>`;
@@ -1401,7 +1402,7 @@
     if (!bySub.size) return "";
     return `<section class="vt-practise" aria-label="Practise by topic"><p class="block-label">Practise by topic</p><p class="vt-note">Every question on one subtopic, from every paper.</p>
       ${[...bySub.entries()].sort((a, b) => subjectOrder(a[0]) - subjectOrder(b[0])).map(([sub, g]) => `<div class="vt-pr-sub glass" style="--c:${subjectColour(sub)}">
-        <button type="button" class="vt-pr-head" data-vt="tp-toggle" data-sub="${H(sub)}" aria-expanded="${tpOpen.has(sub)}"><i class="vt-dot" aria-hidden="true"></i><b>${H(sub)}</b><span>${[...g.values()].reduce((t, xs) => t + xs.length, 0)} subtopics</span>${CHEV}</button>
+        <button type="button" class="vt-pr-head" data-vt="tp-toggle" data-sub="${H(sub)}" aria-expanded="${tpOpen.has(sub)}">${subjectIcon(sub)}<b>${H(sub)}</b><span>${[...g.values()].reduce((t, xs) => t + xs.length, 0)} subtopics</span>${CHEV}</button>
         <div class="vt-pr-body"${tpOpen.has(sub) ? "" : " hidden"}>${[...g.entries()].map(([topic, xs]) => `<p class="vt-k">${H(topic)}</p><div class="vt-pr-chips">${xs.map(x => `<a class="chip sm" href="#vault/topic/${encodeURIComponent(x.k)}">${H(x.t.name)}<span>${x.n}</span></a>`).join("")}</div>`).join("")}</div>
       </div>`).join("")}</section>`;
   }

@@ -63,6 +63,16 @@ const NAV_ICONS = {
   maths: '<path d="M5 7.5h5M7.5 5v5M14 7.5h5M5.2 15.2l4.6 4.6M9.8 15.2l-4.6 4.6M14 16h5M14 19h5"/>'
 };
 const navIcon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[id] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
+/* A subject's own icon (leaf for Biology, flask for Chemistry...), for lists and
+   chips that name a subject. Takes a page id ("biology") or a name ("Biology"). */
+window.orchardSubjectIcon = key => {
+  const k = String(key || "").trim().toLowerCase();
+  let id = TABS.some(t => t.id === k) ? k : "";
+  if (!id && typeof SUBJECTS !== "undefined") { const d = SUBJECTS.find(d => [d.subject, d.title, d.id].some(x => String(x || "").toLowerCase() === k)); if (d) id = d.view; }
+  if (!id) { const t = TABS.find(t => t.group === "Subjects" && t.label.toLowerCase() === k); if (t) id = t.id; }
+  if (!id || !NAV_ICONS[id]) return "";
+  return `<span class="o-sicon" aria-hidden="true">${navIcon(id)}</span>`;
+};
 
 const menuBtn = document.getElementById("menu-btn");
 const closeBtn = document.getElementById("close-btn");
@@ -233,17 +243,6 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
   sections.forEach(s => io.observe(s));
 }
 
-if (!reduceMotion) {
-  /* Cursor spotlight (mouse only) */
-  const spot = document.querySelector(".spotlight");
-  addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse") return;
-    document.body.classList.add("pointer");
-    spot.style.setProperty("--mx", e.clientX + "px");
-    spot.style.setProperty("--my", e.clientY + "px");
-  }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => document.body.classList.remove("pointer"));
-}
 
 
 /* ============================================================
@@ -8688,34 +8687,35 @@ initStore();
    SETTINGS — theme, text size and motion (remembered on this device)
    ============================================================ */
 const PREFS_KEY = "orchard-prefs";
-const prefs = { theme: "olive-noir", size: "m", motion: "auto", fx3d: "off", font: "default", ipad: "on", sidebar: "standard" };
-const THEME_TONES = { "olive-white": "daylight", "olive-noir": "tinted", "champagne": "tinted", "ivory-navy": "daylight", "daylight": "daylight", "rouge-noir": "tinted", "blue-coral": "tinted", "cognac": "tinted", "anthracite": "tinted", "white-sand": "daylight", "sage": "daylight", "rose": "daylight", "lavender": "daylight", "apricot": "daylight", "sky": "daylight", "paper": "daylight", "oak": "tinted", "midnight": "tinted", "forest": "tinted", "plum": "tinted", "ember": "tinted", "slate": "tinted", "navy": "tinted", "butter": "daylight", "seafoam": "daylight", "terracotta": "daylight", "indigo": "tinted", "rosewood": "tinted", "mint-noir": "tinted", "aurora": "tinted", "sunset": "tinted", "deep-sea": "tinted", "candy": "daylight", "lagoon": "daylight", "synthwave": "tinted", "cyber": "tinted", "tokyo": "tinted", "phosphor": "tinted", "amber-crt": "tinted", "ice-term": "tinted", "brutal": "daylight", "brutal-blue": "daylight", "brutal-night": "tinted", "clay": "daylight", "cloud": "daylight", "peach-clay": "daylight", "clay-night": "tinted", "newsprint": "daylight", "blueprint": "tinted", "chalkboard": "tinted", "graph": "daylight", "spring": "daylight", "summer": "daylight", "autumn": "tinted", "winter": "daylight", "lava": "tinted", "drift": "tinted", "prism": "daylight", "duo-forest": "daylight", "duo-ink": "daylight", "duo-berry": "daylight", "duo-sun": "daylight" };
-const THEME_META = { "olive-white": "#f6f5ef", "olive-noir": "#070806", champagne: "#0a0907", "ivory-navy": "#f7f5f0", "black-glass": "#000000", daylight: "#f4f4f2", "rouge-noir": "#0a0405", "blue-coral": "#020b0a", cognac: "#0b0705", anthracite: "#111114", "white-sand": "#e9e5df" , "sage": "#eef1ea", "rose": "#f8eff0", "lavender": "#f2f0f8", "apricot": "#faf2e9", "sky": "#eef4f9", "paper": "#ffffff", "oak": "#000000", "midnight": "#060a14", "forest": "#050b07", "plum": "#0d0710", "ember": "#0b0604", "slate": "#0e1217", "navy": "#192243", "butter": "#faf6e4", "seafoam": "#eaf5f2", "terracotta": "#f6ece6", "indigo": "#0a0a1a", "rosewood": "#120709", "mint-noir": "#050a09", "aurora": "#071417", "sunset": "#1a0a16", "deep-sea": "#06101f", "candy": "#fbeef3", "lagoon": "#eaf6f6", "synthwave": "#0d0221", "cyber": "#05070a", "tokyo": "#0b0614", "phosphor": "#020a03", "amber-crt": "#0a0600", "ice-term": "#00080e", "brutal": "#fffbea", "brutal-blue": "#eef2ff", "brutal-night": "#111111", "clay": "#ebe7f2", "cloud": "#e6ecf3", "peach-clay": "#f4e9e1", "clay-night": "#24232c", "newsprint": "#f2eee4", "blueprint": "#0d3763", "chalkboard": "#1f2b25", "graph": "#fbfbf7", "spring": "#f4f8ee", "summer": "#fff7e6", "autumn": "#160c06", "winter": "#eef3f9", "lava": "#12060a", "drift": "#050a16", "prism": "#f6f4fb", "duo-forest": "#f7f5ee", "duo-ink": "#f7f8fb", "duo-berry": "#fbf6f8", "duo-sun": "#fffaf0" };
+const prefs = { theme: "paper", size: "m", motion: "auto", fx3d: "off", font: "default" };
+/* One look: light ("paper") or dark ("oak"), following the device */
+const THEME_TONES = { paper: "daylight", oak: "tinted" };
+const THEME_META = { paper: "#f5f5f7", oak: "#000000" };
+const sysDark = matchMedia("(prefers-color-scheme: dark)");
+const deviceTheme = () => (sysDark.matches ? "oak" : "paper");
 try {
   const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {};
-  if (!saved.theme && localStorage.getItem("orchard-theme") === "black-glass") saved.theme = "black-glass";
+  // Settings that no longer exist
+  ["accent", "layout", "subj", "sidehover", "style", "depth", "radius", "bg", "density", "width", "sidebar", "ipad"].forEach(k => delete saved[k]);
   Object.assign(prefs, saved);
-  if (prefs.theme === "nebula" || !(THEME_TONES[prefs.theme] || prefs.theme === "black-glass")) prefs.theme = "olive-noir";
 } catch (e) {}
+prefs.theme = deviceTheme();
+prefs.fx3d = "off";
+if (!(window.ORCHARD_FONTS && ORCHARD_FONTS[prefs.font])) prefs.font = "default";
+sysDark.addEventListener?.("change", () => { prefs.theme = deviceTheme(); savePrefs(); applyPrefs(); });
 const PREF_SIZES = { s: "93.75%", m: "100%", l: "112.5%", xl: "125%" };
 const sysReduce = matchMedia("(prefers-reduced-motion: reduce)");
 const prefsEl = $("prefs");
 
 function applyPrefs() {
   const d = document.documentElement;
-  const tone = THEME_TONES[prefs.theme] ? prefs.theme : "";
-  d.dataset.theme = THEME_TONES[prefs.theme] || "black-glass";
-  if (tone) d.dataset.tone = tone; else delete d.dataset.tone;
-  if (prefs.font === "editorial" || prefs.font === "clean") {
-    d.dataset.font = prefs.font;
-    if (!document.getElementById("font-extra")) document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" id="font-extra" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap">');
-  } else if (!(window.ORCHARD_FONTS && ORCHARD_FONTS[prefs.font] && ORCHARD_FONTS[prefs.font].q)) delete d.dataset.font;
+  prefs.theme = deviceTheme();
+  d.dataset.theme = THEME_TONES[prefs.theme];
+  d.dataset.tone = prefs.theme;
   if (window.orchardApplyExtras) window.orchardApplyExtras(prefs);
   d.style.fontSize = PREF_SIZES[prefs.size] || "100%";
   const rm = prefs.motion === "reduce" || (prefs.motion !== "full" && sysReduce.matches);
   d.classList.toggle("reduce-motion", rm);
-  d.classList.toggle("no-ipad-mode", prefs.ipad === "off");
-  d.classList.toggle("side-large", prefs.sidebar === "large");
   reduceMotion = rm;
   if (rm) document.querySelectorAll(".section").forEach(s => s.classList.add("in"));
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -8739,15 +8739,11 @@ if (settingsView) {
 const onSettings = () => (location.hash || "").slice(1).split("/")[0] === "settings";
 function syncSettingsPage() {
   const show = onSettings();
-  if (show && !document.getElementById("font-extra")) loadPrefFonts();
   if (prefsEl.hidden === show) prefsEl.hidden = !show;
 }
 addEventListener("hashchange", syncSettingsPage);
 let prefsReturn = null;
 function openPrefs() { if (!onSettings()) location.hash = "#settings"; }
-function loadPrefFonts() {
-  if (!document.getElementById("font-extra")) document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" id="font-extra" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap">');
-}
 function closePrefs() { if (onSettings()) { if (history.length > 1) history.back(); else location.hash = "#home"; } }
 $("prefs-btn").addEventListener("click", openPrefs);
 prefsEl.addEventListener("click", e => {
@@ -11429,10 +11425,6 @@ renderNav();
     el.focus(); saveNavOrder();
   });
 })();
-$("nav-reset").addEventListener("click", () => {
-  try { localStorage.removeItem(NAV_ORDER_KEY); } catch (e) {}
-  renderNav(); toast("Sidebar order reset.");
-});
 
 
 /* ============================================================

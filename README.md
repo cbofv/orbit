@@ -54,9 +54,9 @@ This makes the links in confirmation and password-reset emails take people back 
 - **Settings → Account** shows when you joined, how you sign in and whether everything has synced. You can
   change your name, email (confirmed by links sent to both addresses) or password, sign out of every device
   at once, download or restore a backup, or delete your account.
-- **One profile:** your Social profile picture and name show in the header, sidebar and Settings. Changing your
+- **One profile:** your Social profile picture and name show in the header and Settings. Changing your
   name in either place changes both.
-- **The sign-in page** uses the theme you chose in the app, can show or hide your password, rates new
+- **The sign-in page** follows your device’s light or dark mode, can show or hide your password, rates new
   passwords as you type, and can resend the confirmation email.
 
 ### Turning on "Continue with Google" (optional)
@@ -191,12 +191,19 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
 - **What should I do now? → Plan my day**: choose 1 to 4 hours and get a set of focused sessions across subjects, chosen by exam dates and weak topics, with breaks. **Start** runs the focus timer (which logs the session), and **Add to calendar** saves the plan.
 - **Weekly recap**: shown on Home from Monday to Wednesday (or from **Weekly recap** next to Insights). It covers time studied versus the week before, days studied, flashcards reviewed, where your time went, your rank among friends and what's coming up.
 
+## Look and navigation
+- **One look:** clean and minimal, light or dark to match your device. There are no themes or accent colours.
+- **The dock:** pages live in a dock at the bottom of the screen, like an iPhone's. Click the thin line at the bottom
+  (or the round button, if you pick that in Settings) to bring it up; hover over an icon to see its name. Subjects,
+  Revision and Play are folders. Esc, clicking away or picking a page puts it away. ⌘\ or Ctrl+\ opens it too.
+- **Search** (⌘K, Ctrl+K or /) opens in the middle of the screen.
+
 ## Settings
-Settings (the gear icon) is split into Appearance, Layout, Reading and General, with tabs at the top:
-- **Appearance:** Style (**Glow**, the homepage look with glass, light and motion, is the default; **Basic** is the simpler flat look), 24 themes (11 light, 13 dark, including Oak to match the app icon and Navy), 12 accent colours, 13 fonts (including Easy reading and Hyperlegible for comfortable reading), text size, bold text, corners and a background texture.
-- **Layout:** density (compact, comfortable, spacious) and content width on wide screens.
-- **Reading and accessibility:** line spacing (with a dyslexia-friendly option), high contrast, colour-blind-safe rating colours, motion, 3D effects and celebrations.
-- **General:** start page (including "where I left off"), keyboard shortcuts on or off, sidebar order and a reset button.
+Settings (the gear icon) is split into Dock, Reading, Motion, General and Account:
+- **Dock:** open it with a line or a button.
+- **Reading:** font (Default, Easy reading or Hyperlegible), text size, bold text, line spacing, high contrast and colour-blind-safe rating colours.
+- **Motion:** reduced motion and celebrations.
+- **General:** start page (including "where I left off"), keyboard shortcuts on or off, Vault ratings and a reset button.
 Settings are remembered on each device. The extra ones live in `prefs.js` and `prefs.css`.
 
 ## Long Shot (game)
@@ -266,9 +273,10 @@ alongside the format guide; one set covers every subject and paper. Official AQA
 | `supabase.js` | Supabase's browser library (v2.117.2), kept in the repo so the site has no outside dependencies |
 | `social.js`, `social.css` | The Social tab and The Neighbourhood |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png` | Installable app: manifest, offline support and icons |
-| `ui.js`, `ui.css` | The interface layer: header, sidebar, layouts and subject page extras |
+| `ui.js`, `ui.css` | The interface layer: header and subject page extras |
+| `dock.js`, `minimal.css` | The dock, search panel and the minimal look (loaded last) |
 | `glow.js`, `glow.css` | The Glow style (the default look) |
-| `prefs.js`, `prefs.css` | Extra themes, fonts and settings |
+| `prefs.js`, `prefs.css` | Extra settings |
 | `game.js`, `game.css`, `game-prompts.js` | The Long Shot game and its prompts |
 | `plan.js`, `plan.css` | The Revision plan and its calendar file |
 | `revision.js`, `revision.css`, `revision-data.js` | Equation drill, Exam mixer, Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
