@@ -363,7 +363,7 @@ const MOCKS = [
     title: "Maths mock",
     when: "Autumn 2026",
     pct: 76,
-    grade: "8",
+    grade: "7",
     noun: "paper",
     retestEg: "e.g. June 2023 Paper 1",
     split: [
