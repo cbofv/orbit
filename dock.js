@@ -375,11 +375,13 @@
     const def = typeof SUBJECTS !== "undefined" && SUBJECTS.find(d => d.el && d.el.root.contains(seg));
     if (def && typeof positionSeg === "function") positionSeg(def);
   }
-  const current = () => document.querySelector(".subject-view:not([hidden]) > .s-main > .seg");
+  const current = () => document.querySelector(".subject-view:not([hidden]) > .s-main > .seg, #view-vault:not([hidden]) > .vt-subtabs");
   let t = 0;
   const later = () => { clearTimeout(t); t = setTimeout(() => fit(current()), 80); };
   addEventListener("resize", later);
   addEventListener("hashchange", later);
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".seg [data-seg]")) setTimeout(() => mark(current() || document.createElement("i")), 0); });
   setTimeout(later, 600);
+  // The Vault redraws its tabs, then asks for them to be fitted again
+  window.orchardFitTabs = () => fit(current());
 })();

@@ -274,8 +274,9 @@ Two more kinds of file sit beside them:
 
 `node tests/notes-gaps.mjs` lists any subtopic with no notes, no Grade 9 insight or no extra sections.
 
-Orchard practice papers (our own questions and mark schemes, `"official": false`) live in `vault/papers/<subject>/`
-alongside the format guide; one set covers every subject and paper. Official AQA papers stay private in Supabase.
+The Vault lists only real papers: official AQA papers are uploaded privately to Supabase (The Vault → Manage papers).
+The old Orchard practice papers now live in `vault/examples/<subject>/` as worked examples of the format. They aren't
+shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 
 ## Files
 | File | What it is |
@@ -305,7 +306,7 @@ alongside the format guide; one set covers every subject and paper. Official AQA
 | `vault-ink.js` | The Vault's Apple Pencil writing canvas |
 | `notes/*.js` | Deeper notes for every subject (see Deeper notes above) |
 | `notes-progress/` | Spec checklist, progress log and sources for the notes |
-| `vault/` | The Vault's papers (`vault/papers/…`), figures, catalogue and [format guide](vault/README.md) |
+| `vault/` | The Vault's public papers (`vault/papers/…`, empty), worked examples (`vault/examples/…`), figures, catalogue and [format guide](vault/README.md) |
 | `tools/vault_build.py` | Checks every Vault paper and rebuilds `vault/index.json` |
 | `tools/stamp.py` | Fingerprints the files so browsers can cache them (see Speed above); `--check` only checks |
 | `tools/hooks/pre-commit` | Optional git hook that runs the stamp check |

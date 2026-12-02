@@ -41,7 +41,9 @@ const USER = { id: UID, aud: "authenticated", role: "authenticated", email: "stu
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
-  let f = path.join(ROOT, decodeURIComponent(u.pathname));
+  // The site's own catalogue holds only privately uploaded papers; tests use the worked examples
+  const pn = u.pathname === "/vault/index.json" ? "/vault/examples/index.json" : u.pathname;
+  let f = path.join(ROOT, decodeURIComponent(pn));
   if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
   if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
@@ -214,6 +216,8 @@ await check("the Vault: questions to redo, grades over time and automatic rating
     answers: { "1": { choice: ["A"], mark: { awarded: 0, max: 1, by: "rule" } }, "2": { final: "1", mark: { awarded: 3, max: 3, by: "rule" } }, "3": { final: "0", mark: { awarded: 0, max: 2, by: "rule" } } },
   });
   await page.evaluate(() => { location.hash = "#vault"; });
+  // The Vault shows one subject at a time: pick Maths in the top bar
+  await page.evaluate(() => { const b = document.querySelector('#view-vault [data-vsub="Maths"]'); if (b) b.click(); });
   await page.locator(".vt-redo").waitFor({ timeout: 10000 });
   const redo = await page.locator(".vt-redo").innerText();
   if (!/2 questions/.test(redo)) throw new Error("Redo says: " + redo);

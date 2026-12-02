@@ -6,7 +6,11 @@
      exactly at any size: iPad portrait or landscape, laptop or phone.
    - Pressure changes the line width.
 
-   VaultInk.mount(host, { data, background, onChange, label }) returns
+   - Annotate image: put a picture (one of the question's figures, or a photo)
+     on the canvas and write on top of it. Figures are saved by number; photos
+     are shrunk and saved with the drawing.
+
+   VaultInk.mount(host, { data, background, onChange, label, figures }) returns
    { data(), isEmpty(), count(), toPNG(), destroy() }. */
 (function () {
   "use strict";
@@ -85,7 +89,45 @@
     clear: '<path d="M5 7h14M10 7V4.8h4V7M7 7l.8 12.2a1 1 0 0 0 1 .8h6.4a1 1 0 0 0 1-.8L17 7"/>',
     finger: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v3.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L5 15.2a1.5 1.5 0 0 1 2.2-2L9 15"/>',
     more: '<path d="M12 5v14M5 12h14"/>',
+    image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3 2.5-2.5L19 17"/><path d="M17 2.5l1 1.8 1.8 1-1.8 1-1 1.8-1-1.8-1.8-1 1.8-1z"/>',
   };
+  /* Pictures for Annotate image: loaded once and kept, so redraws and the marking PNG can use them */
+  const IMGS = new Map();
+  function loadImg(src) {
+    if (!src) return Promise.resolve(null);
+    if (IMGS.has(src)) { const im = IMGS.get(src); return im.complete ? Promise.resolve(im.naturalWidth ? im : null) : new Promise(r => { im.addEventListener("load", () => r(im), { once: true }); im.addEventListener("error", () => r(null), { once: true }); }); }
+    const im = new Image(); im.decoding = "async"; im.src = src; IMGS.set(src, im);
+    return new Promise(r => { im.onload = () => r(im); im.onerror = () => r(null); });
+  }
+  // Where the picture sits on the 1000-wide page: as wide as it can be, no taller than 760
+  function imgBox(im) {
+    if (!im || !im.naturalWidth) return null;
+    const ar = im.naturalHeight / im.naturalWidth, MAXH = 760, pad = 24;
+    let w = W - pad * 2, h = w * ar;
+    if (h > MAXH) { h = MAXH; w = h / ar; }
+    return { x: (W - w) / 2, y: pad, w, h };
+  }
+  function drawImg(ctx, im, k) {
+    const b = imgBox(im); if (!b) return;
+    ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.fillStyle = "#fff"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12, 10); else ctx.rect(b.x - 6, b.y - 6, b.w + 12, b.h + 12); ctx.fill();
+    ctx.drawImage(im, b.x, b.y, b.w, b.h);
+    ctx.restore();
+  }
+  // A photo you choose, shrunk to 1400 pixels wide as a JPEG
+  function shrinkPhoto(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 1400 / im.naturalWidth), c = document.createElement("canvas");
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", .72));
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("That picture couldn’t be opened.")); };
+      im.src = url;
+    });
+  }
   const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
   function barHTML(bg) {
     return `<div class="vt-ink-bar" role="toolbar" aria-label="Writing tools">
@@ -101,6 +143,7 @@
         <button type="button" class="vt-ib" data-ink="clear" aria-label="Clear this answer" title="Clear">${ico("clear")}</button>
       </div>
       <div class="vt-ink-grp vt-ink-paper" role="group" aria-label="Paper">${["lined", "grid", "blank"].map(b => `<button type="button" class="vt-ib vt-txt" data-ink="bg" data-v="${b}" aria-pressed="${bg === b}">${b[0].toUpperCase() + b.slice(1)}</button>`).join("")}</div>
+      <div class="vt-ink-grp vt-ink-imgrp"><button type="button" class="vt-ib vt-ib-wide" data-ink="image" aria-haspopup="true" aria-expanded="false" title="Annotate an image">${ico("image")}<span>Annotate image</span></button></div>
       ${touchDevice ? `<div class="vt-ink-grp"><button type="button" class="vt-ib" data-ink="finger" aria-label="Draw with your finger" title="Draw with your finger">${ico("finger")}</button></div>` : ""}
     </div>`;
   }
@@ -126,11 +169,18 @@
       strokes: (d0.strokes || []).map(decode).filter(s => s.pts.length),
       h: Math.max(MIN_H, Math.min(MAX_H, d0.h || opts.height || MIN_H)),
       bg: d0.bg || opts.background || "lined",
+      img: d0.img || null, imgEl: null,
       undo: [], redo: [], scale: 1, dpr: 1, cur: null, pid: null, erasedAny: false, raf: 0,
     };
     const el = document.createElement("div");
     el.className = "vt-ink";
-    el.innerHTML = barHTML(S.bg) + `<div class="vt-ink-pad" aria-label="${opts.label || "Writing area"}" role="img">
+    const figs = (opts.figures || []).filter(f => f && f.src);
+    el.innerHTML = barHTML(S.bg) + `<div class="vt-ink-imgmenu" role="menu" hidden>
+        <p>Write on a picture</p>
+        ${figs.length ? `<div class="vt-ink-figs">${figs.map((f, i) => `<button type="button" role="menuitem" data-ink="usefig" data-v="${i}" title="${(f.alt || "Figure " + (i + 1)).replace(/"/g, "&quot;")}"><img src="${f.src.replace(/"/g, "&quot;")}" alt=""><span>${f.caption ? f.caption.replace(/</g, "&lt;") : "Figure " + (i + 1)}</span></button>`).join("")}</div>` : `<span class="vt-ink-nofig">This question has no pictures. Choose a photo instead.</span>`}
+        <label class="vt-ink-photo"><input type="file" accept="image/*" hidden data-ink-file>Choose a photo</label>
+        <button type="button" class="vt-ink-noimg" data-ink="noimg" hidden>Take the picture off</button>
+      </div><div class="vt-ink-pad" aria-label="${opts.label || "Writing area"}" role="img">
         <canvas class="vt-ink-bg" aria-hidden="true"></canvas><canvas class="vt-ink-main" aria-hidden="true"></canvas><canvas class="vt-ink-live" aria-hidden="true"></canvas>
       </div>
       <div class="vt-ink-foot"><span class="vt-ink-hint">${touchDevice ? "Write with Apple Pencil. Scroll with your finger." : "Draw with your mouse or trackpad."}</span><button type="button" class="chip sm" data-ink="more">${ico("more")}More space</button></div>`;
@@ -139,6 +189,19 @@
     const [cBg, cMain, cLive] = ["bg", "main", "live"].map(n => el.querySelector(".vt-ink-" + n));
     const xBg = cBg.getContext("2d"), xMain = cMain.getContext("2d"), xLive = cLive.getContext("2d");
 
+    const imgSrc = () => !S.img ? null : S.img.src || (figs[S.img.fig] && figs[S.img.fig].src) || null;
+    function useImage(img) {
+      S.img = img; S.imgEl = null;
+      const src = imgSrc();
+      if (!src) { size(); return Promise.resolve(); }
+      return loadImg(src).then(im => {
+        if (imgSrc() !== src) return;
+        S.imgEl = im;
+        const b = imgBox(im);
+        if (b && S.h < b.y + b.h + 160) S.h = Math.min(MAX_H, Math.ceil(b.y + b.h + 160));
+        size();
+      });
+    }
     const inkColour = () => getComputedStyle(el).color;
     const fillOf = i => (COLOURS[i] || COLOURS[0])[0] === "ink" ? inkColour() : COLOURS[i][0];
 
@@ -157,6 +220,7 @@
     function drawBg() {
       xBg.setTransform(1, 0, 0, 1, 0, 0); xBg.clearRect(0, 0, cBg.width, cBg.height);
       paintPaper(xBg, S.bg, S.h, inkColour(), S.scale * S.dpr);
+      if (S.imgEl) drawImg(xBg, S.imgEl, S.scale * S.dpr);
     }
     function drawMain() {
       xMain.setTransform(1, 0, 0, 1, 0, 0); xMain.clearRect(0, 0, cMain.width, cMain.height);
@@ -251,15 +315,28 @@
       if (k === "redo") api.redo();
       if (k === "clear" && S.strokes.length) { remember(); S.strokes = []; changed(); }
       if (k === "more") { S.h = Math.min(MAX_H, S.h + GROW); size(); opts.onChange && opts.onChange(api); }
+      const menu = el.querySelector(".vt-ink-imgmenu"), ib = el.querySelector('[data-ink="image"]');
+      const shut = () => { menu.hidden = true; ib.setAttribute("aria-expanded", "false"); };
+      if (k === "image") { const open = menu.hidden; menu.hidden = !open; ib.setAttribute("aria-expanded", String(open)); menu.querySelector(".vt-ink-noimg").hidden = !S.img; return; }
+      if (k === "usefig") { shut(); remember(); useImage({ fig: +b.dataset.v }).then(() => changed()); return; }
+      if (k === "noimg") { shut(); useImage(null); changed(); return; }
       if (k === "bg") { S.bg = b.dataset.v; el.querySelectorAll('[data-ink="bg"]').forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawBg(); opts.onChange && opts.onChange(api); }
       saveTool(); syncBars();
     });
 
+    el.addEventListener("change", e => {
+      const inp = e.target.closest("[data-ink-file]"); if (!inp || !inp.files || !inp.files[0]) return;
+      const f = inp.files[0]; inp.value = "";
+      el.querySelector(".vt-ink-imgmenu").hidden = true;
+      shrinkPhoto(f).then(src => useImage({ src })).then(() => changed()).catch(err => { if (typeof toast === "function") toast(err.message); });
+    });
+    document.addEventListener("pointerdown", e => { const m = el.querySelector(".vt-ink-imgmenu"); if (m && !m.hidden && !m.contains(e.target) && !e.target.closest('[data-ink="image"]')) { m.hidden = true; el.querySelector('[data-ink="image"]').setAttribute("aria-expanded", "false"); } });
+
     const api = {
       el,
-      data: () => ({ v: 1, w: W, h: Math.round(S.h), bg: S.bg, strokes: S.strokes.map(encode) }),
-      count: () => S.strokes.length,
-      isEmpty: () => !S.strokes.length,
+      data: () => { const o = { v: 1, w: W, h: Math.round(S.h), bg: S.bg, strokes: S.strokes.map(encode) }; if (S.img) o.img = S.img.src ? { src: S.img.src } : { fig: S.img.fig, src: /^data:/.test(imgSrc() || "") ? undefined : imgSrc() }; return o; },
+      count: () => S.strokes.length + (S.img ? 1 : 0),
+      isEmpty: () => !S.strokes.length && !S.img,
       undo() { if (!S.undo.length) return; S.redo.push(S.strokes); S.strokes = S.undo.pop(); changed(); },
       redo() { if (!S.redo.length) return; S.undo.push(S.strokes); S.strokes = S.redo.pop(); changed(); },
       syncHistory() {
@@ -273,6 +350,7 @@
     };
     instances.add(api);
     size(); syncBars();
+    if (S.img) useImage(S.img);
     return api;
   }
 
@@ -280,11 +358,14 @@
   function renderPNG(data, maxW = 1000) {
     const strokes = ((data && data.strokes) || []).map(decode).filter(st => st.pts.length);
     const bottom = strokes.reduce((m, st) => Math.max(m, bounds(st).y1), 0);
-    const h = Math.max(120, Math.min((data && data.h) || MAX_H, bottom + 40)), k = maxW / W;
+    const ib = data && data.img && data.img.src && IMGS.get(data.img.src), ibox = ib && ib.complete ? imgBox(ib) : null;
+    const h = Math.max(120, Math.min((data && data.h) || MAX_H, Math.max(bottom, ibox ? ibox.y + ibox.h : 0) + 40)), k = maxW / W;
     const c = document.createElement("canvas"); c.width = maxW; c.height = Math.round(h * k);
     const x = c.getContext("2d");
     x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
     paintPaper(x, (data && data.bg) || "lined", h, "#000", k, .16);
+    const isrc = data && data.img && (data.img.src || null), im = isrc && IMGS.get(isrc);
+    if (im && im.complete && im.naturalWidth) drawImg(x, im, k);
     x.setTransform(k, 0, 0, k, 0, 0);
     strokes.forEach(st => { x.fillStyle = COLOURS[st.c] && COLOURS[st.c][0] !== "ink" ? COLOURS[st.c][0] : "#111"; x.fill(pathOf(st)); });
     return c.toDataURL("image/png");
