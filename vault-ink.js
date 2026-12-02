@@ -5,6 +5,9 @@
    - Strokes are stored as vectors on a page 1000 units wide, so they redraw
      exactly at any size: iPad portrait or landscape, laptop or phone.
    - Pressure changes the line width.
+   - The eraser rubs out just the bit it touches (like a real rubber) or whole
+     strokes, in three sizes. A ring shows where it is, and a Pencil that can
+     hover shows it before it touches the screen.
 
    - Annotate image: put a picture (one of the question's figures, or a photo)
      on the canvas and write on top of it. Figures are saved by number; photos
@@ -19,11 +22,11 @@
   const COLOURS = [["ink", "Ink"], ["#2f6fed", "Blue"], ["#e5484d", "Red"], ["#2f9e5f", "Green"]];
   const SIZES = [[2.2, "Fine"], [3.6, "Medium"], [6.2, "Bold"]];
   const RULE = { lined: 44, grid: 25 };
-  const ERASE_R = 12;
+  const ERASERS = [[9, "Small"], [18, "Medium"], [34, "Large"]];   // radius on the 1000-wide page
   const PEN_KEY = "orchard-vault-pen";
 
   const read = () => { try { return JSON.parse(localStorage.getItem(PEN_KEY) || "{}") || {}; } catch (e) { return {}; } };
-  const tool = Object.assign({ colour: 0, size: 1, finger: false }, read(), { mode: "pen" });
+  const tool = Object.assign({ colour: 0, size: 1, finger: false, erase: "part", eSize: 1 }, read(), { mode: "pen" });
   const saveTool = () => { try { localStorage.setItem(PEN_KEY, JSON.stringify(tool)); } catch (e) {} };
   const touchDevice = navigator.maxTouchPoints > 0 || matchMedia("(pointer: coarse)").matches;
   let penSeen = false;
@@ -67,8 +70,32 @@
     if (pts.length < 4) return pts;
     return pts.map((q, i) => i === 0 || i === pts.length - 1 ? q : { x: (pts[i - 1].x + 2 * q.x + pts[i + 1].x) / 4, y: (pts[i - 1].y + 2 * q.y + pts[i + 1].y) / 4, pr: q.pr });
   }
-  function hits(st, x, y) {
-    const b = bounds(st), R = ERASE_R;
+  const eraseR = () => ERASERS[tool.eSize] ? ERASERS[tool.eSize][0] : ERASERS[1][0];
+  // Fill in points so no gap between two is longer than `step`, so a rub can cut anywhere along a line
+  function dense(pts, step) {
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], n = Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / step);
+      for (let k = 1; k <= n; k++) { const t = k / (n + 1); out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, pr: a.pr + (b.pr - a.pr) * t }); }
+      out.push(b);
+    }
+    return out;
+  }
+  /* Rub out the part of a stroke under a circle. Returns null if it isn't touched,
+     otherwise the pieces left (maybe none). */
+  function rubPart(st, x, y, R) {
+    if (!hits(st, x, y, R)) return null;
+    const pts = dense(st.pts, 1.5), pieces = [];
+    let run = [];
+    for (const q of pts) {
+      if (Math.hypot(q.x - x, q.y - y) <= R + radius(st, q.pr) * 0.6) { if (run.length > 1) pieces.push(run); run = []; }
+      else run.push(q);
+    }
+    if (run.length > 1) pieces.push(run);
+    return pieces.map(pp => ({ c: st.c, s: st.s, pts: pp }));
+  }
+  function hits(st, x, y, R) {
+    const b = bounds(st);
     if (x < b.x0 - R || x > b.x1 + R || y < b.y0 - R || y > b.y1 + R) return false;
     const pts = st.pts, lim = R + SIZES[st.s][0] / 2;
     if (pts.length === 1) return Math.hypot(pts[0].x - x, pts[0].y - y) <= lim;
@@ -133,10 +160,15 @@
     return `<div class="vt-ink-bar" role="toolbar" aria-label="Writing tools">
       <div class="vt-ink-grp">
         <button type="button" class="vt-ib" data-ink="pen" aria-label="Pen" title="Pen">${ico("pen")}</button>
-        <button type="button" class="vt-ib" data-ink="eraser" aria-label="Eraser: rubs out whole strokes" title="Eraser">${ico("eraser")}</button>
+        <button type="button" class="vt-ib" data-ink="eraser" aria-label="Eraser" title="Eraser">${ico("eraser")}</button>
       </div>
-      <div class="vt-ink-grp">${COLOURS.map(([c, n], i) => `<button type="button" class="vt-ib vt-sw" data-ink="colour" data-v="${i}" aria-label="${n}" title="${n}"><i style="--sw:${c === "ink" ? "var(--ink)" : c}"></i></button>`).join("")}</div>
-      <div class="vt-ink-grp">${SIZES.map(([, n], i) => `<button type="button" class="vt-ib vt-sz" data-ink="size" data-v="${i}" aria-label="${n} line" title="${n}"><i style="--d:${3 + i * 3}px"></i></button>`).join("")}</div>
+      <div class="vt-ink-grp vt-ink-ergrp" role="group" aria-label="Eraser">
+        <button type="button" class="vt-ib vt-txt" data-ink="emode" data-v="part" title="Rub out just the bit you touch">Part</button>
+        <button type="button" class="vt-ib vt-txt" data-ink="emode" data-v="stroke" title="Rub out whole lines">Whole line</button>
+      </div>
+      <div class="vt-ink-grp vt-ink-ergrp" role="group" aria-label="Eraser size">${ERASERS.map(([r, n], i) => `<button type="button" class="vt-ib vt-esz" data-ink="esize" data-v="${i}" aria-label="${n} eraser" title="${n}"><i style="--d:${8 + i * 5}px"></i></button>`).join("")}</div>
+      <div class="vt-ink-grp vt-ink-pengrp">${COLOURS.map(([c, n], i) => `<button type="button" class="vt-ib vt-sw" data-ink="colour" data-v="${i}" aria-label="${n}" title="${n}"><i style="--sw:${c === "ink" ? "var(--ink)" : c}"></i></button>`).join("")}</div>
+      <div class="vt-ink-grp vt-ink-pengrp">${SIZES.map(([, n], i) => `<button type="button" class="vt-ib vt-sz" data-ink="size" data-v="${i}" aria-label="${n} line" title="${n}"><i style="--d:${3 + i * 3}px"></i></button>`).join("")}</div>
       <div class="vt-ink-grp">
         <button type="button" class="vt-ib" data-ink="undo" aria-label="Undo" title="Undo">${ico("undo")}</button>
         <button type="button" class="vt-ib" data-ink="redo" aria-label="Redo" title="Redo">${ico("redo")}</button>
@@ -155,6 +187,8 @@
         if (k === "colour") b.setAttribute("aria-pressed", String(tool.colour === +b.dataset.v));
         if (k === "size") b.setAttribute("aria-pressed", String(tool.size === +b.dataset.v));
         if (k === "finger") b.setAttribute("aria-pressed", String(!!tool.finger));
+        if (k === "emode") b.setAttribute("aria-pressed", String(tool.erase === b.dataset.v));
+        if (k === "esize") b.setAttribute("aria-pressed", String(tool.eSize === +b.dataset.v));
       });
       x.el.classList.toggle("finger", !!tool.finger);
       x.el.classList.toggle("erasing", tool.mode === "eraser");
@@ -183,7 +217,7 @@
       </div><div class="vt-ink-pad" aria-label="${opts.label || "Writing area"}" role="img">
         <canvas class="vt-ink-bg" aria-hidden="true"></canvas><canvas class="vt-ink-main" aria-hidden="true"></canvas><canvas class="vt-ink-live" aria-hidden="true"></canvas>
       </div>
-      <div class="vt-ink-foot"><span class="vt-ink-hint">${touchDevice ? "Write with Apple Pencil. Scroll with your finger." : "Draw with your mouse or trackpad."}</span><button type="button" class="chip sm" data-ink="more">${ico("more")}More space</button></div>`;
+      <div class="vt-ink-foot"><span class="vt-ink-hint">${touchDevice ? "Write with Apple Pencil. Scroll with your finger. The eraser’s Part setting rubs out just what you touch." : "Draw with your mouse or trackpad."}</span><button type="button" class="chip sm" data-ink="more">${ico("more")}More space</button></div>`;
     host.appendChild(el);
     const pad = el.querySelector(".vt-ink-pad");
     const [cBg, cMain, cLive] = ["bg", "main", "live"].map(n => el.querySelector(".vt-ink-" + n));
@@ -230,6 +264,13 @@
     function drawLive() {
       S.raf = 0;
       xLive.setTransform(1, 0, 0, 1, 0, 0); xLive.clearRect(0, 0, cLive.width, cLive.height);
+      if (S.ring) {
+        toLogical(xLive);
+        const R = eraseR();
+        xLive.beginPath(); xLive.arc(S.ring.x, S.ring.y, R, 0, Math.PI * 2);
+        xLive.fillStyle = "rgba(128,128,128,.12)"; xLive.fill();
+        xLive.lineWidth = 1.4 / S.scale; xLive.strokeStyle = inkColour(); xLive.globalAlpha = .55; xLive.stroke(); xLive.globalAlpha = 1;
+      }
       if (!S.cur) return;
       toLogical(xLive); xLive.fillStyle = fillOf(S.cur.c); xLive.fill(outline(S.cur));
     }
@@ -246,6 +287,10 @@
     /* input */
     const posOf = e => { const r = cLive.getBoundingClientRect(); return { x: (e.clientX - r.left) / S.scale, y: (e.clientY - r.top) / S.scale }; };
     const pressureOf = e => e.pointerType === "pen" ? (e.pressure > 0 ? e.pressure : 0.5) : 0.5;
+    // A pen's eraser end (or eraser button) rubs out whatever tool is chosen
+    const penEraser = e => e.pointerType === "pen" && (e.button === 5 || (e.buttons & 32));
+    const erasing = () => tool.mode === "eraser" || S.penErase;
+    const showRing = p => { S.ring = p; if (!S.raf) S.raf = requestAnimationFrame(drawLive); };
     const draws = e => e.pointerType === "pen" || (e.pointerType === "mouse" && e.button === 0) || (e.pointerType === "touch" && tool.finger);
 
     // Safari: stop the Pencil from scrolling or selecting text; fingers still scroll
@@ -263,28 +308,35 @@
       try { cLive.setPointerCapture(e.pointerId); } catch (x) {}
       S.pid = e.pointerId; lastUsed = api;
       const p = posOf(e);
-      if (tool.mode === "eraser") { S.before = S.strokes.slice(); S.erasedAny = false; erase(p); return; }
+      S.penErase = penEraser(e);
+      if (erasing()) { S.before = S.strokes.slice(); S.erasedAny = false; S.lastE = null; erase(p); showRing(p); return; }
       S.cur = { c: tool.colour, s: tool.size, pts: [{ x: p.x, y: p.y, pr: pressureOf(e) }] };
       if (!S.raf) S.raf = requestAnimationFrame(drawLive);
     });
     cLive.addEventListener("pointermove", e => {
+      // A hovering Pencil or a mouse shows where the eraser will rub
+      if (S.pid === null) { if (tool.mode === "eraser" && e.pointerType !== "touch") showRing(posOf(e)); return; }
       if (e.pointerId !== S.pid) return;
       e.preventDefault();
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
       for (const ev of (evs.length ? evs : [e])) {
         const p = posOf(ev);
-        if (tool.mode === "eraser") { erase(p); continue; }
+        if (erasing()) { erase(p); continue; }
         const last = S.cur.pts[S.cur.pts.length - 1];
         if (Math.hypot(p.x - last.x, p.y - last.y) < 0.6) continue;
         const pr = last.pr * 0.55 + pressureOf(ev) * 0.45;
         S.cur.pts.push({ x: p.x, y: p.y, pr });
       }
+      if (erasing()) showRing(posOf(e));
       if (S.cur) { grow(S.cur.pts[S.cur.pts.length - 1].y); if (!S.raf) S.raf = requestAnimationFrame(drawLive); }
     });
     const end = e => {
       if (e.pointerId !== S.pid) return;
       S.pid = null;
-      if (tool.mode === "eraser") {
+      if (erasing()) {
+        S.penErase = false; S.lastE = null;
+        if (e.pointerType !== "mouse") S.ring = null;   // a hovering Pencil brings it back
+        if (!S.raf) S.raf = requestAnimationFrame(drawLive);
         if (S.erasedAny) { S.undo.push(S.before); S.redo = []; changed(); }
         S.before = null; return;
       }
@@ -296,9 +348,22 @@
     };
     cLive.addEventListener("pointerup", end);
     cLive.addEventListener("pointercancel", end);
+    cLive.addEventListener("pointerleave", () => { if (S.pid === null && S.ring) { S.ring = null; if (!S.raf) S.raf = requestAnimationFrame(drawLive); } });
+    // Rub along the whole path since the last point, so a quick swipe doesn't skip anything
     function erase(p) {
-      const keep = S.strokes.filter(st => !hits(st, p.x, p.y));
-      if (keep.length !== S.strokes.length) { S.strokes = keep; S.erasedAny = true; drawMain(); }
+      const R = eraseR(), a = S.lastE || p, d = Math.hypot(p.x - a.x, p.y - a.y), n = Math.max(1, Math.ceil(d / (R * 0.5)));
+      S.lastE = p;
+      let out = S.strokes, hit = false;
+      for (let k = 1; k <= n; k++) {
+        const x = a.x + (p.x - a.x) * k / n, y = a.y + (p.y - a.y) * k / n, next = [];
+        for (const st of out) {
+          if (tool.erase === "stroke") { if (hits(st, x, y, R)) hit = true; else next.push(st); continue; }
+          const left = rubPart(st, x, y, R);
+          if (left === null) next.push(st); else { hit = true; next.push(...left); }
+        }
+        out = next;
+      }
+      if (hit) { S.strokes = out; S.erasedAny = true; drawMain(); }
     }
 
     /* toolbar */
@@ -307,7 +372,9 @@
       if (!b) return;
       const k = b.dataset.ink;
       lastUsed = api;
-      if (k === "pen" || k === "eraser") tool.mode = k;
+      if (k === "pen" || k === "eraser") { if (k === "pen") S.ring = null; tool.mode = k; }
+      if (k === "emode") { tool.erase = b.dataset.v; tool.mode = "eraser"; }
+      if (k === "esize") { tool.eSize = +b.dataset.v; tool.mode = "eraser"; }
       if (k === "colour") { tool.colour = +b.dataset.v; tool.mode = "pen"; }
       if (k === "size") { tool.size = +b.dataset.v; tool.mode = "pen"; }
       if (k === "finger") tool.finger = !tool.finger;
