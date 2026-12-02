@@ -5,6 +5,9 @@
    - Strokes are stored as vectors on a page 1000 units wide, so they redraw
      exactly at any size: iPad portrait or landscape, laptop or phone.
    - Pressure changes the line width.
+   - Smooth lines: the pen's position is lightly steadied as you write, lines
+     are drawn as curves through the points (not straight joins), and pressure
+     changes gently, so ink looks like ink rather than a chain of dots.
    - The eraser rubs out just the bit it touches (like a real rubber) or whole
      strokes, in three sizes. A ring shows where it is, and a Pencil that can
      hover shows it before it touches the screen.
@@ -22,6 +25,7 @@
   const COLOURS = [["ink", "Ink"], ["#2f6fed", "Blue"], ["#e5484d", "Red"], ["#2f9e5f", "Green"]];
   const SIZES = [[2.2, "Fine"], [3.6, "Medium"], [6.2, "Bold"]];
   const RULE = { lined: 44, grid: 25 };
+  const STEADY = 0.6;                   // how far each point moves towards the pen (1 = no steadying)
   const ERASERS = [[9, "Small"], [18, "Medium"], [34, "Large"]];   // radius on the 1000-wide page
   const PEN_KEY = "orchard-vault-pen";
 
@@ -41,8 +45,24 @@
 
   /* A stroke is drawn as a union of circles joined by their outer tangents.
      Every piece is wound the same way, so one fill gives a smooth, solid line. */
+  /* Curves through the points (Catmull-Rom), so corners between samples are round */
+  function curve(pts) {
+    if (pts.length < 3) return pts;
+    const out = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const n = Math.min(10, Math.floor(Math.hypot(p2.x - p1.x, p2.y - p1.y) / 1.6));
+      for (let k = 1; k <= n; k++) {
+        const t = k / (n + 1), t2 = t * t, t3 = t2 * t;
+        const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        out.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y), pr: p1.pr + (p2.pr - p1.pr) * t });
+      }
+      out.push(p2);
+    }
+    return out;
+  }
   function outline(st) {
-    const P = new Path2D(), pts = st.pts, r = pts.map(q => radius(st, q.pr));
+    const P = new Path2D(), pts = curve(st.pts), r = pts.map(q => radius(st, q.pr));
     for (let i = 0; i < pts.length; i++) { P.moveTo(pts[i].x + r[i], pts[i].y); P.arc(pts[i].x, pts[i].y, r[i], 0, Math.PI * 2); }
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i], ra = r[i - 1], rb = r[i];
@@ -221,7 +241,7 @@
     host.appendChild(el);
     const pad = el.querySelector(".vt-ink-pad");
     const [cBg, cMain, cLive] = ["bg", "main", "live"].map(n => el.querySelector(".vt-ink-" + n));
-    const xBg = cBg.getContext("2d"), xMain = cMain.getContext("2d"), xLive = cLive.getContext("2d");
+    const xBg = cBg.getContext("2d"), xMain = cMain.getContext("2d"), xLive = cLive.getContext("2d", { desynchronized: true }) || cLive.getContext("2d");
 
     const imgSrc = () => !S.img ? null : S.img.src || (figs[S.img.fig] && figs[S.img.fig].src) || null;
     function useImage(img) {
@@ -272,7 +292,9 @@
         xLive.lineWidth = 1.4 / S.scale; xLive.strokeStyle = inkColour(); xLive.globalAlpha = .55; xLive.stroke(); xLive.globalAlpha = 1;
       }
       if (!S.cur) return;
-      toLogical(xLive); xLive.fillStyle = fillOf(S.cur.c); xLive.fill(outline(S.cur));
+      // Drawn the same way the finished line will be, plus a short guess ahead of the pen where the browser offers one
+      const pts = smooth(S.cur.pts.concat(S.ahead || []));
+      toLogical(xLive); xLive.fillStyle = fillOf(S.cur.c); xLive.fill(outline({ c: S.cur.c, s: S.cur.s, pts }));
     }
     const ro = new ResizeObserver(() => size());
     ro.observe(pad);
@@ -310,7 +332,7 @@
       const p = posOf(e);
       S.penErase = penEraser(e);
       if (erasing()) { S.before = S.strokes.slice(); S.erasedAny = false; S.lastE = null; erase(p); showRing(p); return; }
-      S.cur = { c: tool.colour, s: tool.size, pts: [{ x: p.x, y: p.y, pr: pressureOf(e) }] };
+      S.raw = null; S.ahead = null; S.cur = { c: tool.colour, s: tool.size, pts: [{ x: p.x, y: p.y, pr: pressureOf(e) }] };
       if (!S.raf) S.raf = requestAnimationFrame(drawLive);
     });
     cLive.addEventListener("pointermove", e => {
@@ -322,10 +344,16 @@
       for (const ev of (evs.length ? evs : [e])) {
         const p = posOf(ev);
         if (erasing()) { erase(p); continue; }
+        S.raw = { x: p.x, y: p.y, pr: pressureOf(ev) };
         const last = S.cur.pts[S.cur.pts.length - 1];
-        if (Math.hypot(p.x - last.x, p.y - last.y) < 0.6) continue;
-        const pr = last.pr * 0.55 + pressureOf(ev) * 0.45;
-        S.cur.pts.push({ x: p.x, y: p.y, pr });
+        // Steady the line: each point moves most of the way towards the pen, which irons out hand shake
+        const q = { x: last.x + (p.x - last.x) * STEADY, y: last.y + (p.y - last.y) * STEADY };
+        if (Math.hypot(q.x - last.x, q.y - last.y) < 0.5) continue;
+        S.cur.pts.push({ x: q.x, y: q.y, pr: last.pr * 0.62 + S.raw.pr * 0.38 });
+      }
+      if (S.cur && e.getPredictedEvents) {
+        const last = S.cur.pts[S.cur.pts.length - 1];
+        S.ahead = e.getPredictedEvents().slice(0, 2).map(ev => { const p = posOf(ev); return { x: p.x, y: p.y, pr: last.pr }; });
       }
       if (erasing()) showRing(posOf(e));
       if (S.cur) { grow(S.cur.pts[S.cur.pts.length - 1].y); if (!S.raf) S.raf = requestAnimationFrame(drawLive); }
@@ -340,7 +368,10 @@
         if (S.erasedAny) { S.undo.push(S.before); S.redo = []; changed(); }
         S.before = null; return;
       }
-      const st = S.cur; S.cur = null;
+      const st = S.cur; S.cur = null; S.ahead = null;
+      // Finish exactly where the pen lifted
+      if (st && S.raw) { const last = st.pts[st.pts.length - 1]; if (Math.hypot(S.raw.x - last.x, S.raw.y - last.y) >= 0.5) st.pts.push({ x: S.raw.x, y: S.raw.y, pr: last.pr }); }
+      S.raw = null;
       if (!S.raf) S.raf = requestAnimationFrame(drawLive);
       if (!st) return;
       st.pts = smooth(st.pts).map(q => ({ x: Math.max(0, Math.min(W, q.x)), y: Math.max(0, Math.min(S.h, q.y)), pr: q.pr }));
