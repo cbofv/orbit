@@ -4,6 +4,8 @@
    exam questions with mark schemes to self-mark, common mistakes, a three-week plan, and a
    place to log re-test scores to see the change. Data is in mock-data.js.
    Each mock has its own subject tab (#mock-reflection/<view> opens one).
+   The page shows the four boxes at the top for each subject: the score with each section's
+   bar, where the marks went, what fixing it is worth, and how to split your time.
    Ticks, quiz results, answers and re-tests sync with your account, one record per mock. */
 (function () {
   "use strict";
@@ -74,8 +76,8 @@
     M = m; S = store[m.id].S; ui.mock = m.id;
     byNeed = M.sections.slice().sort((a, b) => a.score / a.out - b.score / b.out);
     revOrder = M.topics || byNeed;
-    planTasks = M.plan.flatMap((w, wi) => w.tasks.map((t, ti) => `${wi}:${ti}`));
-    if (!SEC(ui.secs[m.id])) ui.secs[m.id] = revOrder[0].id;
+    planTasks = (M.plan || []).flatMap((w, wi) => w.tasks.map((t, ti) => `${wi}:${ti}`));
+    if (!SEC(ui.secs[m.id]) && revOrder[0]) ui.secs[m.id] = revOrder[0].id;
     open.clear();
   }
   const fromHash = () => { const v = location.hash.split("/")[1]; return v && MOCKS.find(m => m.view === v); };
@@ -104,7 +106,8 @@
   function render() {
     const total = M.sections.reduce((a, s) => a + s.score, 0), out = M.sections.reduce((a, s) => a + s.out, 0);
     const lost = out - total, worst = byNeed[0], second = byNeed[1];
-    const lifted = total - worst.score + Math.max(worst.score, second.score);
+    // The weakest part brought up to the next one's level (as a share of its own marks)
+    const lifted = second ? total - worst.score + Math.max(worst.score, Math.round(second.score / second.out * worst.out)) : total;
     const both = second ? total - worst.score - second.score + Math.round(worst.out * 0.72) + Math.round(second.out * 0.8) : total;
     const half = total + M.sections.reduce((a, s) => a + Math.ceil((s.out - s.score) / 2), 0);
     const last = S.attempts[S.attempts.length - 1];
@@ -113,7 +116,7 @@
     root.innerHTML = `
       <div class="page-head mr-head">
         <div><p class="eyebrow">Revision · ${H(M.when)}</p><h1 class="page-title">Mock Reflection</h1>
-        <p class="page-sub">What your ${H(M.title.toLowerCase())} says, and revision built around it. ${M.topics ? "Every paper can test any topic, so the revision goes topic by topic, starting with the ones worth the most marks." : `The weakest ${noun()} comes first, because that is where the quickest marks are.`}</p></div>
+        <p class="page-sub">What your ${H(M.title.toLowerCase())} says: your score, where the marks went and where to spend your time.</p></div>
       </div>
       ${MOCKS.length > 1 ? `<div class="mr-mocks" role="tablist" aria-label="Mocks">${MOCKS.map(m => `<button type="button" role="tab" data-mock="${H(m.id)}" aria-selected="${m === M}">${H(m.subject)}<span>${m.pct}% · ${H(m.grade)}</span></button>`).join("")}</div>` : ""}
 
@@ -125,17 +128,17 @@
         </div>
         <div class="mr-bars">
           ${M.sections.map(s => { const p = pc(s.score, s.out); return `
-            <button type="button" class="mr-bar" data-sec="${s.id}" aria-label="${H(s.name)}: ${s.score} out of ${s.out}. ${M.topics ? "Go to the revision" : "Open its revision"}">
+            <div class="mr-bar" role="img" aria-label="${H(s.name)}: ${s.score} out of ${s.out}">
               <span class="mr-bar-l"><b>${H(s.name)}</b><span>${s.score}/${s.out}</span></span>
               <span class="mr-track"><i class="${band(p)}" style="width:${p}%"></i></span>
-            </button>`; }).join("")}
+            </div>`; }).join("")}
         </div>
       </section>
 
       <section class="mr-insights">
         <div class="glass mr-card"><p class="eyebrow">Where the marks went</p>
-          <p class="mr-big">${allSame() && M.sections.length > 1 ? `${worst.out - worst.score} each` : `${worst.out - worst.score} of ${lost}`}</p>
-          <p>${allSame() && M.sections.length > 1
+          <p class="mr-big">${M.sections.length === 1 ? lost : allSame() && M.sections.length > 1 ? `${worst.out - worst.score} each` : `${worst.out - worst.score} of ${lost}`}</p>
+          <p>${M.sections.length === 1 ? `marks dropped out of ${out} on the mock.` : allSame() && M.sections.length > 1
             ? `marks lost on each ${noun()}, ${lost} in all. The same on ${M.sections.length === 2 ? "both" : "every one"}, so ${M.view === "maths" ? "the calculator isn’t the problem" : "no one part is the problem"}. At this grade the marks usually go on the last few questions and on slips.`
             : `lost marks were in <b>${H(worst.name)}</b>. That is ${pc(worst.out - worst.score, lost)}% of everything you dropped, from ${share(worst.out / out)} of the marks.`}</p>
           <div class="mr-lost" aria-hidden="true">${byNeed.map(s => `<i class="${band(pc(s.score, s.out))}" style="flex:${s.out - s.score}" title="${H(s.name)}: ${s.out - s.score} lost"></i>`).join("")}</div>
@@ -143,7 +146,7 @@
         </div>
         <div class="glass mr-card"><p class="eyebrow">What fixing it is worth</p>
           ${second && worst.score / worst.out < second.score / second.out ? `<p class="mr-big">${pc(lifted, out)}%</p>
-          <p>if ${H(worst.name)} only matched your ${H(second.name)} score (${second.score}/${second.out}). Get ${H(worst.name)} to ${Math.round(worst.out * 0.72)} and ${H(second.name)} to ${Math.round(second.out * 0.8)}, and it’s <b>${pc(both, out)}%</b>.</p>`
+          <p>if ${H(worst.name)} only matched your ${H(second.name)} ${worst.out === second.out ? `score (${second.score}/${second.out})` : `percentage (${pc(second.score, second.out)}%)`}.${Math.round(worst.out * 0.72) > worst.score && Math.round(second.out * 0.8) > second.score ? ` Get ${H(worst.name)} to ${Math.round(worst.out * 0.72)} and ${H(second.name)} to ${Math.round(second.out * 0.8)}, and it’s <b>${pc(both, out)}%</b>.` : ""}</p>`
           : `<p class="mr-big">${pc(half, out)}%</p>
           <p>if you win back half the marks you lost on each ${noun()}: ${M.sections.map(s => `${H(s.name)} to ${s.score + Math.ceil((s.out - s.score) / 2)}/${s.out}`).join(", ")}. That’s ${half} of ${out}.</p>`}
         </div>
@@ -152,51 +155,7 @@
         </div>
       </section>
 
-      ${papersHTML()}
-
-      <section class="mr-rev">
-        <h2 class="mr-h2">Targeted revision</h2>
-        <div class="mr-secs n${revOrder.length}" role="tablist" aria-label="${M.topics ? "Topics" : "Sections"}">
-          ${revOrder.map(s => { const r = readiness(s); return `
-            <button type="button" role="tab" class="mr-sec" data-sec="${s.id}" aria-selected="${s.id === curSec()}">
-              <span class="mr-pri">${M.topics ? H(s.pri || "") : rankLabel(s)}</span>
-              <b>${H(s.name)}</b>
-              <span class="mr-sec-sub">${M.topics ? `${H(s.about || "")} · ${r}% ready` : `<i class="dot ${band(pc(s.score, s.out))}"></i>Mock ${s.score}/${s.out} · ${r}% ready`}</span>
-              <span class="mr-track thin"><i style="width:${r}%"></i></span>
-            </button>`; }).join("")}
-        </div>
-        ${sectionHTML(SEC(curSec()))}
-      </section>
-
-      <section class="glass mr-plan">
-        <div class="mr-plan-head"><div><p class="eyebrow">Three weeks</p><h2 class="mr-h2">Your comeback plan</h2></div>
-          <span class="mr-prog">${planDone()} of ${planTasks.length} done</span></div>
-        ${M.plan.map((w, wi) => `
-          <div class="mr-week"><h3>${H(w.title)}</h3><p class="muted">${H(w.note)}</p>
-            <ul class="mr-list">${w.tasks.map(([sec, t], ti) => { const k = `${wi}:${ti}`, on = !!S.plan[k], s = SEC(sec); return `
-              <li class="mr-task${on ? " done" : ""}">
-                <button type="button" class="mr-tick" data-plan="${k}" aria-pressed="${on}" aria-label="${on ? "Done" : "Mark as done"}">${TICK}</button>
-                <span>${H(t)}${s ? ` <button type="button" class="mr-link" data-go="${s.id}">${H(s.name)} ${ARROW}</button>` : ` <a class="mr-link" href="#vault">The Vault ${ARROW}</a> <a class="mr-link" href="#mixer">Exam mixer ${ARROW}</a>`}</span>
-              </li>`; }).join("")}</ul>
-          </div>`).join("")}
-      </section>
-
-      <section class="glass mr-retest">
-        <p class="eyebrow">Track your progress</p><h2 class="mr-h2">Log a re-test</h2>
-        <p class="muted">After a practice ${noun() === "paper" ? "paper" : "section or paper"}, put in your scores${outs.length === 1 ? ` out of ${outs[0]}` : ""} to see how far each ${noun()} has moved since the mock.</p>
-        <form class="mr-form" data-retest>
-          ${M.sections.map(s => `<label><span>${H(s.name)}</span><input type="number" inputmode="numeric" min="0" max="${s.out}" name="${s.id}" placeholder="–" aria-label="${H(s.name)} score out of ${s.out}"></label>`).join("")}
-          <label class="mr-note"><span>What was it?</span><input type="text" name="label" maxlength="60" placeholder="${H(M.retestEg || "e.g. 2023 Paper 2, Section C")}"></label>
-          <button type="submit" class="primary sm">Save scores</button>
-        </form>
-        <div class="mr-table-wrap"><table class="mr-table">
-          <thead><tr><th></th>${M.sections.map(s => `<th>${H(s.name)}</th>`).join("")}<th>Total</th><th></th></tr></thead>
-          <tbody>
-            <tr><td><b>Mock</b><small>${H(M.when)}</small></td>${M.sections.map(s => `<td><span class="mr-cell ${band(pc(s.score, s.out))}">${s.score}</span></td>`).join("")}<td><b>${total}</b></td><td></td></tr>
-            ${S.attempts.map((a, i) => `<tr><td><b>${H(a.label || "Re-test")}</b><small>${H(new Date(a.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</small></td>${M.sections.map(s => { const v = a.scores[s.id]; if (v == null) return "<td>–</td>"; const d = v - s.score; return `<td><span class="mr-cell ${band(pc(v, s.out))}">${v}</span>${d ? `<span class="mr-delta ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${d}</span>` : ""}</td>`; }).join("")}<td><b>${M.sections.every(s => a.scores[s.id] != null) ? sumOf(a) : "–"}</b></td><td><button type="button" class="icon-btn mr-del" data-del="${i}" aria-label="Delete this re-test"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td></tr>`).join("")}
-          </tbody>
-        </table></div>
-      </section>`;
+`;
   }
   /* Papers for this mock, kept privately in the Vault and opened in its paper view */
   let vIndex = null, vAsked = false;
