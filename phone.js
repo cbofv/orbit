@@ -66,7 +66,7 @@
       });
       // Title in the header (shown once the big page title has scrolled away)
       const t = TABS.find(x => x.id === id);
-      title.innerHTML = `<span class="o-pt-brand"><i class="brand-mark"></i>The Orchard</span><span class="o-pt-page">${escH(t ? t.label : "The Orchard")}</span>`;
+      title.innerHTML = `<a class="o-pt-brand" href="#home" tabindex="-1"><i class="brand-mark"></i>The Orchard</a><span class="o-pt-page">${escH(t ? t.label : "The Orchard")}</span>`;
     }
 
     bar.addEventListener("click", e => {

@@ -456,3 +456,9 @@
 /* Display name, top of Settings */
 #o #acct .acct-who .acct-k { font-size: .72rem; color: var(--ink-faint); font-weight: 500; }
 #o #acct .acct-card { align-items: center; gap: 12px; }
+
+/* "The Orchard" at the top left goes home */
+#o .o-crumbs .o-home, #o a.o-pt-brand { color: var(--ink-faint); text-decoration: none; border-radius: 6px; transition: color .15s; }
+#o a.o-pt-brand { color: var(--ink); }
+#o .o-crumbs .o-home:hover, #o .o-crumbs .o-home:focus-visible { color: var(--ink); }
+#o .o-ptitle { pointer-events: auto; }
