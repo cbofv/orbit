@@ -186,7 +186,7 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
 - **Weekly recap**: shown on Home from Monday to Wednesday (or from **Weekly recap** next to Insights). It covers time studied versus the week before, days studied, flashcards reviewed, where your time went, your rank among friends and what's coming up.
 
 ## Look and navigation
-- **One look:** clean and minimal, light or dark to match your device. There are no themes or accent colours.
+- **One look:** warm stone and black, clean and minimal. Light mode is a warm stone page with cream cards and black; dark mode is black with cream text and warm stone highlights. It follows your device. There are no other themes.
 - **The dock:** pages live in a dock at the bottom of the screen, like an iPhone's. Click the thin line at the bottom
   (or the round button, if you pick that in Settings) to bring it up; hover over an icon to see its name. Subjects and
   Revision are folders: drag inside one (on a phone or iPad, hold then drag) to put its pages in your own order.
