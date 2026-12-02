@@ -179,7 +179,13 @@ A timetable from today to your last exam, rebuilt from today every time you open
 
 ## Krillion
 - **Krillion** (in the dock) is rare-answer trivia: name the answer nobody else would. It opens full screen
-  (`games/krillion.html` in a frame that takes on the site's look) and remembers your deepest dive.
+  (`games/krillion.html` in a frame that takes on the site's look) and remembers your deepest dive. There are 391
+  prompts, most with well over 100 accepted answers. After a dive, **See all answers** under each prompt lists every
+  accepted answer, rarest first, with yours highlighted (**Open all** opens every list at once).
+- **Adding Krillion prompts:** write them in a text file like the ones in `tools/krillion/` (category, prompt, then
+  answers by rarity from 1 to 6, with exactly one rarity-6 "One in a Krillion"), then run
+  `python3 tools/krillion_add.py file.txt` to check them and `python3 tools/krillion_add.py --write file.txt` to add
+  them, followed by `python3 tools/stamp.py`.
 - **Focus sounds**: rain, waves or brown noise in the focus timer, made on your device, playing only while you focus.
 
 ## Read aloud and Spanish pronunciation
