@@ -362,7 +362,7 @@ const MOCKS = [
     view: "maths",
     title: "Maths mock",
     when: "Autumn 2026",
-    pct: 86,
+    pct: 76,
     grade: "8",
     noun: "paper",
     retestEg: "e.g. June 2023 Paper 1",
@@ -377,7 +377,7 @@ const MOCKS = [
        (topics below), aimed at the content that separates a grade 8 from a grade 9. */
     sections: [
       { id: "p1", name: "Paper 1 (non-calculator)", score: 68, out: 80 },
-      { id: "p2", name: "Paper 2 (calculator)", score: 53, out: 60 }
+      { id: "p2", name: "Paper 2 (calculator)", score: 53, out: 80 }
     ],
     topics: [
       {
