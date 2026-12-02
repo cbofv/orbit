@@ -1,6 +1,7 @@
 /* The Orchard: the fun side.
    - Games (#games): each opens full screen with a start screen, the game, and a results screen.
-     Match-up, Crossword, Conjugation sprint, Who said it?, Higher or lower. Every game pays cash.
+     Match-up, Crossword, Conjugation sprint, Who said it?, Higher or lower, and Krillion (rare-answer
+     trivia, games/krillion.html in a frame that takes on the chosen theme). Every game pays cash.
    - My Empire (#orchard + a card on Home): revision makes money. Spend it on property, cars,
      an armoury, bling, boats and jets. Businesses pay out every day you study.
    - Focus sounds: rain, waves or brown noise in the focus timer, made in the browser */
@@ -65,18 +66,21 @@
       icon: '<path d="M5 6h14v9H10l-5 4z"/><path d="M9 10h6"/>', how: "Pick who says each quote. Three wrong answers and it’s over." },
     { id: "hilo", name: "Higher or lower", blurb: "Real science numbers. Is the next one higher or lower?", pays: "$500 a call",
       icon: '<path d="M8 15l4-4 4 4M8 9l4-4 4 4"/>', how: "You see one thing and its value. Is the next thing higher or lower? Each round sticks to one kind of number, like densities or pH. Three lives." },
+    { id: "krillion", name: "Krillion", blurb: "Name the answer nobody else would. The rarer it is, the deeper you dive.", pays: "$50 a point", frame: true,
+      icon: '<path d="M3 8c3-2 6 2 9 0s6 2 9 0M3 13c3-2 6 2 9 0s6 2 9 0"/><path d="M12 17v4M10 19l2 2 2-2"/>' },
   ];
+  const bestText = (id, b) => id === "krillion" ? `${Number(b).toLocaleString("en-GB")} m` : `${b}${id === "match" ? "s" : ""}`;
   const ico = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   function hub() {
     return `<div class="page-head"><p class="eyebrow">Play</p><h1 class="page-title">Games</h1><p class="page-sub">Quick games built from your own subjects. They open full screen, and every one pays cash into <a href="#orchard">your empire</a>.</p></div>
-      <div class="gm-grid">${GAMES.map(g => `<button type="button" class="gm-tile glass" data-game="${g.id}">${ico(g.icon)}<b>${g.name}</b><span>${g.blurb}</span><em>${g.pays}${best.data.best[g.id] !== undefined ? ` · best ${H(String(best.data.best[g.id]))}${g.id === "match" ? "s" : ""}` : ""}</em></button>`).join("")}</div>`;
+      <div class="gm-grid">${GAMES.map(g => `<button type="button" class="gm-tile glass" data-game="${g.id}">${ico(g.icon)}<b>${g.name}</b><span>${g.blurb}</span><em>${g.pays}${best.data.best[g.id] !== undefined ? ` · best ${H(bestText(g.id, best.data.best[g.id]))}` : ""}</em></button>`).join("")}</div>`;
   }
 
   /* ----- the full-screen stage ----- */
   let ov = null, G = null, clock = null;
   function openStage(id) {
     const g = GAMES.find(x => x.id === id); if (!g) return;
-    G = { id, g, phase: "setup", subject: G && G.subject, tenses: (G && G.tenses) || ["pres", "pret"] };
+    G = { id, g, phase: g.frame ? "frame" : "setup", subject: G && G.subject, tenses: (G && G.tenses) || ["pres", "pret"], earned: 0 };
     if (!ov) {
       ov = document.createElement("div");
       ov.className = "gm-full"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
@@ -96,6 +100,7 @@
     if (root && location.hash === "#games") root.innerHTML = hub();
   }
   const hudHTML = () => {
+    if (G && G.phase === "frame") return G.earned ? `<span class="gm-earn">+${full(G.earned)}</span>` : "";
     if (!G || G.phase !== "play") return "";
     const s = G.st, bits = [];
     if (s.lives !== undefined) bits.push(`<span class="gm-lives" aria-label="${s.lives} lives">${"♥".repeat(s.lives)}<i>${"♥".repeat(Math.max(0, 3 - s.lives))}</i></span>`);
@@ -106,7 +111,7 @@
   };
   function draw() {
     if (!ov || !G) return;
-    const body = G.phase === "setup" ? setupHTML() : G.phase === "over" ? resultHTML() : VIEW[G.id]();
+    const body = G.phase === "frame" ? frameHTML() : G.phase === "setup" ? setupHTML() : G.phase === "over" ? resultHTML() : VIEW[G.id]();
     ov.innerHTML = `<header class="gm-bar"><button type="button" class="chip sm" data-gexit>✕ Exit</button><h2>${H(G.g.name)}</h2><div class="gm-hud">${hudHTML()}</div></header><main class="gm-body gm-${G.id}">${body}</main>`;
     clearInterval(clock);
     if (G.phase === "play" && (G.id === "match" || G.id === "conj")) clock = setInterval(() => {
@@ -115,7 +120,57 @@
       else if (G.st.end) { const left = Math.ceil((G.st.end - Date.now()) / 1000); if (left <= 0) finish(G.st.score, G.st.score * 400, conjExtra(G.st)); else c.textContent = left + "s"; }
     }, 250);
     const f = ov.querySelector("[data-autofocus]"); if (f) f.focus({ preventScroll: true });
+    const fr = ov.querySelector(".gm-frame");
+    if (fr) fr.addEventListener("load", () => { themeFrame(fr.contentDocument); try { fr.contentWindow.focus(); } catch (e) {} });
   }
+
+  /* ----- Krillion: its own page in a frame, dressed in the chosen theme ----- */
+  // A hidden real card, primary button and chip, so the frame can copy exactly how this theme draws them
+  const PROBE = '<div class="gm-probe" aria-hidden="true"><div class="glass"></div><button type="button" class="primary" tabindex="-1">.</button><button type="button" class="chip" tabindex="-1">.</button></div>';
+  const frameHTML = () => `<iframe class="gm-frame" src="${H((root && root.dataset.src) || "games/krillion.html")}" title="${H(G.g.name)}" allow="clipboard-write"></iframe>${PROBE}`;
+  const TOKENS = [["--bg", "--bg"], ["--ink", "--text"], ["--ink-soft", "--muted2"], ["--ink-faint", "--muted"], ["--acc", "--accent"], ["--acc2", "--accent2"],
+    ["--grad", "--grad"], ["--acc-ink", "--acc-ink"], ["--glass", "--glass"], ["--glass-edge", "--brd"], ["--body", "--font"], ["--display", "--display"], ["--o-r-lg", "--radius"]];
+  function themeFrame(doc) {
+    if (!doc || !doc.documentElement) return;
+    const h = doc.documentElement, me = document.documentElement, cs = getComputedStyle(document.body);
+    const set = (k, v) => { v = String(v || "").trim(); if (v) h.style.setProperty(k, v); else h.style.removeProperty(k); };
+    TOKENS.forEach(([from, to]) => set(to, cs.getPropertyValue(from)));
+    set("--mesh", cs.getPropertyValue("--mesh") || cs.getPropertyValue("--bg"));
+    set("--glass2", "color-mix(in srgb, var(--text) 7%, transparent)");
+    h.style.colorScheme = getComputedStyle(me).colorScheme || "";
+    h.dataset.kind = me.dataset.kind || "";
+    h.classList.toggle("reduce-motion", me.classList.contains("reduce-motion"));
+    h.style.fontSize = me.style.fontSize || "";
+    const box = ov && ov.querySelector(".gm-probe");
+    if (box) {
+      const look = (el, pre) => {
+        if (!el) return;
+        const s = getComputedStyle(el), side = k => `${s["border" + k + "Width"]} ${s["border" + k + "Style"]} ${s["border" + k + "Color"]}`;
+        set(pre + "-bg", s.backgroundColor); set(pre + "-img", s.backgroundImage); set(pre + "-shadow", s.boxShadow); set(pre + "-ink", s.color);
+        set(pre + "-border", side("Top"));
+        set(pre + "-bt", side("Top")); set(pre + "-br", side("Right")); set(pre + "-bb", side("Bottom")); set(pre + "-bl", side("Left"));
+        set(pre + "-radius", parseFloat(s.borderTopLeftRadius) ? s.borderTopLeftRadius : "");
+      };
+      look(box.querySelector(".glass"), "--o-card"); look(box.querySelector(".primary"), "--o-pri"); look(box.querySelector(".chip"), "--o-chip");
+      set("--o-card-radius", cs.getPropertyValue("--o-r-lg"));
+    }
+    // The theme's fonts
+    document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com"]').forEach(l => {
+      if (doc.head && !doc.head.querySelector(`link[href="${CSS.escape(l.href)}"]`)) { const c = doc.createElement("link"); c.rel = "stylesheet"; c.href = l.href; doc.head.appendChild(c); }
+    });
+  }
+  // The frame calls this from its <head>, so it never shows in the wrong colours first
+  window.orchardThemeFrame = themeFrame;
+  // A finished dive pays into the empire
+  addEventListener("message", e => {
+    const d = e.data, fr = ov && ov.querySelector(".gm-frame");
+    if (e.origin !== location.origin || !d || d.krillion !== "finish" || !G || G.id !== "krillion" || !fr || e.source !== fr.contentWindow) return;
+    const score = Math.max(0, Math.min(700, Math.round(+d.score || 0))), metres = score * 10, cash = score * 50;
+    if (best.data.best.krillion === undefined || metres > best.data.best.krillion) best.data.best.krillion = metres;
+    best.data.played = (best.data.played || 0) + 1; best.save();
+    pay(cash); G.earned += cash;
+    const hud = ov.querySelector(".gm-hud"); if (hud) hud.innerHTML = hudHTML();
+  });
   function setupHTML() {
     const g = G.g;
     let opts = "";
@@ -411,7 +466,7 @@
     if (e.key === "Backspace" && !c.value) { const p = ov.querySelector(`[data-cw="${G.st.dir === "d" ? (r - 1) + "," + k : r + "," + (k - 1)}"]`); if (p) { e.preventDefault(); p.focus(); p.value = ""; G.st.fill[p.dataset.cw] = ""; } }
   }
   if (root) {
-    root.addEventListener("click", e => { const b = e.target.closest("[data-game]"); if (!b) return; if (!cards().length && b.dataset.game !== "hilo" && b.dataset.game !== "conj") { say("Your notes are still loading. Try again in a moment."); return; } openStage(b.dataset.game); });
+    root.addEventListener("click", e => { const b = e.target.closest("[data-game]"); if (!b) return; if (!cards().length && !["hilo", "conj", "krillion"].includes(b.dataset.game)) { say("Your notes are still loading. Try again in a moment."); return; } openStage(b.dataset.game); });
     addEventListener("hashchange", () => { if (location.hash === "#games" && !G) root.innerHTML = hub(); if (location.hash !== "#games" && G) closeStage(); });
     if (location.hash === "#games") root.innerHTML = hub();
   }
@@ -626,20 +681,20 @@
         <div><p class="em-eye">My empire · ${H(B.rank)}</p><h1 class="em-worth">${full(B.worth)}</h1><p class="em-sub">net worth · ${B.count} of ${SHOP.length} owned</p>
           <div class="em-rank"><i style="width:${Math.round(prog * 100)}%"></i></div><p class="em-sub">${B.next ? `${money(B.next[0] - B.worth)} to ${H(B.next[1])}` : "Top rank. Legend."}</p></div>
         <div class="em-tiles">
-          <div><b>${full(B.cash)}</b><span>cash to spend</span></div>
-          <div><b>${money(B.perDay)}</b><span>business income each study day</span></div>
-          <div><b>${B.streak}</b><span>day streak</span></div>
-          <div><b>${B.today} min</b><span>studied today${B.today < 30 && B.perDay ? " · 30 opens your businesses" : ""}</span></div>
+          <div class="glass"><b>${full(B.cash)}</b><span>cash to spend</span></div>
+          <div class="glass"><b>${money(B.perDay)}</b><span>business income each study day</span></div>
+          <div class="glass"><b>${B.streak}</b><span>day streak</span></div>
+          <div class="glass"><b>${B.today} min</b><span>studied today${B.today < 30 && B.perDay ? " · 30 opens your businesses" : ""}</span></div>
         </div>
-        ${B.pending ? `<button type="button" class="em-collect" data-collect>Collect ${full(B.pending)} from your businesses</button>` : ""}
+        ${B.pending ? `<button type="button" class="primary em-collect" data-collect>Collect ${full(B.pending)} from your businesses</button>` : ""}
       </header>
-      <section class="em-room"><p class="em-label">The stash</p>${stashSVG(B.cash)}</section>
-      <section class="em-sky"><p class="em-label">The city</p>${skylineSVG(owned)}</section>
+      <section class="em-room glass"><p class="em-label">The stash</p>${stashSVG(B.cash)}</section>
+      <section class="em-sky glass"><p class="em-label">The city</p>${skylineSVG(owned)}</section>
       <div class="em-filter chips">${[["", "Everything"], ...CATS.map(c => [c[0], c[1]])].map(([k, l]) => `<button type="button" class="chip sm" data-emf="${k}" aria-pressed="${(filter || "") === k}">${H(l)} <span>${k ? SHOP.filter(i => i.cat === k && owned[i.id]).length + "/" + SHOP.filter(i => i.cat === k).length : ""}</span></button>`).join("")}</div>
       ${CATS.filter(c => !filter || c[0] === filter).map(([k, name, note]) => `<section class="em-cat em-${k}"><div class="em-cat-h"><p class="em-label">${H(name)} <span>${SHOP.filter(i => i.cat === k && owned[i.id]).length}/${SHOP.filter(i => i.cat === k).length}</span></p>${note ? `<span class="em-note">${H(note)}</span>` : ""}</div>
-        <div class="em-grid">${SHOP.filter(i => i.cat === k).map(it => { const own = !!owned[it.id], can = !own && B.cash >= it.price; return `<button type="button" class="em-item${own ? " own" : can ? " can" : " lock"}" data-buy="${it.id}"${own ? ' aria-disabled="true"' : ""}>
+        <div class="em-grid">${SHOP.filter(i => i.cat === k).map(it => { const own = !!owned[it.id], can = !own && B.cash >= it.price; return `<button type="button" class="em-item glass${own ? " own" : can ? " can" : " lock"}" data-buy="${it.id}"${own ? ' aria-disabled="true"' : ""}>
           <span class="em-art">${art(it, own)}</span><b>${H(it.name)}</b><span class="em-price">${own ? "OWNED" : money(it.price)}</span>${it.biz ? `<em>+${money(it.biz)} a study day</em>` : ""}</button>`; }).join("")}</div></section>`).join("")}
-      <section class="em-how"><p class="em-label">How you get paid</p><ul>
+      <section class="em-how glass"><p class="em-label">How you get paid</p><ul>
         <li><b>${full(PER_MIN)}</b> for every minute of study you log (the focus timer logs it for you) <span>${full(B.study)} so far</span></li>
         <li><b>${full(DAY_60)}</b> bonus for every day you do an hour, and another ${full(DAY_120)} for two hours</li>
         <li><b>${full(GREEN)}</b> for each topic rated Confident, <b>${full(AMBER)}</b> for Getting there <span>${full(B.topics)} so far</span></li>
@@ -676,7 +731,7 @@
     }
     const B = books(), mine = SHOP.filter(i => B.owned[i.id] && !i.b).slice(-10).reverse();
     card.innerHTML = `${DEFS}<div class="section-head"><h2>My empire</h2><a href="#orchard">Open</a></div>
-      <a class="em-strip" href="#orchard" aria-label="Open My empire">
+      <a class="em-strip glass" href="#orchard" aria-label="Open My empire">
         <span class="em-strip-top"><b>${full(B.worth)}</b><span>${H(B.rank)} · ${full(B.cash)} cash${B.pending ? ` · ${money(B.pending)} to collect` : ""}</span></span>
         <span class="em-strip-items">${mine.length ? mine.map(i => `<i>${art(i, true)}</i>`).join("") : "<em>Study to start earning. Every minute pays.</em>"}</span></a>`;
   }
