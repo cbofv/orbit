@@ -2,8 +2,8 @@
    Loaded in <head> so choices apply before the page draws. Works with the app's
    own settings: everything lives in the same "orchard-prefs" store, and the
    Settings page's buttons use the same data-pref / data-val pattern.
-   There is one look (light or dark, following the device), so there are no
-   theme, accent or layout settings. */
+   Two colours: Warm stone (light or dark, following the device) and Navy
+   (navy with white text). There are no accent or layout settings. */
 (function () {
   "use strict";
   const KEY = "orchard-prefs", root = document.documentElement;
@@ -25,9 +25,9 @@
   }
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { dockopen: "line", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { palette: "stone", dockopen: "line", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
-  const ATTRS = { dockopen: "line", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
+  const ATTRS = { palette: "stone", dockopen: "line", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
 
   window.orchardApplyExtras = function (p) {
@@ -80,6 +80,11 @@
     const gSize = byTitle("Text size"), gMotion = byTitle("Motion");
 
     const add = html => sheet.insertAdjacentHTML("beforeend", html);
+    add(group("Colour",
+      `<div class="pp-opener pp-palette">
+        <button type="button" class="pp-op" data-pref="palette" data-val="stone" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#b7ad9b;--b:#000"><i></i></span><b>Warm stone</b><span>Stone in light mode, black in dark mode</span></button>
+        <button type="button" class="pp-op" data-pref="palette" data-val="navy" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#192243;--b:#fff"><i></i></span><b>Navy</b><span>Navy with white text, all the time</span></button>
+      </div>`));
     add(group("Dock opener",
       `<div class="pp-opener">
         <button type="button" class="pp-op" data-pref="dockopen" data-val="line" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>Line</b><span>A thin line at the bottom of the screen</span></button>
@@ -100,6 +105,7 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
+      ["look", "Look", ["Colour"]],
       ["dock", "Dock", ["Dock opener"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast", "Rating colours"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],
@@ -117,12 +123,12 @@
       return sec;
     });
     // Anything not listed above still shows, under General
-    allGroups.filter(g => !used.has(g)).forEach(g => sections[4].lastElementChild.insertBefore(g, sections[4].lastElementChild.lastElementChild));
+    allGroups.filter(g => !used.has(g)).forEach(g => sections[sections.length - 1].lastElementChild.insertBefore(g, sections[sections.length - 1].lastElementChild.lastElementChild));
     sheet.append(...sections);
     // The account card may arrive after this runs
     new MutationObserver(() => {
       const stray = [...sheet.querySelectorAll(":scope > .pref-group")];
-      stray.forEach(g => (titleOf(g) === "Account" ? sections[0] : sections[4]).lastElementChild.appendChild(g));
+      stray.forEach(g => (titleOf(g) === "Account" ? sections[0] : sections[sections.length - 1]).lastElementChild.appendChild(g));
     }).observe(sheet, { childList: true });
 
     sheet.addEventListener("click", e => {
