@@ -8687,7 +8687,7 @@ const PREFS_KEY = "orchard-prefs";
 const prefs = { theme: "paper", size: "m", motion: "auto", fx3d: "off", font: "default" };
 /* One look: light ("paper") or dark ("oak"), following the device */
 const THEME_TONES = { paper: "daylight", oak: "tinted" };
-const THEME_META = { paper: "#f5f5f7", oak: "#000000" };
+const THEME_META = { paper: "#b7ad9b", oak: "#000000" };
 const sysDark = matchMedia("(prefers-color-scheme: dark)");
 const deviceTheme = () => (sysDark.matches ? "oak" : "paper");
 try {

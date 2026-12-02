@@ -5,38 +5,42 @@
    that opens from a thin line or a small button (dock.js).
    ========================================================================== */
 
-/* ---------- Colour: one palette, light and dark ---------------------------- */
+/* ---------- Colour: warm stone and black, light and dark -----------------
+   Light: a warm stone page, oatmeal and cream cards, black ink and buttons.
+   Dark: black, warm-black cards, cream ink, warm stone buttons and highlights.
+   Palette: Walnut #3B2F24, Warm Stone #B7AD9B, Soft Cream #E8E2D9,
+   Mocha Taupe #8A7A68, Oatmeal #D7CEC1, Pebble #C1B7A7. */
 :root[data-tone="paper"] {
   color-scheme: light;
-  --bg: #f5f5f7; --ink: #1d1d1f; --ink-soft: rgba(29,29,31,.68); --ink-faint: rgba(29,29,31,.44);
-  --line: rgba(0,0,0,.08); --glass: #fff; --glass-edge: rgba(0,0,0,.08); --glass-highlight: transparent;
-  --glow: transparent; --orb: transparent; --scrim: rgba(0,0,0,.24);
-  --acc: #1d1d1f; --acc2: #1d1d1f; --acc-ink: #fff;
-  --grad: #1d1d1f; --acc-glow: transparent; --acc-soft: rgba(0,0,0,.06);
+  --bg: #b7ad9b; --ink: #121110; --ink-soft: rgba(18,17,16,.74); --ink-faint: rgba(18,17,16,.56);
+  --line: rgba(18,17,16,.12); --glass: #d7cec1; --glass-edge: rgba(18,17,16,.12); --glass-highlight: transparent;
+  --glow: transparent; --orb: transparent; --scrim: rgba(18,15,12,.3);
+  --acc: #121110; --acc2: #3b2f24; --acc-ink: #e8e2d9;
+  --grad: #121110; --acc-glow: transparent; --acc-soft: rgba(18,17,16,.08);
 }
 :root[data-tone="oak"] {
   color-scheme: dark;
-  --bg: #000; --ink: #f5f5f7; --ink-soft: rgba(245,245,247,.7); --ink-faint: rgba(245,245,247,.42);
-  --line: rgba(255,255,255,.1); --glass: #1c1c1e; --glass-edge: rgba(255,255,255,.1); --glass-highlight: transparent;
-  --glow: transparent; --orb: transparent; --scrim: rgba(0,0,0,.55);
-  --acc: #f5f5f7; --acc2: #f5f5f7; --acc-ink: #000;
-  --grad: #f5f5f7; --acc-glow: transparent; --acc-soft: rgba(255,255,255,.1);
+  --bg: #000; --ink: #e8e2d9; --ink-soft: rgba(232,226,217,.74); --ink-faint: rgba(232,226,217,.48);
+  --line: rgba(183,173,155,.14); --glass: #12100d; --glass-edge: rgba(183,173,155,.14); --glass-highlight: transparent;
+  --glow: transparent; --orb: transparent; --scrim: rgba(0,0,0,.6);
+  --acc: #b7ad9b; --acc2: #d7cec1; --acc-ink: #000;
+  --grad: #b7ad9b; --acc-glow: transparent; --acc-soft: rgba(183,173,155,.14);
 }
 :root[data-tone="paper"] #o {
-  --o-surface: #fff; --o-raised: #fff; --o-sunken: #f0f0f2; --o-side-bg: #fff;
-  --o-border: rgba(0,0,0,.07); --o-border-strong: rgba(0,0,0,.14);
-  --o-hover: rgba(0,0,0,.04); --o-active: rgba(0,0,0,.07);
-  --o-head-bg: color-mix(in srgb, var(--bg) 82%, transparent);
-  --o-dock-bg: rgba(255,255,255,.62); --o-dock-edge: rgba(0,0,0,.06); --o-tile: #fff; --o-tile-ink: #1d1d1f;
-  --o-dock-shadow: 0 10px 40px -8px rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.06);
+  --o-surface: #d7cec1; --o-raised: #e8e2d9; --o-sunken: #c1b7a7; --o-side-bg: #d7cec1;
+  --o-border: rgba(59,47,36,.14); --o-border-strong: rgba(59,47,36,.26);
+  --o-hover: rgba(59,47,36,.07); --o-active: rgba(59,47,36,.12);
+  --o-head-bg: color-mix(in srgb, #b7ad9b 84%, transparent);
+  --o-dock-bg: rgba(232,226,217,.58); --o-dock-edge: rgba(59,47,36,.12); --o-tile: #e8e2d9; --o-tile-ink: #121110;
+  --o-dock-shadow: 0 12px 40px -8px rgba(59,47,36,.35), 0 1px 3px rgba(59,47,36,.12);
 }
 :root[data-tone="oak"] #o {
-  --o-surface: #111113; --o-raised: #1c1c1e; --o-sunken: #0a0a0b; --o-side-bg: #111113;
-  --o-border: rgba(255,255,255,.08); --o-border-strong: rgba(255,255,255,.16);
-  --o-hover: rgba(255,255,255,.06); --o-active: rgba(255,255,255,.1);
-  --o-head-bg: color-mix(in srgb, var(--bg) 78%, transparent);
-  --o-dock-bg: rgba(40,40,44,.55); --o-dock-edge: rgba(255,255,255,.08); --o-tile: #2c2c2e; --o-tile-ink: #f5f5f7;
-  --o-dock-shadow: 0 10px 40px -8px rgba(0,0,0,.7);
+  --o-surface: #12100d; --o-raised: #1c1814; --o-sunken: #0a0907; --o-side-bg: #12100d;
+  --o-border: rgba(183,173,155,.12); --o-border-strong: rgba(183,173,155,.24);
+  --o-hover: rgba(183,173,155,.08); --o-active: rgba(183,173,155,.14);
+  --o-head-bg: color-mix(in srgb, #000 80%, transparent);
+  --o-dock-bg: rgba(28,24,20,.6); --o-dock-edge: rgba(183,173,155,.14); --o-tile: #1c1814; --o-tile-ink: #e8e2d9;
+  --o-dock-shadow: 0 12px 40px -8px rgba(0,0,0,.8);
 }
 #o {
   --o-r-xs: 8px; --o-r-sm: 10px; --o-r: 14px; --o-r-lg: 18px;
@@ -377,3 +381,11 @@
 @keyframes o-fade { from { opacity: 0; } }
 /* main no longer needs its own layer (it sat above the old background light); without it the tabs can sit on the top bar */
 #o main { z-index: auto; }
+
+/* Dark: warm stone marks what's chosen */
+:root[data-tone="oak"] #o :is(.seg-glow, .o-dock-tip) { background: #b7ad9b; color: #000; }
+:root[data-tone="oak"] #o .o-dock-tip::after { border-top-color: #b7ad9b; }
+:root[data-tone="oak"] #o .seg button[aria-selected="true"] { color: #000; }
+:root[data-tone="oak"] #o .o-dock-item::after { background: #b7ad9b; }
+:root[data-tone="oak"] #o .o-dock-line { background: #b7ad9b; opacity: .5; }
+:root[data-tone="oak"] #o .subject-view > .s-main > .seg .seg-glow { background: #b7ad9b; }
