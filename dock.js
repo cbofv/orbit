@@ -2,7 +2,8 @@
    Navigation lives in a dock at the bottom of the screen, like the one on an
    iPhone. It stays tucked away until you click the opener: a thin line (the
    default) or a small round button (Settings → Dock). Hovering an icon shows
-   its name. Subjects, Revision and Play are folders that open above the dock.
+   its name. Subjects and Revision are folders that open above the dock; drag
+   inside a folder to put its pages in your own order.
    Search opens as a panel in the middle of the screen.
    Reads the app's TABS and NAV_ICONS; the old sidebar (#drawer) stays in the
    page, hidden, because other scripts still read it. */
@@ -14,9 +15,22 @@
   const ICONS = typeof NAV_ICONS !== "undefined" ? NAV_ICONS : {};
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
   const reduce = () => root.classList.contains("reduce-motion");
-  const FOLDERS = ["Subjects", "Revision", "Play"];
+  const FOLDERS = ["Subjects", "Revision"];
   const MAIN = TABS.filter(t => !t.group && t.id !== "settings");
-  const inFolder = g => TABS.filter(t => t.group === g);
+  // Each folder's order, as you arranged it (saved on this device)
+  const ORDER_KEY = "orchard-folder-order";
+  const readOrder = () => { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch (e) { return {}; } };
+  const inFolder = g => {
+    const all = TABS.filter(t => t.group === g), saved = readOrder()[g] || [];
+    const pos = id => { const i = saved.indexOf(id); return i < 0 ? 1e3 + all.findIndex(t => t.id === id) : i; };
+    return all.slice().sort((a, b) => pos(a.id) - pos(b.id));
+  };
+  function saveOrder(g, ids) {
+    const o = readOrder(); o[g] = ids;
+    try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) {}
+    const tileIcon = dock.querySelector(`[data-folder="${g}"] .o-dock-folder`);
+    if (tileIcon) tileIcon.innerHTML = inFolder(g).slice(0, 9).map(t => svg(ICONS[t.id])).join("");
+  }
   const currentId = () => (location.hash || "#home").slice(1).split("/")[0] || "home";
 
   /* ---------- Build ---------- */
@@ -33,7 +47,7 @@
       <span class="o-dock-tip" aria-hidden="true">Menu</span>
     </button>
     <div class="o-folder" id="o-folder" role="dialog" aria-modal="false" aria-labelledby="o-folder-t" hidden>
-      <p class="o-folder-t" id="o-folder-t"></p>
+      <div class="o-folder-head"><p class="o-folder-t" id="o-folder-t"></p><span class="o-folder-hint"><span class="o-fh-mouse">Drag to rearrange</span><span class="o-fh-touch">Hold and drag to rearrange</span></span></div>
       <div class="o-folder-grid"></div>
     </div>
     <nav class="o-dock" id="o-dock" aria-label="Main" inert>
@@ -75,7 +89,7 @@
     openFolder = g;
     const cur = currentId();
     fTitle.textContent = g;
-    fGrid.innerHTML = inFolder(g).map(t => `<a class="o-folder-item" href="#${t.id}" data-tab="${t.id}"${t.id === cur ? ' aria-current="page"' : ""}>
+    fGrid.innerHTML = inFolder(g).map(t => `<a class="o-folder-item" href="#${t.id}" data-tab="${t.id}" draggable="false" title="${esc(t.label)}. Drag to move, or Alt and the arrow keys"${t.id === cur ? ' aria-current="page"' : ""}>
         <span class="o-dock-icon">${svg(ICONS[t.id])}</span><span class="o-folder-name">${esc(t.label)}</span></a>`).join("");
     dock.querySelectorAll("[data-folder]").forEach(b => b.setAttribute("aria-expanded", String(b.dataset.folder === g)));
     const btn = dock.querySelector(`[data-folder="${g}"]`);
@@ -94,6 +108,86 @@
     dock.querySelectorAll("[data-folder]").forEach(b => b.setAttribute("aria-expanded", "false"));
     if (focusBack && btn) btn.focus({ preventScroll: true });
   }
+
+  /* ---------- Drag to rearrange a folder ---------- */
+  // Mouse: press and move. Touch: press and hold, then move. Keyboard: Alt + arrow keys.
+  (function folderDrag() {
+    let d = null, suppress = false;
+    const items = () => [...fGrid.querySelectorAll(".o-folder-item")];
+    const flip = move => {
+      const others = items().filter(x => x !== d.el), before = new Map(others.map(x => [x, x.getBoundingClientRect()]));
+      move();
+      if (reduce()) return;
+      others.forEach(x => {
+        const a = before.get(x), b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+        if (dx || dy) x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+      });
+    };
+    // Keep the dragged icon under the pointer, wherever it now sits in the grid
+    const follow = e => {
+      d.el.style.transform = "none";
+      const r = d.el.getBoundingClientRect();
+      d.el.style.transform = `translate(${e.clientX - d.gx - r.left}px, ${e.clientY - d.gy - r.top}px) scale(1.08)`;
+    };
+    function begin(e) {
+      d.on = true; folder.classList.add("o-folder-drag"); d.el.classList.add("dragging");
+      try { d.el.setPointerCapture(e.pointerId); } catch (err) {}
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
+    }
+    function place(e) {
+      follow(e);
+      // The icon under the pointer (ignoring the one being dragged)
+      const over = items().find(x => { if (x === d.el) return false; const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+      if (!over) return;
+      const list = items(), after = list.indexOf(over) > list.indexOf(d.el);
+      flip(() => fGrid.insertBefore(d.el, after ? over.nextSibling : over));
+      follow(e);
+    }
+    function end() {
+      if (!d) return;
+      clearTimeout(d.timer);
+      if (d.on) {
+        d.el.classList.remove("dragging"); d.el.style.transform = ""; folder.classList.remove("o-folder-drag");
+        saveOrder(openFolder, items().map(x => x.dataset.tab));
+        suppress = true; setTimeout(() => { suppress = false; }, 60);
+      }
+      d = null;
+    }
+    fGrid.addEventListener("pointerdown", e => {
+      const el = e.target.closest(".o-folder-item"); if (!el || e.button > 0) return;
+      const r = el.getBoundingClientRect();
+      d = { el, x0: e.clientX, y0: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, on: false, touch: e.pointerType !== "mouse", timer: 0 };
+      if (d.touch) d.timer = setTimeout(() => { if (d && !d.on) begin(e); }, 300);
+    });
+    fGrid.addEventListener("pointermove", e => {
+      if (!d) return;
+      const moved = Math.hypot(e.clientX - d.x0, e.clientY - d.y0);
+      if (!d.on) {
+        if (d.touch) { if (moved > 8) { clearTimeout(d.timer); d = null; } return; }
+        if (moved < 6) return;
+        begin(e);
+      }
+      e.preventDefault();
+      place(e);
+    });
+    fGrid.addEventListener("pointerup", end);
+    fGrid.addEventListener("pointercancel", end);
+    fGrid.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false });
+    fGrid.addEventListener("contextmenu", e => { if (d) e.preventDefault(); });
+    fGrid.addEventListener("dragstart", e => e.preventDefault());
+    fGrid.addEventListener("click", e => { if (suppress) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    // Keyboard: Alt + arrow keys move the focused page
+    fGrid.addEventListener("keydown", e => {
+      const el = e.target.closest(".o-folder-item");
+      if (!el || !e.altKey || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+      e.preventDefault(); e.stopPropagation();
+      const back = e.key === "ArrowLeft" || e.key === "ArrowUp", sib = back ? el.previousElementSibling : el.nextElementSibling;
+      if (!sib) return;
+      fGrid.insertBefore(el, back ? sib : sib.nextSibling);
+      el.focus();
+      saveOrder(openFolder, items().map(x => x.dataset.tab));
+    });
+  })();
 
   wrap.addEventListener("click", e => {
     const f = e.target.closest("[data-folder]");
