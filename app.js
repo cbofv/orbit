@@ -63,6 +63,16 @@ const NAV_ICONS = {
   maths: '<path d="M5 7.5h5M7.5 5v5M14 7.5h5M5.2 15.2l4.6 4.6M9.8 15.2l-4.6 4.6M14 16h5M14 19h5"/>'
 };
 const navIcon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[id] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
+/* A subject's own icon (leaf for Biology, flask for Chemistry...), for lists and
+   chips that name a subject. Takes a page id ("biology") or a name ("Biology"). */
+window.orchardSubjectIcon = key => {
+  const k = String(key || "").trim().toLowerCase();
+  let id = TABS.some(t => t.id === k) ? k : "";
+  if (!id && typeof SUBJECTS !== "undefined") { const d = SUBJECTS.find(d => [d.subject, d.title, d.id].some(x => String(x || "").toLowerCase() === k)); if (d) id = d.view; }
+  if (!id) { const t = TABS.find(t => t.group === "Subjects" && t.label.toLowerCase() === k); if (t) id = t.id; }
+  if (!id || !NAV_ICONS[id]) return "";
+  return `<span class="o-sicon" aria-hidden="true">${navIcon(id)}</span>`;
+};
 
 const menuBtn = document.getElementById("menu-btn");
 const closeBtn = document.getElementById("close-btn");
