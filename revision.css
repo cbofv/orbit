@@ -118,6 +118,11 @@
 .mm-intro .muted { margin: 0 0 14px; font-size: .9rem; }
 .mm-new { padding: 16px 18px; border-radius: 20px; border: 1px solid var(--glass-edge); margin: 0 0 16px; }
 .mm-new .block-label { margin: 0 0 10px; }
+.mm-pick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.mm-field { display: grid; gap: 4px; flex: 1 1 200px; min-width: 0; }
+.mm-field span { font-size: .78rem; color: var(--ink-soft); }
+.mm-field select { width: 100%; }
+.mm-go { display: inline-flex; gap: 8px; flex: none; }
 .mm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .mm-card { display: grid; gap: 4px; text-align: left; padding: 16px; border-radius: 18px; border: 1px solid var(--glass-edge); color: var(--ink); cursor: pointer; font: inherit; }
 .mm-card:hover { border-color: var(--acc); }
