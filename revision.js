@@ -483,16 +483,38 @@
     mapsDoc.save();
     return id;
   }
+  /* A subtopic's main headings: the bold labels that start its notes' points ("<b>Producers:</b> …") */
+  function subHeads(sub) {
+    const n = typeof NOTES !== "undefined" && (NOTES[sub.topic.id] || {})[sub.name];
+    if (!n || !n.p) return [];
+    const out = [];
+    n.p.forEach(x => {
+      const m = /^\s*<b>([^<]{1,60}?)\s*:?\s*<\/b>/.exec(x); if (!m) return;
+      const t = m[1].replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"').replace(/:$/, "").trim();
+      if (t && !out.some(o => o.toLowerCase() === t.toLowerCase())) out.push(t);
+    });
+    return out.slice(0, 10);
+  }
   function mapList(el, def) {
     const st = mm[def.id], maps = Object.entries(mapsDoc.data.maps).filter(([, m]) => m.def === def.id).sort((a, b) => b[1].at - a[1].at);
     const topics = [...new Set(def.subs.map(s => s.topic))];
+    const keep = el.querySelector("[data-mmt]") && [el.querySelector("[data-mmt]").value, el.querySelector("[data-mms]").value];
     el.innerHTML = `
-      <div class="mm-intro"><p class="muted">Build a map from memory, then open the notes to fill the gaps. Start blank, or from one of your topics.</p></div>
+      <div class="mm-intro"><p class="muted">Build a map from memory, then open the notes to fill the gaps. Start blank, or from a topic or subtopic.</p></div>
       <div class="mm-new glass"><p class="block-label">New mind map</p>
-        <div class="chips"><button type="button" class="primary sm" data-mmnew>Blank map</button>${topics.map((t, i) => `<button type="button" class="chip sm" data-mmtopic="${i}">${H(t.name)}</button>`).join("")}</div></div>
+        <div class="mm-pick">
+          <label class="mm-field"><span>Topic</span><select class="input" data-mmt aria-label="Topic"><option value="">Choose a topic</option>${topics.map((t, i) => `<option value="${i}">${H(t.name)}</option>`).join("")}</select></label>
+          <label class="mm-field"><span>Subtopic</span><select class="input" data-mms aria-label="Subtopic" disabled><option value="">Whole topic</option></select></label>
+          <span class="mm-go"><button type="button" class="primary sm" data-mmmake disabled>Make map</button><button type="button" class="chip sm" data-mmnew>Blank map</button></span>
+        </div></div>
       ${maps.length ? `<div class="mm-cards">${maps.map(([id, m]) => `<button type="button" class="mm-card glass" data-mmopen="${id}"><b>${H(m.name)}</b><span>${m.nodes.length - 1} branches · ${new Date(m.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span></button>`).join("")}</div>` : '<p class="empty">No maps yet.</p>'}`;
     el._topics = topics;
     st.open = null;
+    // Keep what was being chosen if the list is redrawn (a sync from another device)
+    if (keep && keep[0]) {
+      const ts = el.querySelector("[data-mmt]"); ts.value = keep[0]; ts.dispatchEvent(new Event("change", { bubbles: true }));
+      el.querySelector("[data-mms]").value = keep[1];
+    }
   }
   function mapEditor(el, def) {
     const st = mm[def.id], m = mapsDoc.data.maps[st.open];
@@ -573,7 +595,16 @@
       const st = mm[def.id], b = e.target.closest("button");
       if (b) {
         if (b.dataset.mmnew !== undefined) { st.open = newMap(def); st.sel = "c"; st.zoom = undefined; mapEditor(el, def); return; }
-        if (b.dataset.mmtopic !== undefined) { st.open = newMap(def, el._topics[+b.dataset.mmtopic]); st.sel = "c"; st.zoom = undefined; mapEditor(el, def); say("Your topic’s parts are on the map. Add what you remember to each one."); return; }
+        if (b.dataset.mmmake !== undefined) {
+          const t = el._topics[+el.querySelector("[data-mmt]").value]; if (!t) { say("Choose a topic first."); return; }
+          const sub = t.subs[+el.querySelector("[data-mms]").value];
+          if (sub) {
+            const heads = subHeads(sub);
+            st.open = newMap(def, { name: sub.name, subs: heads.map(name => ({ name })) });
+            say(heads.length ? "The main headings from its notes are on the map. Add what you remember to each one." : "Your subtopic is in the middle. Add branches for everything you remember.");
+          } else { st.open = newMap(def, t); say("Your topic’s parts are on the map. Add what you remember to each one."); }
+          st.sel = "c"; st.zoom = undefined; mapEditor(el, def); return;
+        }
         if (b.dataset.mmopen) { st.open = b.dataset.mmopen; st.sel = "c"; st.zoom = undefined; mapEditor(el, def); return; }
         if (b.dataset.mmback !== undefined) { mapList(el, def); return; }
         if (b.dataset.mmadd !== undefined) { addBranch(el, def); return; }
@@ -593,6 +624,16 @@
         }
         return;
       }
+    });
+    el.addEventListener("change", e => {
+      if (!e.target.matches("[data-mmt]")) return;
+      const t = el._topics[+e.target.value], subSel = el.querySelector("[data-mms]");
+      el.querySelector("[data-mmmake]").disabled = !t; subSel.disabled = !t;
+      const groups = t ? [...new Set(t.subs.map(x => x.group))] : [];
+      const opt = x => `<option value="${t.subs.indexOf(x)}">${H(x.name)}</option>`;
+      subSel.innerHTML = '<option value="">Whole topic</option>' + (groups.length > 1
+        ? groups.map(g => `<optgroup label="${H(g)}">${t.subs.filter(x => x.group === g).map(opt).join("")}</optgroup>`).join("")
+        : (t ? t.subs.map(opt).join("") : ""));
     });
     el.addEventListener("input", e => { if (e.target.matches("[data-mmname]")) { const m = mapsDoc.data.maps[mm[def.id].open]; if (m) { m.name = e.target.value.slice(0, 80); m.at = Date.now(); clearTimeout(el._t); el._t = setTimeout(() => mapsDoc.save(), 600); } } });
     el.addEventListener("dblclick", e => { const n = e.target.closest("[data-mmn]"); if (n) renameNode(el, def, n.dataset.mmn); });

@@ -22,7 +22,8 @@
     12. The top-bar widget, the Papers tabs and the subject tabs' More menu.
     13. Quiz questions: four different options, the right one marked, no sentence-completion or
         Grade 9 cards, and number answers all written the same way.
-    14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported. */
+    14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
+    15. Mind maps: one can be started from a chosen topic or subtopic. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -352,6 +353,33 @@ await check("the top-bar widget, the Papers tabs and the subject tabs' More menu
   await page.setViewportSize({ width: 1280, height: 900 });
 });
 
+await check("a mind map can be made from a chosen topic or subtopic", async () => {
+  await page.evaluate(() => { location.hash = "#geography"; }); await page.waitForTimeout(800);
+  await page.evaluate(() => document.querySelector('#view-geography [data-seg="maps"]').click()); await page.waitForTimeout(300);
+  // Find a subtopic whose notes have headings, then choose it in the picker
+  const pick = await page.evaluate(() => {
+    const el = document.querySelector('#view-geography [data-pane="maps"]'), ts = el.querySelector("[data-mmt]");
+    const def = SUBJECTS.find(d => d.view === "geography"), topics = [...new Set(def.subs.map(s => s.topic))];
+    for (let i = 0; i < topics.length; i++) for (let j = 0; j < topics[i].subs.length; j++) {
+      const s = topics[i].subs[j], n = (NOTES[s.topic.id] || {})[s.name];
+      const heads = n && n.p ? n.p.filter(x => /^\s*<b>/.test(x)).length : 0;
+      if (heads >= 2) { ts.value = String(i); ts.dispatchEvent(new Event("change", { bubbles: true })); el.querySelector("[data-mms]").value = String(j); return s.name; }
+    }
+    return null;
+  });
+  if (!pick) throw new Error("No Geography subtopic with headings to test with");
+  await page.click('#view-geography [data-mmmake]'); await page.waitForTimeout(300);
+  const got = await page.evaluate(() => { const el = document.querySelector('#view-geography [data-pane="maps"]'); return { root: (el.querySelector(".mm-node.root") || {}).textContent, n: el.querySelectorAll(".mm-node").length }; });
+  if (got.root !== pick || got.n < 3) throw new Error(`The subtopic map didn't start right: ${JSON.stringify(got)} for ${pick}`);
+  await page.click('#view-geography [data-mmback]'); await page.waitForTimeout(200);
+  // The whole topic still works
+  await page.evaluate(() => { const ts = document.querySelector('#view-geography [data-mmt]'); ts.value = "0"; ts.dispatchEvent(new Event("change", { bubbles: true })); });
+  await page.click('#view-geography [data-mmmake]'); await page.waitForTimeout(300);
+  const whole = await page.evaluate(() => document.querySelectorAll('#view-geography [data-pane="maps"] .mm-node').length);
+  if (whole < 3) throw new Error("The whole-topic map has no branches");
+  await page.click('#view-geography [data-mmback]');
+});
+
 await check("quiz questions are fair: four different options and the right one marked", async () => {
   const bad = await page.evaluate(() => {
     const all = buildCards(), out = [];
@@ -420,6 +448,18 @@ await check("Maths practice questions: type or write, and a mark scheme", async 
   await q.locator("textarea").fill("2x = 6");
   await q.locator('[data-mx="amode"][data-v="ink"]').click();
   await q.locator(".vt-ink-pad canvas").first().waitFor({ timeout: 5000 });
+  // More space, then Less space takes it back, but never below where it started
+  const padH = () => q.locator(".vt-ink-pad").evaluate(e => e.offsetHeight);
+  const h0 = await padH();
+  if (!(await q.locator('[data-ink="less"]').isDisabled())) throw new Error("Less space is on before any space was added");
+  await q.locator('[data-ink="more"]').click();
+  const h1 = await padH();
+  await q.locator('[data-ink="less"]').click();
+  const h2 = await padH();
+  if (!(h1 > h0 && h2 === h0)) throw new Error(`Writing area heights: ${h0} → more ${h1} → less ${h2}`);
+  if (!(await q.locator('[data-ink="less"]').isDisabled())) throw new Error("Less space is still on at the starting size");
+  const pens = await q.locator('[data-ink="colour"]').evaluateAll(b => b.map(x => x.getAttribute("aria-label")).join(","));
+  if (pens !== "Ink,Black,Blue,Red,Green") throw new Error("Pens: " + pens);
   await q.locator('[data-mx="amode"][data-v="type"]').click();
   if (await q.locator("textarea").inputValue() !== "2x = 6") throw new Error("Typed working was lost");
   await q.locator('[data-mx="toggle"]').click();
