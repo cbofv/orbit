@@ -448,6 +448,16 @@ await check("Maths practice questions: type or write, and a mark scheme", async 
   await q.locator("textarea").fill("2x = 6");
   await q.locator('[data-mx="amode"][data-v="ink"]').click();
   await q.locator(".vt-ink-pad canvas").first().waitFor({ timeout: 5000 });
+  // More space, then Less space takes it back, but never below where it started
+  const padH = () => q.locator(".vt-ink-pad").evaluate(e => e.offsetHeight);
+  const h0 = await padH();
+  if (!(await q.locator('[data-ink="less"]').isDisabled())) throw new Error("Less space is on before any space was added");
+  await q.locator('[data-ink="more"]').click();
+  const h1 = await padH();
+  await q.locator('[data-ink="less"]').click();
+  const h2 = await padH();
+  if (!(h1 > h0 && h2 === h0)) throw new Error(`Writing area heights: ${h0} → more ${h1} → less ${h2}`);
+  if (!(await q.locator('[data-ink="less"]').isDisabled())) throw new Error("Less space is still on at the starting size");
   await q.locator('[data-mx="amode"][data-v="type"]').click();
   if (await q.locator("textarea").inputValue() !== "2x = 6") throw new Error("Typed working was lost");
   await q.locator('[data-mx="toggle"]').click();

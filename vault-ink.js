@@ -136,6 +136,7 @@
     clear: '<path d="M5 7h14M10 7V4.8h4V7M7 7l.8 12.2a1 1 0 0 0 1 .8h6.4a1 1 0 0 0 1-.8L17 7"/>',
     finger: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v3.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L5 15.2a1.5 1.5 0 0 1 2.2-2L9 15"/>',
     more: '<path d="M12 5v14M5 12h14"/>',
+    less: '<path d="M5 12h14"/>',
     image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3 2.5-2.5L19 17"/><path d="M17 2.5l1 1.8 1.8 1-1.8 1-1 1.8-1-1.8-1.8-1 1.8-1z"/>',
   };
   /* Pictures for Annotate image: loaded once and kept, so redraws and the marking PNG can use them */
@@ -222,6 +223,7 @@
     const S = {
       strokes: (d0.strokes || []).map(decode).filter(s => s.pts.length),
       h: Math.max(MIN_H, Math.min(MAX_H, d0.h || opts.height || MIN_H)),
+      h0: Math.max(MIN_H, Math.min(MAX_H, opts.height || MIN_H)),
       bg: d0.bg || opts.background || "lined",
       img: d0.img || null, imgEl: null,
       undo: [], redo: [], scale: 1, dpr: 1, cur: null, pid: null, erasedAny: false, raf: 0,
@@ -237,7 +239,7 @@
       </div><div class="vt-ink-pad" aria-label="${opts.label || "Writing area"}" role="img">
         <canvas class="vt-ink-bg" aria-hidden="true"></canvas><canvas class="vt-ink-main" aria-hidden="true"></canvas><canvas class="vt-ink-live" aria-hidden="true"></canvas>
       </div>
-      <div class="vt-ink-foot"><span class="vt-ink-hint">${touchDevice ? "Write with Apple Pencil. Scroll with your finger. The eraser’s Part setting rubs out just what you touch." : "Draw with your mouse or trackpad."}</span><button type="button" class="chip sm" data-ink="more">${ico("more")}More space</button></div>`;
+      <div class="vt-ink-foot"><span class="vt-ink-hint">${touchDevice ? "Write with Apple Pencil. Scroll with your finger. The eraser’s Part setting rubs out just what you touch." : "Draw with your mouse or trackpad."}</span><span class="vt-ink-space"><button type="button" class="chip sm" data-ink="less">${ico("less")}Less space</button><button type="button" class="chip sm" data-ink="more">${ico("more")}More space</button></span></div>`;
     host.appendChild(el);
     const pad = el.querySelector(".vt-ink-pad");
     const [cBg, cMain, cLive] = ["bg", "main", "live"].map(n => el.querySelector(".vt-ink-" + n));
@@ -269,6 +271,13 @@
       pad.style.height = cssH + "px";
       [cBg, cMain, cLive].forEach(c => { c.width = Math.round(w * S.dpr); c.height = Math.round(cssH * S.dpr); c.style.width = w + "px"; c.style.height = cssH + "px"; });
       drawBg(); drawMain(); xLive.setTransform(1, 0, 0, 1, 0, 0); xLive.clearRect(0, 0, cLive.width, cLive.height);
+      lessState();
+    }
+    function lessState() { const less = el.querySelector('[data-ink="less"]'); if (less) less.disabled = S.h <= floorH(); }
+    /* "Less space" never goes below the starting size, or cuts off writing or a picture */
+    function floorH() {
+      const ink = S.strokes.reduce((m, st) => Math.max(m, bounds(st).y1), 0), b = S.imgEl && imgBox(S.imgEl);
+      return Math.min(MAX_H, Math.max(S.h0, Math.ceil(ink + 60), b ? Math.ceil(b.y + b.h + 160) : 0));
     }
     const toLogical = ctx => ctx.setTransform(S.scale * S.dpr, 0, 0, S.scale * S.dpr, 0, 0);
     function drawBg() {
@@ -301,7 +310,7 @@
 
     /* history */
     function remember() { S.undo.push(S.strokes.slice()); if (S.undo.length > 150) S.undo.shift(); S.redo = []; }
-    function changed() { drawMain(); api.syncHistory(); opts.onChange && opts.onChange(api); }
+    function changed() { drawMain(); lessState(); api.syncHistory(); opts.onChange && opts.onChange(api); }
     function grow(y) {
       if (y > S.h - 70 && S.h < MAX_H) { S.h = Math.min(MAX_H, S.h + GROW); size(); }
     }
@@ -413,6 +422,7 @@
       if (k === "redo") api.redo();
       if (k === "clear" && S.strokes.length) { remember(); S.strokes = []; changed(); }
       if (k === "more") { S.h = Math.min(MAX_H, S.h + GROW); size(); opts.onChange && opts.onChange(api); }
+      if (k === "less") { const f = floorH(); if (S.h > f) { S.h = Math.max(f, S.h - GROW); size(); opts.onChange && opts.onChange(api); } }
       const menu = el.querySelector(".vt-ink-imgmenu"), ib = el.querySelector('[data-ink="image"]');
       const shut = () => { menu.hidden = true; ib.setAttribute("aria-expanded", "false"); };
       if (k === "image") { const open = menu.hidden; menu.hidden = !open; ib.setAttribute("aria-expanded", String(open)); menu.querySelector(".vt-ink-noimg").hidden = !S.img; return; }
