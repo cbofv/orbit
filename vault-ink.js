@@ -22,7 +22,9 @@
   "use strict";
   const W = 1000;                       // logical page width
   const MIN_H = 260, MAX_H = 6000, GROW = 320;
-  const COLOURS = [["ink", "Ink"], ["#2f6fed", "Blue"], ["#e5484d", "Red"], ["#2f9e5f", "Green"]];
+  // Saved strokes keep a colour's place in this list, so add new colours at the end
+  const COLOURS = [["ink", "Ink"], ["#2f6fed", "Blue"], ["#e5484d", "Red"], ["#2f9e5f", "Green"], ["#111111", "Black"]];
+  const COLOUR_ORDER = [0, 4, 1, 2, 3]; // the order the pens show in the toolbar
   const SIZES = [[2.2, "Fine"], [3.6, "Medium"], [6.2, "Bold"]];
   const RULE = { lined: 44, grid: 25 };
   const STEADY = 0.6;                   // how far each point moves towards the pen (1 = no steadying)
@@ -188,7 +190,7 @@
         <button type="button" class="vt-ib vt-txt" data-ink="emode" data-v="stroke" title="Rub out whole lines">Whole line</button>
       </div>
       <div class="vt-ink-grp vt-ink-ergrp" role="group" aria-label="Eraser size">${ERASERS.map(([r, n], i) => `<button type="button" class="vt-ib vt-esz" data-ink="esize" data-v="${i}" aria-label="${n} eraser" title="${n}"><i style="--d:${8 + i * 5}px"></i></button>`).join("")}</div>
-      <div class="vt-ink-grp vt-ink-pengrp">${COLOURS.map(([c, n], i) => `<button type="button" class="vt-ib vt-sw" data-ink="colour" data-v="${i}" aria-label="${n}" title="${n}"><i style="--sw:${c === "ink" ? "var(--ink)" : c}"></i></button>`).join("")}</div>
+      <div class="vt-ink-grp vt-ink-pengrp">${COLOUR_ORDER.map(i => [...COLOURS[i], i]).map(([c, n, i]) => `<button type="button" class="vt-ib vt-sw" data-ink="colour" data-v="${i}" aria-label="${n}" title="${n}"><i style="--sw:${c === "ink" ? "var(--ink)" : c}"></i></button>`).join("")}</div>
       <div class="vt-ink-grp vt-ink-pengrp">${SIZES.map(([, n], i) => `<button type="button" class="vt-ib vt-sz" data-ink="size" data-v="${i}" aria-label="${n} line" title="${n}"><i style="--d:${3 + i * 3}px"></i></button>`).join("")}</div>
       <div class="vt-ink-grp">
         <button type="button" class="vt-ib" data-ink="undo" aria-label="Undo" title="Undo">${ico("undo")}</button>

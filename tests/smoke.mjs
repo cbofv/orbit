@@ -458,6 +458,8 @@ await check("Maths practice questions: type or write, and a mark scheme", async 
   const h2 = await padH();
   if (!(h1 > h0 && h2 === h0)) throw new Error(`Writing area heights: ${h0} → more ${h1} → less ${h2}`);
   if (!(await q.locator('[data-ink="less"]').isDisabled())) throw new Error("Less space is still on at the starting size");
+  const pens = await q.locator('[data-ink="colour"]').evaluateAll(b => b.map(x => x.getAttribute("aria-label")).join(","));
+  if (pens !== "Ink,Black,Blue,Red,Green") throw new Error("Pens: " + pens);
   await q.locator('[data-mx="amode"][data-v="type"]').click();
   if (await q.locator("textarea").inputValue() !== "2x = 6") throw new Error("Typed working was lost");
   await q.locator('[data-mx="toggle"]').click();
