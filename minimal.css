@@ -471,7 +471,7 @@
 
 /* Subject tabs that don't fit go into a More menu (dock.js) */
 #o .seg .o-seg-off { display: none !important; }
-#o .seg.o-seg-fit { overflow: visible; }
+#o .seg.o-seg-fit, #o .subject-view > .s-main > .seg.o-seg-fit { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 #o .o-seg-more { position: relative; display: inline-flex; flex: none; }
 #o .o-seg-more[hidden] { display: none; }
 #o .o-seg-more-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: 500 .85rem var(--body); cursor: pointer; white-space: nowrap; position: relative; z-index: 1; }

@@ -340,6 +340,12 @@ await check("the top-bar widget, the Papers tabs and the subject tabs' More menu
   if (!hidden) throw new Error("No tabs moved into the More menu at 1100px");
   await page.click("#view-english-lit .o-seg-more-btn"); await page.waitForTimeout(200);
   const last = await page.$eval("#view-english-lit .o-seg-menu [data-seg]:last-child", b => b.dataset.seg);
+  // The menu must actually be seen, not clipped by the tab strip it hangs from
+  const seen = await page.$$eval("#view-english-lit .o-seg-menu [data-seg]", items => items.every(b => {
+    const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return r.width > 0 && hit && b.contains(hit);
+  }));
+  if (!seen) throw new Error("The More menu opened but its items can't be seen or clicked");
   await page.click(`#view-english-lit .o-seg-menu [data-seg="${last}"]`); await page.waitForTimeout(400);
   const shownPane = await page.evaluate(id => !document.querySelector(`#view-english-lit [data-pane="${id}"]`).hidden, last);
   if (!shownPane) throw new Error("Choosing a tab from More didn't open it");
