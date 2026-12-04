@@ -94,7 +94,7 @@
     'Global resources': 'Food, water and energy are unevenly distributed and used. Demand is increasing as populations grow and become richer.',
     'Food in the UK': 'The UK imports a lot of food; there is growing demand for seasonal, organic and local food to reduce food miles.',
     'Water in the UK': 'The UK has a water surplus in the north and west and a deficit in the south-east. Water transfer schemes can help but are expensive.',
-    'Energy in the UK': 'The UK’s energy mix is changing: less coal, more gas and renewables. Evaluate the economic and environmental issues.',
+    'Energy in the UK': 'The UK’s energy mix is changing: coal has gone, gas has fallen and renewables now make about half of our electricity. Evaluate the economic and environmental issues.',
     'Global food security': 'Food security depends on climate, technology, pests and diseases, conflict, poverty and water stress.',
     'Increasing food supply': 'Irrigation, aeroponics, hydroponics, the Green Revolution and GM crops can increase food supply. Evaluate their sustainability.',
     'Indus Basin Irrigation System': 'The Indus Basin Irrigation System in Pakistan is one of the largest irrigation systems in the world. It has increased food production but caused problems such as waterlogging and salinisation.',
