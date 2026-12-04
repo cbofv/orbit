@@ -293,6 +293,12 @@ model sentences, an exam-style question with ✓ AO1/AO2/AO3 lines, common mista
 `notes/figs-english-literature.js`. The quotation bank (`QUOTES`) stays in `app.js` and still shows under each subtopic.
 An Inspector Calls and post-1900 poems are paraphrased, not quoted, because they are still in copyright.
 
+Flashcards for these four subjects (`FULL_NOTES` in `app.js`) come from every part of the notes: labelled points and
+short "Term: meaning" points become term cards, each exam-style question (and worked example with a clear question)
+becomes one card with its ✓ mark scheme on the back, and a subtopic's common mistakes become one card. Card backs keep
+their line breaks. The hand-written cards in `notes/cards-<subject>.js` must agree with the notes, and the English
+Literature ones paraphrase An Inspector Calls and the post-1900 poems in the same way.
+
 The Vault lists only real papers: official AQA papers are uploaded privately to Supabase (The Vault → Manage papers).
 The old Orchard practice papers now live in `vault/examples/<subject>/` as worked examples of the format. They aren't
 shown on the site, but the smoke tests use them (`vault/examples/index.json`).

@@ -174,3 +174,9 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   27 diagrams and tables (notes/figs-english-literature.js: plot timelines, character maps and arcs, context timelines,
   the Great Chain of Being, the poem grid and best pairs, essay and timing plans) sit in the notes. Unseen timing now
   adds up to 45 minutes. Some English Literature flashcard progress may reset; the hand-written cards are unchanged.
+- Flashcards synced with the rewritten Biology, Chemistry, Physics and English Literature notes. Exam-style questions
+  and worked examples are now cards (question on the front, mark scheme on the back), each subtopic's common mistakes
+  are a card, and short "Term: meaning" points in the notes become term cards: about 660 new cards. The hand-written
+  English Literature cards now paraphrase An Inspector Calls and the post-1900 poems, as the notes do, and the unseen
+  poetry timings agree everywhere (30 minutes for the 24-mark question including reading, 15 for the 8-mark one).
+  Maths and Further Maths have no flashcards by design (they use Practice and Mastery), so they are unchanged.
