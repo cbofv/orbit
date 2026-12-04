@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-1aeddbf8";
+const CACHE = "orchard-9e9298ea";
 const SHELL = [
   "./",
   "index.html",
@@ -19,8 +19,8 @@ const SHELL = [
   "manifest.webmanifest",
   "account.css?v=f863a7c262",
   "account.js?v=256b158a4e",
-  "app.css?v=fa82ab012f",
-  "app.js?v=89cb4ae696",
+  "app.css?v=f840278746",
+  "app.js?v=17eeb1e20b",
   "dock.js?v=c554bebea6",
   "fc.css?v=95b139438d",
   "fun.css?v=841248b870",
@@ -33,17 +33,17 @@ const SHELL = [
   "notes/biology.js?v=6ac05d52e7",
   "notes/cards-biology.js?v=254266d14f",
   "notes/cards-chemistry.js?v=0c49937eb9",
-  "notes/cards-english-literature.js?v=dad8c34f18",
+  "notes/cards-english-literature.js?v=962e49806a",
   "notes/cards-geography.js?v=552d0a2e2c",
   "notes/cards-physics.js?v=053eb500fd",
   "notes/cards-psychology.js?v=200e0ea6b4",
   "notes/cards-religious-studies.js?v=e839cd7573",
   "notes/cards-spanish.js?v=2f6cd1ed86",
   "notes/chemistry.js?v=80a51a6756",
-  "notes/english-literature.js?v=53b7349a2b",
+  "notes/english-literature.js?v=8cae2e8219",
   "notes/figs-biology.js?v=69d55b31db",
   "notes/figs-chemistry.js?v=6a70ea80f5",
-  "notes/figs-english-literature.js?v=2fbabd4e72",
+  "notes/figs-english-literature.js?v=a819a7d6bd",
   "notes/figs-maths.js?v=decca7a012",
   "notes/figs-physics.js?v=422ff1e3e2",
   "notes/further-maths.js?v=0c1dea8036",

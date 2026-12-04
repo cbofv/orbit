@@ -360,7 +360,7 @@
     const X = m => 20 + m * 380 / 45;
     const seg = (a, b, t, c) => `<rect class="${c}" x="${r1(X(a))}" y="30" width="${r1(X(b) - X(a))}" height="50" rx="6"/>` + T(r1((X(a) + X(b)) / 2), 60, t, 'middle', 'sm');
     return S(130, 'Timing Section C (about 45 minutes)',
-      seg(0, 5, 'read', 'fn') + seg(5, 33, '27.1: the 24-mark essay (about 28 min)', 'fb') + seg(33, 45, '27.2: 8 marks', 'fg') +
-      [0, 5, 33, 45].map(m => T(r1(X(m)), 100, m + ' min', 'middle', 'sm')).join('') + T(210, 122, 'Don’t let the 24-mark answer eat into the 8-mark one', 'middle', 'sm'));
+      seg(0, 5, 'read', 'fn') + seg(5, 30, '27.1: write the 24-mark essay', 'fb') + seg(30, 45, '27.2: 8 marks', 'fg') +
+      [0, 5, 30, 45].map(m => T(r1(X(m)), 100, m + ' min', 'middle', 'sm')).join('') + T(210, 122, 'Don’t let the 24-mark answer eat into the 8-mark one', 'middle', 'sm'));
   })();
 })();

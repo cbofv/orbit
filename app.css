@@ -1084,7 +1084,7 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 6px; border-radius: 6
 .face-kicker { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); }
 .face-main { overflow: auto; font-family: var(--display); font-size: clamp(1.35rem, 4.2vw, 2.1rem); line-height: 1.25; text-shadow: 0 0 22px rgba(255,255,255,.25); }
 .face-main.is-quote { font-size: clamp(1.05rem, 3vw, 1.45rem); line-height: 1.45; }
-.face-ans { overflow: auto; font-size: clamp(1rem, 2.7vw, 1.2rem); line-height: 1.6; }
+.face-ans { overflow: auto; white-space: pre-line; font-size: clamp(1rem, 2.7vw, 1.2rem); line-height: 1.6; }
 /* Long cards (whole points, model answers) scroll inside the card instead of being cut off */
 .face-main, .face-ans { min-height: 0; flex-shrink: 1; }
 .face-main.is-long { font-family: inherit; font-size: clamp(1rem, 2.6vw, 1.2rem); line-height: 1.55; }

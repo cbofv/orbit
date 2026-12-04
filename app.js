@@ -6946,6 +6946,12 @@ const ICON_QUIZ = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path
 /* Essay sections (arguments, interpretations, tips) get their section named on the card */
 const OPINION_HEADS = ['12-mark angles', 'Ways to argue', 'Interpretations', 'Common mistakes', 'Revision tips', 'Paragraph structure', 'Paragraph plan', 'A quick checklist', 'Useful connectives', 'How to write about them', 'Using context well', 'Applying it', 'Using it', 'Evaluation'];
 const OPINION_LABEL = /^(for|against|conclusion idea|important|not necessary|helpful|unhelpful)\b|matters (most|more)$|(is|are) (essential|better|fair|unfair)$/i;
+/* Subjects whose notes/*.js file is the whole of their notes. Every kind of section there
+   becomes cards: exam-style questions and worked examples as whole question cards, the
+   common mistakes as one card, and short "Term: meaning" points as term cards. */
+const FULL_NOTES = new Set(['bio', 'chem', 'phys', 'el']);
+const WHOLE_Q = /^(\(HT\) )?(Exam-style question|Worked example)/;
+const SHORT_LABEL = /^([A-Z][^:“”"<]{0,38}?):\s+(\S[\s\S]*)$/;
 function buildCards() {
   if (CARD_CACHE) return CARD_CACHE;
   const cards = [], seen = new Set();
@@ -6957,7 +6963,7 @@ function buildCards() {
   ALL_SUBS.forEach(s => {
     const t = s.topic, n = (NOTES[t.id] || {})[s.name];
     if (!n || t.def.noCards) return;
-    const base = { subKeys: [s.key], topicId: t.id, defId: t.def.id, ctx: t.name };
+    const base = { subKeys: [s.key], topicId: t.id, defId: t.def.id, ctx: t.name }, full = FULL_NOTES.has(t.def.id);
     /* Everything in the notes becomes a card: the summary, every point in every
        section, and the Grade 9 insight */
     if (n.s && s.name !== t.def.allQuotesSub) add({ ...base, kind: 'summary', prompt: 'Sum it up', front: s.name, back: stripTags(n.s) });
@@ -6968,6 +6974,29 @@ function buildCards() {
          worked examples and long explanations don't split into good cards. Their hand-written
          question cards come from n.qa below. */
       const labelsOnly = !!(opt && opt.extra) && !/^(Common mistakes|Key terms)/.test(head);
+      if (full && WHOLE_Q.test(head)) {
+        /* A question (or worked-example problem) on the front, its mark scheme or working on the back.
+           An exam-style section can hold several questions: each starts at a line without a ✓. */
+        const groups = [];
+        pts.forEach((x, i) => { const t = stripTags(x); if (!t) return; if (!groups.length || (/^Exam/.test(head.replace(/^\(HT\) /, '')) && !/^✓/.test(t) && groups[groups.length - 1].length > 1)) groups.push([t]); else groups[groups.length - 1].push(t); });
+        /* A worked example whose first line already holds working ("… = …") is a set of short examples, not a question */
+        groups.forEach(([q, ...a]) => { if (a.length && !(/Worked example/.test(head) && /=/.test(q))) add({ ...base, kind: 'exam', prompt: `${s.name} · ${head}`, front: q, back: a.join('\n'), noQuiz: true }); });
+        return;
+      }
+      if (full && head === 'Common mistakes') {
+        const list = pts.map(stripTags).filter(Boolean);
+        if (list.length) add({ ...base, kind: 'mistake', prompt: 'What are the common mistakes?', front: s.name, back: list.map(x => '✗ ' + x).join('\n'), noQuiz: true });
+        return;
+      }
+      if (full && labelsOnly && !MODEL_HEADS.includes(head)) {
+        /* Short "Term: what it means" points with no bold label */
+        pts.forEach(b => {
+          if (/<b>/.test(b)) return;
+          const m = stripTags(b).match(SHORT_LABEL);
+          if (!m || m[1].split(' ').length > 4 || /^(it|he|she|they|this|these|that|there|we|you|i)\b/i.test(m[1]) || /^(examples?|q|a|answer|results?|(part|tube|step|stage) \d+)$/i.test(m[1])) return;
+          add({ ...base, kind: 'label', label: m[1], prompt: OPINION_LABEL.test(m[1]) || /^conclusion$/i.test(m[1]) || OPINION_HEADS.includes(head) ? where : s.name, front: m[1], back: m[2] });
+        });
+      }
       if (MODEL_HEADS.includes(head) && t.def.reverse) {
         /* Spanish model answers come as a pair: the Spanish, then “In English: …” */
         for (let i = 0; i < pts.length; i++) {

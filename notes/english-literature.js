@@ -2551,8 +2551,8 @@
         'Forced himself on Eva and got her pregnant.',
         'Stole money from his father’s business.',
         'Angrily blames his mother and accepts his guilt at the end.',
-        'The son, initially immature and heavy-drinking, “half shy, half assertive”; he used Eva, got her pregnant and stole money from his father’s office.',
-        'He accepts responsibility and is ashamed of his parents’ refusal to change: “You’re not the kind of father a chap could go to when he’s in trouble.”',
+        'The son, initially immature, heavy-drinking and awkward, half shy and half assertive; he used Eva, got her pregnant and stole money from his father’s office.',
+        'He accepts responsibility and is ashamed of his parents’ refusal to change, telling his father he is not the kind of father a son could turn to in trouble.',
         'Represents the younger generation’s capacity to learn, giving Priestley’s message hope.',
       ],
       more: [
@@ -2669,9 +2669,9 @@
         'The Inspector argues the opposite: we are all part of one community.',
         'Each Birling contributed to Eva’s death; no single person is to blame.',
         'The younger characters accept responsibility; the older ones do not.',
-        'The play’s central message: “We are members of one body. We are responsible for each other” (the Inspector’s final speech).',
-        'Contrast with Birling: “a man has to mind his own business and look after himself and his own”.',
-        'The ending warns that if society doesn’t learn, it will be taught “in fire and blood and anguish” — a reference to the World Wars.',
+        'The play’s central message, from the Inspector’s final speech: we are all members of one body, responsible for each other.',
+        'Contrast with Birling, who says a man should mind his own business and look after himself and his own family.',
+        'The ending warns that if society doesn’t learn, it will be taught through terrible suffering: a reference to the World Wars.',
       ],
       more: [
         ['Where it appears', [
@@ -2707,7 +2707,7 @@
         'Birling values his knighthood and status over people.',
         'Gerald’s parents look down on the Birlings.',
         'The Birlings represent the capitalist upper-middle class; Eva represents the working class.',
-        'Mrs Birling’s prejudice (“Girls of that class…”) shows class contempt; Gerald’s aristocratic background shows class boundaries.',
+        'Mrs Birling’s scorn for working-class girls as a group shows class contempt; Gerald’s aristocratic background shows class boundaries.',
         'Priestley exposes how class privilege lets the rich exploit the poor without consequences.',
       ],
       more: [
@@ -3016,8 +3016,8 @@
         'The heavily furnished dining room suggests comfortable, solid wealth.',
         'Directions describe personalities and tones of voice.',
         'The doorbell and telephone mark key turning points.',
-        'Lighting changes from “pink and intimate” to “brighter and harder” when the Inspector arrives, symbolising the exposure of truth.',
-        'The Inspector creates “an impression of massiveness, solidity and purposefulness”.',
+        'Lighting changes from soft, pink and cosy to brighter and harder when the Inspector arrives, symbolising the exposure of truth.',
+        'The stage directions say the Inspector gives an impression of weight, solidity and purpose, whatever his size.',
       ],
       more: [
         ['Model sentence', [
@@ -3043,7 +3043,7 @@
         'He challenges every character’s excuses.',
         'His final speech works almost like a sermon.',
         'He leaves the stage to let the message sink in.',
-        'The Inspector controls the pace (“One person and one line of inquiry at a time”) and delivers the moral message directly.',
+        'The Inspector controls the pace, insisting on one person and one line of inquiry at a time, and delivers the moral message directly.',
         'His name, Goole, puns on “ghoul”, suggesting he may be supernatural or a moral conscience.',
       ],
       more: [
@@ -4160,9 +4160,9 @@
     'Timing and planning': {
       s: 'Section C is worth 32 marks in about 45 minutes.',
       p: [
-        'About 5 minutes reading and annotating the first poem.',
-        'About 25–28 minutes on the 24-mark question.',
-        'About 12–15 minutes on the 8-mark question, including reading the second poem.',
+        'About 30 minutes on the 24-mark question (27.1), including about 5 minutes reading and annotating the poem.',
+        'About 15 minutes on the 8-mark question (27.2), including reading the second poem.',
+        'That is the 45 minutes of Section C: do not let the 24-mark answer eat into the 8-mark one.',
         'Leave a minute or two to check your spelling and that you answered the question’s focus.',
         'Section C is 32 marks (24 + 8) in about 45 minutes; read each poem twice, annotate, then plan.',
       ],
