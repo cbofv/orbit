@@ -163,3 +163,8 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   mark-scheme answers or common mistakes, and a Grade 9 insight. About 105 diagrams and tables (notes/figs-physics.js)
   sit in the notes. Equations are marked "(given)" where they are on the AQA equation sheet (T = 1/f and magnification
   included). Physics flashcard progress resets, because the card text changed.
+- Maths and Further Maths notes rewritten as one complete source each (notes/maths.js, notes/further-maths.js), kept
+  concise: every subtopic keeps its method steps and facts, and gains an exam-style question with mark-scheme ticks and
+  common mistakes. 56 diagrams and tables (notes/figs-maths.js: graph shapes, transformations, circle theorems,
+  trigonometry, statistics charts, matrices, calculus) sit in the notes. The formula-sheet notes match AQA's 2027
+  Higher tier insert. No flashcard progress is lost.

@@ -280,6 +280,12 @@ worked examples, exam-style questions with mark-scheme answers, common mistakes)
 `notes/figs-biology.js`, `notes/figs-chemistry.js` and `notes/figs-physics.js` (one shared `window.NOTE_FIGS`, inline SVG and tables), each placed as `[where, key, caption]` where
 `where` is `'top'`, `''` (after the key facts) or the heading of a `more` section.
 
+Maths and Further Maths work the same way: `notes/maths.js` and `notes/further-maths.js` are the whole of their method
+notes (both `MXN` objects in `app.js` are empty). Each subtopic has `s`, `steps`, `facts`, `more` (worked examples, an
+exam-style question with ✓ mark-scheme lines, common mistakes), `tip` (the Grade 9 insight) and `figs` from
+`notes/figs-maths.js`, placed with `''` (below the facts) or a `more` heading. The live model answers and the practice
+ladder are still generated in `app.js`. Maths flashcards don't come from these notes, so card progress is unaffected.
+
 The Vault lists only real papers: official AQA papers are uploaded privately to Supabase (The Vault → Manage papers).
 The old Orchard practice papers now live in `vault/examples/<subject>/` as worked examples of the format. They aren't
 shown on the site, but the smoke tests use them (`vault/examples/index.json`).
