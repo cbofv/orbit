@@ -180,3 +180,12 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   English Literature cards now paraphrase An Inspector Calls and the post-1900 poems, as the notes do, and the unseen
   poetry timings agree everywhere (30 minutes for the 24-mark question including reading, 15 for the 8-mark one).
   Maths and Further Maths have no flashcards by design (they use Practice and Mastery), so they are unchanged.
+- Geography notes rewritten as one complete source (notes/geography.js) for all 102 subtopics: the "In more depth"
+  sections are folded into the key points, and every subtopic gains an exam-style question with AQA-style mark-scheme
+  points (2 to 9 marks), common mistakes and, where useful, extra explanation. 63 diagrams and tables
+  (notes/figs-geography.js: plate margins, atmospheric circulation, tropical storms, coastal, river and glacial
+  landforms, hydrographs, the DTM, population pyramids, the UK energy mix, map skills, the enquiry process and exam
+  plans) sit in the notes. Facts updated: UK population about 69 million (ONS, mid-2024), global warming about
+  1.2–1.3 °C, Rio about 6.2 million (2022 census), the UK's 2024 electricity mix (DESNZ). The NEE case study label is
+  gone, as Nigeria is in. Geography flashcards now include the exam questions and common mistakes (about 270 new
+  cards); existing card progress is kept where the card text is unchanged.

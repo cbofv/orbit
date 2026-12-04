@@ -293,7 +293,14 @@ model sentences, an exam-style question with ✓ AO1/AO2/AO3 lines, common mista
 `notes/figs-english-literature.js`. The quotation bank (`QUOTES`) stays in `app.js` and still shows under each subtopic.
 An Inspector Calls and post-1900 poems are paraphrased, not quoted, because they are still in copyright.
 
-Flashcards for these four subjects (`FULL_NOTES` in `app.js`) come from every part of the notes: labelled points and
+Geography works the same way: `notes/geography.js` is the whole of the notes for all eleven topics (`NOTES.ghaz` to
+`NOTES.gskill` in `app.js` are empty). Each subtopic has `s`, `p`, `more` (case-study facts, evaluation, an exam-style
+question with ✓ mark-scheme lines, common mistakes), `g9` and `figs` from `notes/figs-geography.js`. Case-study
+subtopics that are not in `GEO_DEF` (Dorset, Lyme Regis, the Tees, Banbury, the Lake District, Nigeria, Jamaica and
+three UK-economy subtopics) are added by the third argument of `add()`. `notes/g9-geography.js` only fills a missing
+Grade 9 insight, so it changes nothing while every subtopic has one.
+
+Flashcards for these five subjects (`FULL_NOTES` in `app.js`) come from every part of the notes: labelled points and
 short "Term: meaning" points become term cards, each exam-style question (and worked example with a clear question)
 becomes one card with its ✓ mark scheme on the back, and a subtopic's common mistakes become one card. Card backs keep
 their line breaks. The hand-written cards in `notes/cards-<subject>.js` must agree with the notes, and the English
