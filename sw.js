@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-9121cd90";
+const CACHE = "orchard-1b4c866a";
 const SHELL = [
   "./",
   "index.html",
@@ -19,8 +19,8 @@ const SHELL = [
   "manifest.webmanifest",
   "account.css?v=f863a7c262",
   "account.js?v=256b158a4e",
-  "app.css?v=405fb763d3",
-  "app.js?v=79b6415ed1",
+  "app.css?v=fa82ab012f",
+  "app.js?v=972dc80247",
   "dock.js?v=c554bebea6",
   "fc.css?v=95b139438d",
   "fun.css?v=841248b870",
@@ -30,7 +30,7 @@ const SHELL = [
   "mock-data.js?v=bf896a805f",
   "mock.css?v=6022dbb321",
   "mock.js?v=5d4947f94a",
-  "notes/biology.js?v=ad2ba8a8c1",
+  "notes/biology.js?v=6ac05d52e7",
   "notes/cards-biology.js?v=254266d14f",
   "notes/cards-chemistry.js?v=0c49937eb9",
   "notes/cards-english-literature.js?v=dad8c34f18",
@@ -41,6 +41,7 @@ const SHELL = [
   "notes/cards-spanish.js?v=2f6cd1ed86",
   "notes/chemistry.js?v=ce8827052a",
   "notes/english-literature.js?v=0d37303e63",
+  "notes/figs-biology.js?v=69d55b31db",
   "notes/further-maths.js?v=fdf52f71a7",
   "notes/g9-biology.js?v=bbf2669e28",
   "notes/g9-chemistry.js?v=ebc1a572bb",

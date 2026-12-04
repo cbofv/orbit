@@ -150,3 +150,7 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - RS: 12-mark angles (statement, for, against, conclusion idea, with sources) for Human sexuality, Origins of the universe, Abortion, Euthanasia, Death penalty and Reasons for crime.
 - Vault: Further Maths Paper 1 set A (non-calculator, 37 marks: binomial, factor theorem, stationary points and second derivative, tangent, circle, matrices, trig equation, surds, three unknowns, limits, range). Answers checked with a computer algebra system. 17 Vault papers.
 - Vault: Spanish Paper 3 (Reading, Higher) set A, 29 marks: three original Spanish texts (family and future plans, the Feria de Abril, young people and phones) with questions in English, and a translation into English. 18 Vault papers.
+- Biology notes rewritten as one complete source (notes/biology.js): the "In more depth" sections are folded into the
+  notes, every subtopic has key facts, explanations and an exam-style question or common mistakes, and about 100
+  diagrams and tables (notes/figs-biology.js) sit in the notes. New subtopics: "The lungs and gas exchange" and
+  "Impact of environmental change". Biology flashcard progress resets, because the card text changed.
