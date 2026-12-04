@@ -168,3 +168,9 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   common mistakes. 56 diagrams and tables (notes/figs-maths.js: graph shapes, transformations, circle theorems,
   trigonometry, statistics charts, matrices, calculus) sit in the notes. The formula-sheet notes match AQA's 2027
   Higher tier insert. No flashcard progress is lost.
+- English Literature notes rewritten as one complete source (notes/english-literature.js) for Macbeth, A Christmas
+  Carol, An Inspector Calls, Power and Conflict and unseen poetry: the "In more depth" sections are folded into the key
+  points, and most subtopics gain an exam-style question with what earns AO1, AO2 and AO3 marks, plus common mistakes.
+  27 diagrams and tables (notes/figs-english-literature.js: plot timelines, character maps and arcs, context timelines,
+  the Great Chain of Being, the poem grid and best pairs, essay and timing plans) sit in the notes. Unseen timing now
+  adds up to 45 minutes. Some English Literature flashcard progress may reset; the hand-written cards are unchanged.

@@ -286,6 +286,13 @@ exam-style question with ✓ mark-scheme lines, common mistakes), `tip` (the Gra
 `notes/figs-maths.js`, placed with `''` (below the facts) or a `more` heading. The live model answers and the practice
 ladder are still generated in `app.js`. Maths flashcards don't come from these notes, so card progress is unaffected.
 
+English Literature works the same way too: `notes/english-literature.js` is the whole of the notes for Macbeth,
+A Christmas Carol, An Inspector Calls, Power and Conflict and unseen poetry (`NOTES.macbeth`, `.acc`, `.aic`, `.pc` and
+`.unseen` in `app.js` are empty). Each subtopic has `s`, `p`, `more` (scene-by-scene or stanza-by-stanza detail, methods,
+model sentences, an exam-style question with ✓ AO1/AO2/AO3 lines, common mistakes), `g9` and `figs` from
+`notes/figs-english-literature.js`. The quotation bank (`QUOTES`) stays in `app.js` and still shows under each subtopic.
+An Inspector Calls and post-1900 poems are paraphrased, not quoted, because they are still in copyright.
+
 The Vault lists only real papers: official AQA papers are uploaded privately to Supabase (The Vault → Manage papers).
 The old Orchard practice papers now live in `vault/examples/<subject>/` as worked examples of the format. They aren't
 shown on the site, but the smoke tests use them (`vault/examples/index.json`).
