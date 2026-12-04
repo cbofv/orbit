@@ -189,3 +189,11 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   1.2–1.3 °C, Rio about 6.2 million (2022 census), the UK's 2024 electricity mix (DESNZ). The NEE case study label is
   gone, as Nigeria is in. Geography flashcards now include the exam questions and common mistakes (about 270 new
   cards); existing card progress is kept where the card text is unchanged.
+- Psychology notes rewritten as one complete source (notes/psychology.js) for all 102 subtopics: the "In more depth"
+  sections are folded into the key points, and every subtopic gains an exam-style question with AQA-style mark-scheme
+  points (2 to 9 marks), common mistakes and, where useful, extra explanation. 74 diagrams and tables
+  (notes/figs-psychology.js: the multi-store model, serial position curve, depth cues and illusions, Piaget's stages
+  and tasks, research-methods tables, Asch, Milgram, the bystander effect, the waggle dance, the nervous system, neuron,
+  synapse, brain lobes, CBT, Kaij and Wiles results, and exam plans) sit in the notes. Psychology flashcards now include
+  the exam questions and common mistakes (about 210 new cards); existing card progress is kept where the card text is
+  unchanged.

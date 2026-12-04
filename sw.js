@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-ec3240ec";
+const CACHE = "orchard-131bc225";
 const SHELL = [
   "./",
   "index.html",
@@ -20,7 +20,7 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=256b158a4e",
   "app.css?v=f840278746",
-  "app.js?v=43c23d1304",
+  "app.js?v=9a6b6a71e7",
   "dock.js?v=c554bebea6",
   "fc.css?v=95b139438d",
   "fun.css?v=841248b870",
@@ -47,6 +47,7 @@ const SHELL = [
   "notes/figs-geography.js?v=3c99c74ee0",
   "notes/figs-maths.js?v=decca7a012",
   "notes/figs-physics.js?v=422ff1e3e2",
+  "notes/figs-psychology.js?v=f113fba28f",
   "notes/further-maths.js?v=0c1dea8036",
   "notes/g9-biology.js?v=bbf2669e28",
   "notes/g9-chemistry.js?v=ebc1a572bb",
@@ -57,7 +58,7 @@ const SHELL = [
   "notes/geography.js?v=ce8b9c2b6a",
   "notes/maths.js?v=6a457ae115",
   "notes/physics.js?v=2211fc9cff",
-  "notes/psychology.js?v=850b304577",
+  "notes/psychology.js?v=38d98ea484",
   "notes/religious-studies.js?v=47ae4a0203",
   "notes/spanish.js?v=a3fe7934d9",
   "phone.css?v=12618da1e1",
