@@ -492,7 +492,7 @@ drop policy if exists "Update your own membership" on public.room_members;
 drop policy if exists "Leave a room" on public.room_members;
 create policy "See who is in rooms you can see" on public.room_members for select to authenticated using (public.can_see_room(room_id));
 create policy "Join rooms you can see" on public.room_members for insert to authenticated with check (user_id = (select auth.uid()) and public.can_see_room(room_id));
-create policy "Update your own membership" on public.room_members for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "Update your own membership" on public.room_members for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()) and public.can_see_room(room_id));
 create policy "Leave a room" on public.room_members for delete to authenticated using (user_id = (select auth.uid()));
 
 -- ---------- Announcements (admins post, everyone reads) ---------------------
