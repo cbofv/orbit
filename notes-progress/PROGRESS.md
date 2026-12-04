@@ -154,3 +154,7 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   notes, every subtopic has key facts, explanations and an exam-style question or common mistakes, and about 100
   diagrams and tables (notes/figs-biology.js) sit in the notes. New subtopics: "The lungs and gas exchange" and
   "Impact of environmental change". Biology flashcard progress resets, because the card text changed.
+- Chemistry notes rewritten as one complete source (notes/chemistry.js), as Biology was: the "In more depth" sections
+  are folded in, every subtopic has key facts, explanations, worked examples, an exam-style question with mark-scheme
+  answers or common mistakes, and a Grade 9 insight. 100 diagrams and tables (notes/figs-chemistry.js) sit in the
+  notes. Chemistry flashcard progress resets, because the card text changed.
