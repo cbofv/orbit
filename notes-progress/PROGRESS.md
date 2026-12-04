@@ -158,3 +158,8 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   are folded in, every subtopic has key facts, explanations, worked examples, an exam-style question with mark-scheme
   answers or common mistakes, and a Grade 9 insight. 100 diagrams and tables (notes/figs-chemistry.js) sit in the
   notes. Chemistry flashcard progress resets, because the card text changed.
+- Physics notes rewritten as one complete source (notes/physics.js), as Biology and Chemistry were: the "In more depth"
+  sections are folded in, every subtopic has key facts, explanations, worked examples, an exam-style question with
+  mark-scheme answers or common mistakes, and a Grade 9 insight. About 105 diagrams and tables (notes/figs-physics.js)
+  sit in the notes. Equations are marked "(given)" where they are on the AQA equation sheet (T = 1/f and magnification
+  included). Physics flashcard progress resets, because the card text changed.
