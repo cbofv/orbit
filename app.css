@@ -1179,6 +1179,43 @@ sup .mf { font-size: .8em; }
 .mx-cv { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; padding: 0 .35em; margin: 0 .1em; line-height: 1.2; border-left: 1px solid currentColor; border-right: 1px solid currentColor; border-radius: 6px; }
 .mx-fig { display: block; width: min(100%, 260px); height: auto; margin: 12px 0 2px; color: var(--ink-soft); }
 .mx-fig text { fill: var(--ink); font: 13px var(--body); }
+/* Note diagrams (notes/figs-*.js): drawn with currentColor and see-through colour fills, so every theme works */
+.nfig { margin: 4px 0 24px; padding: 16px 14px 12px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 4%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent); }
+.nfig svg { display: block; width: 100%; max-width: 500px; height: auto; margin: 0 auto; color: var(--ink-soft); overflow: visible; }
+.nfig svg text { fill: var(--ink); font: 14px/1 var(--body); }
+.nfig svg text.sm { font-size: 12px; fill: var(--ink-soft); }
+.nfig svg .b { font-weight: 650; }
+.nfig .k { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.nfig .kt { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; }
+.nfig .ld { fill: none; stroke: currentColor; stroke-width: .9; opacity: .7; }
+.nfig .ah { fill: currentColor; stroke: none; }
+.nfig .dash { stroke-dasharray: 4 4; }
+.nfig .pn, .nfig .pb, .nfig .pr, .nfig .py, .nfig .pg, .nfig .pi { fill: none; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.nfig .pn { stroke: color-mix(in srgb, var(--ink) 26%, transparent); }
+.nfig .pb { stroke: rgba(80, 150, 255, .5); } .nfig .pr { stroke: rgba(239, 83, 104, .5); } .nfig .py { stroke: rgba(245, 190, 50, .5); }
+.nfig .pg { stroke: rgba(60, 190, 110, .7); } .nfig .pi { stroke: rgba(239, 120, 140, .45); stroke-width: 8; }
+.nfig .ntab th[scope="row"] { white-space: normal; min-width: 90px; }
+.nfig .fn { fill: color-mix(in srgb, var(--ink) 8%, transparent); stroke: currentColor; stroke-width: 1.4; }
+.nfig .fr { fill: rgba(239, 83, 104, .22); stroke: #ef5368; stroke-width: 1.5; }
+.nfig .fb { fill: rgba(80, 150, 255, .22); stroke: #5096ff; stroke-width: 1.5; }
+.nfig .fg { fill: rgba(60, 190, 110, .22); stroke: #3cbe6e; stroke-width: 1.5; }
+.nfig .fy { fill: rgba(245, 190, 50, .26); stroke: #e0a91c; stroke-width: 1.5; }
+.nfig .fp { fill: rgba(170, 110, 240, .22); stroke: #a86ef0; stroke-width: 1.5; }
+.nfig .fo { fill: rgba(255, 140, 60, .24); stroke: #ff8c3c; stroke-width: 1.5; }
+.nfig .sr { fill: none; stroke: #ef5368; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nfig .sb { fill: none; stroke: #5096ff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nfig .sg { fill: none; stroke: #3cbe6e; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nfig .sy { fill: none; stroke: #e0a91c; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nfig .sp { fill: none; stroke: #a86ef0; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nfig .so { fill: none; stroke: #ff8c3c; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nfig .dr { fill: #ef5368; } .nfig .db { fill: #5096ff; } .nfig .dg { fill: #3cbe6e; } .nfig .dy { fill: #e0a91c; } .nfig .dp { fill: #a86ef0; } .nfig .do { fill: #ff8c3c; } .nfig .dn { fill: currentColor; }
+.nfig text.tr { fill: #ef5368; } .nfig text.tb { fill: #5096ff; } .nfig text.tg { fill: #3cbe6e; } .nfig text.ty { fill: #e0a91c; } .nfig text.tp { fill: #a86ef0; } .nfig text.to { fill: #ff8c3c; }
+.nfig figcaption { margin: 10px auto 0; max-width: 540px; font-size: .86rem; line-height: 1.5; color: var(--ink-soft); text-align: center; }
+.nfig .ntab { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.45; }
+.nfig .ntab th, .nfig .ntab td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); color: var(--ink-soft); }
+.nfig .ntab th { color: var(--ink); font-weight: 600; }
+.nfig .ntab tr:last-child td { border-bottom: 0; }
+.nfig .ntab-wrap { overflow-x: auto; }
 .mx-notes { margin: 30px 0 8px; }
 .mx-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; line-height: 1.6; color: var(--ink-soft); }
 .mx-steps li::marker { color: var(--ink-faint); font-family: var(--display); }

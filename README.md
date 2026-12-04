@@ -274,6 +274,12 @@ Two more kinds of file sit beside them:
 
 `node tests/notes-gaps.mjs` lists any subtopic with no notes, no Grade 9 insight or no extra sections.
 
+Biology is the exception: `notes/biology.js` is the whole of its notes (the Biology `NOTES` objects in `app.js` are
+empty). Each subtopic has `s`, `p` (labelled key facts, which become flashcards), `more` (explanation sections,
+worked examples, exam-style questions with mark-scheme answers, common mistakes), `g9`, and `figs`: diagrams from
+`notes/figs-biology.js` (`window.NOTE_FIGS`, inline SVG and tables), each placed as `[where, key, caption]` where
+`where` is `'top'`, `''` (after the key facts) or the heading of a `more` section.
+
 The Vault lists only real papers: official AQA papers are uploaded privately to Supabase (The Vault → Manage papers).
 The old Orchard practice papers now live in `vault/examples/<subject>/` as worked examples of the format. They aren't
 shown on the site, but the smoke tests use them (`vault/examples/index.json`).
