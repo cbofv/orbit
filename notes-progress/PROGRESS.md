@@ -209,3 +209,13 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   2026); abortion decriminalised for women in England and Wales (Crime and Policing Act 2026); no-fault divorce
   (2022); Sarah Mullally first woman Archbishop of Canterbury (2026). New points: whether causing suffering can be
   good, and the principle of utility. RS flashcards now include the exam questions and mistakes (about 225 new cards).
+- Spanish notes rewritten as one complete source (notes/spanish.js) for all 60 subtopics, vocabulary included (the
+  extra vocabulary that spanish.js used to merge at run time now sits in the notes, word for word, and g9-spanish.js
+  is folded in). Every subtopic gains an exam-style question in the AQA 8692 Higher format (translations both ways,
+  role-play and photo-card prompts, dictation spelling, 90- and 150-word plans) with model answers, and common
+  mistakes; vocabulary topics gain useful sentences; grammar examples become Spanish-English pairs. 54 diagrams and
+  tables (notes/figs-spanish.js: a tense timeline, conjugation tables, preterite v imperfect, the subjunctive and its
+  triggers, si clauses, ser and estar, gustar, the boot, pronouns, por and para, the four papers, sound-spelling,
+  stress rules, the photo card and writing plans). Exam details checked against AQA's 8692 specification; the old
+  claims that Listening and Reading questions are partly in Spanish are gone. Fixes: la lengua is not "English";
+  "viajamos por tren" replaced. About 440 new flashcards; existing card progress is kept where the card text is unchanged.

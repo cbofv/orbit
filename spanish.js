@@ -24,24 +24,6 @@
     timer: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>'
   };
 
-  /* ---------- 1. Merge the extra vocabulary into the notes (so it becomes flashcards too) ---------- */
-  (function mergeVocab() {
-    /* Skip a new word if the same Spanish, or the same meaning, is already in that topic */
-    const key = es => es.toLowerCase().replace(/\s+/g, "");
-    const mean = en => en.toLowerCase().split(/\s*\/\s*|,\s*/).map(x => x.replace(/\(.*?\)/g, "").trim().replace(/s$/, "")).filter(Boolean);
-    const all = new Set();
-    ["spcore", "sp1", "sp2", "sp3"].forEach(t => Object.values(NOTES[t] || {}).forEach(n => (n.p || []).forEach(b => { const m = String(b).match(/^<b>([^<]+):<\/b>/); if (m) all.add(key(m[1])); })));
-    Object.entries(window.SP_EXTRA_VOCAB || {}).forEach(([t, subs]) => Object.entries(subs).forEach(([name, pairs]) => {
-      const n = NOTES[t] && NOTES[t][name]; if (!n) return;
-      const meanings = new Set(n.p.flatMap(b => { const m = String(b).match(/^<b>[^<]+:<\/b>\s*(.*)$/); return m ? mean(strip(m[1])) : []; }));
-      pairs.forEach(([es, en]) => {
-        if (all.has(key(es)) || mean(en).some(x => meanings.has(x))) return;
-        all.add(key(es)); mean(en).forEach(x => meanings.add(x)); n.p.push(`<b>${es}:</b> ${en}`);
-      });
-    }));
-    try { CARD_CACHE = null; SEARCH_IX = null; } catch (e) {}
-  })();
-
   const DEF = () => SUBJECTS.find(d => d.id === "sp");
   const VOCAB_TOPICS = ["spcore", "sp1", "sp2", "sp3"];
   /* Every vocab subtopic, with its word pairs */
@@ -66,7 +48,7 @@
   const learned = id => !!(syl.learned && syl.learned[id]);
   const setLearned = (id, on) => { if (on) syl.learned[id] = true; else delete syl.learned[id]; saveAll(); };
 
-  /* ---------- 2. Answer checking: forgiving about accents, articles and small typos ---------- */
+  /* ---------- 1. Answer checking: forgiving about accents, articles and small typos ---------- */
   const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
   const norm = s => String(s).toLowerCase().replace(/[¿?¡!.,;:"“”‘’]/g, " ").replace(/…|\.\.\./g, " ").replace(/\s+/g, " ").trim();
   const ARTS = /^(el|la|los|las|un|una|unos|unas|the|to|a|an) /;
@@ -115,7 +97,7 @@
     return { ok: false };
   }
 
-  /* ---------- 3. The typing test, shared by every tab ---------- */
+  /* ---------- 2. The typing test, shared by every tab ---------- */
   const ACCENTS = ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"];
   /* items: [{ prompt, sub, answers: [...], show, kicker, onResult(ok) }] */
   function typeTest(host, title, items, done) {
