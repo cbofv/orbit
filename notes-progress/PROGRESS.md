@@ -197,3 +197,15 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   synapse, brain lobes, CBT, Kaij and Wiles results, and exam plans) sit in the notes. Psychology flashcards now include
   the exam questions and common mistakes (about 210 new cards); existing card progress is kept where the card text is
   unchanged.
+- Religious Studies notes rewritten as one complete source (notes/religious-studies.js) for all 105 subtopics: the
+  "In more depth" sections are folded into the key points (near-duplicates removed), and every subtopic gains an
+  exam-style question in AQA's 2026 format (1-mark multiple choice and short answer, 4-mark influence/different/similar,
+  6-mark with a named and applied source, 12-mark evaluation) with mark-scheme points, and common mistakes. 75 diagrams
+  and tables (notes/figs-religious-studies.js: the problem of evil, the Shield of the Trinity, Holy Week, salvation,
+  sacraments, baptism, Communion, pilgrimage, the Wheel of Life, the Buddha's life, the Middle Way, the Four Noble
+  Truths, the Eightfold Path wheel, Theravada and Mahayana, meditation, death rites, precepts and perfections, theme
+  views tables, just war, punishment, and exam plans and levels). Exam technique now follows the 2026 specimen
+  mark scheme (AQA, sample assessment materials v1.2). Facts updated: assisted dying bill fell in the Lords (April
+  2026); abortion decriminalised for women in England and Wales (Crime and Policing Act 2026); no-fault divorce
+  (2022); Sarah Mullally first woman Archbishop of Canterbury (2026). New points: whether causing suffering can be
+  good, and the principle of utility. RS flashcards now include the exam questions and mistakes (about 225 new cards).

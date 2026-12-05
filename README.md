@@ -305,7 +305,12 @@ Psychology works the same way: `notes/psychology.js` is the whole of the notes f
 mark-scheme lines, common mistakes), `g9` and `figs` from `notes/figs-psychology.js`. The Named Studies tab
 (`psy-studies-data*.js`) is separate and unchanged.
 
-Flashcards for these six subjects (`FULL_NOTES` in `app.js`) come from every part of the notes: labelled points and
+Religious Studies works the same way: `notes/religious-studies.js` is the whole of the notes for Christianity,
+Buddhism, Themes A, B, D and E and exam technique (`NOTES.cbel` to `NOTES.rsx` in `app.js` are empty, but the
+`chq`/`buq` Key teachings calls after them stay in `app.js`). Exam-style questions follow AQA's 2026 format
+(1, 1, 4, 6, 12 marks); figures are in `notes/figs-religious-studies.js`.
+
+Flashcards for these seven subjects (`FULL_NOTES` in `app.js`) come from every part of the notes: labelled points and
 short "Term: meaning" points become term cards, each exam-style question (and worked example with a clear question)
 becomes one card with its ✓ mark scheme on the back, and a subtopic's common mistakes become one card. Card backs keep
 their line breaks. The hand-written cards in `notes/cards-<subject>.js` must agree with the notes, and the English
