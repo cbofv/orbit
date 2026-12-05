@@ -310,7 +310,14 @@ Buddhism, Themes A, B, D and E and exam technique (`NOTES.cbel` to `NOTES.rsx` i
 `chq`/`buq` Key teachings calls after them stay in `app.js`). Exam-style questions follow AQA's 2026 format
 (1, 1, 4, 6, 12 marks); figures are in `notes/figs-religious-studies.js`.
 
-Flashcards for these seven subjects (`FULL_NOTES` in `app.js`) come from every part of the notes: labelled points and
+Spanish works the same way: `notes/spanish.js` is the whole of the notes, vocabulary included (`NOTES.spcore` to
+`NOTES.spw` in `app.js` are empty, and spanish.js no longer merges extra vocabulary at run time). Vocabulary is written
+`<b>Spanish:</b> English`, so it makes flashcards both ways; examples in the grammar topics are written the same way.
+Model answers pair the Spanish with an "In English: …" line. Exam-style questions follow the AQA 8692 Higher papers
+(translations, role-play prompts, 90- and 150-word plans); figures are in `notes/figs-spanish.js`. The Spanish toolkit
+tabs still read `spanish-data.js` and `spanish-verbs.js`.
+
+Flashcards for these eight subjects (`FULL_NOTES` in `app.js`) come from every part of the notes: labelled points and
 short "Term: meaning" points become term cards, each exam-style question (and worked example with a clear question)
 becomes one card with its ✓ mark scheme on the back, and a subtopic's common mistakes become one card. Card backs keep
 their line breaks. The hand-written cards in `notes/cards-<subject>.js` must agree with the notes, and the English
