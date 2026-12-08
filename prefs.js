@@ -7,7 +7,6 @@
 (function () {
   "use strict";
   const KEY = "orchard-prefs", root = document.documentElement;
-  const GF = "https://fonts.googleapis.com/css2?";
 
   /* ---------- fonts: the default plus two made for easier reading ---------- */
   const FONTS = {
@@ -16,13 +15,9 @@
     atkinson: { name: "Hyperlegible", desc: "Atkinson, clear letter shapes", d: "Atkinson Hyperlegible", q: "family=Atkinson+Hyperlegible:wght@400;700" },
   };
   window.ORCHARD_FONTS = FONTS;
-  function loadFont(key) {
-    const f = FONTS[key]; if (!f || !f.q) return;
-    const id = "font-" + key;
-    if (document.getElementById(id)) return;
-    const l = document.createElement("link"); l.rel = "stylesheet"; l.id = id; l.href = GF + f.q + "&display=swap";
-    document.head.appendChild(l);
-  }
+  /* Every font is declared in fonts.css (kept on this site); a font's file only
+     downloads once the page uses it, so there's nothing to load here. */
+  function loadFont() {}
 
   /* ---------- the extra settings ---------- */
   const DEFAULTS = { palette: "stone", dockopen: "line", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
