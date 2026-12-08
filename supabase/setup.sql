@@ -555,7 +555,19 @@ drop policy if exists "Signed-in people read papers" on public.vault_papers;
 drop policy if exists "Admins add papers" on public.vault_papers;
 drop policy if exists "Admins change papers" on public.vault_papers;
 drop policy if exists "Admins remove papers" on public.vault_papers;
-create policy "Signed-in people read papers" on public.vault_papers for select to authenticated using (true);
+drop policy if exists "Admins and their friends read papers" on public.vault_papers;
+-- Uploaded papers include school mock papers, so a stranger who just creates an account
+-- can't read them: only admins, and people an admin has accepted as a friend on Social.
+create or replace function public.can_read_vault()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and (
+    exists (select 1 from public.admins where user_id = auth.uid())
+    or exists (select 1 from public.admins a where public.is_friend(auth.uid(), a.user_id))
+  );
+$$;
+revoke execute on function public.can_read_vault() from public, anon;
+grant execute on function public.can_read_vault() to authenticated;
+create policy "Admins and their friends read papers" on public.vault_papers for select to authenticated using (public.can_read_vault());
 create policy "Admins add papers"    on public.vault_papers for insert to authenticated with check (public.is_admin());
 create policy "Admins change papers" on public.vault_papers for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "Admins remove papers" on public.vault_papers for delete to authenticated using (public.is_admin());

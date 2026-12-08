@@ -63,7 +63,7 @@
   /* ---------- papers ---------- */
   const V = { index: null, indexErr: null, papers: new Map(), loading: new Map(), virtual: new Map() };
   /* The list of papers: the samples published with the site, plus exam board papers kept
-     privately in Supabase (vault_papers), which only signed-in people can read. */
+     privately in Supabase (vault_papers), which only admins and their friends can read. */
   const sbc = () => window.orchardAuth && window.orchardAuth.client;
   const sortKey = m => [m.subject, m.board, m.tier || "", String(9999 - (m.year || 0)), m.series, String(m.paperNum || 0).padStart(3, "0"), m.id].join("\u0001");
   async function loadPrivateList() {
@@ -73,6 +73,11 @@
     const { data, error } = await sb.from("vault_papers").select("id, summary");
     if (error) { V.privateErr = /does not exist|schema cache/i.test(error.message || "") ? "setup" : "error"; return []; }
     V.privateErr = null;
+    /* Only admins and their friends can read uploaded papers: say why the list is empty */
+    if (!(data || []).length) {
+      const r = await sb.rpc("can_read_vault").then(x => x, () => ({}));
+      if (r && r.data === false) V.privateErr = "locked";
+    }
     return (data || []).map(r => ({ ...r.summary, id: r.id, private: true, file: "" }));
   }
   function loadIndex() {
@@ -304,7 +309,7 @@
     renderHome(r, fresh);
   }
   const TABS = `<div class="o-ptabs" role="tablist" aria-label="Papers"><a href="#vault" role="tab" aria-selected="CUR1">The Vault</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
-  const head = () => `<div class="page-head"><h1 class="page-title">Papers</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}`;
+  const head = () => `<div class="page-head"><h1 class="page-title">Papers</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${V.privateErr === "locked" ? `<p class="vt-res">Past papers are shared with friends of the site’s admin. Ask them to add you as a friend on Social, then reload.</p>` : ""}`;
   const skeleton = () => head() + `<div class="vt-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
 
   /* ---------- browse ---------- */

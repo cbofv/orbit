@@ -78,7 +78,7 @@
       set("--o-card-radius", cs.getPropertyValue("--o-r-lg"));
     }
     // The theme's fonts
-    document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com"]').forEach(l => {
+    document.querySelectorAll('link[rel="stylesheet"][href^="fonts.css"]').forEach(l => {
       if (doc.head && !doc.head.querySelector(`link[href="${CSS.escape(l.href)}"]`)) { const c = doc.createElement("link"); c.rel = "stylesheet"; c.href = l.href; doc.head.appendChild(c); }
     });
   }

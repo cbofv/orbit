@@ -1,0 +1,86 @@
+/* ==========================================================================
+   The Orchard: the notes page (a subtopic opened from a subject).
+   Loaded last, so these rules win over the older layers.
+   - Wider screens: the topic sidebar stays on screen and scrolls on its own;
+     the notes use the rest of the width.
+   - Every screen: a compact header (title, confidence, tools in one row), so
+     the notes start near the top instead of below a wall of big tiles.
+   ========================================================================== */
+
+/* Where sticky things sit: just under the top bar */
+#o { --o-stick-top: calc(var(--o-head, 56px) + var(--o-safe-top, 0px) + 12px); }
+
+/* ---------- Wider screens: sidebar beside the notes ---------- */
+@media (min-width: 900px) {
+  #o .subject-view.split:not([hidden]) {
+    grid-template-columns: clamp(232px, 22vw, 290px) minmax(0, 1fr);
+    column-gap: clamp(20px, 2.4vw, 36px);
+    max-width: none;
+  }
+  #o .subject-view.split > .s-detail { max-width: 1180px; width: 100%; }
+  #o .s-tnav {
+    position: sticky;
+    top: var(--o-stick-top);
+    height: auto;
+    max-height: calc(100vh - var(--o-stick-top) - 16px);
+    max-height: calc(100dvh - var(--o-stick-top) - 16px);
+    margin-top: 6px;
+  }
+  #o .tn-list { scroll-padding: 40px 0; }
+  #o .subject-view.split .sub-detail { padding-top: 10px; }
+}
+/* A clear scrollbar on the sidebar list, so it's obvious it scrolls */
+#o .tn-list::-webkit-scrollbar { width: 8px; }
+#o .tn-list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+#o .tn-list::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ink) 36%, transparent); }
+#o .tn-sub { min-height: 34px; }
+
+/* ---------- The header: compact ---------- */
+#o .sub-detail .sd-bar { margin-bottom: 14px; }
+#o .sub-detail > .crumbs { margin: 0 0 4px; }
+#o .sub-detail > .page-title { margin: 0 0 14px; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); line-height: 1.15; }
+#o .sub-detail > .field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; }
+#o .sub-detail > .field > span { margin: 0; }
+#o .sub-detail > .field .chips { margin: 0; }
+#o .sub-detail > .vt-sublink { margin: 0 0 4px; }
+
+/* The study tools: one row of compact buttons instead of big tiles */
+#o .sub-detail > .res-grid {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 14px 0 22px; padding: 0 0 18px;
+  border-bottom: 1px solid var(--o-border, color-mix(in srgb, var(--ink) 12%, transparent));
+}
+#o .sub-detail > .res-grid > .res-tile {
+  display: inline-flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px;
+  width: auto; min-width: 0; min-height: 0; height: auto; padding: 8px 14px 8px 11px;
+  border-radius: 999px; transform: none; animation: none;
+}
+#o .sub-detail > .res-grid > .res-tile::after { display: none; }
+#o .sub-detail > .res-grid > .res-tile:hover { transform: none; }
+#o .sub-detail > .res-grid > .res-tile svg { width: 18px; height: 18px; margin: 0; flex: none; }
+#o .sub-detail > .res-grid > .res-tile > div { display: flex; flex-direction: row; margin: 0; align-items: baseline; gap: 6px; }
+#o .sub-detail > .res-grid > .res-tile b { font: 600 .9rem var(--body); margin: 0; white-space: nowrap; }
+#o .sub-detail > .res-grid > .res-tile .soon { font-size: .78rem; white-space: nowrap; }
+/* Only the counts stay ("18 cards"); the longer descriptions go, the button says enough */
+#o .sub-detail > .res-grid > .res-tile:not([data-deck][data-review]) .soon { display: none; }
+
+/* ---------- The notes themselves ---------- */
+#o .sub-detail .notes { margin-top: 4px; }
+#o .sub-detail .note-sum { font-size: 1.12rem; line-height: 1.65; max-width: 80ch; }
+/* Wide tables and diagrams scroll sideways inside their box instead of squashing */
+#o .sub-detail .notes table { max-width: 100%; }
+#o .sub-detail .notes figure { max-width: 100%; }
+
+/* ---------- Phones and narrow windows ---------- */
+@media (max-width: 640px) {
+  /* The tools scroll sideways in one line rather than taking half the screen */
+  #o .sub-detail > .res-grid { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--o-gutter, 16px)); padding-right: var(--o-gutter, 16px); }
+  #o .sub-detail > .res-grid::-webkit-scrollbar { display: none; }
+  #o .sub-detail > .res-grid > .res-tile { flex: none; }
+}
+
+/* ---------- Less empty space above the notes ---------- */
+#o .subject-view:not(.split) .sub-detail { padding-top: 8px; }
+
+/* ---------- Full screen: use the room ---------- */
+:root.notes-full:has(.subject-view:not([hidden]) .s-detail:not([hidden]) .sub-detail) #o .subject-view .s-detail { max-width: 1120px; }

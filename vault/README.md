@@ -106,7 +106,8 @@ uses it `"source": "item-a"`.
 ## Exam board papers (kept private)
 
 Papers you don't own the rights to shouldn't go in this public repository. Keep them in Supabase
-instead, where only signed-in people can read them:
+instead, where only admins and the people an admin has accepted as a friend on Social can
+read them (a stranger who creates an account sees none):
 
 1. Run [`supabase/setup.sql`](../supabase/setup.sql) once, and make sure you're an admin
    (the top of that file shows how).

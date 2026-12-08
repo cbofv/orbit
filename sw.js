@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-7648f6ad";
+const CACHE = "orchard-b06cd7b8";
 const SHELL = [
   "./",
   "index.html",
@@ -23,13 +23,15 @@ const SHELL = [
   "app.js?v=4d4cf22725",
   "dock.js?v=c554bebea6",
   "fc.css?v=95b139438d",
+  "fonts.css?v=f021233954",
   "fun.css?v=841248b870",
-  "fun.js?v=8594fc731d",
+  "fun.js?v=31586ea694",
   "layouts.css?v=7e4c487ac7",
   "minimal.css?v=ef8f9001a5",
   "mock-data.js?v=bf896a805f",
   "mock.css?v=6022dbb321",
   "mock.js?v=5d4947f94a",
+  "notes.css?v=c1c1b510e4",
   "notes/biology.js?v=6ac05d52e7",
   "notes/cards-biology.js?v=254266d14f",
   "notes/cards-chemistry.js?v=0c49937eb9",
@@ -67,7 +69,7 @@ const SHELL = [
   "plan.css?v=8416088b7f",
   "plan.js?v=eaf343014a",
   "prefs.css?v=9c42932801",
-  "prefs.js?v=33dd0850da",
+  "prefs.js?v=74ed63fd2e",
   "psy-studies-data.js?v=6003fbd110",
   "psy-studies-data2.js?v=aa253d06f4",
   "psy-studies.css?v=5e4c32bda7",
@@ -89,14 +91,27 @@ const SHELL = [
   "util.js?v=085e4e0b32",
   "vault-ink.js?v=c2d02d4d79",
   "vault.css?v=81fb0df485",
-  "vault.js?v=fdd13d18d4"
+  "vault.js?v=df696ff127"
 ];
 /* stamp:end */
 
+/* A new version only downloads the files that changed: a fingerprinted file whose
+   address is the same as before is copied over from the previous version's cache. */
+async function install() {
+  const c = await caches.open(CACHE);
+  const old = (await caches.keys()).filter(k => k !== CACHE);
+  await Promise.all(SHELL.map(async u => {
+    if (u.includes("?v=")) {
+      for (const k of old) {
+        const hit = await (await caches.open(k)).match(u);
+        if (hit) return c.put(u, hit);
+      }
+    }
+    return c.add(u).catch(() => {});
+  }));
+}
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE)
-    .then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {}))))
-    .then(() => self.skipWaiting()));
+  e.waitUntil(install().catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
