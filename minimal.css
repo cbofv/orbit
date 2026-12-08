@@ -470,21 +470,6 @@
 :root[data-tone="oak"] #o .o-ptabs a[aria-selected="true"] { background: #b7ad9b; color: #000; }
 
 /* Subject tabs that don't fit go into a More menu (dock.js) */
-#o .seg .o-seg-off { display: none !important; }
-#o .seg.o-seg-fit, #o .subject-view > .s-main > .seg.o-seg-fit { overflow: visible; -webkit-mask-image: none; mask-image: none; }
-#o .o-seg-more { position: relative; display: inline-flex; flex: none; }
-#o .o-seg-more[hidden] { display: none; }
-#o .o-seg-more-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: 500 .85rem var(--body); cursor: pointer; white-space: nowrap; position: relative; z-index: 1; }
-#o .o-seg-more-btn:hover { color: var(--ink); }
-#o .o-seg-more-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#o .o-seg-more.on .o-seg-more-btn { background: var(--o-raised); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 0 0 .5px var(--o-border); }
-:root[data-tone="oak"] #o .o-seg-more.on .o-seg-more-btn { background: #b7ad9b; color: #000; }
-#o .seg.o-seg-glow-off .seg-glow { opacity: 0; }
-#o .o-seg-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; display: grid; min-width: 180px; padding: 6px; border-radius: 14px; background: var(--o-raised); border: 1px solid var(--o-border); box-shadow: 0 18px 40px -14px rgba(0,0,0,.35); }
-#o .o-seg-menu[hidden] { display: none; }
-#o .o-seg-menu [data-seg] { display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: 9px; background: none; color: var(--ink); text-align: left; font: 500 .88rem var(--body); cursor: pointer; }
-#o .o-seg-menu [data-seg]:hover { background: var(--o-hover); }
-#o .o-seg-menu [data-seg][aria-selected="true"] { font-weight: 600; background: var(--o-hover); }
 
 /* No glows (light or dark) */
 #o .week .day.today, #o .week .day[aria-current] { box-shadow: none !important; animation: none !important; }
@@ -715,7 +700,7 @@
 /* Highlights: white with navy text instead of stone with black */
 :root[data-palette="navy"] #o :is(.seg-glow, .subject-view > .s-main > .seg .seg-glow) { background: #fff; color: #192243; }
 :root[data-palette="navy"] #o .seg button[aria-selected="true"] { color: #192243; }
-:root[data-palette="navy"] #o :is(.o-ptabs a[aria-selected="true"], .o-seg-more.on .o-seg-more-btn, .vt-subtabs > [data-vsub][aria-selected="true"]) { background: #fff; color: #192243; }
+:root[data-palette="navy"] #o :is(.o-ptabs a[aria-selected="true"], .vt-subtabs > [data-vsub][aria-selected="true"]) { background: #fff; color: #192243; }
 :root[data-palette="navy"] #o .o-dock-line { background: #fff; opacity: .55; }
 :root[data-palette="navy"] #o .o-dock-tip { background: rgba(12,17,38,.78); }
 :root[data-palette="navy"] #o .o-dock-tip::after { border-top-color: rgba(12,17,38,.78); }
@@ -883,4 +868,18 @@
   #o .gx-rules, #o .gx-skip, #o .gx-cmd, #o .gx-well { grid-template-columns: 1fr; gap: 14px; }
   #o .gx-flow { grid-template-columns: 1fr 1fr; }
   #o .gx-time li { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* ---------- Tab rows scroll sideways when they don't fit (dock.js), site-wide ---------- */
+#o :is(.seg, .vt-subtabs, .gx-tabs) { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: 36px; }
+#o :is(.seg, .vt-subtabs, .gx-tabs)::-webkit-scrollbar { display: none; }
+#o :is(.seg, .vt-subtabs, .gx-tabs).o-tabs-scroll { cursor: grab; }
+#o :is(.seg, .gx-tabs).o-tabs-drag, #o :is(.seg, .gx-tabs).o-tabs-drag * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+#o :is(.vt-subtabs, .gx-tabs).seg-fade-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+#o :is(.vt-subtabs, .gx-tabs).seg-fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px); mask-image: linear-gradient(to right, transparent, #000 44px); }
+#o :is(.vt-subtabs, .gx-tabs).seg-fade-l.seg-fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+@media (min-width: 761px) {
+  :root:not([data-device="phone"]) #o .subject-view > .s-main > .seg.seg-fade-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+  :root:not([data-device="phone"]) #o .subject-view > .s-main > .seg.seg-fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px); mask-image: linear-gradient(to right, transparent, #000 44px); }
+  :root:not([data-device="phone"]) #o .subject-view > .s-main > .seg.seg-fade-l.seg-fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
 }

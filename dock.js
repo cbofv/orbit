@@ -326,62 +326,68 @@
 })();
 
 /* ==========================================================================
-   Subject tabs in the top bar: when they don't all fit, the last ones go into
-   a "More" menu instead of scrolling sideways. (Phones keep the scrolling strip.)
+   Tab rows in the top bar (subject sections, the Vault, the guide): when they
+   don't all fit, the row scrolls sideways. Scroll with a mouse wheel or trackpad,
+   swipe on a touch screen, or drag with the mouse. The edge with more tabs fades,
+   and the tab you're on is always scrolled into view. No drop-down menus.
    ========================================================================== */
 (function () {
   "use strict";
-  const wide = matchMedia("(min-width: 761px)");
-  const isPhone = () => document.documentElement.dataset.device === "phone";
-  const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
-  function setup(seg) {
-    if (seg.querySelector(".o-seg-more")) return;
-    const more = document.createElement("span");
-    more.className = "o-seg-more";
-    more.innerHTML = `<button type="button" class="o-seg-more-btn" aria-haspopup="true" aria-expanded="false"><span>More</span>${CHEV}</button><span class="o-seg-menu" role="menu" hidden></span>`;
-    seg.appendChild(more);
-    const btn = more.firstElementChild, menu = more.lastElementChild;
-    btn.addEventListener("click", e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); });
-    document.addEventListener("click", e => { if (!more.contains(e.target)) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
-    menu.addEventListener("click", e => { if (e.target.closest("[data-seg]")) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
-    new MutationObserver(() => mark(seg)).observe(seg, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+  const ROWS = ".seg, .vt-subtabs, .gx-tabs";
+  const current = () => [...document.querySelectorAll(".subject-view:not([hidden]) > .s-main > .seg, #view-vault:not([hidden]) > .vt-subtabs, #view-guide:not([hidden]) > .gx-tabs")];
+  const fade = row => {
+    const more = row.scrollWidth - row.clientWidth > 4;
+    row.classList.toggle("seg-fade-r", more && row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+    row.classList.toggle("seg-fade-l", more && row.scrollLeft > 4);
+    row.classList.toggle("o-tabs-scroll", more);
+  };
+  // Keep the selected tab in view, with a little room so the fade doesn't cover it
+  function reveal(row, smooth) {
+    if (!row || !row.getClientRects().length) return;
+    const cur = row.querySelector(':scope > [aria-selected="true"]');
+    if (cur && row.scrollWidth > row.clientWidth + 1) {
+      const rr = row.getBoundingClientRect(), cr = cur.getBoundingClientRect(), pad = 36;
+      const by = cr.left < rr.left + pad ? cr.left - rr.left - pad : cr.right > rr.right - pad ? cr.right - rr.right + pad : 0;
+      if (by) row.scrollBy({ left: by, behavior: smooth ? "smooth" : "auto" });
+    }
+    fade(row);
   }
-  // The More button shows which hidden tab you're on
-  function mark(seg) {
-    const more = seg.querySelector(".o-seg-more"); if (!more) return;
-    const cur = [...seg.querySelectorAll(":scope > [data-seg]")].find(b => b.getAttribute("aria-selected") === "true");
-    const hiddenCur = cur && cur.classList.contains("o-seg-off");
-    more.classList.toggle("on", !!hiddenCur);
-    more.querySelector(".o-seg-more-btn").title = hiddenCur ? `More (you're on ${cur.textContent})` : "More";
-    seg.classList.toggle("o-seg-glow-off", !!hiddenCur);
-  }
-  function fit(seg) {
-    if (!seg || !seg.getClientRects().length) return;
-    setup(seg);
-    const tabs = [...seg.querySelectorAll(":scope > [data-seg]")], more = seg.querySelector(".o-seg-more"), menu = more.querySelector(".o-seg-menu");
-    tabs.forEach(b => b.classList.remove("o-seg-off"));
-    seg.classList.remove("o-seg-fit"); more.hidden = true; menu.innerHTML = "";
-    if (!wide.matches || isPhone() || seg.scrollWidth <= seg.clientWidth + 1) { mark(seg); return; }
-    seg.classList.add("o-seg-fit"); more.hidden = false;
-    const room = seg.clientWidth - more.offsetWidth - 12;
-    let used = 0, cut = tabs.length;
-    for (let i = 0; i < tabs.length; i++) { used += tabs[i].offsetWidth; if (used > room) { cut = i; break; } }
-    tabs.slice(cut).forEach(b => {
-      b.classList.add("o-seg-off");
-      const c = b.cloneNode(true); c.classList.remove("o-seg-off"); c.setAttribute("role", "menuitem"); c.removeAttribute("id");
-      menu.appendChild(c);
-    });
-    mark(seg);
-    const def = typeof SUBJECTS !== "undefined" && SUBJECTS.find(d => d.el && d.el.root.contains(seg));
-    if (def && typeof positionSeg === "function") positionSeg(def);
-  }
-  const current = () => document.querySelector(".subject-view:not([hidden]) > .s-main > .seg, #view-vault:not([hidden]) > .vt-subtabs, #view-guide:not([hidden]) > .gx-tabs");
+  // A mouse wheel scrolls the row sideways while the pointer is over it
+  document.addEventListener("wheel", e => {
+    const row = e.target.closest && e.target.closest(ROWS);
+    if (!row || row.scrollWidth <= row.clientWidth + 1 || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    const max = row.scrollWidth - row.clientWidth;
+    if ((e.deltaY < 0 && row.scrollLeft <= 0) || (e.deltaY > 0 && row.scrollLeft >= max - 1)) return;
+    e.preventDefault();
+    row.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? row.clientWidth : 1);
+  }, { passive: false });
+  // Drag with a mouse (touch screens already swipe). Not on the Vault's tabs, which drag to reorder.
+  let drag = null;
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const row = e.target.closest && e.target.closest(".seg, .gx-tabs");
+    if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+    drag = { row, x: e.clientX, left: row.scrollLeft, moved: false };
+  });
+  document.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    drag.moved = true; drag.row.classList.add("o-tabs-drag");
+    drag.row.scrollLeft = drag.left - dx;
+  });
+  const end = () => { if (!drag) return; const d = drag; drag = null; d.row.classList.remove("o-tabs-drag"); if (d.moved) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => removeEventListener("click", stop, { capture: true }), 0); } };
+  document.addEventListener("pointerup", end);
+  document.addEventListener("pointercancel", end);
+  document.addEventListener("scroll", e => { if (e.target.matches && e.target.matches(ROWS)) fade(e.target); }, true);
+  // When a tab is chosen, bring it into view
+  new MutationObserver(ms => { const rows = new Set(); ms.forEach(m => { const r = m.target.parentElement; if (r && r.matches(ROWS) && m.target.getAttribute("aria-selected") === "true") rows.add(r); }); rows.forEach(r => reveal(r, true)); })
+    .observe(document.body, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
   let t = 0;
-  const later = () => { clearTimeout(t); t = setTimeout(() => fit(current()), 80); };
+  const later = () => { clearTimeout(t); t = setTimeout(() => current().forEach(r => reveal(r)), 80); };
   addEventListener("resize", later);
   addEventListener("hashchange", later);
-  document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".seg [data-seg]")) setTimeout(() => mark(current() || document.createElement("i")), 0); });
   setTimeout(later, 600);
-  // The Vault redraws its tabs, then asks for them to be fitted again
-  window.orchardFitTabs = () => fit(current());
+  // The Vault redraws its tabs, then asks for them to be checked again
+  window.orchardFitTabs = () => current().forEach(r => reveal(r));
 })();
