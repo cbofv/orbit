@@ -19,7 +19,7 @@
     10. The Vault: questions to redo, grades over time, automatic ratings and examiner reports.
     11. The dock: opens and closes, goes to a page, opens a folder, and both the dock and a
         folder can be rearranged by dragging (and the order is remembered).
-    12. The top-bar widget, the Papers tabs and the subject tabs' More menu.
+    12. The top-bar widget, the Papers tabs and the subject tabs scrolling sideways (no More menu).
     13. Quiz questions: four different options, the right one marked, no sentence-completion or
         Grade 9 cards, and number answers all written the same way.
     14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported. */
@@ -323,7 +323,7 @@ await check("the dock opens, navigates, opens folders and can be rearranged", as
   await page.evaluate(() => localStorage.removeItem("orchard-folder-order"));
 });
 
-await check("the top-bar widget, the Papers tabs and the subject tabs' More menu work", async () => {
+await check("the top-bar widget, the Papers tabs and the scrolling subject tabs work", async () => {
   await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(400);
   await page.click(".o-widget"); await page.waitForTimeout(300);
   const pop = await page.evaluate(() => { const p = document.querySelector(".o-widget-pop"); return p && !p.hidden ? p.innerText : ""; });
@@ -333,23 +333,46 @@ await check("the top-bar widget, the Papers tabs and the subject tabs' More menu
   await page.click('#view-vault .o-ptabs a[href="#past-papers"]'); await page.waitForTimeout(400);
   const pp = await page.evaluate(() => !document.getElementById("view-past-papers").hidden && document.querySelector("#view-past-papers .o-ptabs [aria-selected=true]").textContent);
   if (pp !== "Logged papers") throw new Error("The Logged papers tab didn't open");
-  // At 1100px, English Literature's tabs don't all fit in the top bar
+  // At 1100px, English Literature's tabs don't all fit in the top bar: the row scrolls sideways (no More menu)
   await page.setViewportSize({ width: 1100, height: 900 });
   await page.evaluate(() => { location.hash = "#english-lit"; }); await page.waitForTimeout(900);
-  const hidden = await page.$$eval("#view-english-lit .seg > .o-seg-off", a => a.length);
-  if (!hidden) throw new Error("No tabs moved into the More menu at 1100px");
-  await page.click("#view-english-lit .o-seg-more-btn"); await page.waitForTimeout(200);
-  const last = await page.$eval("#view-english-lit .o-seg-menu [data-seg]:last-child", b => b.dataset.seg);
-  // The menu must actually be seen, not clipped by the tab strip it hangs from
-  const seen = await page.$$eval("#view-english-lit .o-seg-menu [data-seg]", items => items.every(b => {
-    const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return r.width > 0 && hit && b.contains(hit);
-  }));
-  if (!seen) throw new Error("The More menu opened but its items can't be seen or clicked");
-  await page.click(`#view-english-lit .o-seg-menu [data-seg="${last}"]`); await page.waitForTimeout(400);
+  const row = await page.$eval("#view-english-lit .seg", s => ({ over: s.scrollWidth > s.clientWidth + 1, more: !!s.querySelector(".o-seg-more, .o-seg-off"), fade: s.classList.contains("seg-fade-r") }));
+  if (!row.over) throw new Error("English Literature's tabs should overflow the top bar at 1100px");
+  if (row.more) throw new Error("The tabs still use a More menu");
+  if (!row.fade) throw new Error("The tab row doesn't fade at the edge with more tabs");
+  const box = await page.$eval("#view-english-lit .seg", s => { const r = s.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await page.mouse.move(box.x, box.y); await page.mouse.wheel(0, 600); await page.waitForTimeout(300);
+  const scrolled = await page.$eval("#view-english-lit .seg", s => s.scrollLeft);
+  if (!(scrolled > 0)) throw new Error("The mouse wheel didn't scroll the tab row");
+  const last = await page.$eval("#view-english-lit .seg > [data-seg]:last-of-type", b => b.dataset.seg);
+  await page.click(`#view-english-lit .seg > [data-seg="${last}"]`); await page.waitForTimeout(500);
   const shownPane = await page.evaluate(id => !document.querySelector(`#view-english-lit [data-pane="${id}"]`).hidden, last);
-  if (!shownPane) throw new Error("Choosing a tab from More didn't open it");
+  if (!shownPane) throw new Error("Clicking the last tab after scrolling didn't open it");
+  const inView = await page.$eval("#view-english-lit .seg", s => { const b = s.querySelector('[aria-selected="true"]').getBoundingClientRect(), r = s.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1; });
+  if (!inView) throw new Error("The selected tab isn't scrolled into view");
   await page.setViewportSize({ width: 1280, height: 900 });
+});
+
+await check("practice questions: every subtopic has some, a topic quiz runs and marks are saved", async () => {
+  const counts = await page.evaluate(() => SUBJECTS.map(d => ({ id: d.id, empty: d.subs.filter(s => !window.orchardPractice.fullBank(s, 1).length).map(s => s.name), n: window.orchardPractice.count(d) })));
+  const empty = counts.filter(c => c.empty.length);
+  if (empty.length) throw new Error("Subtopics with no practice questions: " + empty.map(c => c.id + ": " + c.empty.slice(0, 5).join(", ")).join("; "));
+  const bad = await page.evaluate(() => { const out = []; SUBJECTS.forEach(d => d.subs.forEach(s => window.orchardPractice.fullBank(s, 1).forEach(q => { if (!(q.m >= 1) || !q.q || !q.ms.length) out.push(s.key + " " + q.kind); }))); return out; });
+  if (bad.length) throw new Error("Questions without marks or a mark scheme: " + bad.slice(0, 5).join(", "));
+  await page.evaluate(() => { location.hash = "#biology"; }); await page.waitForTimeout(700);
+  await page.click('#view-biology .seg [data-seg="practice"]'); await page.waitForTimeout(400);
+  await page.click("#view-biology [data-pq-tquiz]"); await page.waitForTimeout(300);
+  await page.fill("#view-biology [data-pq-ans]", "My answer");
+  await page.click("#view-biology [data-pq-show]"); await page.waitForTimeout(200);
+  if (!(await page.$("#view-biology .pq-ms li"))) throw new Error("The mark scheme didn't show");
+  await page.click('#view-biology [data-pq-mark="0"]'); await page.waitForTimeout(200);
+  const second = await page.$eval("#view-biology .pq-bt span", s => s.textContent);
+  if (!/Question 2/.test(second)) throw new Error("Marking didn't move on: " + second);
+  page.once("dialog", d => d.accept());
+  await page.click("#view-biology [data-pq-back]");
+  await page.waitForTimeout(400);
+  const saved = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("orchard-practice") || "{}").redo || {}).length);
+  if (!saved) throw new Error("The dropped mark wasn't saved to redo");
 });
 
 await check("quiz questions are fair: four different options and the right one marked", async () => {

@@ -167,6 +167,16 @@ A timetable from today to your last exam, rebuilt from today every time you open
   each subject’s Mistakes tab.
 
 ### In every subject
+- **Practice questions** (the second tab): a bank of exam-style questions for every subtopic, worth 1 mark up to the
+  biggest questions in that subject (6 in the sciences, 9 in Psychology, 12 in RS, 30 + 4 in English Literature). The
+  questions come from the notes, so they always match what's taught: the exam-style questions and their ✓ mark schemes,
+  worked problems, the hand-written cards, the key facts (Spanish: translation both ways), "describe and explain"
+  questions from the explanation sections, "spot the error" from the common mistakes, and Psychology's named-study
+  9-markers with their plans and model answers. Maths and Further Maths add freshly generated questions at five levels.
+  Practise one subtopic, **Quiz this topic**, or a **Mixed quiz** of the whole subject; filter by marks (1–2, 3–4, 5–6,
+  7+) and choose the quiz length. Write an answer, check the mark scheme, then give yourself the marks. The end screen
+  shows marks per subtopic, can set your ratings (80%+ Confident, 50%+ Getting there), and any question you dropped
+  marks on goes into **Redo dropped marks**. Best scores sync to your account (`practice.js`, `practice.css`).
 - **Quiz** (multiple choice from the flashcards): every question names its subject and subtopic, and vague prompts such as
   "Method" or "Effect" say what they belong to. Wrong answers are chosen to look like the right one: the same kind of
   fact from the same part of the course, a similar length and shape, never answers from a different set text. Number
@@ -215,8 +225,10 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
 - **Top-bar widget:** your streak, today's study time and days to your next exam. Click it for your week against
   your goal and a button to log a session.
 - **Empty pages** say what will appear there and give one button to get started.
-- **Subject pages:** the tabs (Topics, Flashcards, Mistakes and so on) sit in the bar at the very top of the screen.
-  When the window is too narrow for them all, the last ones go into a **More** menu.
+- **Subject pages:** the tabs (Topics, Practice questions, Flashcards, Mistakes and so on) sit in the bar at the very top of
+  the screen. When the window is too narrow for them all, the row scrolls sideways (mouse wheel, trackpad, swipe or drag),
+  with a fade at the edge that has more; the tab you're on is always scrolled into view. The Vault's and the Guide's tab
+  rows work the same way. There are no drop-down menus. (`dock.js`)
 - **Search** (⌘K, Ctrl+K or /) opens in the middle of the screen.
 - **"The Orchard"** at the top left always takes you back to Home (on Home, back to the top).
 
@@ -347,6 +359,7 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 | `glow.js`, `glow.css` | The Glow style (the default look) |
 | `prefs.js`, `prefs.css` | Extra settings |
 | `plan.js`, `plan.css` | The Revision plan and its calendar file |
+| `practice.js`, `practice.css` | The Practice questions tab on every subject |
 | `revision.js`, `revision.css`, `revision-data.js` | Equation drill, Exam mixer, Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
 | `psy-studies.js`, `psy-studies.css`, `psy-studies-data*.js` | Psychology’s Named Studies tab and its content |
 | `fun.js`, `fun.css` | Krillion and focus sounds |
