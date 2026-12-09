@@ -992,3 +992,10 @@
 #o .o-hide-chip { display: inline-flex; align-items: center; gap: 6px; }
 #o .o-hide-chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #o .o-hide-chip[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
+
+/* Home, cleared back to Your subjects for now: the greeting and the subject tiles.
+   The recap, calendar, grade ring, insights and the other Today cards are hidden, not deleted. */
+#o #view-home > :is(.o-recap, .o-rail, .o-insights, .o-more) { display: none !important; }
+#o #view-home .hero :is(.now-btn, .hero-next) { display: none !important; }
+#o #view-home #today > .section-head { display: none !important; }
+#o #view-home #today { grid-column: 1 / -1; max-width: none; width: 100%; }

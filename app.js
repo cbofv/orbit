@@ -9391,7 +9391,9 @@ function renderToday() {
       }).join("")}</div>
     </div>`;
 
-    box.innerHTML = subjects + plan + study + revise + quick;
+    /* Home is cleared back to just Your subjects for now; the other cards are kept for later */
+    void plan; void study; void revise; void quick;
+    box.innerHTML = subjects;
   } catch (err) { console.warn("Today panel", err); }
 }
 $("today-grid").addEventListener("click", e => {
