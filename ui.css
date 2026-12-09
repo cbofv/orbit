@@ -137,7 +137,7 @@
 #o .drawer-title { font: 600 .98rem var(--body); letter-spacing: -.01em; gap: 9px; }
 #o .brand-mark {
   width: 22px; height: 22px; border-radius: 6px; transform: none; box-shadow: none; flex: none;
-  background: var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8.2c-1.6-1.2-5.6-1.2-6.2 3 -.5 3.6 2.3 7.6 4.3 7.6 .9 0 1.2-.5 1.9-.5s1 .5 1.9.5c2 0 4.8-4 4.3-7.6-.6-4.2-4.6-4.2-6.2-3z'/%3E%3Cpath d='M12 8V5.5c0-1 .6-2 1.6-2.3'/%3E%3C/svg%3E") center / 15px no-repeat;
+  background: radial-gradient(circle closest-side, transparent 41%, var(--bg) 43% 61%, transparent 63%) var(--ink);
 }
 
 #o .nav-search { margin: 0 0 14px; }
@@ -465,7 +465,7 @@
 #o .o-brand-text { display: grid; line-height: 1.15; }
 #o .o-brand-text b { font-weight: 650; font-size: .95rem; letter-spacing: -.015em; }
 #o .o-brand-sub { font-size: .72rem; font-weight: 500; color: var(--ink-faint); letter-spacing: 0; }
-#o .brand-mark { width: 30px; height: 30px; border-radius: 8px; background-size: 19px; }
+#o .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
 #o .drawer-head { margin-bottom: 14px; padding-left: 6px; }
 #o .drawer nav a { height: 31px; font-size: .86rem; font-weight: 500; gap: 9px; padding: 0 8px; border-radius: 6px; color: color-mix(in srgb, var(--ink) 78%, transparent); }
 #o .drawer nav a svg { width: 16px; height: 16px; stroke-width: 1.6; opacity: .62; }

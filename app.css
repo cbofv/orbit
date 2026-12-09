@@ -1384,7 +1384,7 @@ body { font-size: 1.02rem; letter-spacing: .005em; }
 
 /* Brand mark */
 .drawer-title { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
-.brand-mark { width: 14px; height: 14px; border-radius: 4px; background: var(--grad); box-shadow: 0 0 14px var(--acc-glow); transform: rotate(45deg); }
+.brand-mark { width: 18px; height: 18px; border-radius: 5px; flex: none; background: radial-gradient(circle closest-side, transparent 41%, var(--bg) 43% 61%, transparent 63%) var(--ink); }
 
 /* Sidebar dock: icons with labels */
 .drawer nav a { display: flex; align-items: center; gap: 12px; font-family: var(--body); font-weight: 600; font-size: .96rem; border-radius: 12px; }
