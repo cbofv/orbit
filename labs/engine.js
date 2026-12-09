@@ -40,6 +40,12 @@ const DONE_KEY = "orchard-lab-done";
 let done = {};
 try { done = JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); } catch (e) {}
 addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.orchardLab === "state") { done = Object.assign({}, e.data.done || {}); if (!cur) drawList(); } });
+function clearDone(id) {
+  if (!done[id]) return;
+  delete done[id];
+  try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch (e) {}
+  try { if (parent !== window) parent.postMessage({ orchardLab: "undone", id }, location.origin); } catch (e) {}
+}
 function markDone(id) {
   if (done[id]) return;
   done[id] = Date.now();
@@ -253,9 +259,11 @@ function drawList() {
     <p>All 28 AQA GCSE required practicals for Biology (8461), Chemistry (8462) and Physics (8463), set up on a 3D bench. Plan it, do it, record and graph your results, then try the exam questions.</p>
     <p class="count">${n} of ${ALL.length} done <span class="muted">(rates of reaction is in two parts)</span></p></div>` +
     Object.keys(SCI).map(s => `<section class="sci"><h2>${SCI[s]}</h2><div class="cards">${ALL.filter(d => d.sci === s).map(d => `
-      <a class="card${done[d.id] ? " done" : ""}" href="#${d.id}"><span class="num">${d.num}</span><span class="t"><b>${esc(d.title)}</b><small>${esc(d.short || d.aim)}</small></span>
-      <span class="tags">${d.interactive ? '<i class="hands" title="You do this one yourself">Hands-on</i>' : ""}${d.triple ? '<i title="Separate (triple) science only">Triple</i>' : ""}${done[d.id] ? '<i class="ok">✓ Done</i>' : ""}</span></a>`).join("")}</div></section>`).join("");
+      <div class="cardw"><a class="card${done[d.id] ? " done" : ""}" href="#${d.id}"><span class="num">${d.num}</span><span class="t"><b>${esc(d.title)}</b><small>${esc(d.short || d.aim)}</small></span>
+      <span class="tags">${d.interactive ? '<i class="hands" title="You do this one yourself">Hands-on</i>' : ""}${d.triple ? '<i title="Separate (triple) science only">Triple</i>' : ""}${done[d.id] ? '<i class="ok">✓ Done</i>' : ""}</span></a>${done[d.id] ? `<button type="button" class="clear" data-clear="${d.id}" title="Clear the tick" aria-label="Clear the tick for ${esc(d.title)}">↺</button>` : ""}</div>`).join("")}</div></section>`).join("");
 }
+
+$("#list").addEventListener("click", e => { const b = e.target.closest("[data-clear]"); if (b) { e.preventDefault(); clearDone(b.dataset.clear); drawList(); } });
 
 /* ---------- open one practical ---------- */
 function open(def) {
@@ -644,10 +652,12 @@ function drawAfter() {
     if (d.calc) { const c = d.calc, ans = typeof c.answer === "function" ? c.answer(api()) : c.answer;
       h += `<div class="calc"><h3>Your turn: calculate</h3><p>${typeof c.q === "function" ? c.q(api()) : c.q}</p><div class="row"><input type="number" step="any" id="calc-in" inputmode="decimal" placeholder="Answer"><span>${esc(c.unit || "")}</span><button type="button" id="calc-go">Check</button></div><p id="calc-out" class="muted"></p>
         <details><summary>Show working</summary>${typeof c.working === "function" ? c.working(api(), ans) : c.working || ""}</details></div>`; }
-    h += `<div class="fin"><b>Practical complete.</b> Now try the <button type="button" class="link go" data-tab="exam">exam questions</button>.</div>`;
+    h += `<div class="fin"><b>Practical complete.</b> Now try the <button type="button" class="link go" data-tab="exam">exam questions</button>.
+      <span class="muted">Want to do it again from scratch? <button type="button" class="link" id="redo">Clear the tick and start again</button></span></div>`;
     markDone(d.id);
   }
   A.innerHTML = h;
+  A.querySelector("#redo")?.addEventListener("click", () => { clearDone(d.id); if (busy) return; st = freshState(d); ctl.reset?.(); hud(""); showEyepiece(null); tab("do"); });
   A.querySelector("#check-id")?.addEventListener("click", () => { A.querySelectorAll("select[data-g]").forEach(s => st.guess[s.dataset.g] = s.value); st.checked = true; drawAfter(); });
   A.querySelectorAll("select[data-g]").forEach(s => s.addEventListener("change", () => { st.guess[s.dataset.g] = s.value; st.checked = false; }));
   A.querySelector("#calc-go")?.addEventListener("click", () => {

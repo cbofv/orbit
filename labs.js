@@ -1,7 +1,9 @@
-/* The Orchard: Practicals lab (#practicals, in the Revision folder).
+/* The Orchard: Practicals lab (#practicals, in the Revision folder, and a
+   "Practicals lab" tab on Biology, Chemistry and Physics).
    The page lists every AQA required practical; choosing one opens the 3D lab
    (labs/practicals.html) full screen in a frame. The frame tells the site when a
-   practical is finished, and the ticks are saved to your account. */
+   practical is finished, and the ticks are saved to your account. A tick can be
+   cleared (↺) to do the practical again from scratch. */
 (function () {
   "use strict";
   const H = OrchardUtil.esc;
@@ -22,16 +24,49 @@
   const ALL = Object.values(LIST).flat();
   const ICON = '<path d="M9.5 3.5h5M10.5 3.5v6l-5.3 8.7a1.5 1.5 0 0 0 1.3 2.3h11a1.5 1.5 0 0 0 1.3-2.3l-5.3-8.7v-6"/><path d="M7.6 15h8.8"/>';
 
+  const SUBJ = { bio: "Biology", chem: "Chemistry", phys: "Physics" };
+  function cards(list) {
+    const done = prog.data.done || {};
+    return `<div class="lab-grid">${list.map(([id, num, title, triple]) => `<div class="lab-card${done[id] ? " done" : ""}">
+      <button type="button" class="lab-open" data-lab="${H(id)}"><span class="lab-num">${H(String(num))}</span><span class="lab-t">${H(title)}${triple ? "<small>Triple only</small>" : ""}</span>${done[id] ? '<span class="lab-ok" aria-label="Done">✓</span>' : ""}</button>
+      ${done[id] ? `<button type="button" class="lab-clear" data-labclear="${H(id)}" title="Clear the tick" aria-label="Clear the tick for ${H(title)}">↺</button>` : ""}</div>`).join("")}</div>`;
+  }
+  function counts(list) { const done = prog.data.done || {}; return list.filter(p => done[p[0]]).length; }
+  /* The tab on a science page */
+  function pane(el, def) {
+    const sci = SUBJ[def.id], list = LIST[sci]; if (!list) return;
+    const n = counts(list);
+    el.innerHTML = `<section class="gm-one glass lab-pane-head"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON}</svg>
+        <div><b>${n} of ${list.length} ${H(sci)} practicals done</b><span>Do each one on a 3D lab bench: plan it, take readings, graph them, then try exam questions.</span></div>
+        <button type="button" class="primary" data-lab="${H(list.find(p => !(prog.data.done || {})[p[0]])?.[0] || list[0][0])}">${n ? (n === list.length ? "Do one again" : "Next practical") : "Start the first one"}</button></section>
+      <div class="lab-sci">${cards(list)}${n ? `<p class="lab-note">Tap ↺ to clear a tick and do that practical again.</p>` : ""}</div>`;
+    el.dataset.labPane = def.id;
+  }
+  window.orchardPanes = window.orchardPanes || {};
+  Object.keys(SUBJ).forEach(id => { (window.orchardPanes[id] = window.orchardPanes[id] || {}).lab = pane; });
+
   function hub() {
     const done = prog.data.done || {}, n = ALL.filter(p => done[p[0]]).length;
     return `<div class="page-head"><h1 class="page-title">Practicals lab</h1><p class="page-sub">Every AQA GCSE science required practical on a 3D bench: plan it, do it, record and graph your results, then try exam questions.</p></div>
       <section class="gm-one glass"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON}</svg>
         <div><b>${n} of ${ALL.length} done</b><span>Opens full screen. Drag to look around the bench.</span></div>
         <button type="button" class="primary" data-lab="">Open the lab</button></section>
-      ${Object.entries(LIST).map(([sci, list]) => `<section class="lab-sci"><h2>${H(sci)}</h2><div class="lab-grid">${list.map(([id, num, title, triple]) =>
-        `<button type="button" class="lab-card${done[id] ? " done" : ""}" data-lab="${H(id)}"><span class="lab-num">${H(String(num))}</span><span class="lab-t">${H(title)}${triple ? '<small>Triple only</small>' : ""}</span>${done[id] ? '<span class="lab-ok" aria-label="Done">✓</span>' : ""}</button>`).join("")}</div></section>`).join("")}`;
+      ${Object.entries(LIST).map(([sci, list]) => `<section class="lab-sci"><h2>${H(sci)} <small>${counts(list)} of ${list.length}</small></h2>${cards(list)}</section>`).join("")}
+      ${n ? `<p class="lab-note">Tap ↺ on a practical to clear its tick and do it again.</p>` : ""}`;
   }
-  const draw = () => { if (location.hash.split("/")[0] === "#practicals" && !open) root.innerHTML = hub(); };
+  const draw = () => {
+    if (open) return;
+    if (location.hash.split("/")[0] === "#practicals") root.innerHTML = hub();
+    // a science page's Practicals lab tab, if it's showing
+    document.querySelectorAll("[data-lab-pane]").forEach(el => { if (!el.hidden) { const def = (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).find(d => d.id === el.dataset.labPane); if (def) pane(el, def); } });
+  };
+  function clear(id) {
+    const p = ALL.find(x => x[0] === id); if (!p || !(prog.data.done || {})[id]) return;
+    const d = Object.assign({}, prog.data.done); delete d[id]; prog.data.done = d; prog.save();
+    try { const k = "orchard-lab-done", l = JSON.parse(localStorage.getItem(k) || "{}"); delete l[id]; localStorage.setItem(k, JSON.stringify(l)); } catch (e) {}
+    if (typeof toast === "function") toast(`${p[2]}: tick cleared`);
+    draw();
+  }
 
   /* ----- the full-screen stage (same look as Krillion's) ----- */
   let ov = null, open = false;
@@ -63,10 +98,15 @@
       prog.data.done = Object.assign({}, prog.data.done, { [d.id]: Date.now() }); prog.save();
       if (typeof toast === "function") toast("Practical done ✓");
     }
+    if (d.orchardLab === "undone") clear(d.id);
   });
   prog.on(draw);
-  root.addEventListener("click", e => { const b = e.target.closest("[data-lab]"); if (b) openStage(b.dataset.lab); });
+  // Clicks on the Practicals lab page and on the science tabs
+  document.addEventListener("click", e => {
+    const c = e.target.closest("[data-labclear]"); if (c && (root.contains(c) || c.closest("[data-lab-pane]"))) { e.preventDefault(); e.stopPropagation(); clear(c.dataset.labclear); return; }
+    const b = e.target.closest("[data-lab]"); if (b && (root.contains(b) || b.closest("[data-lab-pane]"))) { e.preventDefault(); e.stopPropagation(); openStage(b.dataset.lab); }
+  }, true);
   addEventListener("hashchange", () => { if (location.hash.split("/")[0] !== "#practicals" && open) closeStage(); draw(); });
   draw();
-  window.orchardLab = { open: openStage, close: closeStage };
+  window.orchardLab = { open: openStage, close: closeStage, clear };
 })();
