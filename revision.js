@@ -725,7 +725,7 @@
     let body = "";
     if (it.type === "mcq") {
       const c = it.q.card;
-      const qt = typeof quizText === "function" ? quizText(c) : { ctx: it.def.title + " · " + (c.ctx || ""), ask: c.prompt, main: c.front };
+      const qt = typeof quizText === "function" ? quizText(c, it.q) : { ctx: it.def.title + " · " + (c.ctx || ""), ask: c.prompt, main: c.front };
       body = `<p class="eyebrow">${H(qt.ctx)}</p><p class="dr-prompt"><small>${H(qt.ask)}</small><br>${H(qt.main)}</p>
         <div class="dr-opts-list">${it.q.options.map((o, i) => `<button type="button" class="dr-opt${a ? (i === it.q.correct ? " right" : a.pick === i ? " wrong" : "") : ""}" data-mxpick="${i}"${a ? " disabled" : ""}>${H(o)}</button>`).join("")}</div>`;
     } else if (it.type === "eq") {

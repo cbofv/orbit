@@ -6477,10 +6477,85 @@ const OPINION_LABEL = /^(for|against|conclusion idea|important|not necessary|hel
 const FULL_NOTES = new Set(['bio', 'chem', 'phys', 'el', 'geo', 'psy', 'rs', 'sp']);
 const WHOLE_Q = /^(\(HT\) )?(Exam-style question|Worked example)/;
 const SHORT_LABEL = /^([A-Z][^:“”"<]{0,38}?):\s+(\S[\s\S]*)$/;
+/* ---------- Which cards make the deck ----------
+   A card stays only if it has one clear answer you can learn: a key term and what it
+   means, a Spanish word or phrase, or a quotation's speaker and meaning. */
+const TERM_HEADS = /^(Key (terms|words|methods|words in practicals)|.*glossary|What each stage is)$/i;
+/* Labels that aren't terms: a step, a view, a tip, a list of examples… */
+const NOT_TERM = /\b(example|examples|e\.g|graph|mnemonic|evidence|questions?|equations?|methods?|practicals?|tips?|order|steps?|evaluation|strengths?|weakness(es)?|context|quotes?|quotations?|marks?|section|paper|answers?|exam|summary|arc|plan|structure|today|uk|story|journey|ending|beginning|opening|results?|findings?|conclusions?|procedure|aim)\b/i;
+const NOT_TERM_START = /^(\(ht\)\s*)?(in|at|on|by|with|for|from|to|of|into|onto|over|under|why|how|what|when|where|who|which|whose|if|after|before|during|while|once|then|so|and|or|but|not|no|more|less|higher|lower|too|very|all|each|every|both|this|these|that|those|their|its|his|her|my|our|your|some|many|most|other|another|one|two|three|four|five|first|second|third|last|typical|used|using|stored|converting|making|adding|finding|working|measuring|calculating|testing|reading|writing|comparing|explaining|choosing|increasing|decreasing|reducing|keeping|stopping|getting|giving|showing|step|stage|part|tube|paper|act|stave|scene|stanza|line|section|day|year|q)\b/i;
+const VIEW_WORDS = /\b(christianity|islam|judaism|christians?|catholics?|protestants?|anglicans?|orthodox|quakers?|baptists?|methodists?|evangelicals?|pentecostals?|buddhis\w*|theravada|mahayana|pure land|zen|tibetan|humanists?|atheists?|muslims?|jews?|jewish|hindus?|sikhs?|church|liberal|conservative|fundamentalists?|law)\b/i;
+/* A definition reads as a noun phrase ("a protein that…", "the rate at which…"), not as a
+   sentence about something ("species move as…", "the weather kills soldiers"). */
+const CLAUSE_VERB = new Set('is are was were be been can cannot could will would may might must should has have had does did do move moves moved kill kills killed call calls called change changes changed make makes give gives gave keep keeps kept show shows showed depend depends cause causes caused reduce reduces reduced increase increases increased rise rises rose fall falls fell need needs use uses go goes went take takes took get gets got become becomes became mean means meant help helps helped live lives lived work works worked say says said see sees saw want wants wanted think thinks thought believe believes believed lead leads led grow grows grew flow flows run runs ran happen happens happened stay stays stayed begin begins began start starts started end ends ended turn turns turned come comes came find finds found let lets put puts set sets try tries tried die dies died hide hides hid plants blamed slow slows speed speeds recoil recoils prove proves spread spreads form forms rotate rotates'.split(' '));
+function isClause(b) {
+  const w = String(b).toLowerCase().replace(/[“”"‘’(),;:.]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 8);
+  if (/^(it|he|she|they|we|you|i|there|both|people|his|her|their|its|this|these|those|some|many|most|all|from|in|on|at|for|with|into|add|repeat|use|put|measure|heat|mix|record|place|take|count|draw|plot|calculate|compare|describe|explain|keep|set|leave|wash|dissolve|filter|evaporate|weigh|stir|pour|test|check|lay|look|write|read|label|work|produces|separates|managed|secured|controlling|planting|first|then|now|later|turn|clean|reverse|dip|hold|fire|are|is|needs|need|releases|only)$/.test(w[0] || '')) return true;
+  for (let i = 0; i < w.length; i++) {
+    if (/^(that|which|who|whom|whose|where|when|if|whether|so|because|as|than)$/.test(w[i])) return false;
+    if (i > 0 && CLAUSE_VERB.has(w[i])) return true;
+  }
+  return false;
+}
+const NOT_DEF_BACK = /[=→⇌]|^(about|around|roughly|approximately|over|under|up to|less than|more than|at least)?\s*[\d(+\-–]|^(e\.g\.|eg\b|for example|see |such as)/i;
+/* "Define X.", "What is X?", "What is meant by X?", "What does “X” mean?" */
+function definedTerm(q) {
+  const t = String(q).trim();
+  let m = t.match(/^Define (?:the term )?(?:an? |the )?(.+?)\.?$/i)
+    || t.match(/^What is meant by (?:the term )?(?:an? |the )?[“"‘]?(.+?)[”"’]?\?$/i)
+    || t.match(/^What (?:does|do) (?:the (?:term|word|phrase) )?[“"‘](.+?)[”"’] mean\??$/i)
+    || t.match(/^What (?:is|are) (?:an? |the )?(.+?)\?$/i);
+  if (!m) return '';
+  const term = m[1].trim();
+  if (/\band (give|state|name|explain|write)\b/i.test(term)) return '';
+  if (/^What (is|are) the [a-z]/.test(t) && !/^What (is|are) the (term|word)/.test(t) && /\b(final|twist|ending|opening|moment|scene|message|point|idea|lesson)\b/i.test(term)) return '';
+  if (term.split(/\s+/).length > 5 || /\b(of|in|for|to|by|with|from|on|at|about|between|difference|role|purpose|function|job|point|reason|main|best|biggest|first|last|most|this|these|that|it|you|your|our)\b/i.test(term) && !/[“"‘]/.test(t)) return '';
+  return term;
+}
+function isTermLabel(c) {
+  const L = c.label || '', b = c.back;
+  if (!L || L.length > 42 || L.split(/\s+/).length > 5) return false;
+  if (c.head && !TERM_HEADS.test(c.head)) return false;
+  if (NOT_TERM.test(L) || NOT_TERM_START.test(L) || VIEW_WORDS.test(L) || /^\d|[:?!]|\b(I|II|III|IV|V|VI|VII|\d+)$|\d{3}|\bcentur/.test(L) || /\bcompare\b/i.test(L)) return false;
+  /* English Literature: only literary terms ("Dramatic monologue: one speaker…") */
+  if (c.defId === 'el' && !/^(an?|the|one|two|no|any|when|where|how|using|writing|language|words?)\b/i.test(b)) return false;
+  if (OPINION_LABEL.test(L) || /^(for|against|conclusion|definition|cause|causes|effect|effects|use|uses|advantages?|disadvantages?|benefits?|costs?|problems?|solutions?|impacts?|responses?|reasons?|risks?|hazards?|links?|theme|themes|form|language|setting|control|data|facts|social|economic|environmental|primary|secondary|immediate|long-term|short-term|positive|negative|management|location|statistics|safety|equipment|apparatus|variables?|test|tests|observations?|conditions|products?|reactants?|units?|formula|now|then|before|after|key point|key idea|key fact)$/i.test(L)) return false;
+  if (b.length < 8 || b.length > 190 || NOT_DEF_BACK.test(b) || isClause(b)) return false;
+  /* English Literature and RS: a label that names a poem, character or teaching is a note
+     about it ("Remains: killing and guilt"), not a definition */
+  if ((c.defId === 'el' || c.defId === 'rs') && ALL_SUBS.some(s => s.topic.def.id === c.defId && s.name.toLowerCase() === L.toLowerCase())) return false;
+  return true;
+}
+/* Spanish words and phrases: short on both sides, with the Spanish written in lower case
+   (labels such as “Section A” or “Position” are exam notes, not vocabulary). */
+function isVocab(c) {
+  const es = c.kind === 'reverse' ? c.back : c.front, en = c.kind === 'reverse' ? c.front : c.back;
+  if (!/^[a-záéíóúüñ¿¡\-]/.test(es) || /:/.test(en) || /:/.test(es)) return false;
+  return es.split(/\s+/).length <= 7 && en.split(/\s+/).length <= 10 && en.length <= 70 && es.length <= 70;
+}
+function keepCard(c) {
+  if (c.kind === 'source' || c.kind === 'meaning') return true;
+  if (c.defId === 'sp') {
+    if (c.kind === 'reverse' || c.kind === 'label') { if (!isVocab(c)) return false; c.term = 'vocab'; return true; }
+    if (c.kind === 'qa') { const m = c.front.match(/^What (?:does|do) [“"](.+?)[”"] mean\??$/); if (m && c.back.split(/\s+/).length <= 10) { c.term = 'vocab'; c.label = m[1]; return true; } }
+    return false;
+  }
+  if (c.kind === 'label') { if (!isTermLabel(c)) return false; c.term = 'def'; c.prompt = 'Key term'; return true; }
+  if (c.kind === 'qa') {
+    const term = definedTerm(c.front);
+    if (c.defId === 'el' && !/^(Define|What is meant by|What (is|are) an? )/i.test(c.front)) return false;
+    if (!term || c.back.length < 4 || c.back.length > 200 || NOT_DEF_BACK.test(c.back) || isClause(c.back)) return false;
+    c.term = 'def'; c.label = term.replace(/^[a-z]/, x => x.toUpperCase()); c.prompt = 'Key term';
+    return true;
+  }
+  return false;
+}
 function buildCards() {
   if (CARD_CACHE) return CARD_CACHE;
   const cards = [], seen = new Set();
+  let curHead = '';
   const add = c => {
+    if (c.head === undefined) c.head = curHead;
     c.id = c.kind.slice(0, 2) + hashStr(c.kind + '|' + c.subKeys[0] + '|' + c.front + '|' + c.back);
     if (seen.has(c.id)) return;
     seen.add(c.id); cards.push(c);
@@ -6494,6 +6569,7 @@ function buildCards() {
     if (n.s && s.name !== t.def.allQuotesSub) add({ ...base, kind: 'summary', prompt: 'Sum it up', front: s.name, back: stripTags(n.s) });
     const sections = [['', n.p], ...(n.more || [])];
     sections.forEach(([head, pts, opt]) => {
+      curHead = head || '';
       const where = head ? `${s.name} · ${head}` : s.name;
       /* Sections added by notes/*.js make cards only from labelled points (and common mistakes):
          worked examples and long explanations don't split into good cards. Their hand-written
@@ -6549,6 +6625,7 @@ function buildCards() {
         });
       });
     });
+    curHead = '';
     if (n.g9) add({ ...base, kind: 'g9', prompt: 'Grade 9 insight', front: s.name, back: stripTags(n.g9) });
     /* Hand-written question cards from notes/*.js */
     (n.qa || []).forEach(([q, a]) => add({ ...base, kind: 'qa', prompt: s.name, front: stripTags(q), back: stripTags(a) }));
@@ -6577,12 +6654,12 @@ function buildCards() {
     else if (isRS && q.who) add({ ...base, kind: 'source', prompt: 'Which source teaches this?', front: text, back: q.who });
     if (q.shows) add({ ...base, kind: 'meaning', prompt: 'What does this show?', front: text, back: stripTags(q.shows) });
   });
-  /* "Finish the sentence" cards (a point split in two) are only kept where a subtopic has
-     few other cards: elsewhere the question, term, summary and quotation cards cover the
-     same notes more clearly. */
-  const others = new Map();
-  cards.forEach(c => { if (c.kind !== 'point') others.set(c.subKeys[0], (others.get(c.subKeys[0]) || 0) + 1); });
-  CARD_CACHE = cards.filter(c => c.kind !== 'point' || (others.get(c.subKeys[0]) || 0) < 3);
+  /* The deck is for things you can learn word for word: key terms and their
+     definitions, Spanish vocabulary both ways, and (English Literature) who says a
+     quotation and what it shows. Everything else in the notes (exam questions, summaries,
+     Grade 9 insights, common mistakes, explanations) is better practised in the Practice
+     questions tab, where it's marked against a mark scheme. */
+  CARD_CACHE = cards.filter(keepCard);
   return CARD_CACHE;
 }
 
@@ -6705,125 +6782,146 @@ $('sheet').addEventListener('click', e => {
 
 /* ---------- Sessions ---------- */
 /* ---------- Quiz questions ----------
-   Only cards that make a fair multiple-choice question are used, and the wrong
-   answers are chosen to look like the right one: the same kind of fact (another
-   "Method", another future-tense verb, another quotation), from the same part of
-   the course, of a similar length and shape. A card with no believable wrong
-   answers is left out of the quiz rather than padded with random ones. */
-const QUIZ_SKIP = new Set(['point', 'g9', 'model']);
-let LABEL_FREQ = null;
-/* Labels used across many subtopics ("Method", "Effect", "Example") mean nothing on their own */
-function genericLabel(label) {
-  if (!LABEL_FREQ) {
-    LABEL_FREQ = new Map();
-    buildCards().forEach(c => { if (c.kind !== 'label') return; const k = c.label.toLowerCase(), m = LABEL_FREQ.get(k) || new Set(); m.add(c.subKeys[0]); LABEL_FREQ.set(k, m); });
-  }
-  const n = (LABEL_FREQ.get(String(label).toLowerCase()) || new Set()).size;
-  return n >= 3 || /^(method|result|results|effect|effects|cause|causes|example|examples|definition|calculation|graph|use|uses|advantage|disadvantage|advantages|disadvantages|evaluation|strength|weakness|key point|why|how|what)$/i.test(label);
+   Every card in the deck can be quizzed. The wrong answers are other cards of the same
+   kind from the same part of the course (another definition from this topic, another
+   Spanish verb, another speaker in this text), so they're believable. Every option is
+   written the same way, so nothing but knowing it gives the answer away:
+   - the term being asked about is blanked out of every option ("the ____ of water…");
+   - every option starts with a capital letter and has no full stop;
+   - the right answer is never much longer or shorter than the others;
+   - Spanish options are all in the same language and the same kind of word
+     ("to …" verbs with verbs, "el/la …" nouns with nouns);
+   - two answers that mean the same thing are never both offered.
+   Key terms are asked both ways: the term (choose what it means), or what it means with
+   the term blanked out (choose the term), which is harder. */
+const quizOK = c => !!c && !!c.back && c.back.length <= 220 && !c.noQuiz && (!!c.term || c.kind === 'source' || c.kind === 'meaning');
+const Q_STOP = new Set('a an the of and or to in on at by for with from into its their his her this that these those is are be as what how which who ht'.split(' '));
+const plainTerm = t => String(t).replace(/^\(HT\)\s*|\s*\(HT\)$/g, '').trim();
+const qWords = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}\s'’-]/gu, ' ').split(/\s+/).filter(w => w.length > 2 && !Q_STOP.has(w));
+/* Blank out the term's own words ("osmosis", "osmotic"…) */
+function maskTerm(text, term) {
+  let out = String(text);
+  qWords(plainTerm(term).replace(/\([^)]*\)/g, ' ')).filter(w => w.length >= 4).forEach(w => {
+    const stem = w.length > 5 ? w.slice(0, w.length - 2) : w;
+    out = out.replace(new RegExp(`(^|[^\\p{L}])${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\p{L}’'-]*`, 'giu'), '$1____');
+  });
+  return out;
 }
-const shapeOf = t => {
-  const s = String(t);
-  return {
-    quote: /^[“"‘]/.test(s),
-    maths: /[=÷×²³√∝]|\d\s*[+\-×÷]\s*\d/.test(s),
-    num: /\d/.test(s),
-    list: (s.match(/[,;]/g) || []).length >= 2,
-    words: s.split(/\s+/).filter(Boolean).length,
-    len: s.length,
-    cap: /^[A-Z]/.test(s)
-  };
-};
-const qStem = t => String(t).toLowerCase().split(/\s+/).slice(0, 2).join(' ');
-function quizOK(card) {
-  if (card.noQuiz || QUIZ_SKIP.has(card.kind)) return false;
-  const len = card.back.length;
-  if (len < 1 || len > (card.kind === 'qa' ? 200 : 170)) return false;
-  if (card.kind === 'label') {
-    if (OPINION_LABEL.test(card.label) || /·/.test(card.prompt) && OPINION_HEADS.some(h => card.prompt.endsWith(h))) return false;
-    // The answer just repeats the question
-    if (card.back.toLowerCase().includes(card.label.toLowerCase()) && card.label.length > 4 && card.back.length < card.label.length + 12) return false;
-  }
-  return true;
+const tidyOpt = (t, cap) => { let s = String(t).trim().replace(/^\(HT\)\s*/, '').replace(/[.;,]+$/, ''); if (cap) s = s.replace(/^\p{Ll}/u, x => x.toUpperCase()); return s; };
+const qNorm = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function overlap(a, b) { const A = new Set(qWords(a)), B = qWords(b); if (!A.size || !B.length) return 0; return B.filter(w => A.has(w)).length / Math.min(A.size, B.length); }
+const optShape = t => { const s = String(t); return { len: s.length, words: s.split(/\s+/).length, quote: /^[“"‘]/.test(s), maths: /[=÷×²³√∝⁺⁻₂₃→]/.test(s), num: /\d/.test(s), list: (s.match(/[,;]/g) || []).length >= 2, art: (s.match(/^(an?|the|el|la|los|las|un|una|to|se|me)\b/i) || [''])[0].toLowerCase(), ing: /^\p{L}+ing\b/u.test(s) }; };
+/* How alike two answers look: the closer, the harder the question */
+function lookAlike(a, b) {
+  let sc = 0;
+  const ratio = Math.max(a.len, b.len) / Math.max(1, Math.min(a.len, b.len));
+  sc -= Math.log2(ratio) * 3; if (ratio > 2.2) sc -= 8;
+  if (a.quote !== b.quote) sc -= 6;
+  if (a.maths !== b.maths) sc -= 3;
+  if (a.num !== b.num) sc -= 1.5;
+  if (a.list !== b.list) sc -= 2;
+  if (a.art === b.art) sc += 1.5; else if (a.art && b.art) sc -= 1;
+  if (a.ing === b.ing) sc += 1;
+  return sc;
 }
-/* A numerical answer ("490 N", "0.5 m/s²") gets numerical wrong answers: the
-   slips people really make (×10, ÷10, doubled, halved, a step missed) */
-const NUM_ANS = /^(\(HT\)\s*)?(-?\d[\d,]*(?:\.\d+)?)\s*(%|°C|°|[A-Za-zµΩ][A-Za-zµΩ\/²³⁻¹·]{0,8}(?:\s[A-Za-z\/²³⁻¹]{1,5})?)?\s*\.?$/;
-function numberQuestion(card) {
-  const m = card.back.trim().match(NUM_ANS);
-  if (!m) return null;
-  const pre = m[1] || '', raw = m[2], unit = (m[3] || '').trim(), v = parseFloat(raw.replace(/,/g, ''));
-  if (!isFinite(v) || v === 0) return null;
-  if (!unit && /^1\d{3}$|^20\d{2}$/.test(raw)) return null;          // a year: wrong years by ×10 make no sense
-  if (raw.includes(',') && !/^-?\d{1,3}(,\d{3})+$/.test(raw)) return null; // "2,8,1" is a list, not a number
-  const dp = (raw.split('.')[1] || '').length;
-  const sep = /^(%|°)/.test(unit) ? '' : ' ';
-  const fmtN = x => {
-    const r = Math.abs(x) >= 10000 ? Math.round(x).toLocaleString('en-GB') : Math.abs(x) >= 1 ? (+x.toFixed(dp)).toString() : (+x.toPrecision(2)).toString();
-    return pre + r + (unit ? sep + unit : '');
-  };
-  const right = fmtN(v);
-  const whole = Number.isInteger(v);
-  const cands = [v * 10, v / 10, v * 2, v / 2, v * 100, v / 100, v * 1.25, v * .75].filter(x => !whole || Number.isInteger(x) || Math.abs(x) >= 1 && Math.abs(x - Math.round(x)) < 1e-9).map(x => whole ? Math.round(x) : x).filter(x => x !== 0).map(fmtN).filter(x => x !== right);
-  const wrong = shuffle([...new Set(cands)]).slice(0, 3);
-  if (wrong.length < 3) return null;
-  // Every option written the same way, so the format never gives the answer away
+let SUB_GROUP = null;
+const groupOf = k => { if (!SUB_GROUP) { SUB_GROUP = new Map(); ALL_SUBS.forEach(s => SUB_GROUP.set(s.key, s.group)); } return SUB_GROUP.get(k); };
+const placeScore = (c, card) => (c.subKeys[0] === card.subKeys[0] ? 6 : 0) + (c.topicId === card.topicId ? 5 : (card.defId === 'el' || card.defId === 'rs' || card.defId === 'sp' ? -4 : 0)) + (groupOf(c.subKeys[0]) === groupOf(card.subKeys[0]) && c.topicId === card.topicId ? 2 : 0);
+/* Which side of a Spanish card is in Spanish */
+const vocabLang = c => c.kind === 'reverse' ? 'es' : 'en';
+/* Pick the three most believable wrong answers from a list of [score, text] */
+function pickWrong(cands, right) {
+  const out = [], seen = new Set([qNorm(right)]);
+  cands.map(([sc, t]) => [sc + Math.random() * 2, t]).sort((x, y) => y[0] - x[0]).forEach(([sc, t]) => {
+    if (out.length >= 3 || sc < -6) return;
+    const n = qNorm(t);
+    if (!n || seen.has(n) || [...seen].some(x => x.length > 3 && (x.includes(n) || n.includes(x)))) return;
+    if (overlap(right, t) > .7 || out.some(o => overlap(o, t) > .7)) return; // two answers that mean the same thing
+    seen.add(n); out.push(t);
+  });
+  return out.length === 3 ? out : null;
+}
+/* The right answer shouldn't stand out as the longest or shortest by far */
+function balanced(right, wrong) {
+  const ls = wrong.map(w => w.length), r = right.length;
+  return r <= Math.max(...ls) * 1.6 + 12 && r >= Math.min(...ls) / 1.6 - 12;
+}
+function finish(card, right, wrong, extra) {
   const options = shuffle([right, ...wrong]);
-  return { card, options, correct: options.indexOf(right) };
+  return { card, options, correct: options.indexOf(right), ...extra };
 }
 function makeQuestion(card, all) {
   if (!quizOK(card)) return null;
-  if (card.kind === 'qa' || card.kind === 'label') { const nq = numberQuestion(card); if (nq) return nq; }
-  const me = shapeOf(card.back), myStem = qStem(card.front), backL = card.back.toLowerCase();
-  const seen = new Set([backL]);
-  const scored = [];
-  all.forEach(c => {
-    if (c.defId !== card.defId || c.kind !== card.kind || c === card) return;
-    const b = c.back, bl = b.toLowerCase();
-    if (seen.has(bl) || !b || b.length > 220) return;
-    // Never a second right answer: same term, or one answer inside the other
-    if (c.kind === 'label' && c.label.toLowerCase() === card.label.toLowerCase() && c.subKeys[0] === card.subKeys[0]) return;
-    if (bl.length > 3 && (backL.includes(bl) || bl.includes(backL))) return;
-    seen.add(bl);
-    const sh = shapeOf(b);
-    let sc = 0;
-    if (c.kind === 'label' && c.label.toLowerCase() === card.label.toLowerCase()) sc += 6;   // another "Method", another "Effect"
-    if (c.prompt === card.prompt) sc += 4;                                                    // same section
-    if (c.subKeys[0] === card.subKeys[0]) sc += 2;
-    if (c.topicId === card.topicId) sc += 5; else if (card.defId === 'el' || card.defId === 'rs') sc -= 6; // set texts and religions don't mix
-    if (card.kind === 'qa' && qStem(c.front) === myStem) sc += 4;                              // "Give four…" with "Give four…"
-    if (sh.quote !== me.quote) sc -= 8;
-    if (sh.maths !== me.maths) sc -= 4;
-    if (sh.num !== me.num) sc -= 1;
-    if (sh.list !== me.list) sc -= 2;
-    if (sh.cap !== me.cap) sc -= 1;
-    const ratio = Math.max(sh.len, me.len) / Math.max(1, Math.min(sh.len, me.len));
-    sc -= Math.log2(ratio) * 2.5;
-    if (ratio > 3.2) sc -= 6;                                                                // the right answer would stand out
-    scored.push([sc, b]);
-  });
-  scored.sort((x, y) => y[0] - x[0]);
-  const good = scored.filter(([sc]) => sc > -3);
-  if (good.length < 3) return null;
-  // A little variety: three from the best handful
-  const wrong = shuffle(good.slice(0, Math.max(3, Math.min(6, good.length)))).slice(0, 3).map(x => x[1]);
-  const options = shuffle([card.back, ...wrong]);
-  return { card, options, correct: options.indexOf(card.back) };
+  const pool = all.filter(c => c !== card && c.defId === card.defId && quizOK(c));
+  /* Spanish words and phrases: answers in the same language, the same kind of word */
+  if (card.term === 'vocab') {
+    const lang = vocabLang(card), me = optShape(card.back), myFront = qNorm(card.kind === 'qa' ? card.label : card.front);
+    const cands = pool.filter(c => c.term === 'vocab' && vocabLang(c) === lang && qNorm(c.kind === 'qa' ? c.label : c.front) !== myFront).map(c => {
+      const sh = optShape(c.back);
+      let sc = placeScore(c, card) * .6 + lookAlike(me, sh);
+      if ((me.art === 'to') !== (sh.art === 'to')) sc -= 6;                         // a verb with verbs
+      if (lang === 'es') { if (/\/a\b/.test(card.back) === /\/a\b/.test(c.back)) sc += 1.5; if ((card.back.match(/(ar|er|ir|se)$/) || [''])[0] === (c.back.match(/(ar|er|ir|se)$/) || [''])[0]) sc += 2; }
+      if (/^[¿?]|\?$/.test(card.back) !== /^[¿?]|\?$/.test(c.back)) sc -= 4;
+      sc -= Math.abs(me.words - sh.words) * 1.2;
+      return [sc, tidyOpt(c.back)];
+    });
+    const right = tidyOpt(card.back), wrong = pickWrong(cands, right);
+    return wrong ? finish(card, right, wrong) : null;
+  }
+  /* English Literature: who says it (another speaker or place in the same text), or what it shows */
+  if (card.kind === 'source' || card.kind === 'meaning') {
+    const me = optShape(card.back), [who, where] = card.back.split(' · ');
+    const cands = pool.filter(c => c.kind === card.kind && c.topicId === card.topicId).map(c => {
+      let sc = lookAlike(me, optShape(c.back));
+      if (card.kind === 'source') { const [w2, p2] = c.back.split(' · '); if (w2 === who) sc += 3; if (p2 && p2 === where) sc += 3; }
+      return [sc, tidyOpt(c.back, true)];
+    });
+    const right = tidyOpt(card.back, true), wrong = pickWrong(cands, right);
+    return wrong ? finish(card, right, wrong) : null;
+  }
+  /* Key terms */
+  const term = card.label || card.front, defs = pool.filter(c => c.term === 'def' && qNorm(plainTerm(c.label)) !== qNorm(plainTerm(term)));
+  const masked = maskTerm(card.back, term), left = qWords(masked.replace(/____/g, ' ')).length;
+  /* The harder way round: the meaning, with the term blanked out; choose the term */
+  const canFlip = left >= 3 && masked.length >= 20;
+  const reverseQ = () => {
+    const me = optShape(plainTerm(term));
+    const cands = defs.filter(c => !new RegExp(`\\b${plainTerm(c.label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(masked)).map(c => {
+      const sh = optShape(plainTerm(c.label));
+      return [placeScore(c, card) + lookAlike(me, sh) - Math.abs(me.words - sh.words) * 1.5, tidyOpt(plainTerm(c.label), true)];
+    });
+    const right = tidyOpt(plainTerm(term), true), wrong = pickWrong(cands, right);
+    return wrong ? finish(card, right, wrong, { ask: 'Which key term is this?', main: tidyOpt(masked, true) }) : null;
+  };
+  if (canFlip && Math.random() < .5) { const r = reverseQ(); if (r) return r; }
+  const right = tidyOpt(masked, true), me = optShape(right);
+  const cands = defs.map(c => { const t = tidyOpt(maskTerm(c.back, term), true); return [placeScore(c, card) + lookAlike(me, optShape(t)), t]; });
+  let wrong = pickWrong(cands, right);
+  if (wrong && !balanced(right, wrong)) {
+    /* Swap in answers closer in length, so the longest isn't always the right one */
+    const near = cands.filter(([, t]) => t.length >= right.length / 1.5 && t.length <= right.length * 1.5);
+    const w2 = pickWrong(near, right); if (w2) wrong = w2;
+  }
+  /* A blank only in the right answer would point to it: ask the other way round instead */
+  if (wrong && right.includes('____') && !wrong.some(w => w.includes('____'))) {
+    if (canFlip) { const r = reverseQ(); if (r) return r; }
+    /* Can't: show the answer as written ("Adrenal glands: adrenaline"), which is fair */
+    const plain = tidyOpt(card.back, true), w2 = pickWrong(defs.map(c => [placeScore(c, card) + lookAlike(optShape(plain), optShape(c.back)), tidyOpt(c.back, true)]), plain);
+    return w2 ? finish(card, plain, w2, { ask: 'What does this term mean?', main: plainTerm(term) }) : null;
+  }
+  return wrong ? finish(card, right, wrong, { ask: 'What does this term mean?', main: plainTerm(term) }) : null;
 }
 /* What a question says: where it's from, what it asks, and the thing to answer */
-function quizText(card) {
+function quizText(card, q) {
   const sub = ALL_SUBS.find(x => x.key === card.subKeys[0]);
   const def = SUBJECTS.find(d => d.id === card.defId);
   const ctx = [def && def.title, sub ? sub.name : card.ctx].filter(Boolean).join(' · ');
-  const spanish = def && def.id === 'sp';
-  let ask = 'Choose the right answer', main = card.front;
-  if (card.kind === 'summary') { ask = 'Which sums this up?'; }
-  else if (card.kind === 'reverse') { ask = 'How do you say this in Spanish?'; }
-  else if (card.kind === 'label') {
-    if (spanish && /^[a-záéíóúñ¿¡]/.test(card.front) && !/[áéíóúñ¿¡]/i.test(card.back) && card.back.split(' ').length <= 6) ask = 'What does this mean in English?';
-    else if (genericLabel(card.label)) { main = `${card.label} · ${sub ? sub.name : card.ctx}`; ask = `${card.label}: which is right?`; }
-    else ask = 'Which goes with this?';
-  }
-  else if (card.kind === 'source' || card.kind === 'meaning' || card.kind === 'qa') ask = card.kind === 'qa' ? 'Choose the best answer' : card.prompt;
+  if (q && q.ask) return { ctx, ask: q.ask, main: q.main };
+  let ask = card.prompt || 'Choose the right answer', main = card.front;
+  if (card.term === 'vocab') {
+    if (card.kind === 'reverse') ask = 'How do you say this in Spanish?';
+    else { ask = 'What does this mean in English?'; if (card.kind === 'qa') main = card.label; }
+  } else if (card.term === 'def') { ask = 'What does this term mean?'; main = plainTerm(card.label || card.front); }
   return { ctx, ask, main };
 }
 function startStudy(key, mode, poolOverride) {
@@ -6833,8 +6931,8 @@ function startStudy(key, mode, poolOverride) {
   if (studyOpts.order === 'shuffle') cards = shuffle(cards);
   if (mode === 'quiz') {
     const all = buildCards();
-    let qs = cards.map(c => makeQuestion(c, all)).filter(Boolean);
-    if (studyOpts.len !== 'all') qs = qs.slice(0, +studyOpts.len);
+    const want = studyOpts.len === 'all' ? Infinity : +studyOpts.len, qs = [];
+    for (const c of cards) { if (qs.length >= want) break; const q = makeQuestion(c, all); if (q) qs.push(q); }
     if (!qs.length) { toast('Not enough cards here to build a quiz yet.'); return; }
     S = { mode, key, qs, i: 0, score: 0, streak: 0, best: 0, answered: false, wrong: [] };
   } else {
@@ -6919,7 +7017,7 @@ function renderCard(enter) {
           <div class="face back">
             <div class="face-head"><span class="face-kicker is-ans"><i></i>Answer</span>${say('back')}${boxDots(b)}</div>
             <p class="face-q">${esc(c.front)}</p>
-            <div class="face-ans">${esc(c.back)}</div>
+            <div class="face-ans">${esc(c.term === 'def' ? c.back.replace(/^\p{Ll}/u, x => x.toUpperCase()) : c.back)}</div>
             <div class="face-foot"><span class="face-ctx">${esc(c.quote ? c.ctx : c.prompt + ' · ' + c.ctx)}</span></div>
             ${stamps}
           </div>
@@ -7008,7 +7106,7 @@ function renderQ(enter) {
   if (!q) { endQuiz(); return; }
   S.answered = false;
   const c = q.card;
-  const qt = quizText(c), prompt = qt.ask;
+  const qt = quizText(c, q), prompt = qt.ask;
   $('st-count').textContent = `${S.i + 1}/${S.qs.length}`;
   $('st-bar').style.width = (S.i / S.qs.length * 100) + '%';
   $('st-body').innerHTML = `<div class="quiz-wrap">
