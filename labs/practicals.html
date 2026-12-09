@@ -61,6 +61,20 @@ main { flex: 1; display: flex; min-height: 0; position: relative; }
 #c:active { cursor: grabbing; }
 #hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); font-size: .78rem; color: var(--ink-faint); background: color-mix(in srgb, var(--bg) 70%, transparent); padding: 5px 10px; border-radius: 99px; pointer-events: none; transition: opacity .6s; white-space: nowrap; }
 #hint.gone { opacity: 0; }
+#tip { position: absolute; z-index: 5; max-width: 260px; padding: 8px 11px; border-radius: 10px; background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--line); backdrop-filter: blur(10px); font-size: .8rem; line-height: 1.4; color: var(--ink-soft); pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+#tip b { display: block; color: var(--ink); font-size: .86rem; }
+.hud .big { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.hud input[type=range] { width: min(320px, 90%); accent-color: var(--acc); }
+.hud .ok { color: var(--good); font-weight: 600; }
+.predict { margin: 0 0 12px; padding: 12px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--acc) 55%, var(--line)); background: var(--card); display: grid; gap: 8px; }
+.predict p { margin: 0; }
+.predict .opts2 { display: flex; flex-wrap: wrap; gap: 6px; }
+.predict.small { display: block; border-style: solid; padding: 8px 12px; font-size: .86rem; color: var(--ink-soft); }
+.verdict { margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.res td.pick { cursor: pointer; background: color-mix(in srgb, var(--warn) 9%, transparent); }
+.res td.pick:hover { outline: 2px solid var(--warn); outline-offset: -2px; }
+.note.warn { color: var(--ink); background: color-mix(in srgb, var(--warn) 14%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); padding: 8px 10px; border-radius: 10px; }
+.card i.hands { color: var(--acc); border-color: color-mix(in srgb, var(--acc) 45%, transparent); }
 .hud { position: absolute; left: 12px; right: 12px; top: 12px; margin: 0 auto; max-width: 560px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 82%, transparent); border: 1px solid var(--line); backdrop-filter: blur(10px); font-size: .9rem; line-height: 1.45; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .hud.warn { border-color: color-mix(in srgb, var(--warn) 60%, transparent); }
 .hud[hidden] { display: none; }
@@ -177,6 +191,7 @@ sub, sup { line-height: 0; }
   <div id="stage" hidden>
     <canvas id="c"></canvas>
     <div id="hud" class="hud" hidden></div>
+    <div id="tip" role="status" hidden></div>
     <figure id="eyepiece" hidden><canvas width="480" height="480"></canvas><figcaption></figcaption><button type="button" data-close aria-label="Close">✕</button></figure>
     <div id="hint">Drag to look around · <span class="wide">scroll or </span>pinch to zoom<span class="wide"> · right-drag to slide</span></div>
   </div>

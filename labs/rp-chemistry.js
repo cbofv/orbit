@@ -122,10 +122,10 @@ const titration = {
   cam: { pos: [18, 40, 58], at: [0, 22, 0] },
   scene(S) {
     const st = K.stand(62); st.position.set(-1, 0, 0); S.add(st); st.clamp(44, 6);
-    const bur = K.cylinder({ r: .8, h: 50, liquid: 0xeef6ff, opacity: .3 }); bur.children.at(-1).visible = false; bur.position.set(0, 17, 0); S.add(bur);
+    const bur = K.cylinder({ r: .8, h: 50, liquid: 0xeef6ff, opacity: .3 }); bur.children.at(-1).visible = false; bur.position.set(0, 17, 0); S.add(K.tag(bur, "Burette", "Adds acid a drop at a time and measures the volume added, to 0.05 cm³. Read the bottom of the meniscus."));
     const tip = K.mesh(new THREE.CylinderGeometry(.25, .1, 3, 10), K.glassMat(), 0, 16.5, 0); S.add(tip);
-    const tap = K.mesh(new THREE.BoxGeometry(2.6, .5, .5), K.mat(0x2a6ac9), 0, 18.5, 0); S.add(tap);
-    const tile = K.mesh(new THREE.BoxGeometry(14, .6, 14), K.mat(0xffffff, { roughness: .2 }), 0, .3, 0); S.add(tile);
+    const tap = K.mesh(new THREE.BoxGeometry(2.6, .5, .5), K.mat(0x2a6ac9), 0, 18.5, 0); S.add(K.tag(tap, "Burette tap", "Open it fully to run acid in quickly, then a drop at a time near the end point."));
+    const tile = K.mesh(new THREE.BoxGeometry(14, .6, 14), K.mat(0xffffff, { roughness: .2 }), 0, .3, 0); S.add(K.tag(tile, "White tile", "Makes the colour change of the indicator easier to see."));
     const fl = K.flask({ r: 4.5, h: 12, liquid: 0xff4fb5, opacity: .55, level: 2.6 }); fl.position.set(0, .6, 0); S.add(fl);
     const dropS = K.bubbles(S, { from: () => new THREE.Vector3(0, 15, 0), speed: -22, top: 99, size: .18, max: 30 }); S.add(dropS);
     const scale = S.add(K.label("0.00", { size: 3.2 })); scale.position.set(5, 44, 0);
@@ -293,8 +293,9 @@ const cross = {
   hazards: [["Sulfur dioxide gas", "Can trigger asthma", "Ventilate the room; pour the mixture away into a fume cupboard or sink with plenty of water straight away"], ["Hydrochloric acid", "Irritant", "Wear eye protection"]],
   iv: { label: "Concentration of thiosulfate", unit: "g/dm³", values: [8, 16, 24, 32, 40] },
   dv: { label: "Time for the cross to disappear", short: "Time", unit: "s", dp: 1 },
-  repeats: 3,
+  repeats: 3, interactive: true,
   runLabel: "Add the acid and start the clock",
+  how: "You're the one watching! Add the acid, then look down through the flask. Press <b>Stop the clock</b> (or the space bar) the moment you can no longer see the cross. The clock runs fast so you don't wait so long. <b>Do all the rest</b> finishes the readings for you.",
   model(c, n) { const t = 700 / c; return t * (1 + n(.03)); },
   fit: "curve",
   graphY: null,
@@ -314,15 +315,50 @@ const cross = {
     const fl = K.flask({ r: 5, h: 13, liquid: 0xf3f4f0, opacity: .1, level: 4 }); fl.position.y = .1; S.add(fl);
     const clock = K.at(K.stopclock(), 15, 0, 6); S.add(clock);
     const acid = K.at(K.cylinder({ r: 1.3, h: 16, liquid: 0xeef3f6, opacity: .4, level: 6 }), -14, 0, 4); S.add(acid);
+    const CLEAR = new THREE.Color(0xf3f4f0), CLOUDY = new THREE.Color(0xf2e6a6);
+    const cloud = k => fl.setColor(CLEAR.clone().lerp(CLOUDY, Math.min(1, k)), Math.min(.985, .1 + Math.pow(Math.max(0, k), 1.4) * .885));
+    const pour = async fast => {
+      await S.tween(fast ? 150 : 500, k => { acid.position.set(K.lerp(-14, -4, k), Math.sin(k * Math.PI) * 5 + k * 14, 4 - k * 4); acid.rotation.z = -k * 1.8; acid.setLevel(6 - k * 4.5); });
+      acid.position.set(-14, 0, 4); acid.rotation.z = 0; acid.setLevel(6);
+    };
+    const RATE = 6; // the clock runs 6 times faster than real time
     return {
-      set() { fl.setColor(0xf3f4f0, .1); clock.set("0.0"); },
+      set() { cloud(0); clock.set("0.0"); },
       async run(c, t, trial, fast) {
-        fl.setColor(0xf3f4f0, .1); clock.set("0.0");
-        await S.tween(fast ? 150 : 500, k => { acid.position.set(K.lerp(-14, -4, k), Math.sin(k * Math.PI) * 5 + k * 14, 4 - k * 4); acid.rotation.z = -k * 1.8; acid.setLevel(6 - k * 4.5); });
-        acid.position.set(-14, 0, 4); acid.rotation.z = 0; acid.setLevel(6);
-        const dur = Math.min(4000, t * 45);
-        await S.tween(fast ? Math.min(600, dur) : dur, k => { fl.setColor(new THREE.Color(0xf3f4f0).lerp(new THREE.Color(0xf2e6a6), k), .1 + Math.pow(k, 1.4) * .88); clock.set((t * k).toFixed(1)); });
-        await S.wait(fast ? 80 : 600);
+        cloud(0); clock.set("0.0");
+        if (t != null) { // done for you
+          await pour(fast);
+          const dur = Math.min(4000, t * 45);
+          await S.tween(fast ? Math.min(600, dur) : dur, k => { cloud(k); clock.set((t * k).toFixed(1)); });
+          await S.wait(fast ? 80 : 600);
+          return;
+        }
+        // hands-on: you decide when the cross has gone
+        const T = 700 / c * (1 + (Math.random() + Math.random() + Math.random() - 1.5) * .05);
+        await pour(false);
+        await S.look([0, 44, 3], [0, 0, 0], 700);
+        return new Promise(res => {
+          const hud = document.getElementById("hud"); hud.hidden = false; hud.className = "hud";
+          hud.innerHTML = `Look down through the flask at the cross…<div class="big" data-t>0.0 s</div><div class="row catch" style="justify-content:center"><button type="button" class="pri" data-stop>Stop the clock</button></div>`;
+          const out = hud.querySelector("[data-t]");
+          let s = 0, done = false;
+          const finish = (val, msg, kind) => {
+            if (done) return; done = true; S.unframe(f); removeEventListener("keydown", key, true);
+            hud.className = "hud" + (kind ? " " + kind : ""); hud.innerHTML = msg;
+            S.home(700); res(val);
+          };
+          const stop = () => {
+            if (s < T * .55) return finish(null, "Too soon: you could still see the cross clearly. Try that one again.", "warn");
+            finish(Math.round(s * 10) / 10, `You stopped the clock at <b>${s.toFixed(1)} s</b>.`);
+          };
+          const key = e => { if (e.code === "Space" || e.key === " ") { e.preventDefault(); e.stopPropagation(); stop(); } };
+          addEventListener("keydown", key, true); document.activeElement?.blur?.();
+          hud.querySelector("[data-stop]").addEventListener("click", stop);
+          const f = S.frame(dt => {
+            s += dt * RATE; cloud(s / T); clock.set(s.toFixed(1)); out.textContent = s.toFixed(1) + " s";
+            if (s > T * 1.9 + 10) finish(null, "The cross vanished a long time ago! Stop the clock as soon as you can't see it. Try again.", "warn");
+          });
+        });
       },
       reset() { this.set(); }
     };
@@ -564,7 +600,7 @@ const water = {
     const bal = K.at(K.balance(), -40, 0, 10); S.add(bal);
     const ui = K.mesh(new THREE.BoxGeometry(5, .1, 2), K.mat(0xf2d16b), 0, .2, 16); S.add(ui);
     // distillation
-    const rb = K.vessel([[.001, 0], [3, .5], [4.5, 3], [4.6, 5], [3, 8], [1.2, 9.4], [1.2, 13], [1.4, 13.2]], { liquid: 0xcfe6f5, level: 3.5, opacity: .45 }); rb.position.set(14, 17, 0); S.add(rb);
+    const rb = K.vessel([[.001, 0], [3, .5], [4.5, 3], [4.6, 5], [3, 8], [1.2, 9.4], [1.2, 13], [1.4, 13.2]], { liquid: 0xcfe6f5, level: 3.5, opacity: .45 }); rb.position.set(14, 17, 0); S.add(K.tag(rb, "Round-bottomed flask", "Heated to boil the sea water; the steam goes into the condenser."));
     const tp2 = K.at(K.tripod(16), 14, 0, 0); S.add(tp2); const bn2 = K.at(K.bunsen(), 14, 0, 0); S.add(bn2); S.frame((dt, t) => bn2.tick(t));
     const cond = K.mesh(new THREE.CylinderGeometry(1.4, 1.4, 26, 16), K.glassMat(), 26, 26, 0); cond.rotation.z = Math.PI / 2 + .35; S.add(cond);
     const inner = K.mesh(new THREE.CylinderGeometry(.5, .5, 30, 10), K.glassMat(), 26, 26, 0); inner.rotation.z = Math.PI / 2 + .35; S.add(inner);

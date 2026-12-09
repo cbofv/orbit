@@ -33,9 +33,9 @@ const microscopy = {
   hazards: [["Scalpel", "Cuts", "Cut away from your fingers, on a tile"], ["Iodine solution", "Irritant; stains", "Wear eye protection; wash off skin"], ["Glass slides and coverslips", "Cuts if broken", "Handle carefully; tell the teacher about breakages"]],
   iv: { label: "Total magnification", values: ["×40", "×100", "×400"] },
   dv: { label: "Cells across the field of view", short: "Cells across", unit: "", dp: 0, minTol: 2 },
-  repeats: 3, anomaly: false,
-  runLabel: "Count the cells across",
-  how: "The eyepiece is ×10, so the ×4, ×10 and ×40 objectives give ×40, ×100 and ×400. Count the cells across the view at each magnification (three different places on the slide).",
+  repeats: 3, anomaly: false, interactive: true,
+  runLabel: "Look down the microscope",
+  how: "The eyepiece is ×10, so the ×4, ×10 and ×40 objectives give ×40, ×100 and ×400. Choose a magnification, then <b>focus it yourself</b> with the focusing wheel and count the cells across the view (three different places on the slide). Hover over the apparatus to see what each part is.",
   model(m, n) { return Math.max(1, FOV[m] / CELL + n(FOV[m] / CELL * .08)); },
   summary(A) {
     const r = this.iv.values.map(m => A.readings(m).length >= 3 ? `<li>${m}: field of view ${(FOV[m] / 1000).toFixed(2)} mm = ${FOV[m]} µm, ÷ ${A.mean(m).toFixed(1)} cells = about <b>${Math.round(FOV[m] / A.mean(m))} µm</b> per cell</li>` : "").filter(Boolean);
@@ -59,10 +59,37 @@ const microscopy = {
     const onion = K.mesh(new THREE.SphereGeometry(6, 24, 16, 0, Math.PI), K.mat(0xd9c38f, { roughness: .6, side: THREE.DoubleSide }), -22, 4, 10); onion.rotation.x = -Math.PI / 2; S.add(onion);
     const bottle = K.mesh(new THREE.CylinderGeometry(1.6, 1.6, 6, 16), K.mat(0x6b3f12, { roughness: .2 }), 18, 3, 10); S.add(bottle);
     const ang = { "×40": 0, "×100": -2.09, "×400": 2.09 };
-    const show = m => { mic.turret.rotation.y = ang[m]; S.eyepiece((g, W, H) => onionView(g, W, H, m, true), `Onion cells stained with iodine, ${m}`); };
+    // A blurred view: draw small, then stretch it back up (works in every browser)
+    const small = document.createElement("canvas");
+    const view = (m, blur) => (g, W, H) => {
+      if ("filter" in g) { g.filter = blur > .3 ? `blur(${(blur * .45).toFixed(1)}px)` : "none"; onionView(g, W, H, m, true); g.filter = "none"; return; }
+      const k = 1 + blur / 3, w = Math.max(8, Math.round(W / k)), h = Math.max(8, Math.round(H / k));
+      small.width = w; small.height = h; const sg = small.getContext("2d"); sg.save(); sg.scale(w / W, h / H); onionView(sg, W, H, m, true); sg.restore();
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(small, 0, 0, W, H);
+      if (blur > 1) { g.fillStyle = `rgba(243,226,176,${Math.min(.55, blur / 60)})`; g.fillRect(0, 0, W, H); }
+    };
+    const show = (m, blur = 0) => { mic.turret.rotation.y = ang[m]; S.eyepiece(view(m, blur), `Onion cells stained with iodine, ${m}${blur > 2 ? " (out of focus)" : ""}`); };
+    const count = m => Math.round(Math.max(1, FOV[m] / CELL * (1 + (Math.random() - .5) * .16)));
     return {
-      set: show,
-      async run(m, val, trial, fast) { show(m); await S.wait(fast ? 100 : 900); },
+      set: m => show(m),
+      async run(m, val, trial, fast) {
+        if (val != null) { show(m); await S.wait(fast ? 100 : 900); return; }
+        const target = 15 + Math.random() * 70; let f = target + (Math.random() < .5 ? -1 : 1) * (28 + Math.random() * 14); f = Math.max(0, Math.min(100, f));
+        const blurOf = x => Math.abs(x - target) * .7;
+        show(m, blurOf(f));
+        return new Promise(res => {
+          const hud = document.getElementById("hud"); hud.hidden = false; hud.className = "hud";
+          hud.innerHTML = `<b>${m}</b>: turn the ${m === "×40" ? "coarse" : "fine"} focusing wheel until the cells are sharp.<div><input type="range" min="0" max="100" step="0.5" value="${f}" aria-label="Focusing wheel" data-f></div><div data-st class="muted">Blurry…</div><div class="row catch" style="justify-content:center"><button type="button" class="pri" data-count disabled>Count the cells across</button></div>`;
+          const rng = hud.querySelector("[data-f]"), stt = hud.querySelector("[data-st]"), btn = hud.querySelector("[data-count]");
+          rng.addEventListener("input", () => {
+            const x = +rng.value, b = blurOf(x); show(m, b);
+            mic.knobs?.forEach(k => { k.rotation.x = x / 8; });
+            const sharp = b < 2.2; btn.disabled = !sharp;
+            stt.className = sharp ? "ok" : "muted"; stt.textContent = sharp ? "In focus ✓" : b < 8 ? "Nearly…" : "Blurry…";
+          });
+          btn.addEventListener("click", () => { const n = count(m); hud.innerHTML = `In focus. You count about <b>${n} cells</b> across the field of view at ${m}.`; res(n); });
+        });
+      },
       reset() { show("×40"); }
     };
   }
@@ -357,7 +384,7 @@ const reaction = {
   short: "Catch a falling ruler yourself and work out your reaction time.",
   aim: "Plan and carry out an investigation into the effect of a factor on human reaction time, using the ruler-drop test.",
   vars: { iv: "Hand used (dominant or non-dominant)", dv: "Distance the ruler falls before it is caught (converted to reaction time)", cv: ["Same ruler, dropped from the same starting position (0 cm level with the top of the thumb)", "Same person catching", "Same gap between thumb and finger", "No warning before dropping"] },
-  kit: ["30 cm ruler", "A partner", "Conversion table or t = √(2d ÷ g)"],
+  kit: ["Metre rule (or a 30 cm ruler)", "A partner", "Conversion table or t = √(2d ÷ g)"],
   method: ["Sit with your forearm resting on the edge of a table, hand over the edge.", "Your partner holds the ruler vertically with the 0 cm mark level with the top of your thumb.",
     "Without warning, your partner drops the ruler. Catch it as quickly as you can.", "Record the distance at the top of your thumb. Repeat several times, then with your other hand.",
     "Convert distances to reaction times: t = √(2d ÷ g), with d in metres and g = 9.8 m/s²."],
@@ -366,10 +393,10 @@ const reaction = {
   dv: { label: "Distance fallen", short: "Distance", unit: "cm", dp: 1 },
   repeats: 3, interactive: true, anomaly: false,
   runLabel: "Get ready to catch",
-  how: "This one is really you! Press <b>Get ready to catch</b>, then click the bench, tap <b>Catch!</b> or press the space bar the moment the ruler starts to fall. Use your other hand for the non-dominant runs.",
+  how: "This one is really you! Press <b>Get ready to catch</b> and watch your partner's fingers at the top of the metre rule. The moment it drops, press the <b>space bar</b>, click anywhere on the bench, or tap <b>Catch!</b>. Use your other hand for the non-dominant runs. (A screen and mouse add a few hundredths of a second, so your distances will be a bit longer than with a real ruler.)",
   summary(A) { const r = this.iv.values.map(h => A.readings(h).length >= 3 ? `<li>${h}: mean ${A.mean(h).toFixed(1)} cm → t = √(2 × ${(A.mean(h) / 100).toFixed(3)} ÷ 9.8) = <b>${Math.sqrt(2 * A.mean(h) / 100 / 9.8).toFixed(3)} s</b></li>` : "").filter(Boolean); return r.length ? `<h3>Reaction times</h3><ul>${r.join("")}</ul>` : ""; },
   graph: false,
-  conclusion: `<p>Most people catch the ruler after 10–25 cm, a reaction time of about 0.15–0.25 s. Many people are a little quicker with their dominant hand, from practice. Reaction time involves a nerve pathway: receptors in the eye → sensory neurone → brain (CNS) → motor neurone → muscles in the hand. It isn't a reflex, because it involves a conscious decision.</p>`,
+  conclusion: `<p>With a real ruler most people catch it after 10–25 cm, a reaction time of about 0.15–0.25 s; on a screen it's usually a bit further, because the screen and mouse add a short delay. Many people are a little quicker with their dominant hand, from practice. Reaction time involves a nerve pathway: receptors in the eye → sensory neurone → brain (CNS) → motor neurone → muscles in the hand. It isn't a reflex, because it involves a conscious decision.</p>`,
   calc: { q: "The ruler falls 20.0 cm before it is caught. Use t = √(2d ÷ g), with g = 9.8 m/s², to calculate the reaction time.", unit: "s", answer: Math.sqrt(2 * .2 / 9.8), tol: .01, dp: 3, working: `<p>d = 0.200 m. t = √(2 × 0.200 ÷ 9.8) = √0.0408 = <b>0.202 s</b>.</p>` },
   qs: [
     { q: "Why must the person dropping the ruler not give a warning?", m: 1, a: ["The catcher would anticipate it, so it wouldn't measure true reaction time"] },
@@ -378,43 +405,58 @@ const reaction = {
     { q: "Why is a reaction to a falling ruler not a reflex?", m: 1, a: ["It involves a conscious decision in the brain / is not automatic"] }
   ],
   tips: ["Repeat and work out a mean; the first few tries are often slower.", "A longer distance means a slower reaction.", "Practice can improve your results: think about that when comparing hands."],
-  cam: { pos: [24, 22, 46], at: [0, 20, 0] },
+  cam: { pos: [-85, 62, 205], at: [0, 52, 52] },
   scene(S) {
-    const ruler = K.ruler(30, { w: 3 }); ruler.rotation.z = -Math.PI / 2; S.add(ruler);
-    const hand = new THREE.Group(), skin = K.mat(0xd9a07a, { roughness: .7 });
-    const thumb = K.mesh(new THREE.CapsuleGeometry(.9, 4, 6, 10), skin, -2.4, 0, 0), finger = K.mesh(new THREE.CapsuleGeometry(.9, 5, 6, 10), skin, 2.4, 0, 0);
-    thumb.rotation.z = Math.PI / 2; finger.rotation.z = Math.PI / 2; hand.add(thumb, finger, K.mesh(new THREE.BoxGeometry(5, 4, 6), skin, 6, 0, 0));
-    hand.position.set(0, 12, 0); S.add(hand);
-    const topY = 12, place = d => ruler.position.set(0, topY - d + 15, 0); // 0 cm level with the top of the thumb
-    place(0);
-    const tl = S.add(K.label("", { size: 3 })); tl.position.set(-12, 18, 0); tl.visible = false;
+    const L = 100, Z = 53, topY = 9; // the top of your thumb is at topY, just past the front edge of the bench
+    const ruler = K.ruler(L, { w: 3.4 }); ruler.rotation.z = Math.PI / 2; S.add(ruler); // 0 cm at the bottom, numbers going up
+    const place = d => ruler.position.set(0, topY + L / 2 - d, Z);
+    const skin = K.mat(0xd9a07a, { roughness: .62 }), sleeve = K.mat(0x2f4f7a, { roughness: .8 });
+    const cap = (r, l, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 6, 12), m);
+    // your forearm resting on the bench, hand over the edge, thumb and finger either side of the ruler
+    const arm = cap(3.6, 26, sleeve); arm.rotation.x = Math.PI / 2; arm.position.set(-6, 4, 28); S.add(arm);
+    const palm = K.mesh(new THREE.SphereGeometry(4, 20, 14), skin, -5.5, 7, Z - 4); palm.scale.set(.9, 1, 1.15); S.add(palm);
+    const thumb = cap(.95, 4.5, skin), finger = cap(.9, 5.5, skin);
+    [thumb, finger].forEach(f => { f.rotation.x = Math.PI / 2; S.add(f); });
+    const open = g => { thumb.position.set(-1 - g, topY - .95, Z - .3); finger.position.set(1 + g, topY - .5, Z - .2); };
+    // your partner's hand holding the top of the ruler
+    const pThumb = cap(.95, 4, skin), pFinger = cap(.9, 5, skin), pPalm = K.mesh(new THREE.SphereGeometry(3.6, 18, 12), skin, 0, topY + L + 4, Z - 6);
+    [pThumb, pFinger].forEach(f => { f.rotation.x = Math.PI / 2; S.add(f); }); S.add(pPalm);
+    const pOpen = g => { pThumb.position.set(-1 - g, topY + L - 3, Z - .4); pFinger.position.set(1 + g, topY + L - 3, Z - .4); };
+    const tl = S.add(K.label("", { size: 3.4 })); tl.visible = false;
+    const set = () => { place(0); open(2.2); pOpen(0); tl.visible = false; };
+    set();
     return {
-      set() { place(0); hand.children[0].position.x = -2.4; hand.children[1].position.x = 2.4; tl.visible = false; },
+      set,
       run(h) {
         return new Promise(res => {
-          this.set();
+          set(); document.activeElement?.blur?.();
           const hud = document.getElementById("hud"); hud.hidden = false; hud.className = "hud";
-          hud.innerHTML = `<b>${h}</b>: watch the ruler…<div class="row catch" style="justify-content:center"><button type="button" class="pri" data-catch>Catch!</button></div>`;
-          let dropAt = performance.now() + 1200 + Math.random() * 2200, done = false, raf = 0;
-          const finish = (val, msg) => { if (done) return; done = true; cancelAnimationFrame(raf); removeEventListener("keydown", key); document.getElementById("c").removeEventListener("pointerdown", grab, true); hud.innerHTML = msg; res(val); };
+          hud.innerHTML = `<b>${h}</b>: watch your partner's fingers at the top of the ruler…<div class="row catch" style="justify-content:center"><button type="button" class="pri" data-catch>Catch!</button></div><div class="muted">or press the space bar, or click the bench</div>`;
+          const dropAt = performance.now() + 1300 + Math.random() * 2600;
+          let done = false, raf = 0;
+          const finish = (val, msg, kind) => { if (done) return; done = true; cancelAnimationFrame(raf); removeEventListener("keydown", key, true); document.getElementById("c").removeEventListener("pointerdown", grab, true); hud.className = "hud" + (kind ? " " + kind : ""); hud.innerHTML = msg; res(val); };
+          const fallen = now => { const t = Math.max(0, now - dropAt) / 1000; return { t, d: 100 * .5 * 9.8 * t * t }; };
           const catchIt = () => {
             const now = performance.now();
-            if (now < dropAt) return finish(null, "Too early! You moved before the ruler dropped. Try again.");
-            const t = (now - dropAt) / 1000, d = 100 * .5 * 9.8 * t * t;
-            hand.children[0].position.x = -1; hand.children[1].position.x = 1;
-            if (d > 30) return finish(null, "Missed it: it fell right through. Try again.");
-            place(d); tl.position.y = topY + 2; tl.set(`${d.toFixed(1)} cm`); tl.visible = true;
+            if (now < dropAt) return finish(null, "Too early! You moved before the ruler dropped. Press <b>Get ready to catch</b> to try again.", "warn");
+            const { t, d } = fallen(now);
+            if (d > L) return finish(null, "Missed it: it fell right through your fingers. Try again.", "warn");
+            place(d); open(0); tl.position.set(-9, topY + 1, Z); tl.set(`${d.toFixed(1)} cm`); tl.visible = true;
             finish(Math.round(d * 10) / 10, `Caught at <b>${d.toFixed(1)} cm</b>: a reaction time of <b>${t.toFixed(3)} s</b>.`);
           };
-          const key = e => { if (e.code === "Space") { e.preventDefault(); catchIt(); } };
-          const grab = e => { e.stopPropagation(); catchIt(); };
-          addEventListener("keydown", key); document.getElementById("c").addEventListener("pointerdown", grab, true);
+          const key = e => { if (e.code === "Space" || e.key === " ") { e.preventDefault(); e.stopPropagation(); catchIt(); } };
+          const grab = e => { e.stopPropagation(); e.preventDefault(); catchIt(); };
+          addEventListener("keydown", key, true); document.getElementById("c").addEventListener("pointerdown", grab, true);
           hud.querySelector("[data-catch]").addEventListener("pointerdown", e => { e.preventDefault(); catchIt(); });
-          const fall = now => { if (done) return; if (now >= dropAt) { const t = (now - dropAt) / 1000, d = 100 * .5 * 9.8 * t * t; place(Math.min(d, 45)); if (d > 34) return finish(null, "Missed it: it fell right through. Try again."); } raf = requestAnimationFrame(fall); };
+          const fall = now => {
+            if (done) return;
+            if (now >= dropAt) { pOpen(1.6); const { d } = fallen(now); place(Math.min(d, L + 2)); if (d > L + 2) return finish(null, "Missed it: it fell right through your fingers. Try again.", "warn"); }
+            raf = requestAnimationFrame(fall);
+          };
           raf = requestAnimationFrame(fall);
         });
       },
-      reset() { this.set(); }
+      reset() { set(); }
     };
   }
 };
