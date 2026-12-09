@@ -7278,8 +7278,9 @@ const prefs = { theme: "paper", size: "m", motion: "auto", fx3d: "off", font: "d
 const THEME_TONES = { paper: "daylight", oak: "tinted" };
 const THEME_META = { paper: "#b7ad9b", oak: "#000000" };
 const sysDark = matchMedia("(prefers-color-scheme: dark)");
-// Navy is always dark; Warm stone follows the device
-const deviceTheme = () => (prefs.palette === "navy" || sysDark.matches ? "oak" : "paper");
+// Navy and Obsidian are always dark; Warm stone follows the device
+const PALETTE_META = { navy: "#192243", obsidian: "#000000" };
+const deviceTheme = () => (PALETTE_META[prefs.palette] || sysDark.matches ? "oak" : "paper");
 try {
   const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {};
   // Settings that no longer exist
@@ -7306,7 +7307,7 @@ function applyPrefs() {
   reduceMotion = rm;
   if (rm) document.querySelectorAll(".section").forEach(s => s.classList.add("in"));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = prefs.palette === "navy" ? "#192243" : (THEME_META[prefs.theme] || "#000000");
+  if (meta) meta.content = PALETTE_META[prefs.palette] || THEME_META[prefs.theme] || "#000000";
   prefsEl.querySelectorAll("[data-pref]").forEach(b => b.setAttribute("aria-pressed", String(prefs[b.dataset.pref] === b.dataset.val)));
   requestAnimationFrame(() => SUBJECTS.forEach(positionSeg));
   if (window.__hudReady) syncFx3d();

@@ -12,8 +12,8 @@
   var p = {};
   try { p = JSON.parse(localStorage.getItem("orchard-prefs") || "{}") || {}; } catch (e) {}
   var d = document.documentElement, sizes = { s: "93.75%", m: "100%", l: "112.5%", xl: "125%" };
-  var navy = p.palette === "navy", dark = navy || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-  if (navy) d.dataset.palette = "navy";
+  var navy = p.palette === "navy" || p.palette === "obsidian", dark = navy || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (navy) d.dataset.palette = p.palette;
   d.dataset.theme = dark ? "tinted" : "daylight";
   d.dataset.tone = dark ? "oak" : "paper";
   d.dataset.style = "basic";
@@ -52,10 +52,10 @@
 <link rel="stylesheet" href="fun.css?v=6835aff6d1">
 <link rel="stylesheet" href="phone.css?v=12618da1e1">
 <link rel="stylesheet" href="layouts.css?v=7e4c487ac7">
-<link rel="stylesheet" href="minimal.css?v=59e5ff43eb">
+<link rel="stylesheet" href="minimal.css?v=ef502cccfe">
 <link rel="stylesheet" href="practice.css?v=9441d77b97">
 <link rel="stylesheet" href="notes.css?v=66efc41fff">
-<script src="prefs.js?v=d22f2f3aaf"></script>
+<script src="prefs.js?v=4998aaa260"></script>
 <script src="phone.js?v=85c300dff7"></script>
 </head>
 <body id="o">
@@ -520,7 +520,7 @@
 <script src="notes/g9-physics.js?v=4a945198d0" defer></script>
 <script src="notes/g9-geography.js?v=02d4766560" defer></script>
 <script src="notes/g9-psychology.js?v=3ec5695202" defer></script>
-<script src="app.js?v=5a7eef0143" defer></script>
+<script src="app.js?v=8e6d535ee4" defer></script>
 <script src="spanish-verbs.js?v=733a52669e" defer></script>
 <script src="spanish-data.js?v=f258a86155" defer></script>
 <script src="spanish.js?v=a960c578e2" defer></script>

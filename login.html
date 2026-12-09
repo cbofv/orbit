@@ -18,7 +18,7 @@
 (function () {
   var p = {}; try { p = JSON.parse(localStorage.getItem("orchard-prefs") || "{}") || {}; } catch (e) {}
   var d = document.documentElement, dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
-  if (p.palette === "navy") { dark = true; d.dataset.palette = "navy"; }
+  if (p.palette === "navy" || p.palette === "obsidian") { dark = true; d.dataset.palette = p.palette; }
   d.dataset.tone = dark ? "oak" : "paper";
   if (p.motion === "reduce" || (p.motion !== "full" && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) d.classList.add("reduce-motion");
 })();
@@ -127,6 +127,15 @@ code { font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(-
   --line: rgba(183,173,155,.14); --glass: #12100d; --glass-edge: rgba(183,173,155,.16); --glass-highlight: transparent;
   --glow: transparent; --orb: transparent; --acc: #b7ad9b; --acc2: #d7cec1; --acc-ink: #000; --acc-soft: rgba(183,173,155,.14); --acc-glow: transparent;
   --err: #ff9a8a;
+}
+:root[data-tone][data-palette="obsidian"] {
+  color-scheme: dark;
+  --bg: #000; --ink: #e6e6e6; --ink-soft: rgba(230,230,230,.72); --ink-faint: rgba(230,230,230,.46);
+  --line: rgba(255,255,255,.09); --glass: #0a0a0a; --glass-edge: rgba(255,255,255,.1); --glass-highlight: transparent;
+  --glow: transparent; --orb: transparent; --scrim: rgba(0,0,0,.7);
+  --acc: #d9d9d9; --acc2: #f2f2f2; --acc-ink: #000;
+  --grad: #d9d9d9; --acc-glow: transparent; --acc-soft: rgba(255,255,255,.1);
+  --err: #ffaba0;
 }
 :root[data-tone][data-palette="navy"] {
   color-scheme: dark;

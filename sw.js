@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-7ca05d2c";
+const CACHE = "orchard-ffec3385";
 const SHELL = [
   "./",
   "index.html",
@@ -20,7 +20,7 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=256b158a4e",
   "app.css?v=3472891d09",
-  "app.js?v=5a7eef0143",
+  "app.js?v=8e6d535ee4",
   "dock.js?v=7615b4bdae",
   "fc.css?v=95b139438d",
   "fonts.css?v=f021233954",
@@ -29,7 +29,7 @@ const SHELL = [
   "labels.js?v=a6d7e557c1",
   "labs.js?v=aadae72198",
   "layouts.css?v=7e4c487ac7",
-  "minimal.css?v=59e5ff43eb",
+  "minimal.css?v=ef502cccfe",
   "mock-data.js?v=bf896a805f",
   "mock.css?v=6022dbb321",
   "mock.js?v=5d4947f94a",
@@ -73,7 +73,7 @@ const SHELL = [
   "practice.css?v=9441d77b97",
   "practice.js?v=18c3ba0833",
   "prefs.css?v=9c42932801",
-  "prefs.js?v=d22f2f3aaf",
+  "prefs.js?v=4998aaa260",
   "psy-studies-data.js?v=6003fbd110",
   "psy-studies-data2.js?v=aa253d06f4",
   "psy-studies.css?v=5e4c32bda7",

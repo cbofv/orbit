@@ -2,8 +2,8 @@
    Loaded in <head> so choices apply before the page draws. Works with the app's
    own settings: everything lives in the same "orchard-prefs" store, and the
    Settings page's buttons use the same data-pref / data-val pattern.
-   Two colours: Warm stone (light or dark, following the device) and Navy
-   (navy with white text). There are no accent or layout settings. */
+   Three colours: Warm stone (light or dark, following the device), Navy
+   (navy with white text) and Obsidian (deep black and light grey, with a few extras). There are no accent or layout settings. */
 (function () {
   "use strict";
   const KEY = "orchard-prefs", root = document.documentElement;
@@ -79,6 +79,7 @@
       `<div class="pp-opener pp-palette">
         <button type="button" class="pp-op" data-pref="palette" data-val="stone" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#b7ad9b;--b:#000"><i></i></span><b>Warm stone</b><span>Stone in light mode, black in dark mode</span></button>
         <button type="button" class="pp-op" data-pref="palette" data-val="navy" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#192243;--b:#fff"><i></i></span><b>Navy</b><span>Navy with white text, all the time</span></button>
+        <button type="button" class="pp-op" data-pref="palette" data-val="obsidian" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#000;--b:#d9d9d9"><i></i></span><b>Obsidian</b><span>Deep black and light grey, with a dot grid and glowing highlights</span></button>
       </div>`));
     add(group("Dock opener",
       `<div class="pp-opener">
