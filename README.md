@@ -176,7 +176,10 @@ A timetable from today to your last exam, rebuilt from today every time you open
   Practise one subtopic, **Quiz this topic**, or a **Mixed quiz** of the whole subject; filter by marks (1–2, 3–4, 5–6,
   7+) and choose the quiz length. Write an answer, check the mark scheme, then give yourself the marks. The end screen
   shows marks per subtopic, can set your ratings (80%+ Confident, 50%+ Getting there), and any question you dropped
-  marks on goes into **Redo dropped marks**. Best scores sync to your account (`practice.js`, `practice.css`).
+  marks on goes into **Redo dropped marks**. **Quiz history** lists every finished quiz (score, date, every answer and
+  mark): change a mark you gave yourself, switch a quiz to **Not counted** (it stays in the history but leaves best scores,
+  topic scores and Redo dropped marks), or delete it (with undo) or a subject's whole history. Up to 120 quizzes are kept;
+  everything syncs to your account (`practice.js`, `practice.css`).
 - **Flashcards** are for things to learn word for word: key terms and what they mean (labelled key facts and
   "Define …" / "What is …?" cards from the notes), Spanish words and phrases both ways, and English Literature
   quotations (who says it, and what it shows). Exam questions, summaries, Grade 9 insights and common mistakes are

@@ -16,8 +16,9 @@
   "use strict";
   if (typeof SUBJECTS === "undefined") return;
   const H = OrchardUtil.esc;
-  const doc = window.orchardDoc ? window.orchardDoc("practice", { best: {}, topics: {}, redo: {} })
-    : { data: { best: {}, topics: {}, redo: {} }, save() {}, on() {} };
+  const doc = window.orchardDoc ? window.orchardDoc("practice", { runs: [] })
+    : { data: { runs: [] }, save() {}, on() {} };
+  const HISTORY_MAX = 120;
   const rnd = n => Math.floor(Math.random() * n);
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -178,7 +179,7 @@
 
   /* ---------------- State ---------------- */
   const ST = {};
-  const st = def => ST[def.id] || (ST[def.id] = { band: "all", run: null, open: new Set() });
+  const st = def => ST[def.id] || (ST[def.id] = { band: "all", run: null, open: new Set(), view: null, hOpen: null, hShow: "all" });
   const pct = (g, t) => t ? Math.round(g / t * 100) : 0;
   const ragOf = p => p >= 80 ? "green" : p >= 50 ? "amber" : "red";
   const RAGL = { green: "Confident", amber: "Getting there", red: "Struggled" };
@@ -187,6 +188,7 @@
     const s = st(def);
     if (!qs.length) { if (typeof toast === "function") toast("No questions match that mark range here. Try All marks."); return; }
     s.run = Object.assign({ title, scope, qs, i: 0, got: {}, shown: {}, ans: {}, done: false }, meta || {});
+    s.view = null; s.hOpen = null;
   }
   function pickSpread(groups, n) {
     // Round robin through the subtopics, so a topic quiz covers as many as it can
@@ -207,12 +209,30 @@
     const s = st(def), sub = def.subs.find(x => x.key === key); if (!sub) return;
     startRun(def, sub.name, "sub", fullBank(sub).filter(q => inBand(q.m, s.band)), { subKey: key });
   }
+  /* ---------------- History ----------------
+     Every finished quiz is kept in doc.data.runs (newest last, up to HISTORY_MAX). A quiz can be
+     deleted or set to "not counted"; best scores and the redo list come only from counted quizzes. */
+  const runs = () => (Array.isArray(doc.data.runs) ? doc.data.runs : (doc.data.runs = []));
+  const runsOf = def => runs().filter(x => x.d === def.id);
+  const tot = x => x.qs.reduce((a, q) => { if (q.g != null) { a.g += q.g; a.t += q.m; } return a; }, { g: 0, t: 0 });
+  const runPct = x => { const t = tot(x); return t.t ? pct(t.g, t.t) : null; };
+  function derived(def) {
+    const best = {}, topics = {}, redo = {};
+    runsOf(def).filter(x => x.c !== false).sort((a, b) => a.at - b.at).forEach(x => {
+      const p = runPct(x);
+      if (p != null && x.sc === "sub" && x.sk) best[x.sk] = Math.max(best[x.sk] || 0, p);
+      if (p != null && x.sc === "topic" && x.tid) topics[x.tid] = Math.max(topics[x.tid] || 0, p);
+      x.qs.forEach(q => { if (q.i && q.g != null) { if (q.g < q.m) redo[q.i] = 1; else delete redo[q.i]; } });
+    });
+    return { best, topics, redo };
+  }
+  const idsInBank = def => { const m = new Map(); def.subs.forEach(sub => bankFor(sub).forEach(q => m.set(q.id, q))); return m; };
   function redoQuiz(def) {
-    const ids = doc.data.redo || {}, qs = [];
-    def.subs.forEach(sub => bankFor(sub).forEach(q => { if (ids[q.id]) qs.push(q); }));
+    const ids = derived(def).redo, all = idsInBank(def), qs = Object.keys(ids).map(id => all.get(id)).filter(Boolean);
     startRun(def, "Dropped marks", "redo", shuffle(qs).slice(0, 30).sort((a, b) => a.m - b.m));
   }
-  const redoCount = def => { const ids = doc.data.redo || {}; let n = 0; def.subs.forEach(sub => bankFor(sub).forEach(q => { if (ids[q.id]) n++; })); return n; };
+  const redoCount = def => { const ids = derived(def).redo, all = idsInBank(def); return Object.keys(ids).filter(id => all.has(id)).length; };
+  const clip = (t, n) => { t = String(t || ""); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
 
   function finish(def) {
     const r = st(def).run; if (!r || r.saved) return;
@@ -222,22 +242,39 @@
       if (r.got[i] == null) return;
       const b = by[q.sub.key] || (by[q.sub.key] = { sub: q.sub, g: 0, t: 0 });
       b.g += r.got[i]; b.t += q.m;
-      if (q.id) { if (r.got[i] < q.m) doc.data.redo[q.id] = 1; else delete doc.data.redo[q.id]; }
     });
     r.by = Object.values(by);
-    const at = Date.now();
-    r.by.forEach(b => { const p = pct(b.g, b.t), cur = doc.data.best[b.sub.key]; if (r.scope === "sub" && (!cur || p >= cur[0])) doc.data.best[b.sub.key] = [p, at]; });
-    if (r.scope === "topic" && r.topicId) { const tg = r.by.reduce((a, b) => a + b.g, 0), tt = r.by.reduce((a, b) => a + b.t, 0), p = pct(tg, tt), k = def.id + "/" + r.topicId, cur = doc.data.topics[k]; if (!cur || p >= cur[0]) doc.data.topics[k] = [p, at]; }
+    if (!r.by.length) return; // nothing marked: nothing to keep
+    const rec = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d: def.id, at: Date.now(), sc: r.scope, t: r.title,
+      tid: r.topicId || null, sk: r.subKey || null, c: true,
+      qs: r.qs.map((q, i) => Object.assign({ i: q.id || null, s: q.sub.key, m: q.m, g: r.got[i] == null ? null : r.got[i], k: q.kind },
+        q.id ? {} : { q: clip(strip(q.q), 300), ms: clip(strip(q.ms[q.ms.length - 1]), 200) },
+        r.ans[i] ? { a: clip(r.ans[i], 400) } : {})),
+    };
+    runs().push(rec);
+    if (runs().length > HISTORY_MAX) doc.data.runs = runs().slice(-HISTORY_MAX);
+    r.runId = rec.id;
     doc.save();
     document.dispatchEvent(new CustomEvent("orchard-grow", { detail: { kind: "practice", n: 1 } }));
   }
+  const runById = id => runs().find(x => x.id === id);
+  function setCounted(id, on) { const x = runById(id); if (!x) return; x.c = !!on; doc.save(); }
+  function delRun(def, id, after) {
+    const list = runs(), i = list.findIndex(x => x.id === id); if (i < 0) return;
+    const [gone] = list.splice(i, 1); doc.save();
+    const back = () => { const l = runs(); l.push(gone); l.sort((a, b) => a.at - b.at); doc.save(); after && after(); };
+    if (typeof undoToast === "function") undoToast("Quiz deleted.", back); else if (typeof toast === "function") toast("Quiz deleted.");
+  }
+  const SCOPE = { sub: "Subtopic", topic: "Topic quiz", subject: "Whole subject", redo: "Redo" };
+  const when = t => new Date(t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   /* ---------------- Drawing ---------------- */
   const range = qs => { if (!qs.length) return ""; const lo = Math.min(...qs.map(q => q.m)), hi = Math.max(...qs.map(q => q.m)); return lo === hi ? `${lo} mark${lo === 1 ? "" : "s"}` : `${lo}–${hi} marks`; };
   const chip = (txt, cls) => `<span class="pq-tag${cls ? " " + cls : ""}">${txt}</span>`;
 
   function home(def) {
-    const s = st(def), topics = def.papers.flatMap(p => p.topics.map(t => [p, t]));
+    const s = st(def), topics = def.papers.flatMap(p => p.topics.map(t => [p, t])), dv = derived(def);
     let total = 0;
     const rows = topics.map(([p, t]) => {
       const subs = t.subs || def.subs.filter(x => x.topic.id === t.id);
@@ -245,22 +282,22 @@
       const list = subs.map(sub => {
         const qs = bankFor(sub).filter(q => inBand(q.m, s.band)), gn = s.band === "all" || s.band !== "7+" ? genCount(sub) : 0, n = qs.length + gn;
         tn += n;
-        const best = doc.data.best[sub.key], rag = (typeof syl !== "undefined" && syl.ratings[sub.key]) || "";
+        const best = dv.best[sub.key], rag = (typeof syl !== "undefined" && syl.ratings[sub.key]) || "";
         return `<li class="pq-sub"><i class="dot ${rag || "none"}" title="${RAGL[rag] || "Not rated"}"></i>
           <div class="pq-sub-t"><b>${H(sub.name)}</b><span>${n ? `${n} question${n === 1 ? "" : "s"}${gn ? " · new ones each time" : ""} · ${range(qs.concat(gn ? [{ m: 1 }, { m: 5 }] : []))}` : "No questions in this mark range"}</span></div>
-          ${best ? `<span class="pq-best ${ragOf(best[0])}" title="Your best score">${best[0]}%</span>` : ""}
+          ${best != null ? `<span class="pq-best ${ragOf(best)}" title="Your best score (counted quizzes)">${best}%</span>` : ""}
           <button type="button" class="chip sm" data-pq-sub="${H(sub.key)}"${n ? "" : " disabled"}>Practise</button></li>`;
       }).join("");
       total += tn;
-      const tb = doc.data.topics[def.id + "/" + t.id], open = s.open.has(t.id);
+      const tb = dv.topics[t.id], open = s.open.has(t.id);
       return `<details class="pq-topic glass" data-pq-topic="${H(t.id)}"${open ? " open" : ""}>
         <summary><span class="pq-th"><b>${H(t.name)}</b><span>${p.name ? H(p.name) + " · " : ""}${subs.length} subtopics · ${tn} questions</span></span>
-          ${tb ? `<span class="pq-best ${ragOf(tb[0])}" title="Best topic quiz">${tb[0]}%</span>` : ""}
+          ${tb != null ? `<span class="pq-best ${ragOf(tb)}" title="Best topic quiz (counted quizzes)">${tb}%</span>` : ""}
           <button type="button" class="primary sm pq-tq" data-pq-tquiz="${H(t.id)}"${tn ? "" : " disabled"}>Quiz this topic</button>
           <svg class="pq-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
         <ul class="pq-subs">${list}</ul></details>`;
     }).join("");
-    const rc = redoCount(def);
+    const rc = redoCount(def), hn = runsOf(def).length;
     return `<div class="pq-hero glass">
         <div><p class="block-label">Practice questions</p>
         <h2>${total.toLocaleString("en-GB")} exam-style questions${hasGen(def) ? ", plus fresh ones every time" : ""}</h2>
@@ -268,7 +305,7 @@
         <div class="pq-controls">
           <div class="pq-bands" role="group" aria-label="Marks">${BANDS.map(([b, l]) => `<button type="button" class="chip sm" data-pq-band="${b}" aria-pressed="${s.band === b}">${l}</button>`).join("")}</div>
           <label class="pq-len">Quiz length <select data-pq-len>${[[5, "5"], [10, "10"], [20, "20"], [30, "30"], [999, "All"]].map(([v, l]) => `<option value="${v}"${quizLen === v ? " selected" : ""}>${l} questions</option>`).join("")}</select></label>
-          <div class="pq-go"><button type="button" class="primary" data-pq-mix>Mixed quiz: whole subject</button>${rc ? `<button type="button" class="chip" data-pq-redo>Redo dropped marks <b>${rc}</b></button>` : ""}</div>
+          <div class="pq-go"><button type="button" class="primary" data-pq-mix>Mixed quiz: whole subject</button>${rc ? `<button type="button" class="chip" data-pq-redo>Redo dropped marks <b>${rc}</b></button>` : ""}<button type="button" class="chip" data-pq-hist>Quiz history${hn ? ` <b>${hn}</b>` : ""}</button></div>
         </div></div>
       <div class="pq-topics">${rows}</div>`;
   }
@@ -317,6 +354,10 @@
           ${dropped ? `<button type="button" class="chip" data-pq-again="dropped">Redo the ${dropped} I dropped marks on</button>` : ""}
           <button type="button" class="chip" data-pq-again="all">${r.qs.some(q => q.kind === "gen") ? "Try again with new questions" : "Try again"}</button>
         </div>
+        ${r.runId && runById(r.runId) ? (() => { const x = runById(r.runId); return `<div class="pq-keep">
+          <button type="button" class="pq-switch" role="switch" aria-checked="${x.c !== false}" data-pq-count="${x.id}"><i></i><span>${x.c !== false ? "Counts towards best scores and redo" : "Not counted"}</span></button>
+          <button type="button" class="chip sm" data-pq-hist>See history</button>
+          <button type="button" class="chip sm quiet pq-del" data-pq-del="${x.id}">Delete this quiz</button></div>`; })() : ""}
         <p class="muted pq-note">Ratings: 80%+ Confident, 50%+ Getting there, below that Struggled.</p>
       </div>
       <div class="pq-review">${r.qs.map((q, i) => `<details class="pq-rv"><summary><span class="pq-rvm ${r.got[i] == null ? "skip" : r.got[i] === q.m ? "full" : r.got[i] ? "part" : "zero"}">${r.got[i] == null ? "–" : r.got[i]}/${q.m}</span><span class="pq-rvq">${H(strip(q.q).slice(0, 140))}${strip(q.q).length > 140 ? "…" : ""}</span></summary>
@@ -324,10 +365,59 @@
     </div>`;
   }
 
+  function historyView(def) {
+    const s = st(def), all = runsOf(def).slice().reverse();
+    if (s.hOpen && runById(s.hOpen)) return historyDetail(def, runById(s.hOpen));
+    const counted = all.filter(x => x.c !== false), shown = all.filter(x => s.hShow === "all" || (s.hShow === "c" ? x.c !== false : x.c === false));
+    const cp = counted.map(runPct).filter(p => p != null), avg = cp.length ? Math.round(cp.reduce((a, b) => a + b, 0) / cp.length) : null;
+    const marks = counted.reduce((a, x) => { const t = tot(x); a.g += t.g; a.t += t.t; return a; }, { g: 0, t: 0 });
+    const trend = counted.slice(0, 20).reverse();
+    return `<div class="pq-run pq-hist">
+      <div class="pq-bar"><button type="button" class="chip sm" data-pq-home>← All practice</button>
+        <div class="pq-bt"><b>Quiz history</b><span>${all.length} quiz${all.length === 1 ? "" : "zes"} · ${counted.length} counted</span></div></div>
+      ${all.length ? `<div class="pq-stats glass">
+          <div><b>${counted.length}</b><span>Counted quizzes</span></div>
+          <div><b>${avg == null ? "–" : avg + "%"}</b><span>Average score</span></div>
+          <div><b>${marks.g} / ${marks.t}</b><span>Marks</span></div>
+          ${trend.length > 1 ? `<div class="pq-trend" aria-label="Your last ${trend.length} counted scores, oldest first">${trend.map(x => { const p = runPct(x) || 0; return `<i class="${ragOf(p)}" style="height:${Math.max(6, p)}%" title="${H(x.t)}: ${p}%"></i>`; }).join("")}</div>` : ""}
+        </div>
+        <div class="pq-bands" role="group" aria-label="Show">${[["all", "All"], ["c", "Counted"], ["n", "Not counted"]].map(([k, l]) => `<button type="button" class="chip sm" data-pq-hshow="${k}" aria-pressed="${s.hShow === k}">${l}</button>`).join("")}</div>
+        <ul class="pq-hlist">${shown.map(x => { const t = tot(x), p = runPct(x); return `<li class="pq-hrow${x.c === false ? " off" : ""}">
+          <button type="button" class="pq-hmain" data-pq-hopen="${x.id}"><b>${H(x.t)}</b><span>${when(x.at)} · ${SCOPE[x.sc] || "Quiz"} · ${x.qs.length} question${x.qs.length === 1 ? "" : "s"}</span></button>
+          <span class="pq-hscore">${p == null ? "–" : `<span class="pq-best ${ragOf(p)}">${p}%</span>`}<small>${t.g}/${t.t}</small></span>
+          <button type="button" class="pq-switch sm" role="switch" aria-checked="${x.c !== false}" data-pq-count="${x.id}" title="${x.c !== false ? "Counted: click to stop counting it" : "Not counted: click to count it"}"><i></i><span>${x.c !== false ? "Counts" : "Not counted"}</span></button>
+          <button type="button" class="pq-x" data-pq-del="${x.id}" aria-label="Delete this quiz" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></li>`; }).join("") || `<li class="pq-hnone muted">Nothing here.</li>`}</ul>
+        <div class="pq-go"><button type="button" class="chip sm quiet pq-del" data-pq-clear>Delete all ${H(def.title)} history</button></div>
+        <p class="muted pq-note">Quizzes that aren’t counted stay in your history but don’t affect best scores, topic scores or Redo dropped marks. Ratings you’ve already set don’t change.</p>`
+      : `<div class="o-empty"><b>No quizzes yet</b><span class="muted">Finish a practice quiz and it appears here, with your score and every answer.</span></div>`}
+    </div>`;
+  }
+  function historyDetail(def, x) {
+    const all = idsInBank(def), t = tot(x), p = runPct(x), by = {};
+    x.qs.forEach(q => { if (q.g == null) return; const b = by[q.s] || (by[q.s] = { g: 0, t: 0 }); b.g += q.g; b.t += q.m; });
+    const subName = k => (def.subs.find(s => s.key === k) || {}).name || "Subtopic";
+    return `<div class="pq-run pq-hist">
+      <div class="pq-bar"><button type="button" class="chip sm" data-pq-hback>← Quiz history</button>
+        <div class="pq-bt"><b>${H(x.t)}</b><span>${when(x.at)} · ${SCOPE[x.sc] || "Quiz"}</span></div></div>
+      <div class="pq-sum glass">
+        <div class="pq-big"><b>${p == null ? "–" : p + "%"}</b><span>${t.g} / ${t.t} marks</span></div>
+        <table class="pq-tab"><thead><tr><th>Subtopic</th><th>Marks</th><th></th></tr></thead><tbody>${Object.entries(by).map(([k, b]) => { const bp = pct(b.g, b.t); return `<tr><td>${H(subName(k))}</td><td>${b.g} / ${b.t}</td><td><span class="pq-best ${ragOf(bp)}">${bp}%</span></td></tr>`; }).join("")}</tbody></table>
+        <div class="pq-keep">
+          <button type="button" class="pq-switch" role="switch" aria-checked="${x.c !== false}" data-pq-count="${x.id}"><i></i><span>${x.c !== false ? "Counts towards best scores and redo" : "Not counted"}</span></button>
+          <button type="button" class="chip sm quiet pq-del" data-pq-del="${x.id}">Delete this quiz</button></div>
+        <p class="muted pq-note">Marked yourself wrongly? Change any mark below; scores update straight away.</p>
+      </div>
+      <div class="pq-review">${x.qs.map((q, i) => { const bq = q.i && all.get(q.i), text = bq ? bq.q : H(q.q || "This question is no longer in the notes."), ms = bq ? bq.ms : q.ms ? [H(q.ms)] : [];
+        return `<details class="pq-rv"><summary><span class="pq-rvm ${q.g == null ? "skip" : q.g === q.m ? "full" : q.g ? "part" : "zero"}">${q.g == null ? "–" : q.g}/${q.m}</span><span class="pq-rvq">${H(clip(strip(text), 140))}</span></summary>
+          <div class="pq-q">${text}</div>${q.a ? `<p class="pq-yours"><b>Your answer:</b> ${H(q.a)}</p>` : ""}${ms.length ? `<ul class="pq-msl">${ms.map(m => `<li>${m}</li>`).join("")}</ul>` : ""}
+          <label class="pq-remark">Your mark <select data-pq-remark="${x.id}:${i}"><option value=""${q.g == null ? " selected" : ""}>Not marked</option>${Array.from({ length: q.m + 1 }, (_, k) => `<option value="${k}"${q.g === k ? " selected" : ""}>${k} / ${q.m}</option>`).join("")}</select></label></details>`; }).join("")}</div>
+    </div>`;
+  }
+
   function draw(el, def) {
     const s = st(def);
     el.classList.add("pq");
-    el.innerHTML = s.run ? runView(def) : home(def);
+    el.innerHTML = s.run ? runView(def) : s.view === "history" ? historyView(def) : home(def);
     if (!el.dataset.pqOn) { el.dataset.pqOn = "1"; bind(el, def); }
   }
   const redraw = (el, def, top) => { draw(el, def); if (top) { const y = el.getBoundingClientRect().top + scrollY - 90; if (scrollY > y) scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } };
@@ -339,17 +429,43 @@
     });
     el.addEventListener("change", e => {
       if (e.target.matches("[data-pq-len]")) { quizLen = +e.target.value || 10; try { localStorage.setItem(LEN_KEY, String(quizLen)); } catch (x) {} }
+      if (e.target.matches("[data-pq-remark]")) {
+        const [id, i] = e.target.dataset.pqRemark.split(":"), x = runById(id), q = x && x.qs[+i]; if (!q) return;
+        q.g = e.target.value === "" ? null : clamp(+e.target.value, 0, q.m); doc.save();
+        const open = [...el.querySelectorAll(".pq-rv")].map(d => d.open); redraw(el, def);
+        el.querySelectorAll(".pq-rv").forEach((d, k) => { d.open = !!open[k]; });
+      }
     });
     el.addEventListener("toggle", e => {
       const d = e.target; if (!d.matches || !d.matches("details[data-pq-topic]")) return;
       const o = st(def).open; d.open ? o.add(d.dataset.pqTopic) : o.delete(d.dataset.pqTopic);
     }, true);
     el.addEventListener("click", e => {
-      const b = e.target.closest && e.target.closest("[data-pq-band],[data-pq-sub],[data-pq-tquiz],[data-pq-mix],[data-pq-redo],[data-pq-back],[data-pq-show],[data-pq-mark],[data-pq-setnum],[data-pq-prev],[data-pq-skip],[data-pq-rate],[data-pq-again]");
+      const b = e.target.closest && e.target.closest("[data-pq-band],[data-pq-sub],[data-pq-tquiz],[data-pq-mix],[data-pq-redo],[data-pq-back],[data-pq-show],[data-pq-mark],[data-pq-setnum],[data-pq-prev],[data-pq-skip],[data-pq-rate],[data-pq-again],[data-pq-hist],[data-pq-home],[data-pq-hopen],[data-pq-hback],[data-pq-hshow],[data-pq-count],[data-pq-del],[data-pq-clear]");
       if (!b || b.disabled) return;
       e.preventDefault();
       const s = st(def), r = s.run, ds = b.dataset;
       if (ds.pqBand) { s.band = ds.pqBand; return redraw(el, def); }
+      if (b.hasAttribute("data-pq-hist")) { s.run = null; s.view = "history"; s.hOpen = null; return redraw(el, def, true); }
+      if (b.hasAttribute("data-pq-home")) { s.view = null; s.hOpen = null; return redraw(el, def, true); }
+      if (ds.pqHopen) { s.hOpen = ds.pqHopen; return redraw(el, def, true); }
+      if (b.hasAttribute("data-pq-hback")) { s.hOpen = null; return redraw(el, def, true); }
+      if (ds.pqHshow) { s.hShow = ds.pqHshow; return redraw(el, def); }
+      if (ds.pqCount) { const x = runById(ds.pqCount); if (x) { setCounted(x.id, x.c === false); if (typeof toast === "function") toast(x.c === false ? "This quiz no longer counts." : "This quiz counts again."); } return redraw(el, def); }
+      if (ds.pqDel) {
+        const wasOpen = s.hOpen === ds.pqDel, inRun = r && r.runId === ds.pqDel;
+        delRun(def, ds.pqDel, () => redraw(el, def));
+        if (wasOpen) s.hOpen = null;
+        if (inRun) { s.run = null; s.view = "history"; }
+        return redraw(el, def, wasOpen || inRun);
+      }
+      if (b.hasAttribute("data-pq-clear")) {
+        const n = runsOf(def).length;
+        if (!n || !confirm(`Delete all ${n} ${def.title} quiz${n === 1 ? "" : "zes"} from your history? Best scores and Redo dropped marks for ${def.title} will start again. This can’t be undone.`)) return;
+        doc.data.runs = runs().filter(x => x.d !== def.id); doc.save(); s.hOpen = null;
+        if (typeof toast === "function") toast("History deleted.");
+        return redraw(el, def);
+      }
       if (ds.pqSub) { subQuiz(def, ds.pqSub); return redraw(el, def, true); }
       if (ds.pqTquiz) { topicQuiz(def, ds.pqTquiz); return redraw(el, def, true); }
       if (b.hasAttribute("data-pq-mix")) { topicQuiz(def, null); return redraw(el, def, true); }
@@ -396,5 +512,5 @@
   doc.on && doc.on(() => SUBJECTS.forEach(def => { const p = def.el && def.el.panes.practice; if (p && !p.hidden && !st(def).run) draw(p, def); }));
 
   /* For the tests and for anything else that wants the bank */
-  window.orchardPractice = { bankFor, fullBank, count: def => def.subs.reduce((a, s) => a + bankFor(s).length + genCount(s), 0) };
+  window.orchardPractice = { bankFor, fullBank, runs, derived, count: def => def.subs.reduce((a, s) => a + bankFor(s).length + genCount(s), 0) };
 })();

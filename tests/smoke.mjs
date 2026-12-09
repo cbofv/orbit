@@ -353,7 +353,7 @@ await check("the top-bar widget, the Papers tabs and the scrolling subject tabs 
   await page.setViewportSize({ width: 1280, height: 900 });
 });
 
-await check("practice questions: every subtopic has some, a topic quiz runs and marks are saved", async () => {
+await check("practice questions: every subtopic has some, a topic quiz runs, and quiz history can be uncounted, re-marked and deleted", async () => {
   const counts = await page.evaluate(() => SUBJECTS.map(d => ({ id: d.id, empty: d.subs.filter(s => !window.orchardPractice.fullBank(s, 1).length).map(s => s.name), n: window.orchardPractice.count(d) })));
   const empty = counts.filter(c => c.empty.length);
   if (empty.length) throw new Error("Subtopics with no practice questions: " + empty.map(c => c.id + ": " + c.empty.slice(0, 5).join(", ")).join("; "));
@@ -371,8 +371,27 @@ await check("practice questions: every subtopic has some, a topic quiz runs and 
   page.once("dialog", d => d.accept());
   await page.click("#view-biology [data-pq-back]");
   await page.waitForTimeout(400);
-  const saved = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("orchard-practice") || "{}").redo || {}).length);
-  if (!saved) throw new Error("The dropped mark wasn't saved to redo");
+  const redo = () => page.evaluate(() => Object.keys(window.orchardPractice.derived(SUBJECTS.find(d => d.id === "bio")).redo).length);
+  const saved = await page.evaluate(() => (JSON.parse(localStorage.getItem("orchard-practice") || "{}").runs || []).length);
+  if (saved !== 1) throw new Error("The quiz wasn't saved to history");
+  if (!(await redo())) throw new Error("The dropped mark wasn't added to redo");
+  // History: the quiz is listed; not counting it takes it out of redo; deleting removes it, and undo brings it back
+  await page.click("#view-biology [data-pq-hist]"); await page.waitForTimeout(300);
+  if ((await page.$$("#view-biology .pq-hrow")).length !== 1) throw new Error("Quiz history doesn't list the quiz");
+  await page.click("#view-biology .pq-hrow [data-pq-count]"); await page.waitForTimeout(200);
+  if (await redo()) throw new Error("A quiz that isn't counted still adds to redo");
+  if (!(await page.$("#view-biology .pq-hrow.off"))) throw new Error("The quiz isn't shown as not counted");
+  await page.click("#view-biology .pq-hrow [data-pq-count]"); await page.waitForTimeout(200);
+  if (!(await redo())) throw new Error("Counting the quiz again didn't restore redo");
+  await page.click("#view-biology .pq-hmain"); await page.waitForTimeout(200);
+  await page.click("#view-biology .pq-rv summary");
+  await page.selectOption("#view-biology [data-pq-remark]", { index: 0 }); await page.waitForTimeout(200);
+  await page.click("#view-biology [data-pq-hback]"); await page.waitForTimeout(200);
+  await page.click("#view-biology .pq-hrow [data-pq-del]"); await page.waitForTimeout(200);
+  if ((await page.$$("#view-biology .pq-hrow")).length) throw new Error("Deleting didn't remove the quiz");
+  await page.click("#toast-action"); await page.waitForTimeout(300);
+  if ((await page.$$("#view-biology .pq-hrow")).length !== 1) throw new Error("Undo didn't bring the quiz back");
+  await page.click("#view-biology [data-pq-home]");
 });
 
 await check("quiz questions are fair: four different options and the right one marked", async () => {
