@@ -916,3 +916,12 @@
   :root[data-dockshow="always"] #o .o-dock-item .o-dock-tip { display: none; }
   :root[data-dockshow="always"] #o main { padding-bottom: 96px; }
 }
+
+/* Settings → Dock → Dock icons */
+#o .o-hide-h { margin: 12px 0 6px; font-size: .78rem; font-weight: 600; color: var(--ink-soft); }
+#o .o-hide-h:first-child { margin-top: 4px; }
+#o .o-hide-h small { font-weight: 400; color: var(--ink-faint); }
+#o .o-hide-row { gap: 6px; }
+#o .o-hide-chip { display: inline-flex; align-items: center; gap: 6px; }
+#o .o-hide-chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#o .o-hide-chip[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }

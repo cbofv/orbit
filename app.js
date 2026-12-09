@@ -16,7 +16,7 @@ const TABS = [
   { id: "drill", label: "Equation drill", group: "Revision" },
   { id: "mixer", label: "Exam mixer", group: "Revision" },
   { id: "mock-reflection", label: "Mock Reflection", group: "Revision" },
-  { id: "practicals", label: "Practicals lab", group: "Revision" },
+  { id: "practicals", label: "Practicals lab", group: "Revision", noDock: true }, // reached from each science's Practicals lab tab
   { id: "games", label: "Krillion" },
   { id: "english-lit", label: "English Literature", group: "Subjects" },
   { id: "religious-studies", label: "Religious Studies", group: "Subjects" },

@@ -4,7 +4,8 @@
    default) or a small round button (Settings → Dock), unless Settings → Dock →
    Show the dock is set to Always. Hovering an icon shows
    its name. Subjects and Revision are folders that open above the dock. Drag
-   the dock's icons, or a folder's, to put them in your own order.
+   the dock's icons, or a folder's, to put them in your own order, and hide the
+   ones you don't use (Settings → Dock → Dock icons; saved on this device).
    Search opens as a panel in the middle of the screen.
    Reads the app's TABS and NAV_ICONS; the old sidebar (#drawer) stays in the
    page, hidden, because other scripts still read it. */
@@ -22,17 +23,24 @@
   // Each folder's order, as you arranged it (saved on this device)
   const ORDER_KEY = "orchard-folder-order";
   const readOrder = () => { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch (e) { return {}; } };
+  // Icons you've hidden (Settings → Dock → Dock icons), on this device. Settings can't be hidden.
+  const HIDE_KEY = "orchard-dock-hidden";
+  let hidden = new Set();
+  try { hidden = new Set(JSON.parse(localStorage.getItem(HIDE_KEY) || "[]")); } catch (e) {}
+  const shown = id => id === "settings" || !hidden.has(id);
   const inFolder = g => {
-    const all = TABS.filter(t => t.group === g), saved = readOrder()[g] || [];
+    const all = TABS.filter(t => t.group === g && !t.noDock), saved = readOrder()[g] || [];
     const pos = id => { const i = saved.indexOf(id); return i < 0 ? 1e3 + all.findIndex(t => t.id === id) : i; };
     return all.slice().sort((a, b) => pos(a.id) - pos(b.id));
   };
+  const visibleIn = g => inFolder(g).filter(t => shown(t.id));
   function saveOrder(g, ids) {
-    const o = readOrder(); o[g] = ids;
+    const o = readOrder(), prev = o[g] || [];
+    o[g] = ids.concat(prev.filter(x => !ids.includes(x))); // hidden icons keep their place at the end
     try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) {}
     if (g === "_dock") return;
     const tileIcon = dock.querySelector(`[data-folder="${g}"] .o-dock-folder`);
-    if (tileIcon) tileIcon.innerHTML = inFolder(g).slice(0, 9).map(t => svg(ICONS[t.id])).join("");
+    if (tileIcon) tileIcon.innerHTML = visibleIn(g).slice(0, 9).map(t => svg(ICONS[t.id])).join("");
   }
   // The dock's own order: page ids and "folder:Name", as you arranged them
   const DOCK_DEFAULT = [...MAIN.map(t => t.id), ...FOLDERS.map(g => "folder:" + g), "settings"];
@@ -49,7 +57,7 @@
   const tile = t => `<a class="o-dock-item" href="#${t.id}" data-tab="${t.id}" aria-label="${esc(t.label)}">
       <span class="o-dock-icon">${svg(ICONS[t.id])}</span><span class="o-dock-tip" aria-hidden="true">${esc(t.label)}</span></a>`;
   const folderTile = g => `<button type="button" class="o-dock-item" data-folder="${g}" aria-label="${g}" aria-haspopup="true" aria-expanded="false" aria-controls="o-folder">
-      <span class="o-dock-icon o-dock-folder">${inFolder(g).slice(0, 9).map(t => svg(ICONS[t.id])).join("")}</span><span class="o-dock-tip" aria-hidden="true">${g}</span></button>`;
+      <span class="o-dock-icon o-dock-folder">${visibleIn(g).slice(0, 9).map(t => svg(ICONS[t.id])).join("")}</span><span class="o-dock-tip" aria-hidden="true">${g}</span></button>`;
   wrap.innerHTML = `
     <button type="button" class="o-dock-open" aria-label="Open the dock" aria-expanded="false" aria-controls="o-dock">
       <i class="o-dock-line" aria-hidden="true"></i>
@@ -61,11 +69,17 @@
       <div class="o-folder-grid"></div>
     </div>
     <nav class="o-dock" id="o-dock" aria-label="Main" inert>
-      ${dockOrder().map(x => x.startsWith("folder:") ? folderTile(x.slice(7)) : tile(TABS.find(t => t.id === x))).join("")}
     </nav>`;
   body.appendChild(wrap);
   const opener = wrap.querySelector(".o-dock-open"), dock = wrap.querySelector(".o-dock");
   const folder = wrap.querySelector(".o-folder"), fGrid = folder.querySelector(".o-folder-grid"), fTitle = folder.querySelector(".o-folder-t");
+  // The icons along the dock: hidden ones left out, and a folder with nothing showing in it
+  const dockItems = () => dockOrder().filter(x => x.startsWith("folder:") ? shown(x) && visibleIn(x.slice(7)).length : shown(x));
+  function drawDock() {
+    dock.innerHTML = dockItems().map(x => x.startsWith("folder:") ? folderTile(x.slice(7)) : tile(TABS.find(t => t.id === x))).join("");
+    if (typeof mark === "function") mark();
+  }
+  drawDock();
 
   /* ---------- Open and close ---------- */
   let lastFocus = null;
@@ -103,7 +117,7 @@
     openFolder = g;
     const cur = currentId();
     fTitle.textContent = g;
-    fGrid.innerHTML = inFolder(g).map(t => `<a class="o-folder-item" href="#${t.id}" data-tab="${t.id}" draggable="false" title="${esc(t.label)}. Drag to move, or Alt and the arrow keys"${t.id === cur ? ' aria-current="page"' : ""}>
+    fGrid.innerHTML = visibleIn(g).map(t => `<a class="o-folder-item" href="#${t.id}" data-tab="${t.id}" draggable="false" title="${esc(t.label)}. Drag to move, or Alt and the arrow keys"${t.id === cur ? ' aria-current="page"' : ""}>
         <span class="o-dock-icon">${svg(ICONS[t.id])}</span><span class="o-folder-name">${esc(t.label)}</span></a>`).join("");
     dock.querySelectorAll("[data-folder]").forEach(b => b.setAttribute("aria-expanded", String(b.dataset.folder === g)));
     const btn = dock.querySelector(`[data-folder="${g}"]`);
@@ -240,6 +254,33 @@
   }
   addEventListener("hashchange", () => { mark(); setDock(false); });
   mark();
+
+  /* ---------- Settings → Dock → Dock icons: tap to hide or show ---------- */
+  function setHidden(id, hide) {
+    if (id === "settings") return;
+    if (hide) hidden.add(id); else hidden.delete(id);
+    try { localStorage.setItem(HIDE_KEY, JSON.stringify([...hidden])); } catch (e) {}
+    closeFolder(false); drawDock(); drawHideList();
+  }
+  const hideChip = (id, label, icon) => `<button type="button" class="chip o-hide-chip" data-dockhide="${esc(id)}" aria-pressed="${shown(id)}" title="${shown(id) ? "Showing: tap to hide" : "Hidden: tap to show"}">${svg(icon)}<span>${esc(label)}</span></button>`;
+  function hideListHTML() {
+    const pages = dockOrder().filter(x => !x.startsWith("folder:") && x !== "settings").map(x => TABS.find(t => t.id === x));
+    return `<p class="o-hide-h">In the dock</p><div class="chips o-hide-row">${pages.map(t => hideChip(t.id, t.label, ICONS[t.id])).join("")}${FOLDERS.map(g => hideChip("folder:" + g, g + " folder", inFolder(g).slice(0, 1).map(t => ICONS[t.id])[0])).join("")}</div>` +
+      FOLDERS.map(g => `<p class="o-hide-h">In the ${esc(g)} folder${hidden.has("folder:" + g) ? " <small>(the folder is hidden)</small>" : ""}</p><div class="chips o-hide-row">${inFolder(g).map(t => hideChip(t.id, t.label, ICONS[t.id])).join("")}</div>`).join("");
+  }
+  function drawHideList() { const box = document.getElementById("o-hide-list"); if (box) box.innerHTML = hideListHTML(); }
+  function addHideGroup() {
+    if (document.getElementById("o-hide-list")) return true;
+    const grid = document.querySelector("#pp-sec-dock .pp-grid");
+    if (!grid) return false;
+    grid.insertAdjacentHTML("beforeend", `<div class="pref-group pp-x pp-wide"><h3>Dock icons</h3><p class="pref-hint">Tap an icon to hide it from the dock, and tap it again to bring it back. Hidden pages can still be found with search. Settings always stays in the dock.</p><div id="o-hide-list"></div></div>`);
+    drawHideList();
+    grid.addEventListener("click", e => { const b = e.target.closest("[data-dockhide]"); if (b) setHidden(b.dataset.dockhide, b.getAttribute("aria-pressed") === "true"); });
+    return true;
+  }
+  if (!addHideGroup()) { document.addEventListener("DOMContentLoaded", () => { if (!addHideGroup()) new MutationObserver((m, ob) => { if (addHideGroup()) ob.disconnect(); }).observe(body, { childList: true, subtree: true }); }); }
+  window.orchardDock.hide = id => setHidden(id, true);
+  window.orchardDock.show = id => setHidden(id, false);
 
   /* ---------- The old sidebar: never opens now ---------- */
   // Some scripts still ask for it (e.g. search on small screens); the dock answers instead.
