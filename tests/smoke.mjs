@@ -392,6 +392,10 @@ await check("practice questions: every subtopic has some, a topic quiz runs, and
   await page.click("#toast-action"); await page.waitForTimeout(300);
   if ((await page.$$("#view-biology .pq-hrow")).length !== 1) throw new Error("Undo didn't bring the quiz back");
   await page.click("#view-biology [data-pq-home]");
+  // Leaving the tab hides it: another tab's page shows instead
+  await page.click('#view-biology .seg [data-seg="cards"]'); await page.waitForTimeout(300);
+  const left = await page.evaluate(() => getComputedStyle(document.querySelector('#view-biology [data-pane="practice"]')).display);
+  if (left !== "none") throw new Error("The Practice questions page stays on screen after choosing another tab");
 });
 
 await check("quiz questions are fair: four different options and the right one marked", async () => {
