@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-8eaa9379";
+const CACHE = "orchard-7ca05d2c";
 const SHELL = [
   "./",
   "index.html",
@@ -20,19 +20,20 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=256b158a4e",
   "app.css?v=3472891d09",
-  "app.js?v=ffafcfa243",
+  "app.js?v=5a7eef0143",
   "dock.js?v=7615b4bdae",
   "fc.css?v=95b139438d",
   "fonts.css?v=f021233954",
   "fun.css?v=6835aff6d1",
   "fun.js?v=31586ea694",
+  "labels.js?v=a6d7e557c1",
   "labs.js?v=aadae72198",
   "layouts.css?v=7e4c487ac7",
   "minimal.css?v=59e5ff43eb",
   "mock-data.js?v=bf896a805f",
   "mock.css?v=6022dbb321",
   "mock.js?v=5d4947f94a",
-  "notes.css?v=c1c1b510e4",
+  "notes.css?v=66efc41fff",
   "notes/biology.js?v=6ac05d52e7",
   "notes/cards-biology.js?v=254266d14f",
   "notes/cards-chemistry.js?v=0c49937eb9",
@@ -44,7 +45,7 @@ const SHELL = [
   "notes/cards-spanish.js?v=2f6cd1ed86",
   "notes/chemistry.js?v=80a51a6756",
   "notes/english-literature.js?v=8cae2e8219",
-  "notes/figs-biology.js?v=69d55b31db",
+  "notes/figs-biology.js?v=05889b7fed",
   "notes/figs-chemistry.js?v=6a70ea80f5",
   "notes/figs-english-literature.js?v=a819a7d6bd",
   "notes/figs-geography.js?v=3c99c74ee0",

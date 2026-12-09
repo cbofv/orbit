@@ -270,6 +270,30 @@ await check("the Vault: a speaking test shows its cards with nothing to answer",
   if (await page.locator(".vt-spk-card").count() !== 4) throw new Error("All cards didn't come back");
 });
 
+await check("Label diagrams: a diagram's labels hide behind numbers, typed answers are marked and the best score saves", async () => {
+  const fair = await page.evaluate(() => { const L = window.orchardLabels; return [
+    L.right("mitochondria", ["Mitochondrion"]), L.right("cell wal", ["Cell wall"]), L.right("vacuole", ["Permanent", "vacuole"]),
+    L.right("outer core", ["Outer core", "liquid iron and nickel"]), L.right("acrosome", ["Acrosome (enzymes)"]), !L.right("nucleus", ["Cell membrane"]), !L.right("", ["Lens"])]; });
+  if (fair.some(x => !x)) throw new Error("Marking got these wrong: " + JSON.stringify(fair));
+  await page.evaluate(() => { location.hash = "#biology"; });
+  await page.click('#view-biology [data-seg="diagrams"]');
+  await page.locator('#view-biology [data-lq-open="animal-cell"]').click();
+  const inputs = page.locator("#view-biology .lq-list input");
+  await inputs.first().waitFor({ timeout: 5000 });
+  const n = await inputs.count(), marks = await page.locator("#view-biology .lq-art .lq-m").count();
+  if (n !== 5 || marks !== 5) throw new Error(`Expected 5 numbered labels, saw ${n} boxes and ${marks} numbers`);
+  if (await page.locator("#view-biology .lq-art text.lq-hide").count() !== 5) throw new Error("The labels aren't hidden");
+  for (let i = 0; i < n; i++) await inputs.nth(i).fill("nucleus");
+  await page.click('#view-biology [data-lq="check"]');
+  const sc = await page.locator("#view-biology .lq-score").innerText();
+  if (!/^1 out of 5/.test(sc)) throw new Error("Score: " + sc);
+  await page.locator('#view-biology [data-lq="mine"]').first().click();
+  await page.waitForTimeout(600);
+  await page.waitForTimeout(900);
+  const saved = [...docs.entries()].find(([k]) => /labels/.test(k));
+  if (!saved || saved[1].data.best["animal-cell"].got !== 2) throw new Error("Not saved: " + JSON.stringify(saved && saved[1].data) + " docs: " + [...docs.keys()].join(", "));
+});
+
 await check("Psychology Named Studies: a study opens, a card flips and a 9-mark draft saves", async () => {
   await page.evaluate(() => { location.hash = "#psychology"; });
   await page.click('#view-psychology [data-seg="studies"]');

@@ -2,7 +2,8 @@
    Each entry in window.NOTE_FIGS is an SVG drawing or an HTML table. A subtopic shows one with
    figs: [[where, key, caption]] in notes/biology.js (see figHTML() in app.js).
    Drawings use currentColor and the colour classes in app.css (.nfig …), so they suit every theme.
-   The canvas is 420 units wide, so the 14px labels stay readable on a phone. */
+   The canvas is 420 units wide, so the 14px labels stay readable on a phone.
+   Label the diagram (labels.js) tests the labels drawn with L(), and any text given the class "lq". */
 (function () {
   const F = window.NOTE_FIGS = window.NOTE_FIGS || {};
   const r1 = v => Math.round(v * 10) / 10;
@@ -330,9 +331,9 @@
     `<path class="pr" d="M232 182V56Q232 26 262 26H330Q352 26 352 50V100"/>` + `<path class="pr" d="M410 140H316"/>` +
     A(60, 140, 96, 140, 'b') + A(120, 40, 92, 40, 'b') + A(352, 70, 352, 104, 'r') + A(400, 140, 322, 140, 'r') +
     `<path class="k" style="stroke-width:3" d="M140 172L152 186M172 172L160 186M250 172L262 186M282 172L270 186"/>` +
-    T(146, 138, 'Right\natrium', 'middle', 'sm') + T(158, 222, 'Right\nventricle', 'middle', 'sm') + T(265, 138, 'Left\natrium', 'middle', 'sm') + T(262, 226, 'Left\nventricle', 'middle', 'sm') +
-    T(20, 120, 'Vena cava (from body)', 'start', 'sm') + T(84, 22, 'Pulmonary artery (to lungs)', 'start', 'sm') + T(290, 12, 'Aorta (to body)', 'middle', 'sm') +
-    T(410, 164, 'Pulmonary vein', 'end', 'sm') + T(410, 178, '(from lungs)', 'end', 'sm') +
+    T(146, 138, 'Right\natrium', 'middle', 'sm lq') + T(158, 222, 'Right\nventricle', 'middle', 'sm lq') + T(265, 138, 'Left\natrium', 'middle', 'sm lq') + T(262, 226, 'Left\nventricle', 'middle', 'sm lq') +
+    T(20, 120, 'Vena cava (from body)', 'start', 'sm lq') + T(84, 22, 'Pulmonary artery (to lungs)', 'start', 'sm lq') + T(290, 12, 'Aorta (to body)', 'middle', 'sm lq') +
+    T(410, 164, 'Pulmonary vein', 'end', 'sm lq') + T(410, 178, '(from lungs)', 'end', 'sm') +
     `<circle class="dy" cx="114" cy="120" r="5"/>` + L(112, 124, 70, 178, 'Pacemaker', 'end', 'sm') +
     L(152, 186, 70, 214, 'Valve', 'end', 'sm') + L(210, 262, 210, 326, 'Septum', 'middle', 'sm') + L(310, 246, 348, 262, 'Thick\nmuscle\nwall', 'start', 'sm') + `</g>` +
     T(20, 362, 'Blue = deoxygenated blood · red = oxygenated blood', 'start', 'sm'));

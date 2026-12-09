@@ -1461,7 +1461,7 @@ const addMore = (t, o) => Object.entries(o).forEach(([k, v]) => { if (NOTES[t] &
    where is 'top' (above the key points), '' (below them) or a section heading (end of that section). */
 const figHTML = (n, at) => (n.figs || []).filter(f => (f[0] || '') === at).map(([, k, cap]) => {
   const art = (window.NOTE_FIGS || {})[k];
-  return art ? `<figure class="nfig">${art}${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>` : '';
+  return art ? `<figure class="nfig" data-fig="${k}">${art}${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>` : '';
 }).join('');
 const moreHTML = n => (n.more || []).map(([h, pts]) => `<div class="note-sec"><h3>${h}</h3>${MODEL_HEADS.includes(h) ? pts.map(x => `<blockquote class="model">${x}</blockquote>`).join('') : pts.length ? `<ul class="note-points">${pts.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${figHTML(n, h)}</div>`).join('');
 const pointsHTML = n => `${figHTML(n, 'top')}${n.p && n.p.length ? `<ul class="note-points">${n.p.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${figHTML(n, '')}`;
@@ -1647,6 +1647,8 @@ function registerSubject(def) {
   /* Tabs drawn by revision.js through window.orchardPanes */
   if (def.id === 'phys') segs.push(['eqsheet', 'Equation sheet']);
   if (def.id === 'psy') segs.splice(1, 0, ['studies', 'Named Studies']);
+  /* Label the diagram (labels.js) */
+  if (['bio', 'chem', 'phys', 'geo'].includes(def.id)) segs.push(['diagrams', 'Label diagrams']);
   segs.push(['maps', 'Mind maps']);
   root.innerHTML = `<div class="s-main">
       <div class="page-head"><p class="eyebrow">${def.eyebrow}</p><h1 class="page-title">${def.title}</h1><p class="page-sub" data-r="sub"></p></div>
