@@ -18,16 +18,17 @@ const TABS = [
   { id: "mock-reflection", label: "Mock Reflection", group: "Revision" },
   { id: "practicals", label: "Practicals lab", group: "Revision", noDock: true }, // reached from each science's Practicals lab tab
   { id: "games", label: "Krillion" },
+  // Subjects, in the order used everywhere on the site (SUBJECT_ORDER below)
   { id: "english-lit", label: "English Literature", group: "Subjects" },
-  { id: "religious-studies", label: "Religious Studies", group: "Subjects" },
-  { id: "psychology", label: "Psychology", group: "Subjects" },
-  { id: "spanish", label: "Spanish", group: "Subjects" },
-  { id: "geography", label: "Geography", group: "Subjects" },
   { id: "maths", label: "Maths", group: "Subjects" },
   { id: "further-maths", label: "Further Maths", group: "Subjects" },
   { id: "biology", label: "Biology", group: "Subjects" },
   { id: "chemistry", label: "Chemistry", group: "Subjects" },
-  { id: "physics", label: "Physics", group: "Subjects" }
+  { id: "physics", label: "Physics", group: "Subjects" },
+  { id: "geography", label: "Geography", group: "Subjects" },
+  { id: "psychology", label: "Psychology", group: "Subjects" },
+  { id: "religious-studies", label: "Religious Studies", group: "Subjects" },
+  { id: "spanish", label: "Spanish", group: "Subjects" }
 ];
 
 const nav = document.getElementById("nav");
@@ -6422,6 +6423,17 @@ PHYS_DEF.segs = [['topics', 'Topics'], ['practicals', 'Practicals'], ['lab', 'Pr
 PHYS_DEF.rp = 'phys';
 registerSubject(PHYS_DEF);
 
+/* The order subjects appear in everywhere on the site: Home, the dock, the Vault, search and lists.
+   Subjects are registered in the order their code needs, then sorted into this order. */
+const SUBJECT_ORDER = ['el', 'ma', 'fm', 'bio', 'chem', 'phys', 'geo', 'psy', 'rs', 'sp'];
+{
+  const rank = def => { const i = SUBJECT_ORDER.indexOf(def.id); return i < 0 ? 99 : i; };
+  SUBJECTS.sort((a, b) => rank(a) - rank(b));
+  const pos = new Map(SUBJECTS.map((d, i) => [d, i]));
+  const within = new Map(ALL_SUBS.map((s, i) => [s, i]));
+  ALL_SUBS.sort((a, b) => (pos.get(a.topic.def) - pos.get(b.topic.def)) || (within.get(a) - within.get(b)));
+}
+
 /* ---------- Physics: Energy ---------- */
 NOTES.fen = {}; // filled from notes/physics.js
 
@@ -9362,7 +9374,24 @@ function renderToday() {
       </div>
     </div>`;
 
-    box.innerHTML = plan + study + revise + quick;
+    /* Your subjects: one tile each, straight to the subject page */
+    const exams = {};
+    upcomingEvents().filter(e => (e.type === "exam" || e.type === "mock") && e.subject && e.date >= today).forEach(e => { if (!exams[e.subject]) exams[e.subject] = e; });
+    const subjects = `<div class="tc glass tc-wide tc-subjects">
+      <p class="tc-k">Your subjects</p>
+      <div class="tc-sgrid">${SUBJECTS.map(def => {
+        const rc = ragCounts(def.papers.flatMap(p => p.topics.flatMap(t => t.subs)));
+        const ex = exams[def.subject], n = ex ? daysBetween(today, ex.date) : null;
+        const col = (typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[def.view]) || "var(--ink-faint)";
+        return `<a class="tc-subj" href="#${esc(def.view)}" style="--c:${col}">
+          <span class="tc-subj-top">${window.orchardSubjectIcon ? orchardSubjectIcon(def.subject) : ""}<b>${esc(def.title)}</b></span>
+          <span class="tc-subj-bar" aria-hidden="true"><i style="width:${rc.score}%"></i></span>
+          <small>${rc.score}% confident${n !== null ? ` · ${n === 0 ? "exam today" : `exam in ${n} ${n === 1 ? "day" : "days"}`}` : ""}</small>
+        </a>`;
+      }).join("")}</div>
+    </div>`;
+
+    box.innerHTML = subjects + plan + study + revise + quick;
   } catch (err) { console.warn("Today panel", err); }
 }
 $("today-grid").addEventListener("click", e => {
