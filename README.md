@@ -160,6 +160,23 @@ A timetable from today to your last exam, rebuilt from today every time you open
 - **Start** runs the focus timer for that session; when the timer logs it, the session ticks itself.
 - **Phone calendar** downloads a `.ics` file (exams only, the next 7 days, or the whole plan) with reminders built in.
 
+### Practicals lab
+All 28 AQA GCSE required practicals for Biology (8461), Chemistry (8462) and Physics (8463), on a 3D lab bench
+(Revision → **Practicals lab**). Each one opens full screen and has three tabs:
+- **Plan**: the aim, the independent, dependent and control variables, the equipment, the method and a risk assessment.
+- **Experiment**: do it on the bench. Change the variable and take repeat readings; the results table fills in, means
+  are worked out, an anomalous repeat is sometimes thrown in for you to spot (and left out of the mean), and the
+  graph draws itself. Some practicals are tests to watch and record (food tests, electrolysis, identifying ions, water),
+  some are putting the method in order (making salts, chromatography), and two are really you: catch the falling
+  ruler (reaction time) and run a titration drop by drop. Each ends with a conclusion and a calculation to check.
+- **Exam questions**: AQA-style questions with mark schemes, and where marks are usually lost.
+
+Drag to look around, scroll or pinch to zoom, right-drag to slide, ⟲ to reset the view and ⏩ to speed animations up.
+Finished practicals are ticked and saved to your account. The lab is `labs/practicals.html`: `labs/engine.js` runs it,
+`labs/kit.js` builds the apparatus, `labs/rp-biology.js`, `rp-chemistry.js` and `rp-physics.js` hold the practicals,
+and `labs/three.min.js` is [Three.js](https://threejs.org) r187 (MIT licence). `labs.js` is the page in the site.
+Without WebGL the 3D bench is hidden but everything else still works.
+
 ### Equation drill, Exam mixer
 - **Equation drill**: Physics (every equation on AQA’s Physics Equations Sheet), Chemistry and Maths. Rounds mix recall,
   rearranging, calculating and units; ones you miss come back the next day, ones you know drift out to a month.
