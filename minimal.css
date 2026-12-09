@@ -259,6 +259,8 @@
 /* ---------- Settings ------------------------------------------------------- */
 #o #prefs .pp-grid > .pref-group { box-shadow: none; }
 #o .pp-opener { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#o .pp-opener.pp-palette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 520px) { #o .pp-opener.pp-palette { grid-template-columns: 1fr; } }
 #o .pp-op {
   display: grid; gap: 2px; justify-items: start; padding: 12px; text-align: left; cursor: pointer;
   border: 1px solid var(--o-border); border-radius: var(--o-r); background: var(--o-sunken); color: var(--ink); font: inherit;
@@ -709,6 +711,71 @@
 :root[data-palette="navy"] #o :is(.nb-avt, .o-avatar, #acct .acct-avatar) { background: #0f1530 !important; color: #fff !important; }
 :root[data-palette="navy"] #o .nb-avt-t { color: #fff; }
 
+/* ==========================================================================
+   OBSIDIAN: deep black (#000) with light grey (#d9d9d9), chosen in Settings.
+   Always dark. Extras the other colours don't have: a faint dot grid behind the
+   page, cards with a light sheen along the top edge that lift and glow on hover,
+   glowing light grey highlights, even-width numbers and thin grey scrollbars.
+   ========================================================================== */
+:root[data-tone][data-palette="obsidian"] {
+  color-scheme: dark;
+  --bg: #000; --ink: #e6e6e6; --ink-soft: rgba(230,230,230,.72); --ink-faint: rgba(230,230,230,.46);
+  --line: rgba(255,255,255,.09); --glass: #0a0a0a; --glass-edge: rgba(255,255,255,.1); --glass-highlight: transparent;
+  --glow: rgba(255,255,255,.22); --orb: transparent; --scrim: rgba(0,0,0,.7);
+  --acc: #d9d9d9; --acc2: #f2f2f2; --acc-ink: #000;
+  --grad: #d9d9d9; --acc-glow: transparent; --acc-soft: rgba(255,255,255,.1);
+}
+:root[data-palette="obsidian"] #o {
+  --o-surface: #0a0a0a; --o-raised: #121212; --o-sunken: #000; --o-side-bg: #0a0a0a;
+  --o-border: rgba(255,255,255,.08); --o-border-strong: rgba(255,255,255,.2);
+  --o-hover: rgba(255,255,255,.06); --o-active: rgba(255,255,255,.12);
+  --o-head-bg: color-mix(in srgb, #000 82%, transparent);
+  --o-dock-bg: rgba(14,14,14,.72); --o-dock-edge: rgba(255,255,255,.12); --o-tile: #121212; --o-tile-ink: #e6e6e6;
+  --o-dock-shadow: 0 12px 40px -8px rgba(0,0,0,.9), 0 0 0 .5px rgba(255,255,255,.06);
+  --lg-fill: rgba(255,255,255,.05); --lg-tile: rgba(255,255,255,.07);
+  --lg-shadow: 0 18px 50px -12px rgba(0,0,0,.9), 0 2px 6px rgba(0,0,0,.6);
+  font-variant-numeric: tabular-nums;
+}
+/* A faint dot grid behind everything */
+:root[data-palette="obsidian"] body, :root[data-palette="obsidian"] #o {
+  background-color: #000;
+  background-image: radial-gradient(rgba(255,255,255,.075) 1px, transparent 1.2px);
+  background-size: 22px 22px; background-attachment: fixed;
+}
+/* Cards: a light sheen along the top edge, and a lift with a soft glow on hover */
+:root[data-palette="obsidian"] #o main .glass {
+  background-image: linear-gradient(180deg, rgba(255,255,255,.045), transparent 38%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+:root[data-palette="obsidian"] #o main :is(a.glass, button.glass):hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 10px 30px -12px rgba(255,255,255,.14);
+}
+:root[data-palette="obsidian"].reduce-motion #o main .glass { transition: none; }
+:root[data-palette="obsidian"].reduce-motion #o main :is(a.glass, button.glass):hover { transform: none; }
+/* Highlights: light grey with black text, glowing softly */
+:root[data-palette="obsidian"] #o :is(.seg-glow, .subject-view > .s-main > .seg .seg-glow) { background: #d9d9d9; color: #000; box-shadow: 0 0 18px -2px rgba(255,255,255,.35); }
+:root[data-palette="obsidian"] #o .seg button[aria-selected="true"] { color: #000; }
+:root[data-palette="obsidian"] #o :is(.o-ptabs a[aria-selected="true"], .vt-subtabs > [data-vsub][aria-selected="true"]) { background: #d9d9d9; color: #000; box-shadow: 0 0 16px -3px rgba(255,255,255,.35); }
+:root[data-palette="obsidian"] #o .gx-tabs > [data-gdtab][aria-selected="true"] { background: #d9d9d9; color: #000; }
+:root[data-palette="obsidian"] #o :is(.primary, button.primary, a.primary) { background: #d9d9d9; color: #000; border-color: transparent; box-shadow: 0 0 0 0 rgba(255,255,255,0); transition: box-shadow .25s ease, background .2s ease; }
+:root[data-palette="obsidian"] #o :is(.primary, button.primary, a.primary):hover { background: #f2f2f2; box-shadow: 0 0 22px -4px rgba(255,255,255,.45); }
+:root[data-palette="obsidian"] #o .o-dock-line { background: #d9d9d9; opacity: .7; box-shadow: 0 0 10px rgba(255,255,255,.4); }
+:root[data-palette="obsidian"] #o .o-dock-tip { background: rgba(20,20,20,.92); }
+:root[data-palette="obsidian"] #o .o-dock-tip::after { border-top-color: rgba(20,20,20,.92); }
+:root[data-palette="obsidian"] #o ::selection { background: rgba(255,255,255,.28); color: #fff; }
+:root[data-palette="obsidian"] #o :focus-visible { outline-color: #d9d9d9; }
+/* Thin grey scrollbars */
+:root[data-palette="obsidian"] { scrollbar-color: #333 #000; scrollbar-width: thin; }
+:root[data-palette="obsidian"] ::-webkit-scrollbar { width: 10px; height: 10px; background: #000; }
+:root[data-palette="obsidian"] ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 10px; border: 2px solid #000; }
+:root[data-palette="obsidian"] ::-webkit-scrollbar-thumb:hover { background: #444; }
+/* Initials: light grey on black, with a thin ring */
+:root[data-palette="obsidian"] #o :is(.nb-avt, .o-avatar, #acct .acct-avatar) { background: #000 !important; color: #e6e6e6 !important; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+:root[data-palette="obsidian"] #o .nb-avt-t { color: #e6e6e6; }
+
 /* Settings → Look: colour swatches */
 .pp-sw i { display: block; width: 100%; height: 100%; border-radius: 10px; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: inset 0 0 0 1px rgba(127,127,127,.25); }
 
@@ -925,3 +992,10 @@
 #o .o-hide-chip { display: inline-flex; align-items: center; gap: 6px; }
 #o .o-hide-chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #o .o-hide-chip[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
+
+/* Home, cleared back to Your subjects for now: the greeting and the subject tiles.
+   The recap, calendar, grade ring, insights and the other Today cards are hidden, not deleted. */
+#o #view-home > :is(.o-recap, .o-rail, .o-insights, .o-more) { display: none !important; }
+#o #view-home .hero :is(.now-btn, .hero-next) { display: none !important; }
+#o #view-home #today > .section-head { display: none !important; }
+#o #view-home #today { grid-column: 1 / -1; max-width: none; width: 100%; }

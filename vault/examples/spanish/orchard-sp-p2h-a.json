@@ -1,0 +1,125 @@
+{
+ "schema": 1,
+ "id": "orchard-sp-p2h-a",
+ "official": false,
+ "format": "speaking",
+ "subject": "Spanish",
+ "qualification": "GCSE",
+ "board": "The Orchard",
+ "spec": "8692",
+ "tier": "Higher",
+ "year": 2026,
+ "series": "Example",
+ "paper": "Paper 2",
+ "paperNum": 2,
+ "title": "Speaking",
+ "minutes": 12,
+ "prepMinutes": 15,
+ "calculator": null,
+ "totalMarks": 50,
+ "instructions": [
+  "A worked example of a speaking test: cards to prepare and practise from, with nothing to answer or mark.",
+  "**Preparation (15 minutes):** prepare the Role-play, the Reading aloud task and the Photo card."
+ ],
+ "questions": [],
+ "cards": [
+  {
+   "id": "rp-1",
+   "part": 1,
+   "label": "Role-play 1",
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Candidate’s role",
+     "body": "You are talking to your Spanish friend. Your teacher will play the part of your friend and will speak first.\n\n1 Say what you do at the weekend. (Give **two** details.)\n2 Say what you think of your town and why.\n3 Give **one** advantage of living in a city.\n4 Say what you did last summer. (Give **two** details.)\n5 ? Ask your friend a question about holidays."
+    }
+   ],
+   "teacher": [
+    {
+     "type": "text",
+     "caption": "Teacher’s role",
+     "body": "*Estás hablando con tu amigo español/tu amiga española. Yo soy tu amigo/tu amiga.*\n\n1 *¿Qué haces los fines de semana?*\n2 *¿Qué piensas de tu ciudad? … ¿Por qué?*\n3 *Dime una ventaja de vivir en una ciudad.*\n4 *¿Qué hiciste el verano pasado?*\n5 *Vale.* (Give an appropriate response.)"
+    }
+   ]
+  },
+  {
+   "id": "rp-2",
+   "part": 1,
+   "label": "Role-play 2",
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Candidate’s role",
+     "body": "You are talking to your Mexican friend about school.\n\n1 Say what your favourite subject is and why.\n2 Say what you did at school yesterday. (Give **two** details.)\n3 Give **one** opinion about school uniform.\n4 Say what you want to do next year.\n5 ? Ask your friend a question about their teachers."
+    }
+   ]
+  },
+  {
+   "id": "ra-1",
+   "part": 2,
+   "label": "Reading aloud 1",
+   "theme": "Free-time activities",
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Candidate’s card",
+     "body": "Los sábados juego al fútbol con mis amigos en el parque.\n\nDespués vamos a una cafetería cerca de mi casa.\n\nEl domingo pasado fui al cine con mi hermana y vimos una película de acción."
+    }
+   ],
+   "teacher": [
+    {
+     "type": "text",
+     "caption": "Teacher’s role",
+     "body": "• *¿Qué haces en tu tiempo libre?*\n• *¿Qué hiciste el fin de semana pasado?*\n• *¿Prefieres ver películas en casa o en el cine?*\n• *¿Qué vas a hacer este fin de semana?*"
+    }
+   ]
+  },
+  {
+   "id": "pc-a",
+   "part": 3,
+   "label": "Photo card A",
+   "theme": "People and lifestyle",
+   "figures": [
+    {
+     "type": "text",
+     "caption": "Candidate’s photo card",
+     "body": "Photo 1: a family eating a meal together in a garden.\n\nPhoto 2: teenagers playing basketball in a park.\n\nYour teacher will ask you to talk about the content of these photos, then ask you questions related to any of the topics within the theme of **People and lifestyle**."
+    }
+   ],
+   "teacher": [
+    {
+     "type": "text",
+     "caption": "Teacher’s notes",
+     "body": "Begin with *Háblame de las fotos.* Then have a conversation within the theme of **People and lifestyle**."
+    }
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "n": 1,
+   "cards": [
+    "rp-1",
+    "ra-1",
+    "pc-a"
+   ]
+  },
+  {
+   "n": 2,
+   "cards": [
+    "rp-2",
+    "ra-1",
+    "pc-a"
+   ]
+  }
+ ],
+ "guide": {
+  "title": "Questioning technique for the photo card conversation",
+  "figures": [
+   {
+    "type": "text",
+    "body": "Ask open questions such as *Háblame de …* and *¿Por qué?* so the student can develop their answers."
+   }
+  ]
+ }
+}

@@ -12,8 +12,8 @@
   var p = {};
   try { p = JSON.parse(localStorage.getItem("orchard-prefs") || "{}") || {}; } catch (e) {}
   var d = document.documentElement, sizes = { s: "93.75%", m: "100%", l: "112.5%", xl: "125%" };
-  var navy = p.palette === "navy", dark = navy || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-  if (navy) d.dataset.palette = "navy";
+  var navy = p.palette === "navy" || p.palette === "obsidian", dark = navy || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (navy) d.dataset.palette = p.palette;
   d.dataset.theme = dark ? "tinted" : "daylight";
   d.dataset.tone = dark ? "oak" : "paper";
   d.dataset.style = "basic";
@@ -37,10 +37,10 @@
 <script src="config.js" defer></script>
 <script src="supabase.js?v=59d39487c3" defer></script>
 <script src="account.js?v=256b158a4e" defer></script>
-<link rel="stylesheet" href="app.css?v=3472891d09">
+<link rel="stylesheet" href="app.css?v=6b25724df0">
 <link rel="stylesheet" href="ui.css?v=7a4279b06a">
 <link rel="stylesheet" href="prefs.css?v=9c42932801">
-<link rel="stylesheet" href="vault.css?v=81fb0df485">
+<link rel="stylesheet" href="vault.css?v=e947fe506a">
 <link rel="stylesheet" href="psy-studies.css?v=5e4c32bda7">
 <link rel="stylesheet" href="quotes.css?v=042b8513ce">
 <link rel="stylesheet" href="fc.css?v=95b139438d">
@@ -52,10 +52,10 @@
 <link rel="stylesheet" href="fun.css?v=6835aff6d1">
 <link rel="stylesheet" href="phone.css?v=12618da1e1">
 <link rel="stylesheet" href="layouts.css?v=7e4c487ac7">
-<link rel="stylesheet" href="minimal.css?v=59e5ff43eb">
+<link rel="stylesheet" href="minimal.css?v=acfc9e9cc7">
 <link rel="stylesheet" href="practice.css?v=9441d77b97">
-<link rel="stylesheet" href="notes.css?v=c1c1b510e4">
-<script src="prefs.js?v=d22f2f3aaf"></script>
+<link rel="stylesheet" href="notes.css?v=66efc41fff">
+<script src="prefs.js?v=4998aaa260"></script>
 <script src="phone.js?v=85c300dff7"></script>
 </head>
 <body id="o">
@@ -488,7 +488,7 @@
 
 <div class="toast glass" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="toast-action" hidden>Undo</button></div>
 
-<script src="notes/figs-biology.js?v=69d55b31db" defer></script>
+<script src="notes/figs-biology.js?v=05889b7fed" defer></script>
 <script src="notes/biology.js?v=6ac05d52e7" defer></script>
 <script src="notes/figs-chemistry.js?v=6a70ea80f5" defer></script>
 <script src="notes/chemistry.js?v=80a51a6756" defer></script>
@@ -520,7 +520,7 @@
 <script src="notes/g9-physics.js?v=4a945198d0" defer></script>
 <script src="notes/g9-geography.js?v=02d4766560" defer></script>
 <script src="notes/g9-psychology.js?v=3ec5695202" defer></script>
-<script src="app.js?v=ffafcfa243" defer></script>
+<script src="app.js?v=7537facd1a" defer></script>
 <script src="spanish-verbs.js?v=733a52669e" defer></script>
 <script src="spanish-data.js?v=f258a86155" defer></script>
 <script src="spanish.js?v=a960c578e2" defer></script>
@@ -570,8 +570,9 @@
 <script src="psy-studies.js?v=f8bf8da175" defer></script>
 <script src="fun.js?v=31586ea694" defer></script>
 <script src="labs.js?v=aadae72198" defer></script>
+<script src="labels.js?v=a6d7e557c1" defer></script>
 <script src="vault-ink.js?v=c2d02d4d79" defer></script>
-<script src="vault.js?v=df696ff127" defer></script>
+<script src="vault.js?v=4ebe8301fc" defer></script>
 <script src="practice.js?v=18c3ba0833" defer></script>
 <script src="dock.js?v=7615b4bdae" defer></script>
 </body>

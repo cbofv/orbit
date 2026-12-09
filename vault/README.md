@@ -103,6 +103,21 @@ Extracts or items used by several questions go in the paper's `sources`:
 `{ "id": "item-a", "title": "Item A", "body": "…", "figures": [] }`. Then give each question that
 uses it `"source": "item-a"`.
 
+## Speaking tests (cards only)
+
+A speaking test has nothing to answer or mark: it shows the cards to prepare and practise from. Give the
+paper `"format": "speaking"`, `"questions": []`, `"prepMinutes": 15` and:
+
+- `cards`: `{ "id": "rp-10", "part": 1, "label": "Role-play 10", "theme": "…", "figures": [ … ], "teacher": [ … ] }`.
+  `part` is 1 (role-play), 2 (reading aloud) or 3 (photo card). `figures` is the candidate's card; `teacher` is the
+  teacher's part, shown folded under the card for whoever practises with the student.
+- `tests` (optional): `{ "n": 1, "cards": ["rp-10", "ra-13", "pc-l"] }`, one card from each part, as the board's
+  sequence chart hands them out. They show as Test 1, Test 2 … buttons.
+- `guide` (optional): `{ "title": "…", "figures": [ … ] }`, shown folded at the end.
+
+`totalMarks` is the test's real total (it isn't added up from anything). `vault/examples/spanish/orchard-sp-p2h-a.json`
+is a worked example.
+
 ## Exam board papers (kept private)
 
 Papers you don't own the rights to shouldn't go in this public repository. Keep them in Supabase

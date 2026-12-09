@@ -211,6 +211,10 @@ Without WebGL the 3D bench is hidden but everything else still works.
   covered and rate the topic.
 - **Revision sheet** (on each topic): that part, or the whole topic, laid out to print or save as a PDF.
 - **Mind maps** tab: build maps from scratch or start from one of your topics. Drag to move, double-tap to rename, Tab to add.
+- **Label diagrams** (Biology, Chemistry, Physics and Geography tabs): every notes diagram with three or more labels, with
+  the labels hidden behind numbers. Type what each one is and press Check: small spelling slips and plurals still count, and
+  **I was right** counts an answer the marking missed. Your best score per diagram is saved to your account. Diagrams in the
+  notes have a **Label it** button that does the same there and then (`labels.js`).
 - Physics has an **Equation sheet** tab, with a cover-up mode for testing yourself.
 - Psychology has a **Named Studies** tab: every named study in the AQA specification (aim, procedure, results and conclusion,
   key facts and a full evaluation) and every named theory, each with its own flashcards and a 9-mark question with a plan
@@ -386,6 +390,7 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 | `revision.js`, `revision.css`, `revision-data.js` | Equation drill, Exam mixer, Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
 | `psy-studies.js`, `psy-studies.css`, `psy-studies-data*.js` | Psychology’s Named Studies tab and its content |
 | `fun.js`, `fun.css` | Krillion and focus sounds |
+| `labels.js` | Label the diagram (styles in `notes.css`) |
 | `phone.js`, `phone.css` | Phone mode (see above) |
 | `vault.js`, `vault.css` | The Vault: browsing, answering, marking |
 | `vault-ink.js` | The Vault's Apple Pencil writing canvas |
