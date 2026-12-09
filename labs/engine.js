@@ -63,8 +63,8 @@ let scene = null, frames = [], speed = 1, view = { r: 110, th: .5, ph: 1.1, at: 
 
 const envTex = !renderer ? null : (() => {
   const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
-  s.add(new THREE.Mesh(new THREE.BoxGeometry(100, 100, 100), new THREE.MeshBasicMaterial({ color: 0x2a2622, side: THREE.BackSide })));
-  [[0, 45, 0, 60, 4, 30, 3], [-48, 10, 0, 4, 30, 60, 1.2], [48, 15, -10, 4, 25, 40, .9], [0, 10, 48, 50, 20, 4, .7]].forEach(([x, y, z, w, h, d, k]) => {
+  s.add(new THREE.Mesh(new THREE.BoxGeometry(100, 100, 100), new THREE.MeshBasicMaterial({ color: 0x57544f, side: THREE.BackSide })));
+  [[-25, 48, -20, 30, 2, 8, 4], [25, 48, -20, 30, 2, 8, 4], [-25, 48, 20, 30, 2, 8, 4], [25, 48, 20, 30, 2, 8, 4], [48, 15, 0, 2, 22, 60, 2], [0, -48, 0, 100, 2, 100, .35], [-48, 10, 0, 2, 30, 60, .8], [0, 10, 48, 50, 20, 2, .6]].forEach(([x, y, z, w, h, d, k]) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .97, .9).multiplyScalar(k) })); m.position.set(x, y, z); s.add(m);
   });
   const t = pm.fromScene(s, .04).texture; pm.dispose(); return t;
@@ -77,11 +77,12 @@ function newScene(def) {
   const bg = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#0b0a09");
   const dark = bg.getHSL({}).l < .4;
   scene.background = dark ? new THREE.Color(0x0d0c0b) : bg.clone().multiplyScalar(.9);
-  const far = Math.hypot(...(def.cam ? def.cam.pos : [0, 60, 100]));
-  scene.fog = new THREE.Fog(scene.background, Math.max(260, far * 1.6), Math.max(900, far * 5));
+  const far = Math.hypot(...(def.cam ? def.cam.pos : [0, 60, 100])), indoors = def.bench !== false;
+  scene.fog = indoors ? null : new THREE.Fog(scene.background, Math.max(260, far * 1.6), Math.max(900, far * 5));
+  if (indoors) scene.background = new THREE.Color(0xd9d8d3);
   scene.environment = envTex;
-  scene.add(new THREE.HemisphereLight(0xfff6ea, 0x3a342c, 1.1));
-  const key = new THREE.DirectionalLight(0xfff3e2, 2.4); key.position.set(60, 120, 70); key.castShadow = true;
+  scene.add(new THREE.HemisphereLight(0xfffaf0, indoors ? 0x6b665e : 0x3a342c, indoors ? 1.35 : 1.1));
+  const key = new THREE.DirectionalLight(0xfff6ea, indoors ? 2.1 : 2.4); key.position.set(60, 120, 70); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 10, far: 400 }); key.shadow.bias = -.0004; key.shadow.normalBias = .4;
   scene.add(key);
   const fill = new THREE.DirectionalLight(0xcfe0ff, .5); fill.position.set(-80, 50, -40); scene.add(fill);
@@ -144,12 +145,56 @@ requestAnimationFrame(loop);
   }
 })();
 
+/* What's that? Hover over (or tap) a piece of apparatus to see its name and what it's for */
+(() => {
+  const tip = $("#tip"), rc = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let pend = 0, down = null, hideT = 0;
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  function tagAt(x, y) {
+    if (!scene || !renderer) return null;
+    const b = canvas.getBoundingClientRect();
+    ndc.set((x - b.left) / b.width * 2 - 1, -((y - b.top) / b.height) * 2 + 1);
+    rc.setFromCamera(ndc, camera);
+    for (const h of rc.intersectObjects(scene.children, true)) {
+      if (h.object.isSprite || !shown(h.object)) continue;
+      let o = h.object; while (o && !o.userData.tag) o = o.parent;
+      if (o) return o.userData.tag;
+      if (!(h.object.material && h.object.material.transparent)) return null; // something solid is in the way
+    }
+    return null;
+  }
+  function show(t, x, y) {
+    if (!t) { tip.hidden = true; canvas.style.cursor = ""; return; }
+    const b = canvas.parentElement.getBoundingClientRect();
+    tip.innerHTML = `<b>${esc(t.name)}</b>${t.info ? esc(t.info) : ""}`; tip.hidden = false; canvas.style.cursor = "help";
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(b.width - w - 8, Math.max(8, x - b.left + 14)) + "px";
+    tip.style.top = Math.min(b.height - h - 8, Math.max(8, y - b.top + 16)) + "px";
+  }
+  canvas.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || e.buttons) { if (e.buttons) show(null); return; }
+    if (pend) return;
+    pend = requestAnimationFrame(() => { pend = 0; show(tagAt(e.clientX, e.clientY), e.clientX, e.clientY); });
+  });
+  canvas.addEventListener("pointerleave", () => show(null));
+  canvas.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (e.pointerType !== "mouse") show(null); });
+  canvas.addEventListener("pointerup", e => {
+    if (e.pointerType === "mouse" || !down) return;
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 400) {
+      const t = tagAt(e.clientX, e.clientY); show(t, e.clientX, e.clientY);
+      clearTimeout(hideT); if (t) hideT = setTimeout(() => show(null), 3500);
+    }
+  });
+  window.__hideTip = () => show(null);
+})();
+
 /* What a practical's scene gets to work with */
 function stageKit() {
   const S = {
     THREE, K,
     add: o => { scene.add(o); return o; },
     frame: f => { frames.push(f); return f; },
+    unframe: f => { const i = frames.indexOf(f); if (i >= 0) frames.splice(i, 1); },
     wait: ms => sleep(ms / speed),
     tween(ms, fn) {
       return new Promise(res => {
@@ -164,6 +209,12 @@ function stageKit() {
       const from = { ...view, at: view.at.clone() }, A = new THREE.Vector3(...at);
       let dth = to.theta - from.th; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
       return S.tween(ms, t => { const e = K.ease(t); view.r = K.lerp(from.r, to.radius, e); view.th = from.th + dth * e; view.ph = K.lerp(from.ph, to.phi, e); view.at.lerpVectors(from.at, A, e); place(); });
+    },
+    home(ms = 800) {
+      if (!home) return Promise.resolve();
+      const from = { ...view, at: view.at.clone() }, to = home;
+      let dth = to.th - from.th; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
+      return S.tween(ms, t => { const e = K.ease(t); view.r = K.lerp(from.r, to.r, e); view.th = from.th + dth * e; view.ph = K.lerp(from.ph, to.ph, e); view.at.lerpVectors(from.at, to.at, e); place(); });
     },
     eyepiece: (draw, caption) => showEyepiece(draw, caption),
     get speed() { return speed; }
@@ -203,7 +254,7 @@ function drawList() {
     <p class="count">${n} of ${ALL.length} done <span class="muted">(rates of reaction is in two parts)</span></p></div>` +
     Object.keys(SCI).map(s => `<section class="sci"><h2>${SCI[s]}</h2><div class="cards">${ALL.filter(d => d.sci === s).map(d => `
       <a class="card${done[d.id] ? " done" : ""}" href="#${d.id}"><span class="num">${d.num}</span><span class="t"><b>${esc(d.title)}</b><small>${esc(d.short || d.aim)}</small></span>
-      <span class="tags">${d.triple ? '<i title="Separate (triple) science only">Triple</i>' : ""}${done[d.id] ? '<i class="ok">✓ Done</i>' : ""}</span></a>`).join("")}</div></section>`).join("");
+      <span class="tags">${d.interactive ? '<i class="hands" title="You do this one yourself">Hands-on</i>' : ""}${d.triple ? '<i title="Separate (triple) science only">Triple</i>' : ""}${done[d.id] ? '<i class="ok">✓ Done</i>' : ""}</span></a>`).join("")}</div></section>`).join("");
 }
 
 /* ---------- open one practical ---------- */
@@ -212,10 +263,10 @@ function open(def) {
   $("#list").hidden = true; $("#stage").hidden = false; $("#panel").hidden = false; $("#back").hidden = false; $("#tools").hidden = false;
   $("#title").innerHTML = `<span class="sci-tag">${SCI[def.sci]} ${def.num}</span> ${esc(def.title)}`;
   document.title = def.title + " · Required practicals";
-  hud(""); showEyepiece(null);
+  hud(""); showEyepiece(null); window.__hideTip?.();
   size(); newScene(def);
   const S = stageKit();
-  if (def.bench !== false) K.bench(S, def.bench);
+  if (def.bench !== false) K.lab(S, Object.assign({ title: def.title }, def.bench));
   ctl = def.scene(S) || {};
   st = freshState(def);
   tab(def.kind === "steps" ? "do" : "plan");
@@ -226,7 +277,7 @@ function freshState(def) {
     // Now and then one repeat goes wrong (a mis-timed stopwatch, a misread scale): an anomalous result to spot
     const bad = new Map(), n = def.repeats || 3;
     if (!def.interactive && def.anomaly !== false && n >= 3) { const vs = def.iv.values.slice(1); const v = vs[Math.floor(Math.random() * vs.length)]; if (v !== undefined && Math.random() < .85) bad.set(v, 1 + Math.floor(Math.random() * (n - 1))); }
-    return { data: new Map(def.iv.values.map(v => [v, []])), sel: def.iv.values[0], extra: new Map(), badTrial: bad };
+    return { data: new Map(def.iv.values.map(v => [v, []])), sel: def.iv.values[0], extra: new Map(), badTrial: bad, found: new Set(), pred: null };
   }
   if (def.kind === "series") return { runs: new Map(), sel: def.iv.values[0] };
   if (def.kind === "test") return { obs: {}, sample: def.samples[0].id, test: def.tests[0].id, guess: {} };
@@ -266,8 +317,8 @@ $("#body").addEventListener("click", e => { const b = e.target.closest(".go[data
 /* ---------- the experiment tab ---------- */
 function doHTML(d) {
   const help = d.how ? `<p class="how">${d.how}</p>` : "";
-  if (d.kind === "measure") return `${help}<div class="ctl"><span class="lbl">${esc(d.iv.label)}${d.iv.unit ? ` (${esc(d.iv.unit)})` : ""}</span><div class="chips" id="ivs"></div>
-      <div class="row"><button type="button" class="pri" id="run">${esc(d.runLabel || "Take a reading")}</button><button type="button" id="all"${d.interactive ? " hidden" : ""}>Do all the rest</button><button type="button" id="reset">Start again</button></div></div>
+  if (d.kind === "measure") return `${help}<div id="predict"></div><div class="ctl"><span class="lbl">${esc(d.iv.label)}${d.iv.unit ? ` (${esc(d.iv.unit)})` : ""}</span><div class="chips" id="ivs"></div>
+      <div class="row"><button type="button" class="pri" id="run">${esc(d.runLabel || "Take a reading")}</button><button type="button" id="all"${d.interactive && !d.model ? " hidden" : ""}${d.interactive ? ' title="The computer finishes the readings for you"' : ""}>Do all the rest</button><button type="button" id="reset">Start again</button></div></div>
     <div id="table"></div><div id="graph"></div><div id="after"></div>`;
   if (d.kind === "series") return `${help}<div class="ctl"><span class="lbl">${esc(d.iv.label)}${d.iv.unit ? ` (${esc(d.iv.unit)})` : ""}</span><div class="chips" id="ivs"></div>
       <div class="row"><button type="button" class="pri" id="run">${esc(d.runLabel || "Start this run")}</button><button type="button" id="all">Do all the rest</button><button type="button" id="reset">Start again</button></div></div>
@@ -296,6 +347,16 @@ function afterDo() {
     ctl.pick?.(st.sample);
   }
   if (d.kind === "steps") B.querySelector("#opts").addEventListener("click", e => { const c = e.target.closest("[data-step]"); if (c) pickStep(c.dataset.step); });
+  B.querySelector("#predict")?.addEventListener("click", e => { const b = e.target.closest("[data-pred]"); if (!b) return; st.pred = b.dataset.pred; drawDo(); });
+  B.querySelector("#table")?.addEventListener("click", e => {
+    const c = e.target.closest("td[data-cell]"); if (!c) return;
+    const [vi, i] = c.dataset.cell.split(":").map(Number), v = d.iv.values[vi];
+    if (!pending(v)) return;
+    const arr = st.data.get(v), bad = anomalies(arr);
+    if (bad.has(i)) { st.found.add(v); hud(`Well spotted: <b>${fmt(arr[i], d.dv.dp)}</b> doesn't fit with the other repeats, so it's anomalous. It's left out when you work out the mean.`); }
+    else hud(`${fmt(arr[i], d.dv.dp)} fits with the others. Look for the one that's much bigger or smaller than the rest.`, "warn");
+    drawDo();
+  });
   drawDo();
 }
 
@@ -307,6 +368,38 @@ function anomalies(arr) {
   const s = arr.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]), med = s[Math.floor(s.length / 2)][0];
   const tol = Math.max(Math.abs(med) * (cur.anomTol ?? .15), cur.dv.minTol ?? 0);
   return new Set(arr.map((x, i) => Math.abs(x - med) > tol ? i : -1).filter(i => i >= 0));
+}
+/* A finished row with an anomaly that the student hasn't found yet: they click it to leave it out */
+function pending(v) {
+  const d = cur;
+  if (d.kind !== "measure" || (d.repeats || 3) < 3 || d.anomaly === false || !measureDone(v)) return false;
+  return anomalies(st.data.get(v)).size > 0 && !st.found.has(v);
+}
+/* Predict first: what will the dependent variable do as the independent variable goes up? */
+const TRENDS = { up: "It will increase", down: "It will decrease", same: "It will stay about the same", "up-down": "It will increase, then decrease", "down-up": "It will decrease, then increase" };
+const SHOWS = { up: "it increases", down: "it decreases", same: "it stays about the same", "up-down": "it increases, then decreases", "down-up": "it decreases, then increases" };
+function trendOf(ys) {
+  const first = ys[0], last = ys.at(-1), mx = Math.max(...ys), mn = Math.min(...ys), span = mx - mn, ref = Math.max(Math.abs(mx), Math.abs(mn)) || 1;
+  if (span / ref < .05) return "same";
+  const iMax = ys.indexOf(mx), iMin = ys.indexOf(mn), end = ys.length - 1;
+  if (iMax > 0 && iMax < end && mx - Math.max(first, last) > span * .2) return "up-down";
+  if (iMin > 0 && iMin < end && Math.min(first, last) - mn > span * .2) return "down-up";
+  return last > first ? "up" : "down";
+}
+function predictable(d) {
+  if (d.kind !== "measure" || d.predict === false || !d.model || d.iv.values.some(v => typeof v !== "number")) return null;
+  try { return trendOf(d.iv.values.map(v => d.model(v, () => 0, 0))); } catch (e) { return null; }
+}
+function drawPredict() {
+  const d = cur, P = $("#predict"); if (!P) return;
+  const want = predictable(d);
+  if (!want) { P.innerHTML = ""; return; }
+  const started = d.iv.values.some(v => st.data.get(v).length);
+  if (st.pred) { P.innerHTML = `<div class="predict small">Your prediction: <b>${esc(TRENDS[st.pred])}</b> as the ${esc(d.iv.label.toLowerCase())} goes up.</div>`; return; }
+  if (started) { P.innerHTML = ""; return; }
+  P.innerHTML = `<div class="predict"><p><b>Predict first.</b> As the ${esc(d.iv.label.toLowerCase())} increases, what will happen to the ${esc(d.dv.label.toLowerCase())}?</p>
+    <div class="opts2">${Object.entries(TRENDS).map(([k, t]) => `<button type="button" class="chip" data-pred="${k}">${t}</button>`).join("")}</div>
+    <p class="muted">Scientists make a prediction (a hypothesis) before they start. You can also just take a reading.</p></div>`;
 }
 function meanOf(v) {
   const arr = st.data.get(v) || []; if (!arr.length) return null;
@@ -323,7 +416,7 @@ async function runOne(fast) {
   try {
     const arr = st.data.get(v), trial = arr.length;
     let val, extra;
-    if (d.interactive || d.sceneValue) {
+    if ((d.interactive && !(fast && d.model)) || d.sceneValue) {
       const r = await ctl.run(v, null, trial, !!fast);
       if (r == null) { busy = false; drawDo(); return; }
       if (typeof r === "object") { val = r.value; extra = r.cols; } else val = r;
@@ -408,7 +501,7 @@ function drawDo() {
     const rb = B.querySelector("#run");
     if (d.kind === "measure") { const n = (st.data.get(st.sel) || []).length; rb.textContent = measureDone(st.sel) ? (nextOpen() === undefined ? "All done" : "Next value") : `${d.runLabel || "Take a reading"}${(d.repeats || 3) > 1 ? ` (trial ${n + 1} of ${d.repeats || 3})` : ""}`; }
     else rb.textContent = st.runs.has(st.sel) ? (d.iv.values.every(v => st.runs.has(v)) ? "All done" : "Next run") : (d.runLabel || "Start this run");
-    drawTable(); drawGraph(); drawAfter();
+    drawPredict(); drawTable(); drawGraph(); drawAfter();
   }
   if (d.kind === "test") {
     B.querySelector("#samples").innerHTML = d.samples.map(s => `<button type="button" class="chip${s.id === st.sample ? " on" : ""}" data-s="${s.id}">${esc(s.label)}</button>`).join("");
@@ -433,10 +526,12 @@ function drawTable() {
     const rows = d.iv.values.map(v => {
       const arr = st.data.get(v), bad = anomalies(arr), m = meanOf(v);
       if (n === 1) { const ex = st.extra.get(v + "#0") || []; return `<tr${v === st.sel ? ' class="sel"' : ""}><th>${esc(fmt(v, d.iv.dp ?? 0))}</th>${cols.map((c, i) => `<td>${ex[i] != null ? esc(fmt(ex[i], c[2] ?? 2)) : ""}</td>`).join("")}<td>${arr.length ? fmt(arr[0], d.dv.dp) : ""}</td></tr>`; }
-      return `<tr${v === st.sel ? ' class="sel"' : ""}><th>${esc(fmt(v, d.iv.dp ?? 0))}</th>${Array.from({ length: n }, (_, i) => `<td class="${bad.has(i) ? "anom" : ""}">${arr[i] != null ? fmt(arr[i], d.dv.dp) : ""}</td>`).join("")}<td class="mean">${m != null && arr.length >= n ? fmt(m, (d.dv.dp ?? 1) + (d.dv.meanExtra ?? 0)) : ""}</td></tr>`;
+      const vi = d.iv.values.indexOf(v), pend = pending(v);
+      return `<tr${v === st.sel ? ' class="sel"' : ""}><th>${esc(fmt(v, d.iv.dp ?? 0))}</th>${Array.from({ length: n }, (_, i) => `<td class="${pend ? "pick" : bad.has(i) ? "anom" : ""}"${pend ? ` data-cell="${vi}:${i}" title="Is this the anomaly?"` : ""}>${arr[i] != null ? fmt(arr[i], d.dv.dp) : ""}</td>`).join("")}<td class="mean">${pend ? "?" : m != null && arr.length >= n ? fmt(m, (d.dv.dp ?? 1) + (d.dv.meanExtra ?? 0)) : ""}</td></tr>`;
     }).join("");
-    const anyBad = d.iv.values.some(v => anomalies(st.data.get(v)).size);
-    T.innerHTML = `<h3>Results</h3><div class="tw"><table class="res"><thead>${head}</thead><tbody>${rows}</tbody></table></div>${anyBad ? `<p class="note"><span class="anom-key"></span> Anomalous result: it doesn't fit the pattern of the other repeats, so it's left out of the mean.</p>` : ""}`;
+    const anyBad = d.iv.values.some(v => st.found.has(v));
+    const anyPend = d.iv.values.some(pending);
+    T.innerHTML = `<h3>Results</h3>${anyPend ? `<p class="note warn"><b>Spot the anomaly.</b> One result in a highlighted row doesn't fit the pattern of its repeats. Click it to leave it out of the mean.</p>` : ""}<div class="tw"><table class="res"><thead>${head}</thead><tbody>${rows}</tbody></table></div>${anyBad ? `<p class="note"><span class="anom-key"></span> Anomalous result: it doesn't fit the pattern of the other repeats, so it's left out of the mean.</p>` : ""}`;
   }
   if (d.kind === "series") {
     const runs = d.iv.values.filter(v => st.runs.has(v));
@@ -458,7 +553,7 @@ function drawGraph() {
   if (d.graph === false) { G.innerHTML = ""; return; }
   let sets = [], cat = false, xl, yl;
   if (d.kind === "measure") {
-    const pts = d.iv.values.map(v => [v, measureDone(v) ? meanOf(v) : null]).filter(p => p[1] != null);
+    const pts = d.iv.values.map(v => [v, measureDone(v) && !pending(v) ? meanOf(v) : null]).filter(p => p[1] != null);
     if (pts.length < 2) { G.innerHTML = `<p class="muted">The graph appears once you have means for two values.</p>`; return; }
     cat = d.iv.values.some(v => typeof v !== "number");
     sets = [{ pts, fit: d.fit || "line" }];
@@ -524,7 +619,7 @@ function nice(x) { const p = Math.pow(10, Math.floor(Math.log10(x || 1))), f = x
 /* ----- conclusion, calculation, identification ----- */
 function complete() {
   const d = cur;
-  if (d.kind === "measure") return d.iv.values.every(measureDone);
+  if (d.kind === "measure") return d.iv.values.every(v => measureDone(v) && !pending(v));
   if (d.kind === "series") return d.iv.values.every(v => st.runs.has(v));
   if (d.kind === "test") return (d.identify && st.checked && d.samples.every(s => st.guess[s.id] === d.identify.answer[s.id])) ||
     d.samples.every(s => d.tests.every(t => st.obs[s.id + "|" + t.id] || (d.optional && d.optional(s.id, t.id))));
@@ -539,6 +634,10 @@ function drawAfter() {
     const tried = Object.keys(st.obs).length;
     if (tried) h += `<h3>${esc(d.identify.prompt)}</h3><div class="ident">${d.samples.map(s => `<label><span>${esc(s.label)}</span><select data-g="${s.id}"><option value="">Choose…</option>${d.identify.options.map(o => `<option${st.guess[s.id] === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>${st.checked ? (st.guess[s.id] === d.identify.answer[s.id] ? '<b class="right">✓</b>' : `<b class="wrong">✗ ${esc(d.identify.answer[s.id])}</b>`) : ""}</label>`).join("")}</div>
       <button type="button" id="check-id">Check my answers</button>`;
+  }
+  if (ok && d.kind === "measure" && st.pred) {
+    const pts = d.iv.values.map(v => meanOf(v)), got = trendOf(pts), right = got === st.pred;
+    h += `<div class="verdict">${right ? `<b class="right">✓ Your prediction was right.</b> ${esc(TRENDS[got])}.` : `<b class="wrong">✗ Not quite.</b> You predicted “${esc(TRENDS[st.pred].toLowerCase())}”, but your results show that ${esc(SHOWS[got])}.`}</div>`;
   }
   if (ok) {
     if (d.conclusion) h += `<div class="concl"><h3>Conclusion</h3>${d.conclusion}</div>`;

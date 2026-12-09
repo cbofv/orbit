@@ -280,7 +280,7 @@ const density = {
   scene(S) {
     const bal = K.at(K.balance(), -24, 0, 0); S.add(bal);
     const can = new THREE.Group(); can.add(K.vessel([[.001, 0], [4.5, 0], [4.5, 14], [4.7, 14.2]], { material: K.metalMat(0xd9dce0, .25), liquid: 0x9fd0ea, level: 11.4, bottom: .3, wall: .3 }));
-    const spout = K.mesh(new THREE.CylinderGeometry(.5, .5, 6, 10), K.metalMat(0xd9dce0, .25), 6, 11, 0); spout.rotation.z = Math.PI / 2 + .35; can.add(spout); can.position.set(18, 0, -2); S.add(can);
+    const spout = K.mesh(new THREE.CylinderGeometry(.5, .5, 6, 10), K.metalMat(0xd9dce0, .25), 6, 11, 0); spout.rotation.z = Math.PI / 2 + .35; can.add(spout); can.position.set(18, 0, -2); S.add(K.tag(can, "Eureka (displacement) can", "Fill it to the spout. The water pushed out by the object is its volume."));
     const mc = K.at(K.cylinder({ r: 1.6, h: 24, liquid: 0x9fd0ea }), 28, 0, -2); S.add(mc);
     const ruler = K.at(K.ruler(30, { w: 3 }), 0, .15, 16); S.add(ruler);
     const drip = K.bubbles(S, { from: () => new THREE.Vector3(26.5 + Math.random() * .4, 9.2, -2), speed: -10, top: 99, size: .25, max: 20 }); S.add(drip);
@@ -570,7 +570,7 @@ const ir = {
   cam: { pos: [-10, 40, 60], at: [0, 8, 0] },
   scene(S) {
     const mats = Object.values(SURF).map(([, c, r]) => K.mat(c, { roughness: r, metalness: r < .2 && c > 0x888888 ? .9 : .1 }));
-    const cube = K.mesh(new THREE.BoxGeometry(12, 12, 12), [mats[0], mats[2], K.mat(0x555555), K.mat(0x555555), mats[1], mats[3]], 0, 7, 0); cube.castShadow = true; S.add(cube);
+    const cube = K.mesh(new THREE.BoxGeometry(12, 12, 12), [mats[0], mats[2], K.mat(0x555555), K.mat(0x555555), mats[1], mats[3]], 0, 7, 0); cube.castShadow = true; K.tag(cube, "Leslie cube", "A hollow cube of hot water with four different surfaces: matt black, shiny black, matt white and shiny silver."); S.add(cube);
     S.add(K.mesh(new THREE.BoxGeometry(16, 1, 16), K.mat(0x5a5a5a, { roughness: 1 }), 0, .5, 0));
     const steam = K.bubbles(S, { origin: new THREE.Vector3(0, 13, 0), spread: 3, speed: 4, top: 24, size: .4, max: 25 }); steam.setRate(4); S.add(steam);
     const det = K.at(K.meter({ w: 6, h: 6, d: 8, color: 0x2c2f33, unit: "W/m²", tag: "IR detector" }), 26, 0, 0); det.rotation.y = -Math.PI / 2; S.add(det);
