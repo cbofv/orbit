@@ -999,3 +999,28 @@
 #o #view-home .hero :is(.now-btn, .hero-next) { display: none !important; }
 #o #view-home #today > .section-head { display: none !important; }
 #o #view-home #today { grid-column: 1 / -1; max-width: none; width: 100%; }
+
+/* Home never scrolls: the page is locked to the screen and the subject
+   tiles share whatever height is left, shrinking on short screens. */
+html:has(body[data-view="home"]), body[data-view="home"] { overflow: hidden; overscroll-behavior: none; }
+#o[data-view="home"] main { height: 100vh; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; padding-bottom: 40px; }
+#o[data-view="home"] #view-home { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+#o[data-view="home"] #view-home .hero { flex: none; }
+#o[data-view="home"] #view-home #today { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+#o[data-view="home"] #today-grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-content: start; }
+#o[data-view="home"] .tc-subjects { align-self: start; min-height: 0; max-height: 100%; overflow: hidden; }
+#o[data-view="home"] .tc-sgrid { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 100px); align-content: start; }
+#o[data-view="home"] .tc-subj { min-height: 0; overflow: hidden; align-content: center; grid-template-rows: auto auto auto; }
+@media (max-width: 520px) {
+  .tc-subj { padding: 10px; }
+  .tc-subj-top { gap: 7px; }
+  .tc-subj-top b { font-size: .86rem; overflow-wrap: normal; hyphens: auto; }
+}
+@media (max-height: 760px) {
+  #o[data-view="home"] main { padding-bottom: 28px; }
+  #o[data-view="home"] #view-home .hero { padding-top: 8px; padding-bottom: 8px; }
+  #o[data-view="home"] #view-home #today { padding-top: 10px; }
+  #o[data-view="home"] .tc-subjects { padding: 12px 14px; }
+  #o[data-view="home"] .tc-sgrid { gap: 6px; }
+  #o[data-view="home"] .tc-subj { padding: 7px 10px; gap: 5px; }
+}
