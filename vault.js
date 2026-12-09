@@ -28,6 +28,8 @@
   };
   const TYPE_LABEL = { mcq: "Multiple choice", short: "Short answer", calc: "Calculation", extended: "Extended response", diagram: "Diagram or graph" };
   const STATUS_LABEL = { new: "Not started", going: "In progress", done: "Completed" };
+  /* Speaking tests (format "speaking") are cards to prepare and practise from: no answer boxes, no marking */
+  const isSpeaking = m => !!m && m.format === "speaking";
 
   /* Question text uses a tiny, safe markup: **bold**, *italic*, x^{2}, CO_{2},
      a blank line for a new paragraph and a single line break for <br>. */
@@ -242,6 +244,7 @@
 
   /* Status of a paper for this person */
   function statusOf(m) {
+    if (isSpeaking(m)) return { key: "view", label: "Speaking cards" };
     const a = S.attempts[m.id];
     if (!a) return { key: "new", label: STATUS_LABEL.new };
     if (a.status === "completed") {
@@ -251,7 +254,7 @@
     const slots = slotsOf(m.parts), answered = slots.filter(g => slotAnswered(g, a.answers || {})).length;
     return { key: "going", label: `${answered}/${slots.length} ${selfMode(m) ? "marked" : "answered"}`, pct: Math.round(answered / slots.length * 100) };
   }
-  const statusPill = st => `<span class="vt-status" data-s="${st.key}"><i aria-hidden="true"></i>${st.key === "done" ? `Completed · <b>${H(st.label)}</b>` : H(st.key === "going" ? `In progress · ${st.label}` : st.label)}</span>`;
+  const statusPill = st => st.key === "view" ? `<span class="vt-status" data-s="view"><i aria-hidden="true"></i>${H(st.label)}</span>` : `<span class="vt-status" data-s="${st.key}"><i aria-hidden="true"></i>${st.key === "done" ? `Completed · <b>${H(st.label)}</b>` : H(st.key === "going" ? `In progress · ${st.label}` : st.label)}</span>`;
 
   /* ---------- browse state ---------- */
   const UI_KEY = "orchard-vault-ui";
@@ -300,6 +303,7 @@
         .catch(() => { view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}Papers</a><p class="empty">Couldn’t load those questions. Check your connection and try again.</p>`; });
       return;
     }
+    if (r.page !== "paper" && r.id && isSpeaking(meta(r.id))) { location.replace(`#vault/paper/${encodeURIComponent(r.id)}`); return; }
     if (r.page === "answer") return renderAnswer(r);
     if (A) closeAnswer();
     if (r.page === "review") return renderReview(r);
@@ -470,7 +474,8 @@
 
   function paperRow(f, T) {
     const m = f.m, st = statusOf(m);
-    const facts = [mins(m.minutes), `${m.totalMarks} marks`, m.calculator === false ? "No calculator" : m.calculator ? "Calculator" : ""].filter(Boolean);
+    const facts = isSpeaking(m) ? [`${m.minutes} mins + ${m.prepMinutes || 15} mins preparation`, `${m.cards || 0} cards`, `${m.totalMarks} marks`]
+      : [mins(m.minutes), `${m.totalMarks} marks`, m.calculator === false ? "No calculator" : m.calculator ? "Calculator" : ""].filter(Boolean);
     const hits = f.hits.slice(0, 3).map(p => {
       const t = T.get(p.topics[0]);
       return `<a class="vt-hit" href="#vault/paper/${encodeURIComponent(m.id)}/answer/${encodeURIComponent(p.id)}"><b>${H(p.label)}</b><span>${H(p.text)}</span>${t ? `<em>${H(t.name)}</em>` : ""}</a>`;
@@ -479,7 +484,7 @@
       <a class="vt-paper glass" href="#vault/paper/${encodeURIComponent(m.id)}" data-s="${st.key}">
         <span class="vt-pnum">${H(m.paper)}</span>
         <span class="vt-pmain"><b>${H(m.title)}</b><small>${facts.map(H).join(" · ")}</small></span>
-        <span class="vt-pside">${statusPill(st)}${st.key !== "new" ? `<span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span>` : ""}</span>
+        <span class="vt-pside">${statusPill(st)}${st.key === "going" || st.key === "done" ? `<span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span>` : ""}</span>
         ${CHEV}
       </a>
       ${hits ? `<div class="vt-hits"><p>${f.hits.length} matching ${f.hits.length === 1 ? "question" : "questions"}</p>${hits}${f.hits.length > 3 ? `<a class="vt-hit vt-more" href="#vault/paper/${encodeURIComponent(m.id)}">and ${f.hits.length - 3} more</a>` : ""}</div>` : ""}
@@ -565,6 +570,7 @@
     const d = V.papers.get(r.id);
     crumbs(r, `${m.subject} ${m.paper}`);
     if (!d) return waitForPaper(r, renderPaper);
+    if (isSpeaking(d)) return renderSpeaking(r, d);
     const st = statusOf(m), T = topics(), ans = (S.attempts[m.id] || {}).answers || {};
     const facts = [mins(d.minutes), `${d.totalMarks} marks`, d.calculator === false ? "No calculator" : d.calculator ? "Calculator allowed" : "", `${d.parts.length} questions`].filter(Boolean);
     const byTopic = new Map();
@@ -598,6 +604,51 @@
         return `<li><a href="${go(p)}"><span class="vt-label">${H(p.label)}</span><span class="vt-ql-t"><span>${H(plain((p.first && p.q.stem && !/^(This question|Read )/.test(p.q.stem) ? p.q.stem + " " : "") + p.text) || `Question ${p.label} · ${p.marks} ${p.marks === 1 ? "mark" : "marks"}`)}</span>${t ? `<small>${H(t.name)}</small>` : ""}</span><span class="vt-ql-m">${p.marks}</span><i class="vt-ql-dot" data-on="${done}" aria-label="${done ? "Answered" : "Not answered"}"></i></a></li>`;
       }).join("")}</ol>`;
   }
+  /* ---------- a speaking test: cards to prepare and practise from ----------
+     Nothing is answered or marked here. Each card shows what the student gets, and the teacher's
+     part (for whoever practises with them) sits folded under it. "Tests" are rows of the board's
+     sequence chart: one card from each part, as a student would get them on the day. */
+  const SPK = { test: {} };
+  const SPK_PARTS = [[1, "Part 1 · Role-play", 10], [2, "Part 2 · Reading aloud", 15], [3, "Part 3 · Photo card", 25]];
+  function renderSpeaking(r, d) {
+    const tests = d.tests || [], cur = tests.find(t => t.n === SPK.test[d.id]) || null;
+    const cards = (d.cards || []).filter(c => !cur || cur.cards.includes(c.id));
+    const card = c => `<article class="vt-spk-card glass" id="vt-card-${H(c.id)}">
+        <header class="vt-spk-head"><b>${H(c.label)}</b>${c.theme ? `<span class="vt-spk-theme">${H(c.theme)}</span>` : ""}</header>
+        ${figuresHTML(c.figures)}
+        ${(c.teacher || []).length ? `<details class="vt-spk-teacher"><summary>Teacher’s part</summary><p class="vt-note">For whoever is testing you. Have a go at the card first.</p>${figuresHTML(c.teacher)}</details>` : ""}
+      </article>`;
+    view.innerHTML = `${backHTML(d.id)}
+      <header class="vt-cover paper-head glass" style="--c:${subjectColour(d.subject)}">
+        <p class="eyebrow">${H([d.qualification || "GCSE", d.board, d.spec, d.tier && d.tier + " tier"].filter(Boolean).join(" · "))}</p>
+        <h1 class="vt-title">${subjectIcon(d.subject)}${H(d.subject)} ${H(d.paper)}</h1>
+        <p class="vt-subtitle">${H(d.title)}</p>
+        <div class="paper-meta"><span class="tag">${d.minutes} mins</span><span class="tag">+ ${d.prepMinutes || 15} mins preparation</span><span class="tag">${d.totalMarks} marks</span><span class="tag">${(d.cards || []).length} cards</span><span class="tag">${H(d.series)}</span></div>
+        <p class="vt-spk-lead">Cards to prepare and practise from. There’s nothing to answer or mark here.</p>
+      </header>
+      <div class="vt-cols">
+        <div class="vt-info glass"><p class="vt-k">Instructions</p><ul class="vt-instr">${(d.instructions || []).map(i => `<li>${inline(i)}</li>`).join("")}</ul></div>
+        <div class="vt-info glass"><p class="vt-k">How to practise</p><ul class="vt-instr">
+          <li>Pick a test below: one role-play, one reading aloud task and one photo card, as you’d get them on the day.</li>
+          <li>Give yourself 15 minutes to prepare all three, making notes but not writing on the cards.</li>
+          <li>Then have someone read the <b>Teacher’s part</b> under each card while you do the test, and time it.</li>
+        </ul></div>
+      </div>
+      ${tests.length ? `<div class="vt-filter vt-spk-tests" role="group" aria-label="Show"><button type="button" data-spk-test="0" aria-pressed="${!cur}">All cards</button>${tests.map(t => `<button type="button" data-spk-test="${t.n}" aria-pressed="${cur === t}">Test ${t.n}</button>`).join("")}</div>` : ""}
+      ${SPK_PARTS.map(([n, name, mk]) => {
+        const list = cards.filter(c => c.part === n);
+        return list.length ? `<section class="vt-spk-part" aria-label="${H(name)}"><p class="block-label">${H(name)} <span class="vt-spk-mk">${mk} marks</span></p><div class="vt-spk-grid">${list.map(card).join("")}</div></section>` : "";
+      }).join("")}
+      ${d.guide && (d.guide.figures || []).length ? `<details class="vt-spk-guide glass"><summary>${H(d.guide.title || "Guidance for whoever is testing you")}</summary>${figuresHTML(d.guide.figures)}</details>` : ""}
+      ${d.source ? `<p class="vt-foot">${H(d.source)}. © AQA.</p>` : ""}`;
+  }
+  view.addEventListener("click", e => {
+    const b = e.target.closest("[data-spk-test]"); if (!b) return;
+    const r = parse(), d = r && V.papers.get(r.id); if (!d) return;
+    SPK.test[d.id] = +b.dataset.spkTest || 0;
+    renderSpeaking(r, d);
+    const bar = view.querySelector(".vt-spk-tests"); if (bar) bar.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
   function waitForPaper(r, then) {
     view.innerHTML = `${backHTML(r.id)}<div class="vt-skel" aria-hidden="true"><i></i><i></i></div>`;
     loadPaper(r.id).then(() => { if (parse()?.id === r.id) render(); })
@@ -794,9 +845,9 @@
             } else if (def && !k.startsWith(def.id + "/")) errs.push(`${p.label}: <code>${H(k)}</code> is a ${H(T.get(k).subject)} topic, not ${H(d.subject)}.`);
           }));
           const total = slotsOf(d.parts).reduce((a, g) => a + g[0].marks, 0);
-          if (total !== m.totalMarks) errs.push(m.private ? "This paper’s summary is out of date. Upload it again on Manage papers." : "The catalogue is out of date. Run <code>python3 tools/vault_build.py</code>.");
+          if (!isSpeaking(d) && total !== m.totalMarks) errs.push(m.private ? "This paper’s summary is out of date. Upload it again on Manage papers." : "The catalogue is out of date. Run <code>python3 tools/vault_build.py</code>.");
         }
-        return `<div class="vt-check-row glass" data-ok="${!errs.length}"><b>${H(`${m.subject} ${m.paper}`)}</b><span>${H(m.series)} · <code>${H(m.file)}</code></span>${errs.length ? `<ul>${errs.map(e => `<li>${e}</li>`).join("")}</ul>` : `<p>All ${d.parts.length} questions are tagged with real subtopics.</p>`}</div>`;
+        return `<div class="vt-check-row glass" data-ok="${!errs.length}"><b>${H(`${m.subject} ${m.paper}`)}</b><span>${H(m.series)} · <code>${H(m.file)}</code></span>${errs.length ? `<ul>${errs.map(e => `<li>${e}</li>`).join("")}</ul>` : (isSpeaking(d) ? `<p>Speaking test · ${(d.cards || []).length} cards.</p>` : `<p>All ${d.parts.length} questions are tagged with real subtopics.</p>`)}</div>`;
       });
       const box = document.getElementById("vt-check");
       if (box) box.innerHTML = out.join("");
@@ -1326,7 +1377,7 @@
       return `<a class="vt-paper glass" href="#vault/paper/${encodeURIComponent(d.id)}/${st.key === "done" ? "review" : "answer"}" data-s="${st.key}">
         <span class="vt-pnum">${new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
         <span class="vt-pmain"><b>${H(d.title)}</b><small>${H([mins(d.minutes), `${d.totalMarks} marks`, `${d.parts.length} questions`].join(" · "))}</small></span>
-        <span class="vt-pside">${statusPill(st)}${st.key !== "new" ? `<span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span>` : ""}</span>
+        <span class="vt-pside">${statusPill(st)}${st.key === "going" || st.key === "done" ? `<span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span>` : ""}</span>
         ${CHEV}
       </a>`;
     }).join("");
@@ -1522,6 +1573,7 @@
     const short = t => String(t || "").replace(/\*\*|[\^_]\{|\}/g, "").replace(/\n/g, " ").slice(0, 160);
     return { id: d.id, file: "", private: true, official: !!d.official, subject: d.subject, qualification: d.qualification || "GCSE", board: d.board, spec: d.spec || null, tier: d.tier || null,
       year: d.year || null, series: d.series, paper: d.paper, paperNum: d.paperNum || null, title: d.title, minutes: d.minutes, calculator: d.calculator ?? null, totalMarks: d.totalMarks, hasBoundaries: !!d.boundaries,
+      ...(isSpeaking(d) ? { format: "speaking", prepMinutes: d.prepMinutes || 15, cards: (d.cards || []).length } : {}),
       parts: d.questions.flatMap(q => q.parts.map((p, i) => ({ id: p.id, label: p.label, marks: p.marks, type: p.type, topics: p.topics, text: short((i === 0 && q.stem ? q.stem + " " : "") + p.text), ...(p.alt ? { alt: p.alt } : {}) }))) };
   }
   /* The examiner report on a paper: a short summary and a link to the board's PDF */
@@ -1569,6 +1621,12 @@
     if (!d || typeof d !== "object") return ["Not a paper."];
     if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(d.id || "")) errs.push("The id must be lower-case letters, numbers and hyphens.");
     if (!subjectDef(d.subject)) errs.push(`“${d.subject}” isn’t a subject on the site.`);
+    if (isSpeaking(d)) {
+      const cards = Array.isArray(d.cards) ? d.cards : [];
+      if (!cards.length) errs.push("A speaking test needs its cards.");
+      cards.forEach(c => { if (!c.id || !c.label || ![1, 2, 3].includes(c.part)) errs.push(`Card ${c.label || c.id || "?"} needs an id, a label and a part (1, 2 or 3).`); });
+      return errs;
+    }
     if (!Array.isArray(d.questions) || !d.questions.length) errs.push("It has no questions.");
     let total = 0; const alts = new Set(), ids = new Set();
     (d.questions || []).forEach(q => (q.parts || []).forEach(p => {
@@ -1647,11 +1705,11 @@
         <label class="primary vt-file"><input type="file" accept=".json,application/json" multiple data-adm="files" hidden>Choose files</label>
         ${staged.length ? `<ul class="vt-adm-list">${staged.map(x => x.report
             ? `<li data-ok="${!x.errs.length}"><b>${H(x.label)}</b><span>${x.targets.length ? `Adds to ${x.targets.map(H).join(", ")} · ${Object.keys(x.report.questions || {}).length} question comments` : ""}</span>${x.errs.length ? `<ul>${x.errs.map(e => `<li>${H(e)}</li>`).join("")}</ul>` : ""}</li>`
-            : `<li data-ok="${!!x.d && !x.errs.length}"><b>${H(x.d ? `${x.d.subject} ${x.d.paper}, ${x.d.series}` : x.name)}</b><span>${x.d ? `${H(x.d.id)} · ${x.d.totalMarks} marks${priv.some(m => m.id === x.d.id) ? " · replaces the current copy" : ""}` : ""}</span>${x.errs.length ? `<ul>${x.errs.slice(0, 6).map(e => `<li>${H(e)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>
+            : `<li data-ok="${!!x.d && !x.errs.length}"><b>${H(x.d ? `${x.d.subject} ${x.d.paper}, ${x.d.series}` : x.name)}</b><span>${x.d ? `${H(x.d.id)} · ${isSpeaking(x.d) ? `${(x.d.cards || []).length} speaking cards` : `${x.d.totalMarks} marks`}${priv.some(m => m.id === x.d.id) ? " · replaces the current copy" : ""}` : ""}</span>${x.errs.length ? `<ul>${x.errs.slice(0, 6).map(e => `<li>${H(e)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>
           ${(() => { const n = staged.filter(x => (x.d || x.report) && !x.errs.length).length; return `<button type="button" class="primary" data-vt="adm-upload"${ADM.busy || !n ? " disabled" : ""}>${ADM.busy ? "Uploading…" : `Upload ${n} ${n === 1 ? "item" : "items"}`}</button>`; })()}` : ""}
       </section>
       <p class="block-label" style="margin-top:24px">Private papers (${priv.length})</p>
-      ${priv.length ? `<div class="vt-adm-have">${priv.map(m => `<div class="vt-check-row glass"><b>${H(m.subject)} ${H(m.paper)} · ${H(m.series)}</b><span>${H(m.id)} · ${m.totalMarks} marks · ${slotsOf(m.parts).length} questions</span><div class="vt-row-end"><a class="chip sm" href="#vault/paper/${encodeURIComponent(m.id)}">Open</a><button type="button" class="chip sm" data-vt="adm-delete" data-id="${H(m.id)}">Delete</button></div></div>`).join("")}</div>` : `<p class="empty">None yet.</p>`}`;
+      ${priv.length ? `<div class="vt-adm-have">${priv.map(m => `<div class="vt-check-row glass"><b>${H(m.subject)} ${H(m.paper)} · ${H(m.series)}</b><span>${H(m.id)} · ${isSpeaking(m) ? `speaking test · ${m.cards || 0} cards` : `${m.totalMarks} marks · ${slotsOf(m.parts).length} questions`}</span><div class="vt-row-end"><a class="chip sm" href="#vault/paper/${encodeURIComponent(m.id)}">Open</a><button type="button" class="chip sm" data-vt="adm-delete" data-id="${H(m.id)}">Delete</button></div></div>`).join("")}</div>` : `<p class="empty">None yet.</p>`}`;
   }
 
   /* ---------- events ---------- */

@@ -552,3 +552,20 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 .vt-reports { margin: 0 0 18px; padding: 16px 18px; border-radius: 18px; }
 .vt-report-sum summary { cursor: pointer; font-size: .85rem; color: var(--ink-soft); margin-bottom: 4px; }
 .vt-report p { color: var(--ink-soft); font-size: .88rem; }
+
+/* Speaking tests: cards only, nothing to answer */
+.vt-status[data-s="view"] i { border-style: dashed; }
+.vt-spk-lead { margin: 14px 0 0; color: var(--ink-soft); font-size: .92rem; }
+.vt-spk-tests { margin: 22px 0 6px; flex-wrap: wrap; }
+.vt-spk-part { margin-top: 26px; }
+.vt-spk-mk { font-weight: 500; color: var(--ink-faint); margin-left: 6px; }
+.vt-spk-grid { display: grid; gap: 16px; }
+.vt-spk-card { padding: 18px 20px; border-radius: 18px; }
+.vt-spk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.vt-spk-head b { font-size: 1.05rem; }
+.vt-spk-theme { font-size: .8rem; color: var(--ink-soft); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 99px; padding: 2px 10px; }
+.vt-spk-card .vt-fig img, .vt-spk-guide .vt-fig img { max-width: min(100%, 760px); border-radius: 8px; }
+.vt-spk-teacher, .vt-spk-guide { margin-top: 12px; }
+.vt-spk-teacher > summary, .vt-spk-guide > summary { cursor: pointer; font-weight: 600; font-size: .92rem; padding: 6px 0; }
+.vt-spk-guide { margin-top: 26px; padding: 14px 20px; border-radius: 18px; }
+@media (max-width: 760px) { .vt-spk-card { padding: 14px; } }

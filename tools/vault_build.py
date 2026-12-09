@@ -157,6 +157,37 @@ def check_part(p, where, errs):
             errs.append(f"{w}: marking points are worth {min(total, cap)} but the part is worth {m} (use \"max\" if more points can be credited than there are marks)")
 
 
+def check_speaking(d, errs):
+    """A speaking test: cards to prepare and practise from, with nothing to answer or mark."""
+    if d.get("questions"):
+        errs.append("a speaking test has cards, not questions (leave questions empty)")
+    cards = d.get("cards") or []
+    if not cards:
+        errs.append("a speaking test needs its cards")
+    ids = set()
+    for c in cards:
+        w = f"card {c.get('label') or c.get('id')}"
+        if not SAFE_ID.match(str(c.get("id", ""))):
+            errs.append(f"{w}: id must be lower-case letters, numbers and hyphens")
+        if c.get("id") in ids:
+            errs.append(f"{w}: id {c.get('id')!r} is used twice")
+        ids.add(c.get("id"))
+        if not c.get("label"):
+            errs.append(f"{w}: missing label")
+        if c.get("part") not in (1, 2, 3):
+            errs.append(f"{w}: part must be 1 (role-play), 2 (reading aloud) or 3 (photo card)")
+        if not c.get("figures"):
+            errs.append(f"{w}: no card to show")
+        check_figures(c.get("figures"), w, errs)
+        check_figures(c.get("teacher"), w + " teacher's part", errs)
+    for t in d.get("tests") or []:
+        for x in t.get("cards") or []:
+            if x not in ids:
+                errs.append(f"test {t.get('n')}: card {x!r} isn't in the paper")
+    if d.get("guide"):
+        check_figures(d["guide"].get("figures"), "guide", errs)
+
+
 def check_paper(path):
     errs = []
     try:
@@ -178,6 +209,9 @@ def check_paper(path):
         errs.append("tier must be Foundation, Higher or null")
     if not isinstance(d.get("minutes"), int):
         errs.append("minutes must be a whole number")
+    if d.get("format") == "speaking":
+        check_speaking(d, errs)
+        return d, errs
     sources = {s.get("id") for s in d.get("sources") or []}
     for s in d.get("sources") or []:
         if not SAFE_ID.match(str(s.get("id", ""))):
@@ -229,6 +263,7 @@ def summary(d, path):
         "spec": d.get("spec"), "tier": d.get("tier"), "year": d.get("year"), "series": d["series"],
         "paper": d["paper"], "paperNum": d.get("paperNum"), "title": d["title"], "minutes": d["minutes"],
         "calculator": d.get("calculator"), "totalMarks": d["totalMarks"], "hasBoundaries": bool(d.get("boundaries")),
+        **({"format": "speaking", "prepMinutes": d.get("prepMinutes", 15), "cards": len(d.get("cards") or [])} if d.get("format") == "speaking" else {}),
         "parts": [
             {"id": p["id"], "label": p["label"], "marks": p["marks"], "type": p["type"], "topics": p["topics"],
              "text": short((q.get("stem", "") + " " if i == 0 else "") + p.get("text", "")), **({"alt": p["alt"]} if p.get("alt") else {})}
@@ -253,7 +288,7 @@ def bundle(out, files):
         sm["file"] = ""
         sm["private"] = True
         packed.append({"id": d["id"], "data": d, "summary": sm})
-        print(f"✓ {f.name}  ({d['totalMarks']} marks)")
+        print(f"✓ {f.name}  ({len(d['cards'])} speaking cards)" if d.get("format") == "speaking" else f"✓ {f.name}  ({d['totalMarks']} marks)")
     if bad:
         print(f"\n{bad} paper(s) have problems. Nothing was written.")
         sys.exit(1)

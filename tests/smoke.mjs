@@ -255,6 +255,21 @@ await check("the Vault: examiner reports show on the cover and under the mark sc
   if (!/Most students did well/.test(txt) || !/full report/i.test(txt)) throw new Error("Report box says: " + txt);
 });
 
+await check("the Vault: a speaking test shows its cards with nothing to answer", async () => {
+  await page.evaluate(() => { location.hash = "#vault/paper/orchard-sp-p2h-a/answer"; });
+  await page.locator(".vt-spk-card").first().waitFor({ timeout: 5000 });
+  const hash = await page.evaluate(() => location.hash);
+  if (hash !== "#vault/paper/orchard-sp-p2h-a") throw new Error("The answer page wasn't sent back to the cards: " + hash);
+  const n = await page.locator(".vt-spk-card").count();
+  if (n !== 4) throw new Error(`Expected 4 cards, saw ${n}`);
+  if (await page.locator('#view-vault .vt-part, #view-vault [data-vt="start"], #view-vault textarea').count()) throw new Error("A speaking test shows answer boxes or a Start button");
+  await page.click('[data-spk-test="2"]');
+  const shown = await page.locator(".vt-spk-card .vt-spk-head b").allInnerTexts();
+  if (shown.join() !== "Role-play 2,Reading aloud 1,Photo card A") throw new Error("Test 2 shows " + shown.join(", "));
+  await page.click('[data-spk-test="0"]');
+  if (await page.locator(".vt-spk-card").count() !== 4) throw new Error("All cards didn't come back");
+});
+
 await check("Psychology Named Studies: a study opens, a card flips and a 9-mark draft saves", async () => {
   await page.evaluate(() => { location.hash = "#psychology"; });
   await page.click('#view-psychology [data-seg="studies"]');
