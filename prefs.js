@@ -20,9 +20,9 @@
   function loadFont() {}
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { palette: "stone", dockopen: "line", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
-  const ATTRS = { palette: "stone", dockopen: "line", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
+  const ATTRS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
 
   window.orchardApplyExtras = function (p) {
@@ -86,6 +86,12 @@
         <button type="button" class="pp-op" data-pref="dockopen" data-val="button" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="btn"></i></span><b>Button</b><span>A small round button instead</span></button>
       </div>`,
       "Click it to bring up the dock. Press Esc, click away or pick a page to put it away again."));
+    add(group("Show the dock",
+      `<div class="pp-opener">
+        <button type="button" class="pp-op" data-pref="dockshow" data-val="tap" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>When I open it</b><span>Tucked away until you click the opener</span></button>
+        <button type="button" class="pp-op" data-pref="dockshow" data-val="always" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="bar"></i></span><b>Always</b><span>Always on screen at the bottom</span></button>
+      </div>`,
+      "With Always, the dock stays put: Esc and clicking away only close a folder. On a phone it's one row you can swipe along."));
     add(group("Font", chips("font", Object.entries(FONTS).map(([k, f]) => [k, f.name])), "Easy reading and Hyperlegible are designed to be easier to read, including with dyslexia."));
     gSize?.insertAdjacentHTML("beforeend", `<div class="pp-sub"><h4>Bold text</h4>${chips("bold", [["off", "Off"], ["on", "On"]])}</div>`);
     add(group("Line spacing", chips("leading", [["tight", "Tight"], ["normal", "Normal"], ["relaxed", "Relaxed"], ["airy", "Extra"]]), "Extra adds space between lines, letters and words."));
@@ -101,7 +107,7 @@
     const SECTIONS = [
       ["acct", "You", ["Account"]],
       ["look", "Look", ["Colour"]],
-      ["dock", "Dock", ["Dock opener"]],
+      ["dock", "Dock", ["Show the dock", "Dock opener"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast", "Rating colours"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],
       ["general", "General", ["Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],
