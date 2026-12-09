@@ -177,13 +177,16 @@ A timetable from today to your last exam, rebuilt from today every time you open
   7+) and choose the quiz length. Write an answer, check the mark scheme, then give yourself the marks. The end screen
   shows marks per subtopic, can set your ratings (80%+ Confident, 50%+ Getting there), and any question you dropped
   marks on goes into **Redo dropped marks**. Best scores sync to your account (`practice.js`, `practice.css`).
-- **Quiz** (multiple choice from the flashcards): every question names its subject and subtopic, and vague prompts such as
-  "Method" or "Effect" say what they belong to. Wrong answers are chosen to look like the right one: the same kind of
-  fact from the same part of the course, a similar length and shape, never answers from a different set text. Number
-  answers get believable slips (×10, ÷10, doubled, halved). Grade 9 insight cards stay in flashcard mode only, and
-  a card with no believable wrong answers is left out of the quiz. (`makeQuestion` in `app.js`.)
-- **Flashcards** come from the notes: questions, key terms, summaries, quotations and Grade 9 insights.
-  "Finish the sentence" cards (a point split in two) are only used where a subtopic has fewer than three others.
+- **Flashcards** are for things to learn word for word: key terms and what they mean (labelled key facts and
+  "Define …" / "What is …?" cards from the notes), Spanish words and phrases both ways, and English Literature
+  quotations (who says it, and what it shows). Exam questions, summaries, Grade 9 insights and common mistakes are
+  practised in the Practice questions tab instead. (`keepCard` in `app.js`.)
+- **Quiz** (multiple choice): every flashcard has a question. Wrong answers are other cards of the same kind from the
+  same part of the course (another definition from the topic, another Spanish verb, another speaker in the same text),
+  and nothing gives the answer away: the term is blanked out of every option, options are all written the same way,
+  the right one is never much longer or shorter, Spanish options are all one language and the same kind of word, and
+  two answers that mean the same thing are never both offered. Key terms are asked both ways round: the term (pick its
+  meaning) or the meaning with the term blanked out (pick the term). (`makeQuestion` in `app.js`.)
 - **Teach it back** (on each topic): explain it in your own words (typed or spoken), then tick off the points from the notes you
   covered and rate the topic.
 - **Revision sheet** (on each topic): that part, or the whole topic, laid out to print or save as a PDF.
@@ -267,7 +270,8 @@ The tests ([`tests/smoke.mjs`](tests/smoke.mjs)) open the site in a real browser
 Supabase that lives in memory, and check that every tab opens without an error on a computer and a phone,
 that saving works online, offline and across two devices, and that the Vault's self-marking works. They
 also check the dock (opening, folders and rearranging by dragging), the top-bar widget, the Papers tabs, the
-subject tabs' More menu, that quiz questions are fair (four different options, the right one marked), and
+subject tabs' More menu, that quiz questions are fair (four different options, the right one marked, no blank that
+points to it), and
 that every Krillion answer is recognised, with one gem per prompt and a working Report button.
 
 ## Deeper notes (notes/)
@@ -329,10 +333,9 @@ Model answers pair the Spanish with an "In English: …" line. Exam-style questi
 (translations, role-play prompts, 90- and 150-word plans); figures are in `notes/figs-spanish.js`. The Spanish toolkit
 tabs still read `spanish-data.js` and `spanish-verbs.js`.
 
-Flashcards for these eight subjects (`FULL_NOTES` in `app.js`) come from every part of the notes: labelled points and
-short "Term: meaning" points become term cards, each exam-style question (and worked example with a clear question)
-becomes one card with its ✓ mark scheme on the back, and a subtopic's common mistakes become one card. Card backs keep
-their line breaks. The hand-written cards in `notes/cards-<subject>.js` must agree with the notes, and the English
+Flashcards for these eight subjects (`FULL_NOTES` in `app.js`) come from the notes: labelled key facts and short
+"Term: meaning" points that read as a definition become key-term cards, and so do hand-written "Define …" and
+"What is …?" cards. Labels that are steps, views, tips or notes on a poem or character are left out. The hand-written cards in `notes/cards-<subject>.js` must agree with the notes, and the English
 Literature ones paraphrase An Inspector Calls and the post-1900 poems in the same way.
 
 The Vault lists only real papers: official AQA papers are uploaded privately to Supabase (The Vault → Manage papers).

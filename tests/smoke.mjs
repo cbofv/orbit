@@ -20,7 +20,7 @@
     11. The dock: opens and closes, goes to a page, opens a folder, and both the dock and a
         folder can be rearranged by dragging (and the order is remembered).
     12. The top-bar widget, the Papers tabs and the subject tabs scrolling sideways (no More menu).
-    13. Quiz questions: four different options, the right one marked, no sentence-completion or
+    13. Quiz questions: four different options, the right one marked, no blank that gives it away, no sentence-completion or
         Grade 9 cards, and number answers all written the same way.
     14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported. */
 import { createRequire } from "node:module";
@@ -387,11 +387,27 @@ await check("quiz questions are fair: four different options and the right one m
       if (["point", "g9", "model"].includes(c.kind)) out.push("excluded kind quizzed: " + c.kind);
       const nums = q.options.filter(o => /^\(?HT?\)?\s*-?\d/.test(o));
       if (nums.length === 4 && new Set(q.options.map(o => /\.$/.test(o))).size > 1) out.push("numbers written differently: " + q.options.join(" | "));
-      const t = quizText(c); if (!t.ctx || !t.ask || !t.main) out.push("no context: " + c.front);
+      const t = quizText(c, q); if (!t.ctx || !t.ask || !t.main) out.push("no context: " + c.front);
+      if (!c.term && c.kind !== "source" && c.kind !== "meaning") out.push("a card that isn't a key term, word or quotation: " + c.front);
+      const blanks = q.options.filter(o => o.includes("____")).length;
+      if (blanks === 1 && q.options[q.correct].includes("____")) out.push("the blank gives the answer away: " + c.front);
     });
+    if (all.some(c => ["summary", "g9", "mistake", "exam", "point", "model"].includes(c.kind))) out.push("summary, insight, mistake or exam cards are still in the deck");
     return out.slice(0, 5);
   });
   if (bad.length) throw new Error(bad.join("\n"));
+});
+
+await check("a quiz opens and shows each question as built", async () => {
+  const r = await page.evaluate(async () => {
+    startStudy("subject:bio", "quiz");
+    await new Promise(r => setTimeout(r, 200));
+    const q = S.qs[0], t = quizText(q.card, q);
+    const shown = document.querySelector("#st-body .face-main").textContent, opts = [...document.querySelectorAll("#st-body .opt-text")].map(o => o.textContent);
+    closeStudy();
+    return { ok: shown === t.main && opts.join("|") === q.options.join("|"), shown, main: t.main };
+  });
+  if (!r.ok) throw new Error("Quiz shows " + r.shown + " instead of " + r.main);
 });
 
 await check("Krillion: every answer matches itself, one gem per prompt, and answers can be reported", async () => {
