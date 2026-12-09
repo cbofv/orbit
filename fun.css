@@ -57,3 +57,16 @@ html.gm-open, html.gm-open body { overflow: hidden; }
 #o .gm-reps li span { color: var(--ink-faint); font-size: .78rem; }
 #o .gm-reps li p { margin: 0; }
 #o .gm-reps-hint { margin: 10px 0 0; color: var(--ink-faint); font-size: .8rem; }
+
+/* ---------- Practicals lab page (labs.js) ---------- */
+#o .lab-sci { max-width: 980px; margin-top: 22px; }
+#o .lab-sci h2 { margin: 0 0 10px; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+#o .lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+#o .lab-card { display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px 12px; border: 1px solid var(--o-border); border-radius: 14px; background: var(--o-surface); color: inherit; font: inherit; cursor: pointer; transition: transform .15s; }
+#o .lab-card:hover { transform: translateY(-1px); }
+#o .lab-num { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--o-sunken); font-weight: 700; font-size: .85rem; }
+#o .lab-card.done .lab-num { background: var(--acc); color: var(--acc-ink); }
+#o .lab-t { flex: 1; display: grid; font-weight: 600; font-size: .92rem; }
+#o .lab-t small { font-weight: 400; color: var(--ink-faint); font-size: .75rem; }
+#o .lab-ok { color: var(--acc); font-weight: 700; }
+html.reduce-motion #o .lab-card { transition: none; }

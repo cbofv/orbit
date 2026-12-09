@@ -22,7 +22,8 @@
     12. The top-bar widget, the Papers tabs and the subject tabs scrolling sideways (no More menu).
     13. Quiz questions: four different options, the right one marked, no blank that gives it away, no sentence-completion or
         Grade 9 cards, and number answers all written the same way.
-    14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported. */
+    14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
+    15. Practicals lab: every practical opens; a run fills the table and graph and is saved as done. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -452,6 +453,34 @@ await check("Krillion: every answer matches itself, one gem per prompt, and answ
   if (!res.report || !res.all) throw new Error("The results screen is missing See all answers or Report");
 });
 
+await check("Practicals lab: every practical opens, a run fills the table and graph, and it's saved as done", async () => {
+  await page.evaluate(() => { location.hash = "#practicals"; });
+  await page.locator('#view-practicals [data-lab="p-spring"]').click();
+  const frame = page.frameLocator(".gm-full iframe");
+  await frame.locator("#tabs").waitFor({ timeout: 15000 });
+  const fr = page.frames().find(f => /labs\/practicals\.html/.test(f.url()));
+  const bad = await fr.evaluate(async () => {
+    const errs = []; addEventListener("error", e => errs.push(e.message));
+    for (const d of window.LAB.ALL) {
+      location.hash = d.id; await new Promise(r => setTimeout(r, 120));
+      document.querySelector('#tabs [data-tab="do"]').click(); document.querySelector('#tabs [data-tab="exam"]').click();
+      if (/went wrong/.test(document.getElementById("hud").textContent)) errs.push(d.id + " didn't set up");
+      if (!d.qs.length || !d.method.length) errs.push(d.id + " has no questions or method");
+    }
+    location.hash = "p-spring"; await new Promise(r => setTimeout(r, 150));
+    return errs;
+  });
+  if (bad.length) throw new Error(bad.join("; "));
+  await frame.locator('#tabs [data-tab="do"]').click();
+  await frame.locator("#ff").click();
+  await frame.locator("#all").click();
+  await frame.locator("#run", { hasText: "All done" }).waitFor({ timeout: 60000 });
+  if (await frame.locator("#table td").count() < 7) throw new Error("The results table didn't fill");
+  if (!(await frame.locator("#graph canvas").count())) throw new Error("No graph");
+  await until(async () => (await db(`const s = await db.doc("data/users/" + uid + "/practicals").get(); return s.exists && s.data().done;`) || {})["p-spring"], "the practical to be saved as done", 10000);
+  await page.locator(".gm-full [data-lexit]").click();
+  await page.locator('#view-practicals .lab-card.done[data-lab="p-spring"]').waitFor({ timeout: 5000 });
+});
 await check("the Vault: the Maths paper maker makes a paper you answer and mark in the Vault", async () => {
   await page.evaluate(() => { location.hash = "#vault"; });
   await page.locator('#view-vault [data-vsub="Maths"]').first().waitFor({ state: "attached", timeout: 10000 });
