@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orchard-8d1335bf";
+const CACHE = "orchard-a685244d";
 const SHELL = [
   "./",
   "index.html",
@@ -20,15 +20,15 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=256b158a4e",
   "app.css?v=3472891d09",
-  "app.js?v=94cc832451",
-  "dock.js?v=557b60bd01",
+  "app.js?v=ffafcfa243",
+  "dock.js?v=7615b4bdae",
   "fc.css?v=95b139438d",
   "fonts.css?v=f021233954",
   "fun.css?v=6835aff6d1",
   "fun.js?v=31586ea694",
   "labs.js?v=aadae72198",
   "layouts.css?v=7e4c487ac7",
-  "minimal.css?v=2ee68105f7",
+  "minimal.css?v=59e5ff43eb",
   "mock-data.js?v=bf896a805f",
   "mock.css?v=6022dbb321",
   "mock.js?v=5d4947f94a",
