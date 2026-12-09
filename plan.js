@@ -5,7 +5,7 @@
      you set (a weighted round robin, so every subject keeps turning up).
    - Within a subject, red topics come first, then unrated, amber and green. Each comes back a few
      days later (sooner if it's red), counted from when you last ticked it, so it's spaced out.
-   - Each session suggests a way to revise it that suits its rating.
+   - Sessions show only the subject; topic ratings still shape how time is shared out.
    - The day before an exam goes to that subject; exam days are light.
    - Each Saturday with enough time has a timed past paper from the Vault, rotating subjects.
    - Sessions have start times and can go to your phone's calendar (.ics).
@@ -57,13 +57,6 @@
   const ORDER = { red: 0, "": 1, amber: 2, green: 3 };
   const BOOST = [[0, "Pause"], [0.6, "Less"], [1, "Normal"], [1.6, "More"]];
   const SKIP_TOPIC = /Exam technique|Exam skills|Skills and exam|How the paper|Exam-ready/i;
-  /* What to do in a session, by how well you know the topic */
-  const METHOD = {
-    red: ["Notes, then flashcards", "Read the notes slowly, then do its flashcards until they stick."],
-    "": ["Learn it, then blurt", "Read the notes, close them and write down everything you remember."],
-    amber: ["Teach it back", "Explain it in your own words and check what you missed."],
-    green: ["Quick check", "Flashcards and an exam question to keep it fresh."],
-  };
   /* The last day each topic was ticked off */
   function lastDone() {
     const out = {};
@@ -145,14 +138,19 @@
   }
 
   /* ---------- ticking ---------- */
-  /* A topic session also counts as done if today's study log has that subject and topic */
+  /* A session also counts as done if today's study log has a session of that subject:
+     each one logged ticks one of today's sessions in that subject, in order */
   function loggedToday() {
-    const t = dayStr(new Date()), out = new Set();
-    ((typeof DATA !== "undefined" && DATA.sessions) || []).forEach(s => { if (s.date === t && s.topic) out.add(`${s.subject}|${String(s.topic).toLowerCase()}`); });
+    const t = dayStr(new Date()), out = new Map();
+    ((typeof DATA !== "undefined" && DATA.sessions) || []).forEach(s => { if (s.date === t && s.subject) out.set(s.subject, (out.get(s.subject) || 0) + 1); });
     return out;
   }
-  let logged = new Set();
-  const byLog = (id, s) => !!(s && s.kind === "topic" && id.startsWith(dayStr(new Date()) + "|") && logged.has(`${s.subject}|${s.topic.toLowerCase()}`));
+  let logged = new Map();
+  const byLog = (id, s) => {
+    if (!s || s.kind !== "topic" || !plan || !plan.days[0] || !id.startsWith(plan.days[0].key + "|")) return false;
+    const same = plan.days[0].sessions.filter(x => x.kind === "topic" && x.subject === s.subject);
+    return same.indexOf(s) > -1 && same.indexOf(s) < (logged.get(s.subject) || 0);
+  };
   const tick = (id, s) => !!P.done[id] || byLog(id, s);
 
   /* ---------- drawing it ---------- */
@@ -162,15 +160,13 @@
     left: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     right: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   };
-  const RNAME = { red: "Struggled", amber: "Getting there", green: "Confident", "": "Not rated" };
   function sessionRow(s, actions) {
-    const done = tick(s.id, s), m = s.kind === "topic" ? METHOD[s.r || ""] : null;
-    return `<li class="rp-s${done ? " done" : ""}${s.kind === "paper" ? " paper" : ""}" style="--c:${colour(s.view)}">
+    const done = tick(s.id, s);
+    return `<li class="rp-s${done ? " done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}">
       <button type="button" class="rp-tick" data-tick="${H(s.id)}" aria-pressed="${done}" aria-label="${done ? "Done. Tap to undo" : "Mark as done"}">${ICON.check}</button>
-      <div class="rp-s-main"><span class="rp-s-sub">${icon(s.view)}${H(s.title)}<em>${hhmm(s.at)} · ${s.min} min</em></span><b>${H(s.topic)}</b>
-        <small>${H(s.group)}${s.kind === "topic" ? ` · ${RNAME[s.r]}` : ""}</small>
-        ${m ? `<span class="rp-meth" data-r="${s.r || "none"}">${H(m[0])}</span>` : ""}</div>
-      ${actions ? `<span class="rp-s-acts">${s.kind === "topic" ? `<button type="button" class="chip sm" data-open="${H(s.key)}">Open</button>${s.r === "amber" ? `<button type="button" class="chip sm" data-teach="${H(s.key)}">Teach it</button>` : ""}` : `<a class="chip sm" href="#vault">Vault</a>`}${done ? "" : `<button type="button" class="primary sm" data-start="${H(s.id)}">${ICON.play}Start</button>`}</span>` : ""}
+      <span class="rp-s-ic">${icon(s.view)}</span>
+      <div class="rp-s-main"><b>${H(s.title)}</b><span class="rp-s-when">${hhmm(s.at)}–${hhmm(s.at + s.min)} · ${s.min} min${s.kind === "paper" ? " · Timed past paper" : ""}</span></div>
+      ${actions ? `<span class="rp-s-acts">${s.kind === "paper" ? `<a class="chip sm" href="#vault">Vault</a>` : `<a class="chip sm" href="#${H(s.view)}">Open</a>`}${done ? "" : `<button type="button" class="primary sm" data-start="${H(s.id)}">${ICON.play}Start</button>`}</span>` : ""}
     </li>`;
   }
   /* Days in a row with at least one session ticked */
@@ -200,11 +196,14 @@
     const mon = addDays(t0, weekAt * 7);
     const week = Array.from({ length: 7 }, (_, i) => { const d = addDays(mon, i), k = dayStr(d); return days.find(x => x.key === k) || { key: k, day: d, dow: i, exams: EXAMS.filter(x => x.date === k), sessions: [] }; });
     const lastWeek = Math.floor((plan.end - t0) / (7 * DAY));
+    const wkN = week.reduce((a, d) => a + d.sessions.length, 0), wkMin = week.reduce((a, d) => a + d.sessions.reduce((b, s) => b + s.min, 0), 0);
     const share = plan.subjects.filter(s => s.count).sort((a, b) => b.mins - a.mins);
     const totalShare = share.reduce((a, s) => a + s.mins, 0) || 1;
     const doneToday = today ? today.sessions.filter(s => tick(s.id, s)).length : 0;
     const st = streak(days);
-    const nextBy = [...new Map(upcoming.map(x => [x.subject, x])).values()];
+    // The first exam still to come in each subject, soonest first
+    const nextBy = [];
+    upcoming.slice().sort((a, b) => a.end - b.end).forEach(x => { if (!nextBy.some(y => y.subject === x.subject)) nextBy.push(x); });
     const weekHours = P.hours.reduce((a, h) => a + (+h || 0), 0);
     const end = (s) => hhmm(s.at + s.min);
 
@@ -222,7 +221,7 @@
         <div class="rp-today-head"><div><p class="eyebrow">Today · ${H(longDay(t0))}</p><h2>${today && today.sessions.length ? (doneToday === today.sessions.length ? "All done. Nice work." : `${today.sessions.length - doneToday} session${today.sessions.length - doneToday === 1 ? "" : "s"} to do`) : "Nothing to do today"}</h2></div>
           ${today && today.sessions.length ? `<div class="rp-ring" style="--p:${doneToday / today.sessions.length}" aria-label="${doneToday} of ${today.sessions.length} done"><b>${doneToday}/${today.sessions.length}</b></div>` : ""}</div>
         ${today && today.exams.length ? `<p class="rp-exam">Exam today: ${today.exams.map(x => H(`${x.subject} ${x.paper}`)).join(", ")}. Good luck.</p>` : ""}
-        ${today && today.sessions.length ? `<p class="rp-steps-hint">For each one: press <b>Start</b> (it runs the focus timer), revise it the way it says, and it ticks itself when the timer finishes. Or tick it yourself.</p><ol class="rp-list">${today.sessions.map(s => sessionRow(s, true)).join("")}</ol>`
+        ${today && today.sessions.length ? `<p class="rp-steps-hint">For each one: press <b>Start</b> to run the focus timer and it ticks itself when the timer finishes. Or tick it yourself.</p><ol class="rp-list">${today.sessions.map(s => sessionRow(s, true)).join("")}</ol>`
           : `<p class="empty">${today && today.off ? "You’ve taken today off. Rest is part of revising." : "You haven’t given today any revision time. Change your timetable if you want some."}</p>`}
         <div class="rp-today-foot">
           <span>${st ? `🔥 ${st} day${st === 1 ? "" : "s"} in a row` : "Tick a session to start a streak"}</span>
@@ -231,33 +230,31 @@
       </section>
       <section class="rp-week">
         <div class="rp-week-head">
-          <h2>${weekAt === 0 ? "Coming up" : `${shortDay(mon)} to ${shortDay(addDays(mon, 6))}`}</h2>
+          <h2>${weekAt === 0 ? "Next 7 days" : `${shortDay(mon)} to ${shortDay(addDays(mon, 6))}`}<small>${wkN} session${wkN === 1 ? "" : "s"} · ${+(wkMin / 60).toFixed(1)} hours</small></h2>
           <button type="button" class="icon-btn" data-week="-1" aria-label="Earlier"${weekAt <= 0 ? " disabled" : ""}>${ICON.left}</button>
           <button type="button" class="icon-btn" data-week="1" aria-label="Later"${weekAt >= lastWeek ? " disabled" : ""}>${ICON.right}</button>
         </div>
         <ol class="rp-dlist">${week.map(d => {
-          const isToday = d.key === dayStr(t0), tot = d.sessions.reduce((a, s) => a + s.min, 0);
+          const isToday = d.key === dayStr(t0), tot = d.sessions.reduce((a, s) => a + s.min, 0), got = d.sessions.filter(s => tick(s.id, s)).length;
           return `<li class="rp-drow${isToday ? " today" : ""}${d.off ? " off" : ""}">
-            <div class="rp-dwhen"><b>${isToday ? "Today" : d.key === dayStr(addDays(t0, 1)) ? "Tomorrow" : d.day.toLocaleDateString("en-GB", { weekday: "long" })}</b><span>${d.day.getDate()} ${d.day.toLocaleDateString("en-GB", { month: "short" })}${tot ? ` · ${tot >= 60 ? `${+(tot / 60).toFixed(1)}h` : tot + " min"}` : ""}</span>
+            <div class="rp-dwhen"><b>${isToday ? "Today" : d.key === dayStr(addDays(t0, 1)) ? "Tomorrow" : d.day.toLocaleDateString("en-GB", { weekday: "long" })}</b><span>${d.day.getDate()} ${d.day.toLocaleDateString("en-GB", { month: "short" })}${tot ? ` · ${tot >= 60 ? `${+(tot / 60).toFixed(1)}h` : tot + " min"}` : ""}${got ? ` · ${got}/${d.sessions.length} done` : ""}</span>
               <button type="button" class="rp-off" data-off="${d.key}" aria-pressed="${!!d.off}">${d.off ? "Day off ✓" : "Take day off"}</button></div>
             <div class="rp-dwhat">
               ${d.exams.map(x => `<p class="rp-ex" style="--c:${colour((SUBJECTS.find(s => s.subject === x.subject) || {}).view)}">📝 Exam: ${H(x.subject)} ${H(x.paper)}</p>`).join("")}
-              ${d.sessions.length ? `<ul class="rp-mini">${d.sessions.map(s => `<li class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time>${icon(s.view)}<span><b>${H(s.title)}</b> ${H(s.topic)}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
+              ${d.sessions.length ? `<ul class="rp-wk">${d.sessions.map(s => `<li class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time><span class="rp-wk-ic">${icon(s.view)}</span><span class="rp-wk-t"><b>${H(s.title)}</b>${s.kind === "paper" ? "<span>Timed past paper</span>" : ""}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
             </div></li>`;
         }).join("")}</ol>
         <div class="rp-week-foot"><button type="button" class="chip sm" data-addweek>Copy these days into The Orchard’s calendar</button></div>
       </section>
-      <section class="rp-count-wrap"><p class="block-label">Next exam in each subject</p><div class="rp-count">${nextBy.map(x => { const d = Math.round((atDay(x.date) - t0) / DAY); const def = SUBJECTS.find(s => s.subject === x.subject) || {}; return `<span style="--c:${colour(def.view)}">${icon(def.view)}<b>${d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d + " days"}</b>${H(def.title || x.subject)}</span>`; }).join("")}</div></section>
+      <section class="rp-count-wrap"><p class="block-label">Next exam in each subject</p><div class="rp-count">${nextBy.map(x => { const d = Math.round((atDay(x.date) - t0) / DAY); const def = SUBJECTS.find(s => s.subject === x.subject) || {}; return `<span style="--c:${colour(def.view)}"><i class="rp-count-ic">${icon(def.view)}</i><span><b>${d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d + " days"}</b><em>${H(def.title || x.subject)}</em><small>${H(x.paper || "")} · ${H(shortDay(atDay(x.date)))}</small></span></span>`; }).join("")}</div></section>
       <details class="rp-explain glass"${explainOpen ? " open" : ""}><summary>How your plan is made</summary>
         <ol class="rp-how-list">
           <li><b>Your timetable.</b> You give ${+weekHours.toFixed(1)} hours a week, in ${+P.len} minute sessions with breaks between. Change it any time.</li>
           <li><b>Which subject.</b> Subjects you rate weaker, and ones with exams sooner, get more sessions. Every subject keeps coming round, and drops out after its last exam. The day before an exam is all that subject.</li>
-          <li><b>Which topic.</b> Topics you rated Struggled come first, then ones you haven’t rated, then Getting there, then Confident. Once you’ve done a topic it comes back later to keep it fresh: after 4 days if you struggled, 6 if unrated, 7 if getting there, 14 if confident.</li>
+          <li><b>What to revise.</b> Each session is just a subject: you choose what to work on. Your Struggled topics in that subject are a good place to start.</li>
           <li><b>Saturdays</b> with two hours or more start with a timed past paper from the Vault.</li>
           <li><b>Missed something?</b> Nothing is lost. Tomorrow’s plan picks up whatever you didn’t do.</li>
         </ol>
-        <p class="block-label">What each session asks you to do</p>
-        <ul class="rp-key">${Object.entries(METHOD).map(([r, [n, d]]) => `<li><span class="rp-meth" data-r="${r || "none"}">${H(n)}</span><span>Topics rated ${H(RNAME[r].toLowerCase())}. ${H(d)}</span></li>`).join("")}</ul>
         ${share.length ? `<p class="block-label">Where your time goes</p>
           <div class="rp-bar">${share.map(s => `<i style="--c:${colour(s.def.view)};flex:${s.mins}" title="${H(s.def.title)}: ${Math.round(s.mins / 60)} hours"></i>`).join("")}</div>
           <ul class="rp-legend">${share.map(s => `<li style="--c:${colour(s.def.view)}">${icon(s.def.view)}${H(s.def.title)}${s.boost !== 1 ? `<em>${s.boost > 1 ? "more" : "less"}</em>` : ""}<span>${Math.round(s.mins / totalShare * 100)}% · ${Math.round(s.mins / 60)}h</span></li>`).join("")}</ul>` : ""}
@@ -334,11 +331,10 @@
     });
     if (scope !== "exams" && plan) {
       plan.days.slice(0, scope === "week" ? 7 : 1e4).forEach(d => d.sessions.forEach(s => {
-        const m = s.kind === "topic" ? METHOD[s.r || ""] : null;
         ev.push(["BEGIN:VEVENT", `UID:plan-${d.key}-${s.at}@the-orchard`, `DTSTAMP:${now}`,
           `DTSTART:${icsLocal(d.day, s.at)}`, `DTEND:${icsLocal(d.day, s.at + s.min)}`,
-          `SUMMARY:${icsEsc(`${s.title}: ${s.topic}`)}`,
-          `DESCRIPTION:${icsEsc(`${s.group}.${m ? ` ${m[0]}: ${m[1]}` : ""} Tick it off in The Orchard's Revision plan.`)}`,
+          `SUMMARY:${icsEsc(`${s.title}${s.kind === "paper" ? " past paper" : " revision"}`)}`,
+          `DESCRIPTION:${icsEsc(`${s.min} minutes of ${s.title}. Tick it off in The Orchard's Revision plan.`)}`,
           "CATEGORIES:Revision", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(`${s.title} in 10 minutes`)}`, "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT"]);
       }));
     }
@@ -394,18 +390,18 @@
       if (s.kind === "paper") { location.hash = "#vault"; return; }
       if (typeof ft === "undefined" || typeof ftStart !== "function") return;
       if (ft.phase !== "idle" && !confirm("A focus timer is already running. Replace it?")) return;
-      ft.subject = s.subject; ft.topic = s.topic; ft.len = s.min; if (typeof ftSave === "function") ftSave(); ftStart("focus");
+      ft.subject = s.subject; ft.topic = ""; ft.len = s.min; if (typeof ftSave === "function") ftSave(); ftStart("focus");
       if (typeof openFocus === "function") openFocus();
       say(`Focus started: ${s.min} minutes of ${s.subject}. It ticks itself off when the timer logs it.`);
       return;
     }
     if (b.dataset.addweek !== undefined && plan && typeof addEvent === "function") {
       const t0 = today0(), mon = addDays(t0, weekAt * 7), keys = Array.from({ length: 7 }, (_, i) => dayStr(addDays(mon, i)));
-      const have = (typeof evStore !== "undefined" ? evStore.events : []).map(e => `${e.date}|${(e.title || "").toLowerCase()}`);
+      const have = (typeof evStore !== "undefined" ? evStore.events : []).map(e => `${e.date}|${e.time || ""}|${(e.title || "").toLowerCase()}`);
       let n = 0;
       plan.days.filter(d => keys.includes(d.key)).forEach(d => d.sessions.forEach(s => {
-        const title = `${s.title}: ${s.topic}`.slice(0, 80);
-        if (have.includes(`${d.key}|${title.toLowerCase()}`)) return;
+        const title = `${s.title}${s.kind === "paper" ? " past paper" : " revision"}`;
+        if (have.includes(`${d.key}|${hhmm(s.at)}|${title.toLowerCase()}`)) return;
         addEvent({ date: d.key, title, type: "revision", subject: s.subject, time: hhmm(s.at), createdAt: Date.now() + n++ });
       }));
       say(n ? `Added ${n} session${n === 1 ? "" : "s"} to your calendar.` : "This week is already in your calendar.");

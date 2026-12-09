@@ -24,7 +24,7 @@
 .rp-s { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); border-left: 3px solid var(--c); background: var(--glass); }
 .rp-s.done { opacity: .6; }
 .rp-s.done b { text-decoration: line-through; text-decoration-thickness: 1px; }
-.rp-s.paper { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 12%, transparent), var(--glass)); }
+.rp-s.is-paper { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 12%, transparent), var(--glass)); }
 .rp-tick { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--glass-edge); background: none; color: transparent; cursor: pointer; }
 .rp-tick svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .rp-tick[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
@@ -63,7 +63,7 @@
 .rp-mini li b { display: block; color: var(--ink); font-weight: 500; font-size: .7rem; opacity: .8; }
 .rp-mini li span { min-width: 0; overflow-wrap: anywhere; }
 .rp-mini li.done span { text-decoration: line-through; opacity: .6; }
-.rp-mini li.paper span { font-weight: 600; color: var(--ink); }
+.rp-mini li.is-paper span { font-weight: 600; color: var(--ink); }
 .rp-none { margin: 0; font-size: .76rem; color: var(--ink-faint); }
 
 /* Where the time goes */
@@ -90,10 +90,7 @@
 
 /* Header actions and the exam countdown */
 .rp-head-acts { display: flex; gap: 8px; flex-wrap: wrap; }
-.rp-count { display: flex; gap: 8px; overflow-x: auto; margin: -4px 0 18px; padding-bottom: 4px; scrollbar-width: none; }
-.rp-count::-webkit-scrollbar { display: none; }
-.rp-count span { flex: none; display: grid; gap: 1px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--line); border-top: 3px solid var(--c); font-size: .75rem; color: var(--ink-soft); background: var(--glass); }
-.rp-count b { font: 600 .95rem var(--display); color: var(--ink); }
+
 
 /* Today: progress ring, method tag, footer */
 .rp-ring { --p: 0; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--acc) calc(var(--p) * 360deg), var(--line) 0); position: relative; flex: none; }
@@ -107,7 +104,7 @@
 .rp-legend li em { font-style: normal; font-size: .7rem; padding: 1px 6px; border-radius: 999px; background: var(--acc-soft); }
 
 /* Your week: start times and priorities */
-.rp-time { width: 100%; max-width: 110px; min-width: 0; padding: 4px 4px; font-size: .78rem; text-align: center; }
+.rp-time { width: 100%; max-width: 132px; min-width: 0; padding: 4px 4px; font-size: .78rem; text-align: center; }
 .rp-pri-label { margin-top: 18px !important; }
 .rp-pri { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px 22px; }
 .rp-pri-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -156,7 +153,7 @@
 .wz-toggle button { padding: 5px 12px; border: 0; background: none; color: var(--ink-soft); font: 500 .8rem var(--body); cursor: pointer; }
 .wz-toggle button[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
 .wz-from { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--ink-soft); justify-self: start; }
-.wz-from .rp-time { width: 110px; }
+.wz-from .rp-time { width: 132px; }
 .wz-restnote { font-size: .85rem; color: var(--ink-faint); }
 .wz-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
 .wz-sum { font-size: .88rem; color: var(--ink-soft); }
@@ -190,3 +187,98 @@
 .rp-explain ul.rp-key { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .rp-explain ul.rp-key li { display: grid; grid-template-columns: 170px 1fr; gap: 10px; font-size: .86rem; color: var(--ink-soft); }
 @media (max-width: 640px) { .rp-drow { grid-template-columns: 1fr; gap: 8px; } .rp-dwhen { grid-template-columns: 1fr auto; align-items: center; } .rp-dwhen .rp-off { grid-row: 1 / span 2; grid-column: 2; margin: 0; } .rp-explain ul.rp-key li { grid-template-columns: 1fr; } .rp-dwhat .rp-mini li { grid-template-columns: 78px 3px 1fr; } }
+
+/* ---------- Fixes and polish (Dec 2026) ---------- */
+/* Each session in the week: time, subject icon, then subject and topic */
+.rp-wk { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rp-wk li { display: grid; grid-template-columns: 96px 28px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 10px 6px 8px; border-radius: 12px; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 6%, transparent); }
+.rp-wk time { font-size: .82rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-wk-ic .o-sicon, #o .rp-wk-ic .o-sicon { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); }
+.rp-wk-ic svg, #o .rp-wk-ic svg { width: 15px; height: 15px; }
+.rp-wk-t { display: grid; gap: 1px; min-width: 0; }
+.rp-wk-t b { font-size: .74rem; font-weight: 600; color: var(--c); letter-spacing: .01em; }
+.rp-wk-t span { font-size: .9rem; color: var(--ink); line-height: 1.3; overflow-wrap: break-word; }
+.rp-wk li.done { opacity: .55; }
+.rp-wk li.done .rp-wk-t span { text-decoration: line-through; text-decoration-thickness: 1px; }
+.rp-wk li.is-paper { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.rp-wk li.is-paper .rp-wk-t span { font-weight: 600; }
+.rp-drow { align-items: start; }
+.rp-drow.today { box-shadow: 0 0 0 1px var(--acc) inset; }
+.rp-week-head h2 { display: grid; gap: 2px; }
+.rp-week-head h2 small { font: 500 .8rem var(--body); color: var(--ink-faint); letter-spacing: 0; }
+
+/* Today's sessions: a coloured subject icon */
+.rp-s-sub .o-sicon, #o .rp-s-sub .o-sicon { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); flex: none; }
+.rp-s-sub svg, #o .rp-s-sub svg { width: 12px; height: 12px; }
+.rp-s-sub { flex-wrap: wrap; }
+
+/* How did it go? */
+.rp-rate { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: .78rem; color: var(--ink-soft); }
+.rp-rate > span { margin-right: 2px; }
+.rp-rate button { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--ink-soft); font: 500 .76rem var(--body); cursor: pointer; }
+.rp-rate button:hover { color: var(--ink); border-color: var(--ink-faint); }
+.rp-rate button[data-r="red"][aria-pressed="true"] { background: color-mix(in srgb, #ff6b6b 26%, transparent); border-color: #ff6b6b; color: var(--ink); }
+.rp-rate button[data-r="amber"][aria-pressed="true"] { background: color-mix(in srgb, #ffbe55 26%, transparent); border-color: #ffbe55; color: var(--ink); }
+.rp-rate button[data-r="green"][aria-pressed="true"] { background: color-mix(in srgb, #3fa66b 26%, transparent); border-color: #3fa66b; color: var(--ink); }
+.rp-s.done .rp-rate { opacity: 1; }
+.rp-s.done { opacity: 1; }
+.rp-s.done .rp-s-sub, .rp-s.done b, .rp-s.done small { opacity: .6; }
+
+/* Next exam in each subject: cards that wrap instead of running off the edge */
+.rp-count { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.rp-count > span { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--glass); min-width: 0; }
+.rp-count-ic { flex: none; font-style: normal; }
+.rp-count-ic .o-sicon, #o .rp-count-ic .o-sicon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); }
+.rp-count-ic svg, #o .rp-count-ic svg { width: 16px; height: 16px; }
+.rp-count > span > span { display: grid; gap: 1px; min-width: 0; }
+.rp-count b { font: 600 1rem var(--display); color: var(--ink); }
+.rp-count em { font-style: normal; font-size: .8rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-count small { font-size: .72rem; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Set-up: wider time boxes, so 12-hour clocks show AM/PM */
+.wz-days li { grid-template-columns: 110px auto auto auto; justify-content: start; }
+
+@media (max-width: 640px) {
+  .rp-wk li { grid-template-columns: 82px 26px minmax(0, 1fr); gap: 8px; }
+  .rp-wk time { font-size: .76rem; }
+}
+@media (max-width: 560px) {
+  .wz-nav .wz-sum { order: -1; width: 100%; text-align: center; }
+  .wz-days li { grid-template-columns: 1fr auto; }
+  .rp-count { grid-template-columns: 1fr 1fr; }
+  .rp-wk li { grid-template-columns: 26px minmax(0, 1fr); grid-template-areas: "ic t" "ic time"; row-gap: 0; }
+  .rp-wk li time { grid-area: time; }
+  .rp-wk-ic { grid-area: ic; }
+  .rp-wk-t { grid-area: t; }
+}
+/* The tick circle: easy to see before it's ticked */
+.rp-tick { border: 2px solid color-mix(in srgb, var(--c, var(--acc)) 70%, var(--ink-faint)); color: transparent; }
+.rp-tick:hover { color: color-mix(in srgb, var(--ink) 45%, transparent); background: color-mix(in srgb, var(--c, var(--acc)) 12%, transparent); }
+.rp-legend .o-sicon, #o .rp-legend .o-sicon { color: var(--c); display: grid; place-items: center; }
+.rp-legend svg, #o .rp-legend svg { width: 15px; height: 15px; }
+@media (max-width: 560px) {
+  .wz { padding: 18px 16px !important; }
+  .wz-days li { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; padding: 10px 12px; min-width: 0; }
+  .wz-days li .wz-from { justify-self: end; gap: 6px; }
+  .wz-from .rp-time { width: 142px; max-width: 142px; padding-left: 6px; padding-right: 6px; }
+  .wz-toggle button { padding: 5px 10px; }
+}
+
+/* Sessions show only the subject */
+.rp-s { grid-template-columns: 34px 34px minmax(0, 1fr) auto; }
+.rp-s-ic .o-sicon, #o .rp-s-ic .o-sicon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); }
+.rp-s-ic svg, #o .rp-s-ic svg { width: 18px; height: 18px; }
+.rp-s-main b { font: 600 1.05rem var(--display); }
+.rp-s-when { font-size: .8rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.rp-s.done .rp-s-ic { opacity: .5; }
+.rp-s.done .rp-s-when { opacity: .6; }
+.rp-wk-t b { font-size: .92rem; font-weight: 600; color: var(--ink); }
+.rp-wk-t span { font-size: .76rem; color: var(--ink-faint); }
+.rp-wk li.done .rp-wk-t b { text-decoration: line-through; text-decoration-thickness: 1px; }
+@media (max-width: 560px) {
+  .rp-s { grid-template-columns: 30px 30px minmax(0, 1fr); }
+  .rp-s-ic .o-sicon, #o .rp-s-ic .o-sicon { width: 30px; height: 30px; }
+  .rp-s-acts { grid-column: 3; }
+  .rp-wk li { grid-template-areas: "ic t" "ic time"; }
+}
+.rp-s-acts a.chip { text-decoration: none; }
