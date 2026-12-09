@@ -286,7 +286,7 @@ await check("saving still works before the database is updated", async () => {
   oldDatabase = false;
 });
 
-await check("the dock opens, navigates, opens folders and can be rearranged", async () => {
+await check("the dock opens, navigates, opens folders, can be rearranged and can stay on screen", async () => {
   await page.evaluate(() => { location.hash = "#home"; localStorage.removeItem("orchard-folder-order"); });
   await page.waitForTimeout(300);
   const isOpen = () => page.evaluate(() => document.querySelector(".o-dock-wrap").classList.contains("open"));
@@ -323,6 +323,16 @@ await check("the dock opens, navigates, opens folders and can be rearranged", as
   if ((await page.evaluate(() => location.hash)) !== "#calendar") throw new Error("Dragging opened a page");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
   await page.evaluate(() => localStorage.removeItem("orchard-folder-order"));
+  // Settings → Dock → Show the dock: Always keeps it on screen
+  await page.evaluate(() => { location.hash = "#settings"; }); await page.waitForTimeout(400);
+  await page.click('[data-pref="dockshow"][data-val="always"]'); await page.waitForTimeout(500);
+  if (!(await isOpen())) throw new Error("Always didn't show the dock");
+  await page.keyboard.press("Escape"); await page.mouse.click(600, 200); await page.waitForTimeout(300);
+  await page.evaluate(() => { location.hash = "#calendar"; }); await page.waitForTimeout(400);
+  if (!(await isOpen())) throw new Error("With Always on, the dock went away");
+  await page.evaluate(() => { location.hash = "#settings"; }); await page.waitForTimeout(400);
+  await page.click('[data-pref="dockshow"][data-val="tap"]'); await page.waitForTimeout(500);
+  if (await isOpen()) throw new Error("Switching back didn't tuck the dock away");
 });
 
 await check("the top-bar widget, the Papers tabs and the scrolling subject tabs work", async () => {

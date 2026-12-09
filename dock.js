@@ -1,7 +1,8 @@
 /* The Orchard: the dock.
    Navigation lives in a dock at the bottom of the screen, like the one on an
    iPhone. It stays tucked away until you click the opener: a thin line (the
-   default) or a small round button (Settings → Dock). Hovering an icon shows
+   default) or a small round button (Settings → Dock), unless Settings → Dock →
+   Show the dock is set to Always. Hovering an icon shows
    its name. Subjects and Revision are folders that open above the dock. Drag
    the dock's icons, or a folder's, to put them in your own order.
    Search opens as a panel in the middle of the screen.
@@ -69,7 +70,10 @@
   /* ---------- Open and close ---------- */
   let lastFocus = null;
   const isOpen = () => wrap.classList.contains("open");
-  function setDock(open, focus) {
+  // Settings → Dock → Show the dock: Always keeps it on screen (closing only closes a folder)
+  const always = () => root.dataset.dockshow === "always";
+  function setDock(open, focus, force) {
+    if (!open && always() && !force) { closeFolder(false); return; }
     if (open === isOpen()) return;
     if (!open) closeFolder(false);
     wrap.classList.toggle("open", open);
@@ -88,6 +92,9 @@
   // "Choose a subject" buttons open the Subjects folder
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-o-subjects]")) { e.preventDefault(); window.orchardDock.folder("Subjects"); } });
   opener.addEventListener("click", e => setDock(!isOpen(), e.detail === 0));
+  const follow = () => { if (always()) setDock(true); else if (isOpen()) setDock(false, false, true); };
+  new MutationObserver(follow).observe(root, { attributes: true, attributeFilter: ["data-dockshow"] });
+  follow();
 
   /* ---------- Folders ---------- */
   let openFolder = null;
