@@ -23,7 +23,8 @@
     13. Quiz questions: four different options, the right one marked, no blank that gives it away, no sentence-completion or
         Grade 9 cards, and number answers all written the same way.
     14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
-    15. Practicals lab: every practical opens; a run fills the table and graph and is saved as done. */
+    15. Practicals lab: every practical opens; a run fills the table and graph and is saved as done;
+        the Physics tab shows it and ↺ clears the tick. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -453,7 +454,7 @@ await check("Krillion: every answer matches itself, one gem per prompt, and answ
   if (!res.report || !res.all) throw new Error("The results screen is missing See all answers or Report");
 });
 
-await check("Practicals lab: every practical opens, a run fills the table and graph, and it's saved as done", async () => {
+await check("Practicals lab: every practical opens, a run is saved as done, and a science tab can clear the tick", async () => {
   await page.evaluate(() => { location.hash = "#practicals"; });
   await page.locator('#view-practicals [data-lab="p-spring"]').click();
   const frame = page.frameLocator(".gm-full iframe");
@@ -479,7 +480,14 @@ await check("Practicals lab: every practical opens, a run fills the table and gr
   if (!(await frame.locator("#graph canvas").count())) throw new Error("No graph");
   await until(async () => (await db(`const s = await db.doc("data/users/" + uid + "/practicals").get(); return s.exists && s.data().done;`) || {})["p-spring"], "the practical to be saved as done", 10000);
   await page.locator(".gm-full [data-lexit]").click();
-  await page.locator('#view-practicals .lab-card.done[data-lab="p-spring"]').waitFor({ timeout: 5000 });
+  await page.locator('#view-practicals .lab-card.done [data-lab="p-spring"]').waitFor({ timeout: 5000 });
+  // the Practicals lab tab on Physics shows the tick, and ↺ clears it
+  await page.evaluate(() => { location.hash = "#physics"; });
+  await page.click('#view-physics .seg [data-seg="lab"]');
+  await page.locator('#view-physics .lab-card.done [data-lab="p-spring"]').waitFor({ timeout: 5000 });
+  await page.click('#view-physics [data-labclear="p-spring"]');
+  await until(async () => !(await db(`const s = await db.doc("data/users/" + uid + "/practicals").get(); return s.exists && s.data().done;`) || {})["p-spring"], "the tick to be cleared", 10000);
+  if (await page.locator('#view-physics .lab-card.done').count()) throw new Error("The tick is still showing after clearing it");
 });
 await check("the Vault: the Maths paper maker makes a paper you answer and mark in the Vault", async () => {
   await page.evaluate(() => { location.hash = "#vault"; });

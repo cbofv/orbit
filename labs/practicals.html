@@ -74,6 +74,10 @@ main { flex: 1; display: flex; min-height: 0; position: relative; }
 .res td.pick { cursor: pointer; background: color-mix(in srgb, var(--warn) 9%, transparent); }
 .res td.pick:hover { outline: 2px solid var(--warn); outline-offset: -2px; }
 .note.warn { color: var(--ink); background: color-mix(in srgb, var(--warn) 14%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); padding: 8px 10px; border-radius: 10px; }
+.cardw { position: relative; display: grid; }
+.cardw .clear { position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); background: var(--card2, var(--card)); color: var(--ink-faint); cursor: pointer; font-size: 1rem; }
+.cardw .clear:hover { color: var(--ink); }
+.fin .muted { display: block; margin-top: 6px; }
 .card i.hands { color: var(--acc); border-color: color-mix(in srgb, var(--acc) 45%, transparent); }
 .hud { position: absolute; left: 12px; right: 12px; top: 12px; margin: 0 auto; max-width: 560px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 82%, transparent); border: 1px solid var(--line); backdrop-filter: blur(10px); font-size: .9rem; line-height: 1.45; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .hud.warn { border-color: color-mix(in srgb, var(--warn) 60%, transparent); }
@@ -107,6 +111,7 @@ table { border-collapse: collapse; width: 100%; font-size: .85rem; }
 .risk th, .risk td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
 .risk th { background: var(--card); font-weight: 600; }
 .go { margin-top: 18px; width: 100%; padding: 11px; border-radius: 12px; border: 0; background: var(--acc); color: var(--acc-ink); font-weight: 600; cursor: pointer; }
+button.link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .go.link { width: auto; margin: 0; padding: 0; background: none; color: inherit; text-decoration: underline; font-weight: 600; }
 .how { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--ink-soft); }
 .ctl { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }

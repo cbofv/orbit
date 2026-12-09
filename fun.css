@@ -62,8 +62,14 @@ html.gm-open, html.gm-open body { overflow: hidden; }
 #o .lab-sci { max-width: 980px; margin-top: 22px; }
 #o .lab-sci h2 { margin: 0 0 10px; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
 #o .lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-#o .lab-card { display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px 12px; border: 1px solid var(--o-border); border-radius: 14px; background: var(--o-surface); color: inherit; font: inherit; cursor: pointer; transition: transform .15s; }
+#o .lab-card { display: flex; align-items: stretch; border: 1px solid var(--o-border); border-radius: 14px; background: var(--o-surface); transition: transform .15s; overflow: hidden; }
 #o .lab-card:hover { transform: translateY(-1px); }
+#o .lab-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px 12px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+#o .lab-clear { flex: none; width: 40px; border: 0; border-left: 1px solid var(--o-border); background: none; color: var(--ink-faint); font: inherit; font-size: 1.05rem; cursor: pointer; }
+#o .lab-clear:hover, #o .lab-clear:focus-visible { color: var(--ink); background: var(--o-sunken); }
+#o .lab-sci h2 small { font-weight: 500; letter-spacing: 0; text-transform: none; margin-left: 6px; }
+#o .lab-note { margin: 10px 0 0; font-size: .8rem; color: var(--ink-faint); }
+#o .lab-pane-head { max-width: 980px; margin-top: 6px; }
 #o .lab-num { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--o-sunken); font-weight: 700; font-size: .85rem; }
 #o .lab-card.done .lab-num { background: var(--acc); color: var(--acc-ink); }
 #o .lab-t { flex: 1; display: grid; font-weight: 600; font-size: .92rem; }

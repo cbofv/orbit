@@ -6194,7 +6194,7 @@ const BIO_DEF = {
     }
   ]
 };
-BIO_DEF.segs = [['topics', 'Topics'], ['practicals', 'Practicals']];
+BIO_DEF.segs = [['topics', 'Topics'], ['practicals', 'Practicals'], ['lab', 'Practicals lab']];
 BIO_DEF.rp = 'bio';
 registerSubject(BIO_DEF);
 
@@ -6301,7 +6301,7 @@ const CHEM_DEF = {
     }
   ]
 };
-CHEM_DEF.segs = [['topics', 'Topics'], ['practicals', 'Practicals']];
+CHEM_DEF.segs = [['topics', 'Topics'], ['practicals', 'Practicals'], ['lab', 'Practicals lab']];
 CHEM_DEF.rp = 'chem';
 registerSubject(CHEM_DEF);
 
@@ -6416,7 +6416,7 @@ const PHYS_DEF = {
     }
   ]
 };
-PHYS_DEF.segs = [['topics', 'Topics'], ['practicals', 'Practicals']];
+PHYS_DEF.segs = [['topics', 'Topics'], ['practicals', 'Practicals'], ['lab', 'Practicals lab']];
 PHYS_DEF.rp = 'phys';
 registerSubject(PHYS_DEF);
 
