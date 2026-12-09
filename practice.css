@@ -1,5 +1,6 @@
 /* The Orchard: Practice questions tab (practice.js) */
 #o .pq { display: grid; gap: 16px; }
+#o .pq[hidden] { display: none; }
 #o .pq .glass { border-radius: var(--o-r-lg, 18px); padding: 20px 22px; background: var(--o-surface, var(--glass)); border: 1px solid var(--o-border, var(--line)); }
 #o .pq .primary.sm { min-height: 30px; padding: 4px 14px; font-size: .82rem; }
 #o .pq .muted { color: var(--ink-faint); }
