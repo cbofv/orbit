@@ -15,7 +15,6 @@ const TABS = [
   { id: "plan", label: "Revision plan", group: "Revision" },
   { id: "drill", label: "Equation drill", group: "Revision" },
   { id: "mixer", label: "Exam mixer", group: "Revision" },
-  { id: "mock-reflection", label: "Mock Reflection", group: "Revision" },
   { id: "practicals", label: "Practicals lab", group: "Revision", noDock: true }, // reached from each science's Practicals lab tab
   { id: "games", label: "Krillion" },
   // Subjects, in the order used everywhere on the site (SUBJECT_ORDER below)
@@ -43,7 +42,6 @@ const NAV_ICONS = {
   vault: '<rect x="3.5" y="4.5" width="17" height="14.5" rx="2.5"/><circle cx="12" cy="11.75" r="3.4"/><path d="M12 8.35v1.2M12 13.95v1.2M8.6 11.75h1.2M14.2 11.75h1.2M7 19v1.5M17 19v1.5"/>',
   plan: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h4M7.5 17h7"/>',
   drill: '<path d="M4 7h7M7.5 3.5v7M14 5.5l6 6M20 5.5l-6 6M4 17h7M14 15.5h6M14 19h6"/>',
-  "mock-reflection": '<path d="M8 4h8l3 3v13H5V4z"/><path d="M8.5 15.5l2.5-3 2 2 3-4"/><path d="M8.5 8.5h4"/>',
   practicals: '<path d="M9.5 3.5h5M10.5 3.5v6l-5.3 8.7a1.5 1.5 0 0 0 1.3 2.3h11a1.5 1.5 0 0 0 1.3-2.3l-5.3-8.7v-6"/><path d="M7.6 15h8.8M10 18h.01M14 17h.01"/>',
   mixer: '<path d="M4 7h3l4 5-4 5H4M20 7h-3l-4 5 4 5h3"/><path d="M17 4l3 3-3 3M17 14l3 3-3 3"/>',
   games: '<path d="M3 8c3-2 6 2 9 0s6 2 9 0M3 13c3-2 6 2 9 0s6 2 9 0"/><path d="M12 17v4M10 19l2 2 2-2"/>',
