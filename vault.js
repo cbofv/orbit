@@ -99,11 +99,8 @@
   }
   function reloadIndex() { V.index = null; V.indexLoading = null; V.papers.forEach((d, id) => { if (!isVirtualId(id)) V.papers.delete(id); }); V.virtual.clear(); return loadIndex(); }
   const meta = id => (V.index || []).find(p => p.id === id) || V.virtual.get(id);
-  /* Papers that belong to a mock in Mock Reflection (mock-data.js) are only shown there,
-     not in the Vault's lists, searches or topic practice. They still open, mark and log here. */
-  const mockOf = id => (typeof MOCKS !== "undefined" ? MOCKS : []).find(x => (x.papers || []).includes(id));
-  const listed = m => !mockOf(m.id);
-  const backHTML = id => mockOf(id) ? `<a class="vt-back" href="#mock-reflection/${H(mockOf(id).view)}">${ICON.back}Mock Reflection</a>` : `<a class="vt-back" href="#vault">${ICON.back}Papers</a>`;
+  const listed = () => true;
+  const backHTML = () => `<a class="vt-back" href="#vault">${ICON.back}Papers</a>`;
   function loadPaper(id) {
     if (V.papers.has(id)) return Promise.resolve(V.papers.get(id));
     if (V.loading.has(id)) return V.loading.get(id);
@@ -277,7 +274,6 @@
     if (!c) return;
     c.innerHTML = r.page === "home"
       ? `<a class="o-home" href="#home">The Orchard</a><i aria-hidden="true"></i><b>Papers</b>`
-      : r.id && mockOf(r.id) ? `<a href="#mock-reflection/${H(mockOf(r.id).view)}">Mock Reflection</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`
       : `<a href="#vault">Papers</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`;
   }
 
@@ -566,7 +562,7 @@
   /* ---------- a paper's cover ---------- */
   function renderPaper(r) {
     const m = meta(r.id);
-    if (!m) { view.innerHTML = `${backHTML(r.id)}<p class="empty">${mockOf(r.id) ? "This paper hasn’t been uploaded yet. An admin uploads it on The Vault → Manage papers." : "That paper isn’t in the Vault."}</p>`; crumbs(r, "Not found"); return; }
+    if (!m) { view.innerHTML = `${backHTML(r.id)}<p class="empty">That paper isn’t in the Vault.</p>`; crumbs(r, "Not found"); return; }
     const d = V.papers.get(r.id);
     crumbs(r, `${m.subject} ${m.paper}`);
     if (!d) return waitForPaper(r, renderPaper);
