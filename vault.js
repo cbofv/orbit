@@ -100,7 +100,7 @@
   function reloadIndex() { V.index = null; V.indexLoading = null; V.papers.forEach((d, id) => { if (!isVirtualId(id)) V.papers.delete(id); }); V.virtual.clear(); return loadIndex(); }
   const meta = id => (V.index || []).find(p => p.id === id) || V.virtual.get(id);
   const listed = () => true;
-  const backHTML = () => `<a class="vt-back" href="#vault">${ICON.back}Papers</a>`;
+  const backHTML = () => `<a class="vt-back" href="#vault">${ICON.back}The Vault</a>`;
   function loadPaper(id) {
     if (V.papers.has(id)) return Promise.resolve(V.papers.get(id));
     if (V.loading.has(id)) return V.loading.get(id);
@@ -273,8 +273,8 @@
     const c = document.querySelector(".o-crumbs");
     if (!c) return;
     c.innerHTML = r.page === "home"
-      ? `<a class="o-home" href="#home">The Orchard</a><i aria-hidden="true"></i><b>Papers</b>`
-      : `<a href="#vault">Papers</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`;
+      ? `<a class="o-home" href="#home">The Orchard</a><i aria-hidden="true"></i><b>The Vault</b>`
+      : `<a href="#vault">The Vault</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`;
   }
 
   let lastRoute = "";
@@ -295,8 +295,8 @@
     if (r.id && isVirtualId(r.id) && !V.papers.has(r.id)) {
       if (isRedoId(r.id) && S.mode === "loading") { view.innerHTML = skeleton(); return; }
       view.innerHTML = skeleton();
-      buildVirtual(r.id).then(d => { if (d) render(); else view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}Papers</a><p class="empty">${isRedoId(r.id) ? "Nothing to redo. Every question you’ve lost marks on has been put right." : "There are no questions on that topic in the Vault yet."}</p>`; })
-        .catch(() => { view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}Papers</a><p class="empty">Couldn’t load those questions. Check your connection and try again.</p>`; });
+      buildVirtual(r.id).then(d => { if (d) render(); else view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><p class="empty">${isRedoId(r.id) ? "Nothing to redo. Every question you’ve lost marks on has been put right." : "There are no questions on that topic in the Vault yet."}</p>`; })
+        .catch(() => { view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><p class="empty">Couldn’t load those questions. Check your connection and try again.</p>`; });
       return;
     }
     if (r.page !== "paper" && r.id && isSpeaking(meta(r.id))) { location.replace(`#vault/paper/${encodeURIComponent(r.id)}`); return; }
@@ -308,8 +308,8 @@
     if (r.page === "admin") return renderAdmin(r);
     renderHome(r, fresh);
   }
-  const TABS = `<div class="o-ptabs" role="tablist" aria-label="Papers"><a href="#vault" role="tab" aria-selected="CUR1">The Vault</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
-  const head = () => `<div class="page-head"><h1 class="page-title">Papers</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${V.privateErr === "locked" ? `<p class="vt-res">Past papers are shared with friends of the site’s admin. Ask them to add you as a friend on Social, then reload.</p>` : ""}`;
+  const TABS = `<div class="o-ptabs" role="tablist" aria-label="The Vault"><a href="#vault" role="tab" aria-selected="CUR1">Past papers</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
+  const head = () => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${V.privateErr === "locked" ? `<p class="vt-res">Past papers are shared with friends of the site’s admin. Ask them to add you as a friend on Social, then reload.</p>` : ""}`;
   const skeleton = () => head() + `<div class="vt-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
 
   /* ---------- browse ---------- */
@@ -825,7 +825,7 @@
   }
   function renderCheck(r) {
     crumbs(r, "Check papers");
-    view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}Papers</a><div class="page-head"><h1 class="page-title">Check papers</h1><p class="page-sub">Makes sure every topic tag matches a subtopic on the site.</p></div><div id="vt-check"><div class="vt-skel" aria-hidden="true"><i></i></div></div>`;
+    view.innerHTML = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><div class="page-head"><h1 class="page-title">Check papers</h1><p class="page-sub">Makes sure every topic tag matches a subtopic on the site.</p></div><div id="vt-check"><div class="vt-skel" aria-hidden="true"><i></i></div></div>`;
     const T = topics();
     Promise.all(V.index.map(m => loadPaper(m.id).then(d => [m, d], () => [m, null]))).then(rows => {
       const out = rows.map(([m, d]) => {
@@ -1687,7 +1687,7 @@
   }
   async function renderAdmin(r) {
     crumbs(r, "Manage papers");
-    const back = `<a class="vt-back" href="#vault">${ICON.back}Papers</a><div class="page-head"><h1 class="page-title">Manage papers</h1><p class="page-sub">Exam board papers are kept here, readable only by people who are signed in.</p></div>`;
+    const back = `<a class="vt-back" href="#vault">${ICON.back}The Vault</a><div class="page-head"><h1 class="page-title">Manage papers</h1><p class="page-sub">Exam board papers are kept here, readable only by people who are signed in.</p></div>`;
     if (S.mode === "loading") { view.innerHTML = back + `<div class="vt-skel" aria-hidden="true"><i></i></div>`; return; }
     if (!(await checkAdmin())) { view.innerHTML = back + `<p class="empty">Only admins can manage papers.${S.mode !== "db" ? " Sign in first." : ""}</p>`; return; }
     if (parse()?.page !== "admin") return;
