@@ -18,7 +18,7 @@
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
   const reduce = () => root.classList.contains("reduce-motion");
   const FOLDERS = ["Subjects", "Revision"];
-  // Past papers and the Vault are one Papers page (two tabs), so one icon
+  // Past papers and the Vault are one Vault page (two tabs), so one icon
   const MAIN = TABS.filter(t => !t.group && t.id !== "settings" && t.id !== "past-papers");
   // Each folder's order, as you arranged it (saved on this device)
   const ORDER_KEY = "orchard-folder-order";
