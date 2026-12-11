@@ -3,7 +3,7 @@
    iPhone. It stays tucked away until you click the opener: a thin line (the
    default) or a small round button (Settings → Dock), unless Settings → Dock →
    Show the dock is set to Always. Hovering an icon shows
-   its name. Subjects and Revision are folders that open above the dock. Drag
+   its name. Subjects is a folder that opens above the dock. Drag
    the dock's icons, or a folder's, to put them in your own order, and hide the
    ones you don't use (Settings → Dock → Dock icons; saved on this device).
    Search opens as a panel in the middle of the screen.
@@ -17,9 +17,9 @@
   const ICONS = typeof NAV_ICONS !== "undefined" ? NAV_ICONS : {};
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
   const reduce = () => root.classList.contains("reduce-motion");
-  const FOLDERS = ["Subjects", "Revision"];
+  const FOLDERS = ["Subjects"];
   // Past papers and the Vault are one Vault page (two tabs), so one icon
-  const MAIN = TABS.filter(t => !t.group && t.id !== "settings" && t.id !== "past-papers");
+  const MAIN = TABS.filter(t => !t.group && !t.noDock && t.id !== "settings" && t.id !== "past-papers");
   // Each folder's order, as you arranged it (saved on this device)
   const ORDER_KEY = "orbit-folder-order";
   const readOrder = () => { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch (e) { return {}; } };

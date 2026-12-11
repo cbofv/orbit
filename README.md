@@ -144,10 +144,10 @@ with Apple Pencil, and mark question by question.
 Orbit can be installed on phones and computers. On desktop Chrome or Edge, click the **download icon** in the top bar (or **Install app** in the footer). On iPhone or iPad, tap **Share → Add to Home Screen**. It opens in its own window, and the main pages still load when you're offline.
 
 ## Revision
-The **Revision** group in the menu holds the tools that work across all your subjects.
+Tools that work across all your subjects.
 
-### Revision plan
-A timetable from today to your last exam, rebuilt from today every time you open it, so missed sessions roll forward.
+### Revision timetable
+The **Revision timetable** has its own icon in the dock. A timetable from today to your last exam, rebuilt from today every time you open it, so missed sessions roll forward.
 - **Change my timetable** walks through three steps: when you can revise (presets, then each day’s hours and start time),
   session length (25, 45 or 60 minutes), and any subjects that need more or less time. Tap **Take day off** on any day, or
   **Can’t do today? Move it on**.
@@ -162,7 +162,7 @@ A timetable from today to your last exam, rebuilt from today every time you open
 
 ### Practicals lab
 All 28 AQA GCSE required practicals for Biology (8461), Chemistry (8462) and Physics (8463), on a 3D lab bench
-(Revision → **Practicals lab**). Each one opens full screen and has three tabs:
+(each science's **Practicals lab** tab). Each one opens full screen and has three tabs:
 - **Plan**: the aim, the independent, dependent and control variables, the equipment, the method and a risk assessment.
 - **Experiment**: do it on the bench. Change the variable and take repeat readings; the results table fills in, means
   are worked out, an anomalous repeat is sometimes thrown in for you to spot (and left out of the mean), and the
@@ -176,12 +176,6 @@ Finished practicals are ticked and saved to your account. The lab is `labs/pract
 `labs/kit.js` builds the apparatus, `labs/rp-biology.js`, `rp-chemistry.js` and `rp-physics.js` hold the practicals,
 and `labs/three.min.js` is [Three.js](https://threejs.org) r187 (MIT licence). `labs.js` is the page in the site.
 Without WebGL the 3D bench is hidden but everything else still works.
-
-### Equation drill, Exam mixer
-- **Equation drill**: Physics (every equation on AQA’s Physics Equations Sheet), Chemistry and Maths. Rounds mix recall,
-  rearranging, calculating and units; ones you miss come back the next day, ones you know drift out to a month.
-- **Exam mixer**: a mixed set of questions from the subjects you choose, weak topics first, optionally timed. Wrong answers go into
-  each subject’s Mistakes tab.
 
 ### In every subject
 - **Practice questions** (the second tab): a bank of exam-style questions for every subtopic, worth 1 mark up to the
@@ -265,8 +259,8 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
   leave exactly enough room under them so it never covers anything. In Settings → Dock you can tuck it away instead
   (then click the thin line at the bottom, or the round button, to bring it up). **Dock names** chooses whether each
   icon's name sits underneath it (the default on touch screens) or only pops up when you hover (the default with a mouse;
-  on a touch screen, while you press). Subjects and
-  Revision are folders. Drag the dock's icons, or the pages inside a folder, to put them in your own order (on a phone
+  on a touch screen, while you press). Subjects is a
+  folder. Drag the dock's icons, or the pages inside a folder, to put them in your own order (on a phone
   or iPad, hold then drag; with a keyboard, Alt and the arrow keys).
   Esc, clicking away or picking a page puts it away. ⌘\ or Ctrl+\ opens it too.
 - **Top-bar widget:** your streak, today's study time and days to your next exam. Click it for your week against
@@ -406,9 +400,9 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 | `dock.js`, `minimal.css` | The dock, search panel and the minimal look (loaded last) |
 | `glow.js`, `glow.css` | The Glow style (the default look) |
 | `prefs.js`, `prefs.css` | Extra settings |
-| `plan.js`, `plan.css` | The Revision plan and its calendar file |
+| `plan.js`, `plan.css` | The Revision timetable and its calendar file |
 | `practice.js`, `practice.css` | The Practice questions tab on every subject |
-| `revision.js`, `revision.css`, `revision-data.js` | Equation drill, Exam mixer, Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
+| `revision.js`, `revision.css`, `revision-data.js` | Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
 | `psy-studies.js`, `psy-studies.css`, `psy-studies-data*.js` | Psychology’s Named Studies tab and its content |
 | `fun.js`, `fun.css` | Krillion and focus sounds |
 | `labels.js` | Label the diagram (styles in `notes.css`) |

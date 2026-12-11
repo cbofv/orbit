@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-b4a580ea";
+const CACHE = "orbit-5efae1de";
 const SHELL = [
   "./",
   "index.html",
@@ -20,8 +20,8 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=eac1bded7f",
   "app.css?v=e6a7348e7b",
-  "app.js?v=2ed8ff8357",
-  "dock.js?v=b9d4eb1284",
+  "app.js?v=2fe721cace",
+  "dock.js?v=03b21047c9",
   "fc.css?v=95b139438d",
   "fonts.css?v=c199887188",
   "fun.css?v=a2feaa4a6a",
@@ -30,10 +30,10 @@ const SHELL = [
   "labels.js?v=1d34925d92",
   "labs.js?v=43df7a5617",
   "layouts.css?v=8143198b35",
-  "minimal.css?v=30f7257dde",
+  "minimal.css?v=aa2ceb97ef",
   "notes.css?v=550e9ca4e8",
   "notes/biology.js?v=77c0c7da87",
-  "notes/cards-biology.js?v=f2f0e6ab50",
+  "notes/cards-biology.js?v=a0815b70bf",
   "notes/cards-chemistry.js?v=a8f2b7655c",
   "notes/cards-english-literature.js?v=a65c59e6cc",
   "notes/cards-geography.js?v=f1351b0a46",
@@ -66,8 +66,8 @@ const SHELL = [
   "notes/spanish.js?v=7f09f7f10e",
   "phone.css?v=0f6ef13872",
   "phone.js?v=d0b9d5e490",
-  "plan.css?v=93ed609bc3",
-  "plan.js?v=6ead8cd6cb",
+  "plan.css?v=af4981b052",
+  "plan.js?v=c86027b323",
   "practice.css?v=5cbe55869c",
   "practice.js?v=f89e3b5f74",
   "prefs.css?v=d9ec9abf6e",
@@ -77,9 +77,9 @@ const SHELL = [
   "psy-studies.css?v=27dcbd8ea0",
   "psy-studies.js?v=5de4b60bdc",
   "quotes.css?v=042b8513ce",
-  "revision-data.js?v=938463cde9",
-  "revision.css?v=903402b6ad",
-  "revision.js?v=f2ddbeb23b",
+  "revision-data.js?v=cb36d088e4",
+  "revision.css?v=617b926ecb",
+  "revision.js?v=997e8a8c5b",
   "social.css?v=45986e6520",
   "social.js?v=c24a0c1da9",
   "spanish-data.js?v=29e02a1a8d",

@@ -1,4 +1,4 @@
-/* Orbit: Revision plan (plan.js) */
+/* Orbit: Revision timetable (plan.js) */
 #view-plan .rp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 #view-plan .rp-head .page-sub { max-width: 62ch; }
 #view-plan section { margin: 0 0 22px; }
