@@ -42,7 +42,7 @@ html.gm-open, html.gm-open body { overflow: hidden; }
 .gm-full[hidden] { display: none; }
 .gm-earn { color: var(--cash); font-variant-numeric: tabular-nums; }
 .gm-probe { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
-.gm-bar { display: flex; align-items: center; gap: 14px; padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px 12px; border-bottom: 1px solid var(--line); }
+.gm-bar { display: flex; align-items: center; gap: 14px; padding: calc(var(--o-safe-top, env(safe-area-inset-top, 0px)) + 12px) 18px 12px; border-bottom: 1px solid var(--line); }
 .gm-bar h2 { margin: 0; font: 600 1.1rem var(--display); }
 .gm-hud { margin-left: auto; display: flex; align-items: center; gap: 16px; font: 700 1.15rem var(--display); }
 .gm-lives { color: #ff5a6e; letter-spacing: 2px; } .gm-lives i { font-style: normal; opacity: .2; }

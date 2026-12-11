@@ -485,10 +485,10 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 /* Full-screen figure */
 .vt-zoom { position: fixed; inset: 0; z-index: 120; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); overflow: auto; -webkit-overflow-scrolling: touch; cursor: zoom-out; }
 .vt-zoom[hidden] { display: none; }
-.vt-zoom-body { min-height: 100%; display: grid; place-items: center; padding: calc(56px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.vt-zoom-body { min-height: 100%; display: grid; place-items: center; padding: calc(56px + var(--o-safe-top, env(safe-area-inset-top, 0px))) 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .vt-zoom img { width: min(100%, 1100px); height: auto; cursor: default; touch-action: pinch-zoom; }
 [data-theme="tinted"] .vt-zoom.line-art img { filter: invert(1) brightness(.92); mix-blend-mode: screen; }
-.vt-zoom-x { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 1; }
+.vt-zoom-x { position: fixed; top: calc(12px + var(--o-safe-top, env(safe-area-inset-top, 0px))); right: 16px; z-index: 1; }
 .vt-zoomed, .vt-zoomed body { overflow: hidden; }
 
 /* Pick up where you left off */

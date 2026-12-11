@@ -652,28 +652,18 @@
  /* Settings → iPad mode: Off */
 :root:not([data-device="phone"]) #o .topbar { height: calc(var(--o-head) + var(--o-safe-top)); padding-top: var(--o-safe-top); }
 :root:not([data-device="phone"]) #o .drawer { padding-top: calc(14px + var(--o-safe-top)); }
-/* A solid strip under the status bar, above the frosted header and sidebar,
-   so nothing shows through blurred behind the time and battery */
-/* iPadOS 26 draws a frosted blur over the top of a home-screen app unless the
-   top edge is covered by a solid, fixed, full-width element. A strip made with
-   body::before doesn't count (it belongs to <body>, which isn't fixed), so the
-   header itself fills the status-bar area instead, as one solid bar. */
+/* The header fills the status-bar area itself, as one solid bar */
 :root:not([data-device="phone"]) body::before { display: none; }
 :root:not([data-device="phone"]) #o .topbar { top: 0; background: #0b0b0b; }
-/* The check iPadOS uses (as reported by other sites that fixed this): 4px below
-   the middle of the top edge there must be a real, fixed element, at least 90%
-   of the screen wide, taller than 10px, with a solid background colour. A
-   header can fail it (sidebar open, a menu on top), so this band always passes.
-   It is in index.html so it's there from the first frame, and paints nothing:
-   background-clip: text has no text to clip to. */
-.ios-edge-band { display: none; }
+/* iPadOS 26 draws a blur over the top ~64pt of a home-screen web app (the
+   status bar plus about 40pt below it). WebKit only swaps it for a solid colour
+   when the host app reports a bar covering the page, which a home-screen app
+   doesn't, so nothing in the page can switch it off. Instead, on iPad in the
+   installed app, the header's contents sit below the blur and the space above
+   them is plain header colour: blurring a flat colour changes nothing. */
 @media (display-mode: standalone) {
   @supports (-webkit-touch-callout: none) {
-    .ios-edge-band {
-      display: block; position: fixed; inset: 0 0 auto; height: 12px;
-      background-color: #0b0b0b; -webkit-background-clip: text; background-clip: text;
-      z-index: 2147483647; pointer-events: none;
-    }
+    :root:not([data-device="phone"]) { --o-safe-top: calc(env(safe-area-inset-top, 0px) + 40px); padding-top: var(--o-safe-top); scroll-padding-top: var(--o-safe-top); }
   }
 }
 
