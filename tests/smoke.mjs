@@ -616,6 +616,21 @@ await check("the Guide: tabs, a page per subject, tutor prompts and buttons into
   await page.waitForFunction(() => location.hash === "#chemistry" && document.querySelector('#view-chemistry .seg [data-seg="blurt"]').getAttribute("aria-selected") === "true", null, { timeout: 5000 });
 });
 
+await check("old Equation drill and Exam mixer data is cleared from this device and the account", async () => {
+  ["eqdrill", "mixer"].forEach(n => docs.set(n, { data: { old: true }, version: 1 }));
+  await page.evaluate(() => {
+    localStorage.removeItem("orbit-cleared-drill-mixer");
+    ["orbit-eqdrill", "orbit-mixer", "orbit-drill-ui", "orbit-mixer-ui"].forEach(k => localStorage.setItem(k, "{}"));
+  });
+  await page.reload();
+  await page.waitForFunction(() => localStorage.getItem("orbit-cleared-drill-mixer") === "1", null, { timeout: 15000 });
+  const left = await page.evaluate(() => ["orbit-eqdrill", "orbit-mixer", "orbit-drill-ui", "orbit-mixer-ui"].filter(k => localStorage.getItem(k) !== null));
+  if (left.length) throw new Error("Still on this device: " + left.join(", "));
+  for (let i = 0; i < 50 && ["eqdrill", "mixer"].some(n => docs.has(n)); i++) await page.waitForTimeout(200);
+  const still = ["eqdrill", "mixer"].filter(n => docs.has(n));
+  if (still.length) throw new Error("Still in the account: " + still.join(", "));
+});
+
 await check("on a phone, every tab opens without a script error", async () => {
   const phone = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
   await phone.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
