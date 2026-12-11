@@ -10297,14 +10297,6 @@ renderPapers();
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>';
 
-  /* ---------- Personalised Tutors ----------
-     One Claude chatbot per subject. Paste each tutor's link between the quotes
-     (open the tutor in Claude and copy the address bar). Until a link is added,
-     the button opens your list of projects in Claude. */
-  const TUTORS = {
-    el: "", ma: "", fm: "", bio: "", chem: "", phys: "", geo: "", psy: "", rs: "", sp: "",
-  };
-  const tutorUrl = id => TUTORS[id] || "https://claude.ai/projects";
 
   /* ---------- Places a step can send you ----------
      "seg:name" opens that tab of the subject you're reading about. */
@@ -10413,7 +10405,6 @@ renderPapers();
   if (!SUBJ[ui.sub]) ui.sub = "el";
   const btn = (attrs, label, cls = "gx-go") => `<button type="button" class="${cls}" ${attrs}>${esc(label)}${ARROW}</button>`;
   const place = (k, sub) => PLACES[k] ? btn(`data-go="${k}"${sub ? ` data-sub="${sub}"` : ""}`, PLACES[k], "gx-link") : "";
-  const tutorBtn = (id, label) => `<a class="gx-go" href="${esc(tutorUrl(id))}" target="_blank" rel="noopener">${esc(label)}${ARROW}</a>`;
   const prompt = (text, title) => `<li class="gx-prompt">${title ? `<b>${esc(title)}</b>` : ""}<p>${esc(text)}</p><button type="button" class="gx-copy" data-copy="${esc(text)}" aria-label="Copy prompt">${COPY}<span>Copy</span></button></li>`;
   const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const len = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? " " + (m % 60) + "m" : ""}` : `${m}m`;
@@ -10449,7 +10440,7 @@ renderPapers();
           ${exams(d)}
           <section class="gx-sec"><h3>What earns marks</h3><ul class="gx-marks">${s.marks.map(m => `<li>${esc(m)}</li>`).join("")}</ul></section>
           <section class="gx-sec"><h3>Each week</h3><ol class="gx-steps">${s.loop.map(([t, k]) => `<li><span>${esc(t)}</span>${place(k, ui.sub)}</li>`).join("")}</ol></section>
-          <section class="gx-sec gx-tutor"><div class="gx-th"><div><h3>${esc(d.title)} Tutor</h3><p>Your Personalised Tutor for this subject. Copy a prompt, then open the tutor and paste it.</p></div>${tutorBtn(ui.sub, "Open tutor")}</div>
+          <section class="gx-sec gx-tutor"><div class="gx-th"><div><h3>${esc(d.title)} Tutor</h3><p>Prompts for your Personalised Tutor in this subject. Copy one and paste it into the tutor.</p></div></div>
             <ul class="gx-prompts">${s.prompts.map(p => prompt(p)).join("")}</ul></section>
           <section class="gx-sec"><h3>Watch out for</h3><ul class="gx-traps">${s.traps.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>
         </article>`;
@@ -10457,7 +10448,6 @@ renderPapers();
 
     tutors: () => `
       <p class="gx-lede">A Claude chatbot for each subject, set up for your AQA course. Use them to explain, quiz and mark, not to do the work for you.</p>
-      <section class="gx-sec"><div class="gx-tutors">${ORDER.filter(def).map(id => `<a href="${esc(tutorUrl(id))}" target="_blank" rel="noopener"><span>${esc(def(id).title)}</span>${ARROW}</a>`).join("")}</div></section>
       <section class="gx-sec"><h2>Use them well</h2>
         <ol class="gx-rules gx-rules4">${T_RULES.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
       <section class="gx-sec"><h2>Prompts that work</h2><p class="gx-sub">These work in any tutor. Each subject page has prompts made for that subject.</p>
