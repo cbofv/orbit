@@ -634,7 +634,8 @@ await check("Maths practice questions: type or write, and a mark scheme", async 
 await check("the Guide: tabs, a page per subject, tutor prompts and buttons into the app", async () => {
   await page.evaluate(() => { location.hash = "#guide"; });
   await page.evaluate(() => document.querySelector('#gd-seg [data-gdtab="tutors"]').click());
-  if (await page.locator("#view-guide .gx-tutors a").count() !== 10) throw new Error("Not 10 tutors");
+  if (await page.locator("#view-guide .gx-tutors, #view-guide a[href*='claude.ai']").count()) throw new Error("Tutor links should be gone");
+  if (!await page.locator("#view-guide .gx-prompt").count()) throw new Error("No tutor prompts");
   await page.evaluate(() => document.querySelector('#gd-seg [data-gdtab="subjects"]').click());
   if (await page.locator("#view-guide .gx-subs [data-sub]").count() !== 10) throw new Error("Not 10 subjects");
   await page.locator('#view-guide .gx-subs [data-sub="chem"]').click();

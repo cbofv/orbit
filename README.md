@@ -219,10 +219,8 @@ Without WebGL the 3D bench is hidden but everything else still works.
 - **The Guide** (in the dock) has four tabs. **Start**: three rules, one session loop and quick fixes for when you're
   stuck. **Subjects**: a page for each subject with its exam dates (from the Exams timetable), what earns marks, a
   weekly loop with buttons into the right tab, prompts for that subject's Personalised Tutor (with Copy buttons) and
-  common traps. **Tutors**: a link to each Personalised Tutor (Claude chatbots, one per subject), how to use them
+  common traps. **Tutors**: how to use the Personalised Tutors (Claude chatbots, one per subject)
   well and prompts that work in any of them. **Exam day**: before, during, command words and looking after yourself.
-- Tutor links live in `TUTORS` at the top of the Guide code in `app.js`. A subject with no link yet opens Claude's
-  projects list.
 
 ## Games
 - **Games** (in the dock) is a library of square tiles with cover art. Add a game by adding an entry to `GAMES`
