@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-f60accfb";
+const CACHE = "orbit-523c4ae9";
 const SHELL = [
   "./",
   "index.html",
@@ -20,17 +20,17 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=eac1bded7f",
   "app.css?v=e6a7348e7b",
-  "app.js?v=494174972b",
+  "app.js?v=dd7be2904c",
   "dock.js?v=bb33e0ebf7",
   "fc.css?v=95b139438d",
   "fonts.css?v=c199887188",
   "fun.css?v=a2feaa4a6a",
   "fun.js?v=ab972b2af4",
-  "home-orbit.js?v=c340c51e2c",
+  "home-orbit.js?v=de74fb6ac6",
   "labels.js?v=1d34925d92",
   "labs.js?v=43df7a5617",
   "layouts.css?v=8143198b35",
-  "minimal.css?v=fd2e0b43d9",
+  "minimal.css?v=a1154e1276",
   "notes.css?v=c93c866494",
   "notes/biology.js?v=77c0c7da87",
   "notes/cards-biology.js?v=f2f0e6ab50",
@@ -71,7 +71,7 @@ const SHELL = [
   "practice.css?v=5cbe55869c",
   "practice.js?v=f89e3b5f74",
   "prefs.css?v=d9ec9abf6e",
-  "prefs.js?v=e53747356d",
+  "prefs.js?v=38a801db5f",
   "psy-studies-data.js?v=6bb9c5a3e7",
   "psy-studies-data2.js?v=c75acc64ad",
   "psy-studies.css?v=27dcbd8ea0",

@@ -1035,7 +1035,7 @@ html:has(body[data-view="home"]), body[data-view="home"] { overflow: hidden; ove
 
 /* Home's solar system, drawn by home-orbit.js: one planet per subject */
 #o #today-grid .solar { grid-column: 1 / -1; position: relative; min-height: 340px; height: 100%; animation: hero-in 1.6s cubic-bezier(.2,.7,.2,1) .25s both; }
-#o .solar-cv { position: absolute; inset: 0; display: block; touch-action: manipulation; }
+#o .solar-cv { position: absolute; inset: 0; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 #o .solar-list { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; list-style: none; }
 #o .solar-cap { position: absolute; left: 0; right: 0; bottom: 4px; margin: 0; text-align: center; font-size: .78rem; color: var(--ink-faint); pointer-events: none; }
 #o[data-view="home"] #today-grid { display: grid; grid-template-columns: minmax(0, 1fr); }

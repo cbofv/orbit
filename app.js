@@ -7288,7 +7288,7 @@ const prefs = { theme: "paper", size: "m", motion: "auto", fx3d: "off", font: "d
 const THEME_TONES = { paper: "daylight", oak: "tinted" };
 const THEME_META = { paper: "#b7ad9b", oak: "#000000" };
 const sysDark = matchMedia("(prefers-color-scheme: dark)");
-// Navy and Obsidian are always dark; Warm stone follows the device
+// Obsidian is the only theme, and always dark
 const PALETTE_META = { navy: "#192243", obsidian: "#000000" };
 const deviceTheme = () => (PALETTE_META[prefs.palette] || sysDark.matches ? "oak" : "paper");
 try {
@@ -7297,6 +7297,7 @@ try {
   ["accent", "layout", "subj", "sidehover", "style", "depth", "radius", "bg", "density", "width", "sidebar", "ipad"].forEach(k => delete saved[k]);
   Object.assign(prefs, saved);
 } catch (e) {}
+prefs.palette = "obsidian"; // the only theme
 prefs.theme = deviceTheme();
 prefs.fx3d = "off";
 if (!(window.ORBIT_FONTS && ORBIT_FONTS[prefs.font])) prefs.font = "default";
@@ -7307,6 +7308,7 @@ const prefsEl = $("prefs");
 
 function applyPrefs() {
   const d = document.documentElement;
+  prefs.palette = "obsidian";
   prefs.theme = deviceTheme();
   d.dataset.theme = THEME_TONES[prefs.theme];
   d.dataset.tone = prefs.theme;

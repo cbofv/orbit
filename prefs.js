@@ -2,8 +2,7 @@
    Loaded in <head> so choices apply before the page draws. Works with the app's
    own settings: everything lives in the same "orbit-prefs" store, and the
    Settings page's buttons use the same data-pref / data-val pattern.
-   Three colours: Warm stone (light or dark, following the device), Navy
-   (navy with white text) and Obsidian (deep black and light grey, with a few extras). There are no accent or layout settings. */
+   One theme: Obsidian (deep black and light grey). There are no colour, accent or layout settings. */
 (function () {
   "use strict";
   const KEY = "orbit-prefs", root = document.documentElement;
@@ -20,13 +19,14 @@
   function loadFont() {}
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { palette: "obsidian", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
   const ATTRS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
 
   window.orbitApplyExtras = function (p) {
     p = p || read();
+    p.palette = "obsidian"; // the only theme
     if (FONTS[p.font] && FONTS[p.font].q) { root.dataset.font = p.font; loadFont(p.font); } else root.removeAttribute("data-font");
     // One look: flat, still and simple
     p.fx3d = "off";
@@ -75,12 +75,6 @@
     const gSize = byTitle("Text size"), gMotion = byTitle("Motion");
 
     const add = html => sheet.insertAdjacentHTML("beforeend", html);
-    add(group("Colour",
-      `<div class="pp-opener pp-palette">
-        <button type="button" class="pp-op" data-pref="palette" data-val="stone" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#b7ad9b;--b:#000"><i></i></span><b>Warm stone</b><span>Stone in light mode, black in dark mode</span></button>
-        <button type="button" class="pp-op" data-pref="palette" data-val="navy" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#192243;--b:#fff"><i></i></span><b>Navy</b><span>Navy with white text, all the time</span></button>
-        <button type="button" class="pp-op" data-pref="palette" data-val="obsidian" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#000;--b:#d9d9d9"><i></i></span><b>Obsidian</b><span>Deep black and light grey, with a dot grid and glowing highlights</span></button>
-      </div>`));
     add(group("Dock opener",
       `<div class="pp-opener">
         <button type="button" class="pp-op" data-pref="dockopen" data-val="line" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>Line</b><span>A thin line at the bottom of the screen</span></button>
@@ -107,7 +101,6 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
-      ["look", "Look", ["Colour"]],
       ["dock", "Dock", ["Show the dock", "Dock opener"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast", "Rating colours"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],

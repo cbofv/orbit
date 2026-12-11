@@ -1,17 +1,20 @@
-/* Orbit: the solar system on Home.
-   Every subject is a planet going round a central sun, in the site's subject order
-   (English Literature closest, Spanish furthest out). A planet's form follows how
-   confident you are across that subject's subtopics (the same % as the subject page):
-     0%      Star           a small point of light
+/* Orbit: the 3D solar system on Home.
+   Every subject is a glowing white planet going round a central sun, in the site's
+   subject order (English Literature closest, Spanish furthest out). A planet's form
+   follows how confident you are across that subject's subtopics (the same % as the
+   subject page):
+     0%      Star           a small twinkling point of light
      1–24%   Dwarf planet
      25–49%  Rocky planet
      50–74%  Ice giant
      75–89%  Gas giant      with faint bands
      90%+    Ringed giant   with rings
-   Planets grow smoothly from one size to the next, and colour in as they grow.
-   Periods follow Kepler's third law (T ∝ a^1.5), so the inner planets move faster.
+   Planets grow smoothly from one size to the next, and glow brighter as they grow.
+   It's drawn in true perspective: a camera looks down on the orbital plane and turns
+   slowly round it, nearer things are bigger, and distant stars shift as it turns.
+   Drag to turn and tilt the view. Periods follow Kepler's third law (T ∝ a^1.5).
    Hover or focus a planet to see its name and stage; click to open the subject.
-   It only runs while Home is on screen, and stays still if motion is turned down. */
+   It only runs while Home is on screen; with motion turned down nothing moves by itself. */
 (function () {
   const view = document.getElementById("view-home");
   if (!view) return;
@@ -25,46 +28,44 @@
     { name: "Ringed giant", min: 90 }
   ];
   const stageOf = score => { let i = 0; STAGES.forEach((s, k) => { if (score >= s.min) i = k; }); return i; };
-  // Planet radius (before scaling to the screen) for a score: grows steadily, with a step up at each stage
-  const radiusFor = score => score <= 0 ? 1.6 : [0, 2.4, 3.8, 5.8, 8.2, 9.8][stageOf(score)] + (score - STAGES[stageOf(score)].min) * .05;
-  // How much of the subject's colour shows: planets colour in as they grow
-  const tintFor = score => score <= 0 ? .55 : [0, .35, .6, .8, .92, 1][stageOf(score)];
+  // Planet radius in px (before perspective and screen scaling): grows steadily, with a step up at each stage
+  const radiusFor = score => score <= 0 ? 1.7 : [0, 2.6, 4, 6, 8.4, 10][stageOf(score)] + (score - STAGES[stageOf(score)].min) * .05;
+  // How strongly a planet glows: brighter as it grows
+  const glowFor = score => score <= 0 ? .9 : [0, .45, .6, .75, .9, 1][stageOf(score)];
 
-  const T_OUTER = 240; // seconds for the outermost planet to go round once
+  const T_OUTER = 240;    // seconds for the outermost planet to go round once
+  const YAW_SPEED = .022; // radians a second the camera drifts round the system
   const GOLDEN = 2.39996; // starting angles spread by the golden angle so planets never line up
+  const D = 2.7;          // the camera's distance from the sun (the outer orbit is 1)
+  const WHITE = [255, 255, 255];
 
-  let root = null, cv = null, ctx = null, list = null, tip = null;
-  let W = 0, H = 0, dpr = 1, A = 0, tilt = .35, u = 1, cx = 0, cy = 0;
-  let ink = [20, 20, 20], bg = [240, 240, 240], dark = false, font = "system-ui";
+  let root = null, cv = null, ctx = null, list = null;
+  let W = 0, H = 0, dpr = 1, F = 300, u = 1, cx = 0, cy = 0, narrow = false;
+  let ink = [230, 230, 230], font = "system-ui";
+  let yaw = .6, pitch = .4, basePitch = .4, yawV = 0, pitchV = 0;
   let planets = [], run = false, raf = 0, last = 0, clock = 0, speed = 1, hover = -1, focus = -1, picked = -1, fetched = 0;
+  let drag = null;
 
   const isLit = i => i === hover || i === focus || i === picked;
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
+  const rgba = (c, a) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${Math.max(0, Math.min(1, a))})`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  /* ---------- colours: read from the theme so it suits every look ---------- */
-  const probe = document.createElement("i");
-  function rgbOf(css, fallback) {
-    if (!css) return fallback;
-    probe.style.color = ""; probe.style.color = css;
-    if (!probe.style.color) return fallback;
-    document.body.appendChild(probe);
-    const c = getComputedStyle(probe).color; probe.remove();
-    let m = c.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
-    if (m) return [+m[1], +m[2], +m[3]];
-    m = c.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
-    if (m) return [m[1] * 255, m[2] * 255, m[3] * 255];
-    return fallback;
-  }
-  const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
-  const rgba = (c, a) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
+  // Distant stars on a big sphere round the system: they shift as the camera turns
+  const STARS = Array.from({ length: 110 }, (_, i) => {
+    const y = 1 - (2 * (i + .5)) / 110, r = Math.sqrt(1 - y * y), th = i * GOLDEN;
+    return { x: Math.cos(th) * r * 7, y: y * 7, z: Math.sin(th) * r * 7, b: .18 + ((i * 37) % 10) / 22, tw: (i * 1.7) % 6.28 };
+  });
 
   function readTheme() {
     const cs = getComputedStyle(document.getElementById("o") || document.body);
-    ink = rgbOf(cs.getPropertyValue("--ink").trim(), [20, 20, 20]);
-    bg = rgbOf(cs.getPropertyValue("--bg").trim(), [240, 240, 240]);
-    dark = (ink[0] + ink[1] + ink[2]) > (bg[0] + bg[1] + bg[2]);
+    const probe = document.createElement("i");
+    probe.style.color = cs.getPropertyValue("--ink").trim() || "#e6e6e6";
+    document.body.appendChild(probe);
+    const m = getComputedStyle(probe).color.match(/([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
+    probe.remove();
+    if (m) ink = [+m[1], +m[2], +m[3]];
     font = getComputedStyle(document.body).fontFamily || "system-ui";
-    planets.forEach(p => (p.rgb = rgbOf(p.colour, ink)));
   }
 
   /* ---------- the planets' data, from the subjects' confidence ---------- */
@@ -76,10 +77,9 @@
     const n = data.length;
     planets = data.map((d, i) => {
       const old = planets.find(p => p.id === d.id);
-      const a = n > 1 ? .24 + .76 * (i / (n - 1)) : 1;
-      return Object.assign(old || { r: 0, tint: 0, born: i * .07, phase: i * GOLDEN }, d, {
-        a, T: T_OUTER * Math.pow(a, 1.5), stage: stageOf(d.score), R: radiusFor(d.score), K: tintFor(d.score),
-        rgb: old && old.colour === d.colour ? old.rgb : rgbOf(d.colour, ink)
+      const a = n > 1 ? .25 + .75 * (i / (n - 1)) : 1;
+      return Object.assign(old || { r: 0, glow: 0, born: .3 + i * .07, phase: i * GOLDEN }, d, {
+        a, T: T_OUTER * Math.pow(a, 1.5), stage: stageOf(d.score), R: radiusFor(d.score), G: glowFor(d.score)
       });
     });
     drawList();
@@ -93,9 +93,8 @@
     list.dataset.sig = sig;
     list.innerHTML = planets.map((p, i) => `<li><a href="${p.href}" data-i="${i}">${esc(p.title)}: ${STAGES[p.stage].name}, ${p.score}% confident</a></li>`).join("");
   }
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  /* ---------- layout ---------- */
+  /* ---------- camera and layout ---------- */
   function size() {
     if (!cv) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -103,116 +102,142 @@
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cv.style.width = W + "px"; cv.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const narrow = W < 600;
-    const room = H / 2 - (narrow ? 26 : 34);
-    A = Math.min(W / 2 - (narrow ? 22 : 70), 600);
-    tilt = Math.max(.24, Math.min(narrow ? .8 : .44, room / A));
-    if (A * tilt > room) A = room / tilt;
-    A = Math.max(A, 60);
-    u = Math.max(.62, Math.min(1.3, A / 430));
-    cx = W / 2; cy = H / 2;
+    narrow = W < 600;
+    basePitch = narrow ? .72 : .4;
+    if (!drag && !pitchV) pitch = pitch || basePitch;
+    fit();
+  }
+  // Scale so the outer orbit fits the space, whatever the tilt. Perspective makes the far
+  // side smaller than the near side, so the sun sits a little above the middle.
+  function fit() {
+    const top = narrow ? 14 : 10, bottom = narrow ? 34 : 50, half = W / 2 - (narrow ? 18 : 50);
+    const sp = Math.max(Math.sin(pitch), .1), c = Math.cos(pitch);
+    const up = sp / (D + c), down = sp / (D - c); // how far the far and near edges reach, per unit of F
+    F = Math.min(half * (D - c * .35), (H - top - bottom) / (up + down), 760 * D);
+    F = Math.max(F, 80);
+    u = Math.max(.62, Math.min(1.3, F / D / 430));
+    const spare = Math.max(0, H - top - bottom - (up + down) * F); // when it's flatter than the space allows, centre it
+    cx = W / 2; cy = top + spare / 2 + up * F;
+  }
+  // World (x, y, z) to screen: turn by yaw, tilt by pitch, then perspective
+  function project(x, y, z) {
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    const x1 = x * cyw - z * syw, z1 = x * syw + z * cyw;
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const y2 = y * cp + z1 * sp, depth = D + z1 * cp - y * sp;
+    const k = F / Math.max(depth, .05);
+    return { x: cx + x1 * k, y: cy - y2 * k, depth, k: D / Math.max(depth, .05) };
   }
 
   /* ---------- drawing ---------- */
-  function place(p, t) {
-    const th = p.phase + (2 * Math.PI * t) / p.T, a = p.a * A;
-    const z = Math.sin(th); // 1: nearest to you, -1: furthest away
-    return { x: cx + Math.cos(th) * a, y: cy + z * a * tilt, z, th };
+  function drawStars(t, calm) {
+    STARS.forEach(s => {
+      const P = project(s.x, s.y, s.z);
+      if (P.depth < .3 || P.x < -2 || P.x > W + 2 || P.y < -2 || P.y > H + 2) return;
+      const tw = calm ? 1 : .7 + .3 * Math.sin(t * 1.3 + s.tw);
+      ctx.fillStyle = rgba(WHITE, s.b * tw);
+      ctx.beginPath(); ctx.arc(P.x, P.y, .75 + s.b, 0, Math.PI * 2); ctx.fill();
+    });
   }
 
   function drawOrbit(p, i) {
-    const lit = isLit(i);
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, p.a * A, p.a * A * tilt, 0, 0, Math.PI * 2);
+    const lit = isLit(i), N = 72, pts = [];
+    for (let k = 0; k <= N; k++) { const th = (k / N) * Math.PI * 2; pts.push(project(Math.cos(th) * p.a, 0, Math.sin(th) * p.a)); }
     ctx.lineWidth = lit ? 1.2 : 1;
-    ctx.strokeStyle = rgba(ink, lit ? (dark ? .34 : .28) : (dark ? .1 : .085));
-    ctx.stroke();
+    for (let k = 0; k < N; k++) {
+      const a = pts[k], b = pts[k + 1], near = Math.max(0, Math.min(1, (D + 1 - (a.depth + b.depth) / 2) / 2));
+      ctx.strokeStyle = rgba(WHITE, lit ? .3 + near * .25 : .045 + near * .11);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
   }
 
-  function drawSun(t) {
-    const pulse = 1 + Math.sin(t * .9) * .05, R = 46 * u * pulse;
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-    g.addColorStop(0, rgba(ink, dark ? .3 : .22));
-    g.addColorStop(.25, rgba(ink, dark ? .1 : .07));
-    g.addColorStop(1, rgba(ink, 0));
+  function drawSun(t, calm) {
+    const P = project(0, 0, 0), s = P.k * u, pulse = calm ? 1 : 1 + Math.sin(t * .9) * .05;
+    const R = 70 * s * pulse;
+    const g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, R);
+    g.addColorStop(0, rgba(WHITE, .55));
+    g.addColorStop(.12, rgba(WHITE, .22));
+    g.addColorStop(.4, rgba(WHITE, .05));
+    g.addColorStop(1, rgba(WHITE, 0));
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = rgba(ink, 1);
-    ctx.beginPath(); ctx.arc(cx, cy, 6.5 * u, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(P.x, P.y, R, 0, Math.PI * 2); ctx.fill();
+    const core = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, 8 * s);
+    core.addColorStop(0, rgba(WHITE, 1)); core.addColorStop(.7, rgba(WHITE, .95)); core.addColorStop(1, rgba(WHITE, 0));
+    ctx.fillStyle = core;
+    ctx.beginPath(); ctx.arc(P.x, P.y, 8 * s, 0, Math.PI * 2); ctx.fill();
   }
 
-  function ring(P, r, col, half) {
-    // half 0: the back half (behind the planet), 1: the front half
-    ctx.save();
-    ctx.translate(P.x, P.y); ctx.rotate(-.32);
-    ctx.lineCap = "round";
-    [[2.25, .55, 1.4], [1.75, .32, 2.6]].forEach(([k, al, lw]) => {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r * k, r * k * .3, 0, half ? 0 : Math.PI, half ? Math.PI : Math.PI * 2);
-      ctx.lineWidth = lw * u; ctx.strokeStyle = rgba(col, al);
-      ctx.stroke();
+  function halo(P, r, a) {
+    const g = ctx.createRadialGradient(P.x, P.y, r * .5, P.x, P.y, r * 3.4);
+    g.addColorStop(0, rgba(WHITE, a)); g.addColorStop(.35, rgba(WHITE, a * .3)); g.addColorStop(1, rgba(WHITE, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(P.x, P.y, r * 3.4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Rings lie flat in the orbital plane, so they look as tilted as the orbits do
+  function ring(p, P, r, front) {
+    const ry = Math.max(.08, Math.sin(pitch)), from = front ? 0 : Math.PI, to = front ? Math.PI : Math.PI * 2;
+    [[2.3, .5, 1.4], [1.8, .28, 2.4]].forEach(([k, al, lw]) => {
+      ctx.beginPath(); ctx.ellipse(P.x, P.y, r * k, r * k * ry, 0, from, to);
+      ctx.lineWidth = lw * u * P.k; ctx.strokeStyle = rgba(WHITE, al * p.glow); ctx.stroke();
     });
-    ctx.restore();
   }
 
-  function drawBody(p, P, i, t) {
-    const depth = 1 + P.z * .14, r = p.r * u * depth;
+  function drawBody(p, i, t, calm) {
+    const P = p.P, r = p.r * u * P.k;
     if (r <= .05) return;
     const lit = isLit(i);
-    const col = mix(ink, p.rgb, p.tint);
 
-    // Still a star: a soft point of light that twinkles
+    // Still a star: a bright point with a soft halo and a twinkle
     if (p.score <= 0) {
-      const tw = still() ? 1 : .75 + .25 * Math.sin(t * 2.2 + i * 1.7);
-      const g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, r * 5);
-      g.addColorStop(0, rgba(col, .5 * tw)); g.addColorStop(1, rgba(col, 0));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(P.x, P.y, r * 5, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = rgba(col, .55 * tw); ctx.lineWidth = .8; ctx.lineCap = "round";
-      const L = r * (2.6 + tw * 1.2);
+      const tw = calm ? 1 : .7 + .3 * Math.sin(t * 2.2 + i * 1.7);
+      halo(P, r * 1.4, .45 * tw * (p.r / p.R || 0));
+      ctx.strokeStyle = rgba(WHITE, .6 * tw); ctx.lineWidth = .8; ctx.lineCap = "round";
+      const L = r * (2.8 + tw * 1.4);
       ctx.beginPath(); ctx.moveTo(P.x - L, P.y); ctx.lineTo(P.x + L, P.y); ctx.moveTo(P.x, P.y - L); ctx.lineTo(P.x, P.y + L); ctx.stroke();
-      ctx.fillStyle = rgba(mix(col, [255, 255, 255], dark ? .5 : .1), 1);
+      ctx.fillStyle = rgba(WHITE, 1);
       ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); ctx.fill();
-      if (lit) focusRing(P, r * 3.2);
+      if (lit) focusRing(P, r * 3.4);
       return;
     }
 
-    if (p.stage >= 5) ring(P, r, col, 0);
-    // A sphere lit from the sun's side
-    const dx = cx - P.x, dy = cy - P.y, d = Math.hypot(dx, dy) || 1;
-    const lx = P.x + (dx / d) * r * .45, ly = P.y + (dy / d) * r * .45;
-    const g = ctx.createRadialGradient(lx, ly, r * .1, P.x, P.y, r * 1.05);
-    g.addColorStop(0, rgba(mix(col, [255, 255, 255], .28), 1));
-    g.addColorStop(.55, rgba(col, 1));
-    g.addColorStop(1, rgba(mix(col, bg, dark ? .55 : .35), 1));
+    halo(P, r, .32 * p.glow + (lit ? .12 : 0));
+    if (p.stage >= 5) ring(p, P, r, false);
+    // A white sphere, brightest on the side facing the sun
+    const S = project(0, 0, 0), dx = S.x - P.x, dy = S.y - P.y, d = Math.hypot(dx, dy) || 1;
+    const lx = P.x + (dx / d) * r * .4, ly = P.y + (dy / d) * r * .4;
+    const g = ctx.createRadialGradient(lx, ly, r * .05, P.x, P.y, r);
+    g.addColorStop(0, rgba(WHITE, 1));
+    g.addColorStop(.6, rgba([236, 236, 236], 1));
+    g.addColorStop(1, rgba([150, 150, 150], 1));
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); ctx.fill();
-    // Gas giants: two faint bands
+    // Gas giants: faint bands
     if (p.stage >= 4) {
       ctx.save();
       ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); ctx.clip();
-      ctx.fillStyle = rgba(mix(col, bg, .5), .28);
-      ctx.fillRect(P.x - r, P.y - r * .32, r * 2, r * .2);
-      ctx.fillRect(P.x - r, P.y + r * .22, r * 2, r * .14);
+      ctx.fillStyle = rgba([120, 120, 120], .16);
+      ctx.fillRect(P.x - r, P.y - r * .34, r * 2, r * .18);
+      ctx.fillRect(P.x - r, P.y + r * .2, r * 2, r * .13);
       ctx.restore();
     }
-    if (p.stage >= 5) ring(P, r, col, 1);
-    if (lit) focusRing(P, r + 5);
+    if (p.stage >= 5) ring(p, P, r, true);
+    if (lit) focusRing(P, r + 6);
   }
 
   function focusRing(P, r) {
     ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, Math.PI * 2);
-    ctx.lineWidth = 1; ctx.strokeStyle = rgba(ink, .45); ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = rgba(WHITE, .5); ctx.stroke();
   }
 
-  function drawLabel(p, P, i) {
+  function drawLabel(p, i) {
     const lit = isLit(i);
-    const narrow = W < 600;
     if (narrow && !lit) return;
-    const r = p.r * u * (1 + P.z * .14);
-    const y = P.y + Math.max(r, 3) + (p.stage >= 5 ? r * .45 : 0) + 13;
+    const P = p.P, r = p.r * u * P.k;
+    const y = P.y + Math.max(r, 3) + (p.stage >= 5 ? r * .5 : 0) + 15;
+    const near = Math.max(0, Math.min(1, (D + 1 - P.depth) / 2));
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
     ctx.font = `${lit ? 600 : 500} ${narrow ? 11 : 11.5}px ${font}`;
-    ctx.fillStyle = rgba(ink, lit ? .95 : (P.z < 0 ? .32 : .5));
+    ctx.fillStyle = rgba(ink, lit ? .96 : .22 + near * .35);
     ctx.fillText(p.title, P.x, y);
     if (lit) {
       ctx.font = `400 11px ${font}`;
@@ -226,65 +251,107 @@
     last = now;
     const calm = still();
     if (now - fetched > 1500) refresh();
-    // Time slows to a stop while you hover a planet, so it's easy to click
-    const want = hover >= 0 || focus >= 0 || picked >= 0 ? 0 : 1;
+    // Everything slows to a stop while you point at a planet, so it's easy to click
+    const want = hover >= 0 || focus >= 0 || picked >= 0 || drag ? 0 : 1;
     speed += (want - speed) * (1 - Math.exp(-dt * 4));
     if (!calm) clock += dt * speed;
     const t = calm ? 30 : clock;
+    // The camera: drifts round on its own, carries on after a drag, and eases back to its tilt
+    if (!drag) {
+      yaw += yawV * dt + (calm ? 0 : YAW_SPEED * speed * dt);
+      pitch += pitchV * dt;
+      const fade = Math.exp(-dt * 3);
+      yawV *= fade; pitchV *= fade;
+      if (Math.abs(yawV) < .002) yawV = 0;
+      if (Math.abs(pitchV) < .002) pitchV = 0;
+      if (!pitchV) pitch += (basePitch - pitch) * (1 - Math.exp(-dt * .6));
+      pitch = Math.max(.12, Math.min(1.25, pitch));
+      fit();
+    }
     // Grow (or shrink) towards each planet's size, after a short staggered start
     const k = 1 - Math.exp(-dt * 2.6);
     planets.forEach(p => {
-      if (calm) { p.r = p.R; p.tint = p.K; return; }
+      if (calm) { p.r = p.R; p.glow = p.G; return; }
       if (p.born > 0) { p.born -= dt; return; }
-      p.r += (p.R - p.r) * k; p.tint += (p.K - p.tint) * k;
+      p.r += (p.R - p.r) * k; p.glow += (p.G - p.glow) * k;
     });
+    planets.forEach(p => { const th = p.phase + (2 * Math.PI * t) / p.T; p.P = project(Math.cos(th) * p.a, 0, Math.sin(th) * p.a); });
 
     ctx.clearRect(0, 0, W, H);
+    drawStars(t, calm);
     planets.forEach(drawOrbit);
-    const pos = planets.map(p => place(p, t));
-    planets.forEach((p, i) => (p.P = pos[i]));
-    // far side first, then the sun, then the near side
-    const order = planets.map((p, i) => i).sort((a, b) => pos[a].z - pos[b].z);
-    order.forEach(i => pos[i].z < 0 && drawBody(planets[i], pos[i], i, t));
-    drawSun(calm ? 0 : t);
-    order.forEach(i => pos[i].z >= 0 && drawBody(planets[i], pos[i], i, t));
-    order.forEach(i => drawLabel(planets[i], pos[i], i));
+    // Back to front: everything further away than the sun, the sun, then everything nearer
+    const order = planets.map((p, i) => i).sort((a, b) => planets[b].P.depth - planets[a].P.depth);
+    order.forEach(i => planets[i].P.depth >= D && drawBody(planets[i], i, t, calm));
+    drawSun(t, calm);
+    order.forEach(i => planets[i].P.depth < D && drawBody(planets[i], i, t, calm));
+    order.forEach(i => drawLabel(planets[i], i));
 
-    if (run && !calm) raf = requestAnimationFrame(frame);
+    const moving = !calm || drag || yawV || pitchV || Math.abs(pitch - basePitch) > .002;
+    if (run && moving) raf = requestAnimationFrame(frame);
   }
-  const redraw = () => { if (!run) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
+  const redraw = () => { if (!run) return; cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame); };
 
-  /* ---------- pointer: hover to see, click to open ---------- */
+  /* ---------- pointer: drag to turn, hover to see, click to open ---------- */
   function hit(e) {
     const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     let best = -1, bd = Infinity;
     planets.forEach((p, i) => {
       if (!p.P) return;
-      const d = Math.hypot(p.P.x - x, p.P.y - y), reach = Math.max(p.r * u + 10, 18) + (i === hover ? 10 : 0); // a little extra for the planet you're on
+      const d = Math.hypot(p.P.x - x, p.P.y - y), reach = Math.max(p.r * u * p.P.k + 10, 18) + (i === hover ? 10 : 0);
       if (d < reach && d < bd) { bd = d; best = i; }
     });
     return best;
   }
   function setHover(i) {
     if (i === hover) return;
-    hover = i; cv.style.cursor = i >= 0 ? "pointer" : "";
-    if (still()) redraw();
+    hover = i;
+    redraw();
   }
+  const cursor = () => { cv.style.cursor = drag && drag.moved ? "grabbing" : hover >= 0 ? "pointer" : "grab"; };
   function attach() {
-    cv.addEventListener("pointermove", e => { if (e.pointerType !== "touch") setHover(hit(e)); });
-    cv.addEventListener("pointerleave", () => setHover(-1));
-    cv.addEventListener("click", e => {
+    cv.addEventListener("pointerdown", e => {
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false };
+      yawV = pitchV = 0;
+      cv.setPointerCapture(e.pointerId);
+      redraw();
+    });
+    cv.addEventListener("pointermove", e => {
+      if (drag && drag.id === e.pointerId) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), dts = Math.max(.008, (now - drag.t) / 1000);
+        if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) { drag.moved = true; hover = -1; picked = -1; }
+        if (drag.moved) {
+          const dyaw = dx * .006, dpitch = dy * .004;
+          yaw += dyaw; pitch = Math.max(.12, Math.min(1.25, pitch + dpitch)); fit();
+          yawV = yawV * .5 + (dyaw / dts) * .5; pitchV = pitchV * .5 + (dpitch / dts) * .5;
+        }
+        drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+        cursor();
+        return;
+      }
+      if (e.pointerType !== "touch") { setHover(hit(e)); cursor(); }
+    });
+    const end = e => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const was = drag; drag = null;
+      if (performance.now() - was.t > 80) yawV = pitchV = 0; // held still before letting go: no spin
+      cursor();
+      if (was.moved) { redraw(); return; }
+      // A tap or click, not a drag
       let i = hit(e);
       if (i < 0 && e.pointerType === "mouse") i = hover;
-      // On a touch screen the first tap shows a planet's name, the second opens it
-      if (e.pointerType === "touch" || (e.pointerType === undefined && matchMedia("(hover: none)").matches)) {
-        if (i >= 0 && picked !== i) { picked = i; if (still()) redraw(); return; }
-        if (i < 0) { picked = -1; if (still()) redraw(); return; }
+      if (e.pointerType === "touch" || e.pointerType === "pen") {
+        if (i >= 0 && picked !== i) { picked = i; redraw(); return; }
+        if (i < 0) { picked = -1; redraw(); return; }
       }
       if (i >= 0) location.hash = planets[i].href;
-    });
-    list.addEventListener("focusin", e => { const a = e.target.closest("[data-i]"); focus = a ? +a.dataset.i : -1; if (still()) redraw(); });
-    list.addEventListener("focusout", () => { focus = -1; if (still()) redraw(); });
+      else redraw();
+    };
+    cv.addEventListener("pointerup", end);
+    cv.addEventListener("pointercancel", e => { if (drag && drag.id === e.pointerId) { drag = null; cursor(); redraw(); } });
+    cv.addEventListener("pointerleave", () => { if (!drag) { setHover(-1); cursor(); } });
+    list.addEventListener("focusin", e => { const a = e.target.closest("[data-i]"); focus = a ? +a.dataset.i : -1; redraw(); });
+    list.addEventListener("focusout", () => { focus = -1; redraw(); });
   }
 
   /* ---------- start and stop with Home ---------- */
@@ -292,13 +359,14 @@
     const box = document.getElementById("solar");
     if (!box || box === root) return;
     root = box;
+    const touch = matchMedia("(hover: none)").matches;
     root.innerHTML = `<canvas class="solar-cv" aria-hidden="true"></canvas>
       <ul class="solar-list" aria-label="Your subjects"></ul>
-      <p class="solar-cap">Each subject starts as a star and grows into a giant as your confidence rises.${matchMedia("(hover: none)").matches ? " Tap a planet to see which it is." : ""}</p>`;
+      <p class="solar-cap">Each subject starts as a star and grows into a giant as your confidence rises. ${touch ? "Drag to turn it; tap a planet to see which it is." : "Drag to turn it."}</p>`;
     cv = root.querySelector("canvas"); ctx = cv.getContext("2d");
     list = root.querySelector(".solar-list");
     new ResizeObserver(() => { if (run) { size(); redraw(); } }).observe(root);
-    attach();
+    attach(); cursor();
     refresh(); readTheme();
     if (run) { size(); redraw(); }
   }
@@ -306,8 +374,8 @@
   function update() {
     mount();
     const want = !!root && !view.hidden && !document.hidden;
-    if (want && !run) { run = true; last = 0; refresh(); readTheme(); size(); redraw(); }
-    else if (!want && run) { run = false; cancelAnimationFrame(raf); picked = -1; }
+    if (want && !run) { run = true; refresh(); readTheme(); size(); redraw(); }
+    else if (!want && run) { run = false; cancelAnimationFrame(raf); picked = -1; drag = null; }
   }
   document.addEventListener("orbit-planets", () => { update(); refresh(); redraw(); });
   new MutationObserver(update).observe(view, { attributes: true, attributeFilter: ["hidden"] });

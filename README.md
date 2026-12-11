@@ -243,13 +243,15 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
 - **Weekly recap**: shown on Home from Monday to Wednesday (or from **Weekly recap** next to Insights). It covers time studied versus the week before, days studied, flashcards reviewed, where your time went, your rank among friends and what's coming up.
 
 ## Look and navigation
-- **Home is a solar system.** Each subject is a planet going round a central sun, in the usual subject order
-  (English Literature closest, Spanish furthest out). A planet's form follows that subject's confidence score (from
-  your red, amber and green ratings): **Star** at 0%, then **Dwarf planet** (1–24%), **Rocky planet** (25–49%),
-  **Ice giant** (50–74%), **Gas giant** (75–89%) and **Ringed giant** (90%+). Planets grow smoothly and colour in as
-  you improve. Hover over a planet (or tap it on a phone) to see its name and stage; click it (or tap again) to open
-  the subject. The orbits stop while you're pointing at a planet, and stay still if motion is turned down. (`home-orbit.js`)
-- **One look:** warm stone and black, clean and minimal. Light mode is a warm stone page with cream cards and black; dark mode is black with cream text and warm stone highlights. It follows your device. There are no other themes.
+- **Home is a 3D solar system.** Each subject is a glowing white planet going round a central sun, in the usual
+  subject order (English Literature closest, Spanish furthest out). It's drawn in perspective: the view turns slowly
+  round the system, nearer planets look bigger, and distant stars shift as it turns. Drag to turn and tilt it.
+  A planet's form follows that subject's confidence score (from your red, amber and green ratings): **Star** at 0%,
+  then **Dwarf planet** (1–24%), **Rocky planet** (25–49%), **Ice giant** (50–74%), **Gas giant** (75–89%, with bands)
+  and **Ringed giant** (90%+). Planets grow smoothly and glow brighter as you improve. Hover over a planet (or tap it
+  on a phone) to see its name and stage; click it (or tap again) to open the subject. Everything slows to a stop while
+  you're pointing at a planet, and nothing moves by itself if motion is turned down. (`home-orbit.js`)
+- **One look: Obsidian.** Deep black with light grey text, a faint dot grid behind the page, and soft glows on highlights. It's the only theme, on every device; there's no colour setting.
 - **The dock:** pages live in a dock at the bottom of the screen, like an iPhone's. Click the thin line at the bottom
   (or the round button, if you pick that in Settings) to bring it up; hover over an icon to see its name. Subjects and
   Revision are folders. Drag the dock's icons, or the pages inside a folder, to put them in your own order (on a phone
@@ -383,7 +385,7 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 | `account.css` | Styles for the Account panel |
 | `config.js` | Your Supabase URL and key (**edit this**) |
 | `supabase/setup.sql` | The whole database setup. Run it once, and again after updates |
-| `home-orbit.js` | Home's solar system: one planet per subject, growing with confidence |
+| `home-orbit.js` | Home's 3D solar system: one planet per subject, growing with confidence |
 | `util.js` | Small helpers every script shares (such as making text safe to show) |
 | `supabase.js` | Supabase's browser library (v2.117.2), kept in the repo so the site has no outside dependencies |
 | `social.js`, `social.css` | The Social tab and The Neighbourhood |

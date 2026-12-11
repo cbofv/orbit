@@ -13,15 +13,15 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 </script>
 <script>
 /* Settings are applied before the page draws, so nothing flashes.
-   One look: light or dark, following the device. */
+   One look: Obsidian, deep black with light grey. */
 (function () {
   var p = {};
   try { p = JSON.parse(localStorage.getItem("orbit-prefs") || "{}") || {}; } catch (e) {}
   var d = document.documentElement, sizes = { s: "93.75%", m: "100%", l: "112.5%", xl: "125%" };
-  var navy = p.palette === "navy" || p.palette === "obsidian", dark = navy || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-  if (navy) d.dataset.palette = p.palette;
-  d.dataset.theme = dark ? "tinted" : "daylight";
-  d.dataset.tone = dark ? "oak" : "paper";
+  // One theme: Obsidian, deep black with light grey
+  d.dataset.palette = "obsidian";
+  d.dataset.theme = "tinted";
+  d.dataset.tone = "oak";
   d.dataset.style = "basic";
   d.style.fontSize = sizes[p.size] || "100%";
   var sys = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,10 +57,10 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <link rel="stylesheet" href="fun.css?v=a2feaa4a6a">
 <link rel="stylesheet" href="phone.css?v=0f6ef13872">
 <link rel="stylesheet" href="layouts.css?v=8143198b35">
-<link rel="stylesheet" href="minimal.css?v=fd2e0b43d9">
+<link rel="stylesheet" href="minimal.css?v=a1154e1276">
 <link rel="stylesheet" href="practice.css?v=5cbe55869c">
 <link rel="stylesheet" href="notes.css?v=c93c866494">
-<script src="prefs.js?v=e53747356d"></script>
+<script src="prefs.js?v=38a801db5f"></script>
 <script src="phone.js?v=d0b9d5e490"></script>
 </head>
 <body id="o">
@@ -524,7 +524,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="notes/g9-physics.js?v=ff2f90ae2a" defer></script>
 <script src="notes/g9-geography.js?v=2a523895b2" defer></script>
 <script src="notes/g9-psychology.js?v=fac00ecfed" defer></script>
-<script src="app.js?v=494174972b" defer></script>
+<script src="app.js?v=dd7be2904c" defer></script>
 <script src="spanish-verbs.js?v=e1cfb091c1" defer></script>
 <script src="spanish-data.js?v=29e02a1a8d" defer></script>
 <script src="spanish.js?v=d5a459137c" defer></script>
@@ -565,7 +565,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="social.js?v=c24a0c1da9" defer></script>
 <script src="plan.js?v=6ead8cd6cb" defer></script>
 <script src="ui.js?v=2276c386d1" defer></script>
-<script src="home-orbit.js?v=c340c51e2c" defer></script>
+<script src="home-orbit.js?v=de74fb6ac6" defer></script>
 <script src="revision-data.js?v=938463cde9" defer></script>
 <script src="revision.js?v=f2ddbeb23b" defer></script>
 <script src="psy-studies-data.js?v=6bb9c5a3e7" defer></script>
