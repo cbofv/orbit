@@ -200,7 +200,11 @@
 }
 #o .o-dock-item:is(:hover, :focus-visible) .o-dock-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
 #o .o-dock-item[aria-expanded="true"] .o-dock-tip { opacity: 0; }
-@media (hover: none) { #o .o-dock-item:hover .o-dock-tip { opacity: 0; } #o .o-dock-item:hover .o-dock-icon { transform: none; } }
+@media (hover: none) {
+  #o .o-dock-item:hover .o-dock-tip { opacity: 0; } #o .o-dock-item:hover .o-dock-icon { transform: none; }
+  /* Settings → Dock names: On hover. A touch screen has no hover, so the name shows while you press */
+  :root[data-docknames="hover"] #o .o-dock-item:active .o-dock-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
 
 /* A folder's contents, opening above the dock */
 #o .o-folder {
@@ -286,18 +290,16 @@
 #o #prefs .pp-sec { margin: 30px 0 12px; font: 600 .8rem var(--body); letter-spacing: 0; text-transform: none; color: var(--ink-faint); }
 #o #prefs.prefs-page > .sheet { max-width: none; }
 
-/* Touch screens have no hover: names sit under the dock icons instead */
-@media (hover: none) {
-  #o .o-dock-item .o-dock-tip {
+/* Settings → Dock names: Underneath (the default on touch screens, which have no hover) */
+:root[data-docknames="below"] #o .o-dock-item .o-dock-tip {
     position: absolute; top: calc(100% + 4px); bottom: auto; left: 50%; padding: 0; background: none; color: var(--ink-soft);
     font-size: .62rem; opacity: 1; transform: translateX(-50%); max-width: calc(var(--o-dock-tile) + 14px); overflow: hidden; text-overflow: ellipsis;
   }
-  #o .o-dock-item .o-dock-tip::after { display: none; }
-  #o .o-dock { row-gap: 26px; padding-bottom: 26px; }
-  #o .o-dock-item::after { display: none; }
-  #o .o-dock-item:is([aria-current="page"], .here) .o-dock-tip { color: var(--ink); font-weight: 600; }
-  #o .o-dock-item:hover .o-dock-tip { opacity: 1; }
-}
+:root[data-docknames="below"] #o .o-dock-item .o-dock-tip::after { display: none; }
+:root[data-docknames="below"] #o .o-dock { row-gap: 26px; padding-bottom: 26px; }
+:root[data-docknames="below"] #o .o-dock-item::after { display: none; }
+:root[data-docknames="below"] #o .o-dock-item:is([aria-current="page"], .here) .o-dock-tip { color: var(--ink); font-weight: 600; }
+:root[data-docknames="below"] #o .o-dock-item:hover .o-dock-tip { opacity: 1; transform: translateX(-50%); }
 #o .week .day.today, #o .week .day[aria-current] { box-shadow: none; }
 
 /* Subject icons in lists and chips (window.orbitSubjectIcon) */
@@ -969,10 +971,10 @@
 }
 :root[data-tone] #o .o-dock-tip, :root[data-tone][data-palette] #o .o-dock-tip { background: var(--ink); color: var(--bg); box-shadow: none; }
 :root[data-tone] #o .o-dock-tip::after, :root[data-tone][data-palette] #o .o-dock-tip::after { border-top-color: var(--ink); }
-@media (hover: none) { :root[data-tone] #o .o-dock-item .o-dock-tip, :root[data-tone][data-palette] #o .o-dock-item .o-dock-tip { color: var(--ink); } }
+:root[data-tone][data-docknames="below"] #o .o-dock-item .o-dock-tip, :root[data-tone][data-palette][data-docknames="below"] #o .o-dock-item .o-dock-tip { color: var(--ink); background: none; }
 
 /* Settings → Dock → Show the dock: Always */
-:root[data-dockshow="always"] #o main { padding-bottom: 112px; }
+:root[data-dockshow="always"] #o main { padding-bottom: var(--o-dock-space, 112px); }
 :root[data-dockshow="always"] #o .toast { bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 :root[data-dockshow="always"] #o .o-dock-open { display: none; }
 @media (max-width: 760px) {
@@ -980,8 +982,10 @@
   :root[data-dockshow="always"] #o { --o-dock-tile: 44px; --o-dock-gap: 10px; }
   :root[data-dockshow="always"] #o .o-dock { flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; padding: 8px 10px; overflow-x: auto; scrollbar-width: none; border-radius: 22px; }
   :root[data-dockshow="always"] #o .o-dock::-webkit-scrollbar { display: none; }
-  :root[data-dockshow="always"] #o .o-dock-item .o-dock-tip { display: none; }
-  :root[data-dockshow="always"] #o main { padding-bottom: 96px; }
+  :root[data-dockshow="always"]:not([data-docknames="below"]) #o .o-dock-item .o-dock-tip { display: none; }
+  :root[data-dockshow="always"][data-docknames="below"] #o .o-dock { padding-bottom: 24px; }
+  :root[data-dockshow="always"][data-docknames="below"] #o .o-dock-item .o-dock-tip { top: calc(100% + 3px); }
+  :root[data-dockshow="always"] #o main { padding-bottom: var(--o-dock-space, 96px); }
 }
 
 /* Settings → Dock → Dock icons */

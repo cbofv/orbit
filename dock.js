@@ -110,6 +110,21 @@
   new MutationObserver(follow).observe(root, { attributes: true, attributeFilter: ["data-dockshow"] });
   follow();
 
+  /* With the dock always on screen, pages leave exactly enough room under them for it
+     (its height changes with names under the icons, the screen size and hidden icons) */
+  function measure() {
+    if (!always()) { root.style.removeProperty("--o-dock-space"); return; }
+    const r = dock.getBoundingClientRect();
+    if (!r.height) return;
+    const space = Math.ceil(innerHeight - r.top + 16);
+    if (space > 40 && space < innerHeight / 2) root.style.setProperty("--o-dock-space", space + "px");
+  }
+  new ResizeObserver(measure).observe(dock);
+  addEventListener("resize", measure);
+  wrap.addEventListener("transitionend", measure);
+  new MutationObserver(() => requestAnimationFrame(measure)).observe(root, { attributes: true, attributeFilter: ["data-dockshow", "data-docknames"] });
+  setTimeout(measure, 600);
+
   /* ---------- Folders ---------- */
   let openFolder = null;
   function showFolder(g) {

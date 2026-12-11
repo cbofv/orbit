@@ -17,7 +17,7 @@
      8. Saving still works on a database that hasn't been updated yet.
      9. Psychology Named Studies open and save.
     10. The Vault: questions to redo, grades over time, automatic ratings and examiner reports.
-    11. The dock: opens and closes, goes to a page, opens a folder, and both the dock and a
+    11. The dock: on screen by default without covering Home, the Dock names setting, opens and closes, goes to a page, opens a folder, and both the dock and a
         folder can be rearranged by dragging (and the order is remembered).
     12. The top-bar widget, the Papers tabs and the subject tabs scrolling sideways (no More menu).
     13. Quiz questions: four different options, the right one marked, no blank that gives it away, no sentence-completion or
@@ -329,6 +329,20 @@ await check("the dock opens, navigates, opens folders, can be rearranged, can st
   await page.evaluate(() => { location.hash = "#home"; localStorage.removeItem("orbit-folder-order"); });
   await page.waitForTimeout(300);
   const isOpen = () => page.evaluate(() => document.querySelector(".o-dock-wrap").classList.contains("open"));
+  // The dock is on screen by default, and Home leaves room for it
+  if (!(await isOpen())) throw new Error("The dock isn't on screen by default");
+  await page.waitForTimeout(2000); // let Home's fade-in finish
+  const clear = await page.evaluate(() => document.querySelector(".o-dock").getBoundingClientRect().top - document.querySelector(".solar-cap").getBoundingClientRect().bottom);
+  if (clear < 8) throw new Error("The dock covers the bottom of Home (" + clear + "px)");
+  // Settings → Dock names: Underneath or On hover
+  await page.evaluate(() => { location.hash = "#settings"; }); await page.waitForTimeout(400);
+  await page.click('[data-pref="docknames"][data-val="below"]'); await page.waitForTimeout(200);
+  if (await page.evaluate(() => document.documentElement.dataset.docknames) !== "below") throw new Error("Underneath didn't apply");
+  await page.click('[data-pref="docknames"][data-val="hover"]'); await page.waitForTimeout(200);
+  if (await page.evaluate(() => document.documentElement.dataset.docknames) !== "hover") throw new Error("On hover didn't apply");
+  // The rest of this check is for the dock that tucks away
+  await page.click('[data-pref="dockshow"][data-val="tap"]'); await page.waitForTimeout(500);
+  await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(400);
   await page.click(".o-dock-open"); await page.waitForTimeout(500);
   if (!(await isOpen())) throw new Error("The dock didn't open");
   await page.keyboard.press("Escape"); await page.waitForTimeout(300);
