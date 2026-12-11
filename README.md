@@ -191,16 +191,27 @@ Without WebGL the 3D bench is hidden but everything else still works.
   mark): change a mark you gave yourself, switch a quiz to **Not counted** (it stays in the history but leaves best scores,
   topic scores and Redo dropped marks), or delete it (with undo) or a subject's whole history. Up to 120 quizzes are kept;
   everything syncs to your account (`practice.js`, `practice.css`).
-- **Flashcards** are for things to learn word for word: key terms and what they mean (labelled key facts and
-  "Define …" / "What is …?" cards from the notes), Spanish words and phrases both ways, and English Literature
-  quotations (who says it, and what it shows). Exam questions, summaries, Grade 9 insights and common mistakes are
-  practised in the Practice questions tab instead. (`keepCard` in `app.js`.)
-- **Quiz** (multiple choice): every flashcard has a question. Wrong answers are other cards of the same kind from the
-  same part of the course (another definition from the topic, another Spanish verb, another speaker in the same text),
-  and nothing gives the answer away: the term is blanked out of every option, options are all written the same way,
-  the right one is never much longer or shorter, Spanish options are all one language and the same kind of word, and
-  two answers that mean the same thing are never both offered. Key terms are asked both ways round: the term (pick its
-  meaning) or the meaning with the term blanked out (pick the term). (`makeQuestion` in `app.js`.)
+- **Flashcards** are quick multiple-choice questions, one at a time, for things to learn word for word: key terms and
+  what they mean, Spanish words and phrases both ways, and English Literature quotations (who says it and where, which
+  poem, what it shows). There's no card to flip. Each question is written as a real question: "What is meant by
+  osmosis?", "Which best describes the cornea?" (when the answer says what something is or does), "Which key term is
+  this?" under a definition, "How do you say … in Spanish?", "What does the command word Evaluate ask you to do?".
+  Pick an answer (or **I don't know**) and a bar slides up saying whether you were right, with the answer, and
+  **Continue**. The Flashcards tab keeps the same order as before: **Start review** for what's due, or tick topics,
+  sections or single subtopics and **Review** or **Quiz** just those.
+  - **Review** asks what's due, then up to 15 new ones. A question you miss comes back a few questions later until
+    you get it. Right answers come back after 1, 3, 7, 14, then 30 days.
+  - **Quiz** is a scored set of 10, 20, 40 or all, with your misses listed at the end and **Retry my misses**.
+  - Only cards that read as a real definition are kept, so they also make sensible wrong answers: lists ("Sewage,
+    fertiliser or toxic chemicals"), case-study facts with names in them, uses, causes and properties ("Thermistor
+    uses"), practical variables, half-sentences and one-word headings are left out (`goodDef` in `app.js`). Exam
+    questions, summaries, Grade 9 insights and common mistakes are practised in the Practice questions tab instead.
+- **Wrong answers** are other cards of the same kind from the same topic where possible (another definition from the
+  topic, another Spanish verb, another speaker in the same play), and nothing gives the answer away: options are all
+  written the same way, the right one is never much longer or shorter, Spanish options are all one language and the
+  same kind of word, two answers that mean the same thing (or the same term under another name) are never both
+  offered, and if a word of the term is in the right answer, a wrong answer with that word is preferred. There are no
+  gaps (`____`) anywhere. (`makeQuestion` in `app.js`; the screen is `study.css`.)
 - **Teach it back** (on each topic): explain it in your own words (typed or spoken), then tick off the points from the notes you
   covered and rate the topic.
 - **Revision sheet** (on each topic): that part, or the whole topic, laid out to print or save as a PDF.
@@ -309,8 +320,7 @@ The tests ([`tests/smoke.mjs`](tests/smoke.mjs)) open the site in a real browser
 Supabase that lives in memory, and check that every tab opens without an error on a computer and a phone,
 that saving works online, offline and across two devices, and that the Vault's self-marking works. They
 also check the dock (opening, folders and rearranging by dragging), the top-bar widget, the Papers tabs, the
-subject tabs' More menu, that quiz questions are fair (four different options, the right one marked, no blank that
-points to it), and
+subject tabs' More menu, that flashcard questions are fair (four different options, the right one marked, a real question with no gaps), and
 that every Krillion answer is recognised, with one gem per prompt and a working Report button.
 
 ## Deeper notes (notes/)

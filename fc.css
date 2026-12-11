@@ -114,3 +114,4 @@
   #o .fc-selbar-in { padding: 10px 10px 10px 14px; }
 }
 :root[data-device="phone"] #o .fc-selbar { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+#o .sheet .mode-card b { margin-top: 0; margin-bottom: 4px; }

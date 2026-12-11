@@ -20,8 +20,9 @@
     11. The dock: on screen by default without covering Home, the Dock names setting, opens and closes, goes to a page, opens a folder, and both the dock and a
         folder can be rearranged by dragging (and the order is remembered).
     12. The top-bar widget, the Papers tabs and the subject tabs scrolling sideways (no More menu).
-    13. Quiz questions: four different options, the right one marked, no blank that gives it away, no sentence-completion or
-        Grade 9 cards, and number answers all written the same way.
+    13. Flashcard questions: four different options, the right one marked, asked as a real question with no gaps,
+        no sentence-completion or Grade 9 cards, and number answers all written the same way. Review brings a miss
+        back later in the session; a quiz runs to its results.
     14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
     15. Practicals lab: every practical opens; a run fills the table and graph and is saved as done;
         the Physics tab shows it and ↺ clears the tick. */
@@ -476,39 +477,69 @@ await check("practice questions: every subtopic has some, a topic quiz runs, and
   if (left !== "none") throw new Error("The Practice questions page stays on screen after choosing another tab");
 });
 
-await check("quiz questions are fair: four different options and the right one marked", async () => {
+await check("quiz questions are fair: four different options, the right one marked, a real question and no gaps", async () => {
   const bad = await page.evaluate(() => {
     const all = buildCards(), out = [];
     if (all.some(c => c.kind === "g9" && quizOK(c))) out.push("a Grade 9 card is quizzed");
+    let made = 0, tried = 0;
     all.filter(quizOK).forEach((c, i) => {
       if (i % 3) return; // a third of them is plenty
-      const q = makeQuestion(c, all); if (!q) return;
+      tried++;
+      const q = makeQuestion(c, all) || makeQuestion(c, all); if (!q) return;
+      made++;
       if (q.options.length !== 4 || new Set(q.options).size !== 4) out.push("options: " + c.front);
       if (!(q.correct >= 0 && q.correct < 4)) out.push("no right answer: " + c.front);
       if (["point", "g9", "model"].includes(c.kind)) out.push("excluded kind quizzed: " + c.kind);
       const nums = q.options.filter(o => /^\(?HT?\)?\s*-?\d/.test(o));
       if (nums.length === 4 && new Set(q.options.map(o => /\.$/.test(o))).size > 1) out.push("numbers written differently: " + q.options.join(" | "));
-      const t = quizText(c, q); if (!t.ctx || !t.ask || !t.main) out.push("no context: " + c.front);
+      const t = quizText(c, q); if (!t.ctx || !t.ask) out.push("no context: " + c.front);
+      if (!/\?$/.test(q.ask)) out.push("not a question: " + q.ask);
       if (!c.term && c.kind !== "source" && c.kind !== "meaning") out.push("a card that isn't a key term, word or quotation: " + c.front);
-      const blanks = q.options.filter(o => o.includes("____")).length;
-      if (blanks === 1 && q.options[q.correct].includes("____")) out.push("the blank gives the answer away: " + c.front);
+      if (q.options.some(o => o.includes("____")) || (q.panel || "").includes("____")) out.push("a gap in a question: " + c.front);
     });
+    if (made < tried * 0.97) out.push(`only ${made} of ${tried} cards made a question`);
     if (all.some(c => ["summary", "g9", "mistake", "exam", "point", "model"].includes(c.kind))) out.push("summary, insight, mistake or exam cards are still in the deck");
     return out.slice(0, 5);
   });
   if (bad.length) throw new Error(bad.join("\n"));
 });
 
-await check("a quiz opens and shows each question as built", async () => {
+await check("Review: a question opens, a miss comes back later in the session, and Continue moves on", async () => {
   const r = await page.evaluate(async () => {
-    startStudy("subject:bio", "quiz");
+    startStudy("subject:bio", "cards", "all");
     await new Promise(r => setTimeout(r, 200));
     const q = S.qs[0], t = quizText(q.card, q);
-    const shown = document.querySelector("#st-body .face-main").textContent, opts = [...document.querySelectorAll("#st-body .opt-text")].map(o => o.textContent);
+    const ask = document.querySelector("#st-body .qz-ask").textContent, opts = [...document.querySelectorAll("#st-body .opt-text")].map(o => o.textContent);
+    const shown = ask.replace(/\s+/g, " ").trim() === t.ask && opts.join("|") === q.options.join("|");
+    const flip = !!document.querySelector("#study .card3d, #study .tilt, [data-act='flip']");
+    const n = S.qs.length, id = q.card.id;
+    document.querySelector(`#st-body .opt[data-opt="${(q.correct + 1) % 4}"]`).click();
+    const fb = !document.getElementById("st-fb").hidden && /Not quite/.test(document.getElementById("st-fb").textContent);
+    const back = S.qs.length === n + 1 && S.qs.slice(1).some(x => x.card.id === id && x.again);
+    document.querySelector("#st-fb [data-act='next']").click();
+    const moved = S.i === 1 && document.getElementById("st-fb").hidden;
     closeStudy();
-    return { ok: shown === t.main && opts.join("|") === q.options.join("|"), shown, main: t.main };
+    return { shown, flip, fb, back, moved, ask, main: t.ask };
   });
-  if (!r.ok) throw new Error("Quiz shows " + r.shown + " instead of " + r.main);
+  if (!r.shown) throw new Error("Review shows " + r.ask + " instead of " + r.main);
+  if (r.flip) throw new Error("The flip card is still there");
+  if (!r.fb) throw new Error("No feedback bar after a wrong answer");
+  if (!r.back) throw new Error("A missed question doesn't come back later in the session");
+  if (!r.moved) throw new Error("Continue didn't move on to the next question");
+});
+
+await check("a quiz runs to the end and lists the misses", async () => {
+  const r = await page.evaluate(async () => {
+    studyOpts.len = "10"; startStudy("subject:sp", "quiz");
+    const n = S.qs.length;
+    for (let i = 0; i < n; i++) { const q = S.qs[S.i]; answer(i === 0 ? -1 : q.correct); nextQ(); }
+    const res = document.querySelector("#st-body .result"), misses = document.querySelectorAll("#st-body .miss").length;
+    closeStudy();
+    return { n, res: !!res, misses };
+  });
+  if (r.n !== 10) throw new Error("A 10-question quiz had " + r.n + " questions");
+  if (!r.res) throw new Error("No results screen");
+  if (r.misses !== 1) throw new Error("Expected 1 miss listed, saw " + r.misses);
 });
 
 await check("Krillion: every answer matches itself, one gem per prompt, and answers can be reported", async () => {

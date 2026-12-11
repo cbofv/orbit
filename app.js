@@ -1744,7 +1744,7 @@ function detailTools(def, s) {
   const n = deckCount("sub:" + s.key), bl = def.ui.blurtDetail === s.key;
   const tile = (attrs, icon, title, sub, k) => `<button type="button" class="res-tile glass live${bl && k === 2 ? " active" : ""}" style="--i:${k}" ${attrs}>${icon}<div><b>${title}</b><span class="soon">${sub}</span></div></button>`;
   return `<div class="res-grid three">
-    ${n ? tile(`data-deck="sub:${esc(s.key)}" data-review="1"`, ICON_CARDS, "Flashcards", `${n} cards`, 0) : ""}
+    ${n ? tile(`data-deck="sub:${esc(s.key)}" data-review="1"`, ICON_CARDS, "Flashcards", `${n} questions`, 0) : ""}
     ${n ? tile(`data-deck="sub:${esc(s.key)}" data-mode="quiz"`, ICON_QUIZ, "Quiz", "Multiple choice", 1) : ""}
     ${tile(`data-teach="${esc(s.key)}"`, '<svg viewBox="0 0 24 24"><path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8.5z"/><path d="M8 9h8M8 12.5h5"/></svg>', "Teach it back", "Explain it, then check", 3)}
     ${tile(`data-sheet="${esc(s.key)}"`, '<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></svg>', "Revision sheet", "Print or save as PDF", 4)}
@@ -6483,7 +6483,7 @@ const stripTags = h => String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '
 const hashStr = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const boxOf = c => syl.cards[c.id] || 0;
-const ICON_CARDS = '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg>';
+const ICON_CARDS = '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>';
 const ICON_QUIZ = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg>';
 
 /* Essay sections (arguments, interpretations, tips) get their section named on the card */
@@ -6505,9 +6505,9 @@ const NOT_TERM_START = /^(\(ht\)\s*)?(in|at|on|by|with|for|from|to|of|into|onto|
 const VIEW_WORDS = /\b(christianity|islam|judaism|christians?|catholics?|protestants?|anglicans?|orthodox|quakers?|baptists?|methodists?|evangelicals?|pentecostals?|buddhis\w*|theravada|mahayana|pure land|zen|tibetan|humanists?|atheists?|muslims?|jews?|jewish|hindus?|sikhs?|church|liberal|conservative|fundamentalists?|law)\b/i;
 /* A definition reads as a noun phrase ("a protein that…", "the rate at which…"), not as a
    sentence about something ("species move as…", "the weather kills soldiers"). */
-const CLAUSE_VERB = new Set('is are was were be been can cannot could will would may might must should has have had does did do move moves moved kill kills killed call calls called change changes changed make makes give gives gave keep keeps kept show shows showed depend depends cause causes caused reduce reduces reduced increase increases increased rise rises rose fall falls fell need needs use uses go goes went take takes took get gets got become becomes became mean means meant help helps helped live lives lived work works worked say says said see sees saw want wants wanted think thinks thought believe believes believed lead leads led grow grows grew flow flows run runs ran happen happens happened stay stays stayed begin begins began start starts started end ends ended turn turns turned come comes came find finds found let lets put puts set sets try tries tried die dies died hide hides hid plants blamed slow slows speed speeds recoil recoils prove proves spread spreads form forms rotate rotates'.split(' '));
+const CLAUSE_VERB = new Set('is are was were be been can cannot could will would may might must should has have had does did do move moves moved kill kills killed call calls called change changes changed make makes give gives gave keep keeps kept show shows showed depend depends cause causes caused reduce reduces reduced increase increases increased rise rises rose fall falls fell need needs use uses go goes went take takes took get gets got become becomes became mean means meant help helps helped live lives lived work works worked say says said see sees saw want wants wanted think thinks thought believe believes believed lead leads led grow grows grew flow flows run runs ran happen happens happened stay stays stayed begin begins began start starts started end ends ended turn turns turned come comes came find finds found let lets put puts set sets try tries tried die dies died hide hides hid plants blamed slow slows speed speeds recoil recoils prove proves spread spreads form forms rotate rotates sits issued flood floods consume consumes intercept intercepts opens protects lasts stops track tracks blow blows absorb absorbs stores erode erodes melt melts travel travels reach reaches'.split(' '));
 function isClause(b) {
-  const w = String(b).toLowerCase().replace(/[“”"‘’(),;:.]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 8);
+  const w = String(b).toLowerCase().replace(/[“”"‘’(),;:.]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 14);
   if (/^(it|he|she|they|we|you|i|there|both|people|his|her|their|its|this|these|those|some|many|most|all|from|in|on|at|for|with|into|add|repeat|use|put|measure|heat|mix|record|place|take|count|draw|plot|calculate|compare|describe|explain|keep|set|leave|wash|dissolve|filter|evaporate|weigh|stir|pour|test|check|lay|look|write|read|label|work|produces|separates|managed|secured|controlling|planting|first|then|now|later|turn|clean|reverse|dip|hold|fire|are|is|needs|need|releases|only)$/.test(w[0] || '')) return true;
   for (let i = 0; i < w.length; i++) {
     if (/^(that|which|who|whom|whose|where|when|if|whether|so|because|as|than)$/.test(w[i])) return false;
@@ -6551,6 +6551,41 @@ function isVocab(c) {
   if (!/^[a-záéíóúüñ¿¡\-]/.test(es) || /:/.test(en) || /:/.test(es)) return false;
   return es.split(/\s+/).length <= 7 && en.split(/\s+/).length <= 10 && en.length <= 70 && es.length <= 70;
 }
+/* Stricter still, because every card is now a multiple-choice question and its answer
+   is a wrong option in other questions: it has to read as a definition of the term.
+   Left out: lists ("Sewage, fertiliser or toxic chemicals"), case-study facts with names
+   in them ("Red Tarn sits in a corrie…"), uses, causes and properties ("Thermistor uses"),
+   half-sentences ("Has a thin oxide layer…") and anything too short to be a question. */
+const TERM_NOT = /\b(uses?|impacts?|effects?|causes?|features?|examples?|properties|advantages?|disadvantages?|benefits?|problems?|reasons?|types?|sources?|facts?|stages?|steps?|products?|results?|spread|treatment|control|prevention|symptoms?|transmission|management|responses?|risks?|limitations?|choice|for|of|and|or|to|in|with|by|on|at|the|a|an)$/i;
+/* Not terms either: practical variables ("Independent variable: concentration of the
+   solution" is one experiment's answer), changes ("Decrease pressure") and verb phrases */
+const TERM_NOT_START = /^(independent|dependent|control|controlled) variables?$|^(increase|increasing|decrease|decreasing|raise|raising|lower|lowering|doubling|halving|adding|removing|loses|gains|has|have|is|are|becomes|gives|makes|takes|forms|produces|contains|as|work is|treating|diagnosing|detecting|preventing|protecting|improving|managing)\b|\b(is|are) \w+$/i;
+/* One everyday word is a heading in the notes (“Health: poorer access to healthcare…”), not a term */
+const TERM_BARE = /^(health|food|water|education|housing|transport|energy|jobs|money|trade|aid|challenges|recycling|crime|services|employment|people|land|farming|tourism|climate|weather)$/i;
+const DEF_FN = /\b(a|an|the|of|to|in|that|which|who|whom|where|when|by|for|with|from|on|is|are|as|into|its|their|than|between|through|per|without|can|not|no|over|under|used|how)\b/i;
+const DEF_BAD_START = /^(to|should|must|could|would|will|may|might|can|cannot|can’t|do|does|don’t|feature|features|supplemented|intense|itself|themselves|relatively|quite|too|much|stronger|weaker|basic|acidic|soluble|insoluble|unreactive|optimum|about|around|roughly|approximately|nearly|almost|over|under|important|useful|needed|essential|common|often|usually|mainly|mostly|also|only|just|named|called|known|has|have|had|is|are|was|were|each|every|most|some|all|none|same|the same|yes|e\.g|eg|see|both|this|these|it|they|there|fewer|more|less|higher|lower|faster|slower|increases?|decreases?|reduces?|rises?|falls?)\b/i;
+const CAP_OK = /^(Sun|Earth|Moon|Universe|Milky|Way|Big|Bang|Celsius|Kelvin|UK|EU|UN|NHS|God|Bible|Church|Christian|Christians|Jesus|Buddha|Buddhist|Buddhists|DNA|RNA|ATP|CNS|LDC|LIC|HIC|NEE|NEEs|LICs|HICs|GDP|GNI|HDI|TNC|TNCs|AC|DC|PD|I|II|III)$/;
+function goodDef(term, back, defId) {
+  term = plainTerm(term); const b = String(back).trim();
+  if (!term || /[,;]/.test(term) || TERM_NOT.test(term) || TERM_BARE.test(term) || / and /.test(term) && defId !== 'rs') return false;
+  /* (“Dependent variable: the variable that is measured” is a definition, though) */
+  if (TERM_NOT_START.test(term) && !/^(the|a|any) variables? /i.test(b)) return false;
+  const words = b.split(/\s+/);
+  if (words.length < 2 || b.length < 10 || b.replace(/\([^)]*\)/g, ' ').trim().split(/\s+/).length < 2) return false;
+  if (/[×÷]/.test(b) || /^controlled by\b/i.test(b)) return false;
+  if ((b.match(/;/g) || []).length >= 2) return false;
+  if ((b.match(/\(/g) || []).length !== (b.match(/\)/g) || []).length) return false;
+  if (DEF_BAD_START.test(b)) return false;
+  if (!DEF_FN.test(b) && /,|\band\b|\bor\b/.test(b)) return false;           // a list, not a definition
+  if (defId === 'rs' || defId === 'el' || defId === 'sp') return true;
+  /* A capital letter in the middle of a sentence is a name: a case study, a person or a place */
+  const capital = w => { w = w.replace(/^[“"‘(]+|[”"’),.;:!?]+$/g, ''); return w.length > 2 && /^\p{Lu}\p{Ll}/u.test(w) && !CAP_OK.test(w); };
+  if (term.split(/\s+/).slice(1).some(capital)) return false;
+  /* Names in an example or in brackets are fine: “e.g. a Geiger–Müller tube”, “(Bandura)” */
+  const plain = b.replace(/\([^)]*\)/g, ' ').replace(/(,\s*|\s)(e\.g\.|eg|such as|for example|as in|like)\s[\s\S]*$/i, '');
+  if (plain.split(/[.;:!?]\s+/).some(seg => seg.split(/\s+/).slice(1).some(capital))) return false;
+  return true;
+}
 function keepCard(c) {
   if (c.kind === 'source' || c.kind === 'meaning') return true;
   if (c.defId === 'sp') {
@@ -6558,11 +6593,11 @@ function keepCard(c) {
     if (c.kind === 'qa') { const m = c.front.match(/^What (?:does|do) [“"](.+?)[”"] mean\??$/); if (m && c.back.split(/\s+/).length <= 10) { c.term = 'vocab'; c.label = m[1]; return true; } }
     return false;
   }
-  if (c.kind === 'label') { if (!isTermLabel(c)) return false; c.term = 'def'; c.prompt = 'Key term'; return true; }
+  if (c.kind === 'label') { if (!isTermLabel(c) || !goodDef(c.label, c.back, c.defId)) return false; c.term = 'def'; c.prompt = 'Key term'; return true; }
   if (c.kind === 'qa') {
     const term = definedTerm(c.front);
     if (c.defId === 'el' && !/^(Define|What is meant by|What (is|are) an? )/i.test(c.front)) return false;
-    if (!term || c.back.length < 4 || c.back.length > 200 || NOT_DEF_BACK.test(c.back) || isClause(c.back)) return false;
+    if (!term || c.back.length < 4 || c.back.length > 200 || NOT_DEF_BACK.test(c.back) || isClause(c.back) || !goodDef(term, c.back, c.defId)) return false;
     c.term = 'def'; c.label = term.replace(/^[a-z]/, x => x.toUpperCase()); c.prompt = 'Key term';
     return true;
   }
@@ -6668,7 +6703,7 @@ function buildCards() {
     const isRS = t.def.id === 'rs';
     const text = q.q ? `“${q.q}”` : q.m;
     const base = { subKeys, topicId: t.id, defId: t.def.id, ctx: t.name, quote: true };
-    if (q.q && q.who) add({ ...base, kind: 'source', prompt: isRS ? 'Where is this from?' : 'Who says this, and where?', front: text, back: isRS ? q.who : [q.who, q.where].filter(Boolean).join(' · ') });
+    if (q.q && q.who) add({ ...base, kind: 'source', who: q.who, where: q.where, prompt: isRS ? 'Where is this from?' : 'Who says this, and where?', front: text, back: isRS ? q.who : [q.who, q.where].filter(Boolean).join(' · ') });
     else if (isRS && q.who) add({ ...base, kind: 'source', prompt: 'Which source teaches this?', front: text, back: q.who });
     if (q.shows) add({ ...base, kind: 'meaning', prompt: 'What does this show?', front: text, back: stripTags(q.shows) });
   });
@@ -6677,6 +6712,8 @@ function buildCards() {
      quotation and what it shows. Everything else in the notes (exam questions, summaries,
      Grade 9 insights, common mistakes, explanations) is better practised in the Practice
      questions tab, where it's marked against a mark scheme. */
+  /* (Every card is asked as a multiple-choice question. The few that can't make a fair
+     one, about 1 in 100, are skipped when a session is built: see buildQs.) */
   CARD_CACHE = cards.filter(keepCard);
   return CARD_CACHE;
 }
@@ -6730,7 +6767,7 @@ function deckActions(key) {
   if (!STUDY_READY) return '';
   const cards = deckCards(key); if (!cards.length) return '';
   const m = cards.filter(c => boxOf(c) >= 3).length;
-  return `<div class="deck-actions dc-item"><button type="button" class="deck-btn" data-deck="${esc(key)}" data-mode="cards">${ICON_CARDS}<span>Flashcards</span><b>${cards.length}</b></button><button type="button" class="deck-btn" data-deck="${esc(key)}" data-mode="quiz">${ICON_QUIZ}<span>Quiz</span></button><button type="button" class="deck-btn" data-deck="${esc(key)}" aria-label="Study options"><span>Options</span></button><span class="deck-mastery"><b>${m}</b> / ${cards.length} mastered</span></div>`;
+  return `<div class="deck-actions dc-item"><button type="button" class="deck-btn" data-deck="${esc(key)}" data-mode="cards">${ICON_CARDS}<span>Review</span><b>${cards.length}</b></button><button type="button" class="deck-btn" data-deck="${esc(key)}" data-mode="quiz">${ICON_QUIZ}<span>Quiz</span></button><button type="button" class="deck-btn" data-deck="${esc(key)}" aria-label="Study options"><span>Options</span></button><span class="deck-mastery"><b>${m}</b> / ${cards.length} mastered</span></div>`;
 }
 
 /* ---------- Study options (remembered on this device) ---------- */
@@ -6749,24 +6786,23 @@ document.body.insertAdjacentHTML('beforeend', `
     <h2 id="sheet-title"></h2>
     <div id="sheet-stats"></div>
     <div class="sheet-modes">
-      <button type="button" class="mode-card" data-start="cards"><span class="mode-ico"><i></i><i></i><i></i></span><b>Flashcards</b><span>Flip, rate and repeat</span></button>
-      <button type="button" class="mode-card" data-start="quiz"><span class="mode-ico q"><i></i><i></i><i></i></span><b>Quiz</b><span>Multiple choice</span></button>
+      <button type="button" class="mode-card" data-start="cards"><b>Review</b><span>Questions that are due. Misses come back until you get them</span></button>
+      <button type="button" class="mode-card" data-start="quiz"><b>Quiz</b><span>A scored set of questions</span></button>
     </div>
-    <div class="field"><span>Cards</span><div class="chips" data-optk="pool"><button type="button" class="chip sm" data-optv="due">Due and new</button><button type="button" class="chip sm" data-optv="learn">Not mastered yet</button><button type="button" class="chip sm" data-optv="all">All cards</button></div></div>
+    <div class="field"><span>Review</span><div class="chips" data-optk="pool"><button type="button" class="chip sm" data-optv="due">Due and new</button><button type="button" class="chip sm" data-optv="learn">Not mastered yet</button><button type="button" class="chip sm" data-optv="all">Everything</button></div></div>
     <div class="field"><span>Order</span><div class="chips" data-optk="order"><button type="button" class="chip sm" data-optv="shuffle">Shuffled</button><button type="button" class="chip sm" data-optv="ordered">In order</button></div></div>
     <div class="field"><span>Quiz length</span><div class="chips" data-optk="len"><button type="button" class="chip sm" data-optv="10">10</button><button type="button" class="chip sm" data-optv="20">20</button><button type="button" class="chip sm" data-optv="40">40</button><button type="button" class="chip sm" data-optv="all">All</button></div></div>
   </div>
 </div>
 <div class="study" id="study" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Study session">
-  <div class="study-bg" aria-hidden="true"><div class="sb-aura a1"></div><div class="sb-aura a2"></div><div class="sb-aura a3"></div><div class="sb-dots"></div><div class="sb-vignette"></div></div>
   <div class="study-top">
     <button type="button" class="st-close" data-act="close" aria-label="End session"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="study-title"><span class="st-mode" id="st-mode"></span><b id="st-title"></b><small id="st-sub"></small></div>
+    <div class="study-progress" aria-hidden="true"><i id="st-bar"></i></div>
     <div class="study-count" id="st-count" aria-live="polite"></div>
   </div>
-  <div class="study-progress"><i id="st-bar"></i></div>
-  <div class="st-tally" id="st-tally" aria-live="polite"></div>
+  <div class="study-title"><span class="st-mode" id="st-mode"></span><b id="st-title"></b><small id="st-sub"></small></div>
   <div class="study-body" id="st-body"></div>
+  <div class="st-fb" id="st-fb" hidden></div>
   <div class="study-hint" id="st-hint"></div>
 </div>`);
 
@@ -6798,37 +6834,41 @@ $('sheet').addEventListener('click', e => {
   if (v) { studyOpts[v.closest('[data-optk]').dataset.optk] = v.dataset.optv; saveOpts(); renderOpts(); }
 });
 
-/* ---------- Sessions ---------- */
-/* ---------- Quiz questions ----------
-   Every card in the deck can be quizzed. The wrong answers are other cards of the same
-   kind from the same part of the course (another definition from this topic, another
-   Spanish verb, another speaker in this text), so they're believable. Every option is
-   written the same way, so nothing but knowing it gives the answer away:
-   - the term being asked about is blanked out of every option ("the ____ of water…");
+/* ---------- Questions ----------
+   Every card is asked as a multiple-choice question with one right answer and three
+   wrong ones. The wrong answers are other cards of the same kind, from the same topic
+   where possible (another definition from this topic, another Spanish verb, another
+   speaker in this play), so each one is believable. Nothing but knowing it gives the
+   answer away:
+   - key terms are asked as a real question ("What is meant by osmosis?"), or the other
+     way round, a definition with "Which key term is this?";
+   - if a word of the term turns up in the right answer, at least one wrong answer has
+     it too, or the question is asked the other way round;
    - every option starts with a capital letter and has no full stop;
    - the right answer is never much longer or shorter than the others;
    - Spanish options are all in the same language and the same kind of word
-     ("to …" verbs with verbs, "el/la …" nouns with nouns);
+     ("to …" verbs with verbs);
    - two answers that mean the same thing are never both offered.
-   Key terms are asked both ways: the term (choose what it means), or what it means with
-   the term blanked out (choose the term), which is harder. */
+   A card that can't make a fair question isn't in the deck at all. */
 const quizOK = c => !!c && !!c.back && c.back.length <= 220 && !c.noQuiz && (!!c.term || c.kind === 'source' || c.kind === 'meaning');
 const Q_STOP = new Set('a an the of and or to in on at by for with from into its their his her this that these those is are be as what how which who ht'.split(' '));
 const plainTerm = t => String(t).replace(/^\(HT\)\s*|\s*\(HT\)$/g, '').trim();
 const qWords = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}\s'’-]/gu, ' ').split(/\s+/).filter(w => w.length > 2 && !Q_STOP.has(w));
-/* Blank out the term's own words ("osmosis", "osmotic"…) */
-function maskTerm(text, term) {
-  let out = String(text);
-  qWords(plainTerm(term).replace(/\([^)]*\)/g, ' ')).filter(w => w.length >= 4).forEach(w => {
-    const stem = w.length > 5 ? w.slice(0, w.length - 2) : w;
-    out = out.replace(new RegExp(`(^|[^\\p{L}])${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\p{L}’'-]*`, 'giu'), '$1____');
-  });
-  return out;
-}
-const tidyOpt = (t, cap) => { let s = String(t).trim().replace(/^\(HT\)\s*/, '').replace(/[.;,]+$/, ''); if (cap) s = s.replace(/^\p{Ll}/u, x => x.toUpperCase()); return s; };
-const qNorm = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/* The distinctive words of a term, cut to a stem ("osmosis" → "osmos", so "osmotic" doesn't count but "osmosis" does) */
+const termStems = t => qWords(plainTerm(t).replace(/\([^)]*\)/g, ' ')).filter(w => w.length >= 4).map(w => w.length > 5 ? w.slice(0, w.length - 2) : w);
+const RES = new Map();
+const reFor = (src, fl) => { const k = fl + src; let r = RES.get(k); if (!r) RES.set(k, r = new RegExp(src, fl)); return r; };
+const hasStem = (text, st) => reFor(`(^|[^\\p{L}])${reEsc(st)}`, 'iu').test(text);
+const TIDY = new Map();
+const tidyOpt = (t, cap) => { const k = (cap ? '1' : '0') + t; let v = TIDY.get(k); if (v === undefined) TIDY.set(k, v = tidyOpt0(t, cap)); return v; };
+const tidyOpt0 = (t, cap) => { let s = String(t).trim().replace(/^\(HT\)\s*/, '').replace(/[.;,]+$/, ''); if (cap) s = s.replace(/^\p{Ll}/u, x => x.toUpperCase()); return s; };
+const NORMS = new Map();
+const qNorm = t => { const s = String(t); let v = NORMS.get(s); if (v === undefined) NORMS.set(s, v = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()); return v; };
 function overlap(a, b) { const A = new Set(qWords(a)), B = qWords(b); if (!A.size || !B.length) return 0; return B.filter(w => A.has(w)).length / Math.min(A.size, B.length); }
-const optShape = t => { const s = String(t); return { len: s.length, words: s.split(/\s+/).length, quote: /^[“"‘]/.test(s), maths: /[=÷×²³√∝⁺⁻₂₃→]/.test(s), num: /\d/.test(s), list: (s.match(/[,;]/g) || []).length >= 2, art: (s.match(/^(an?|the|el|la|los|las|un|una|to|se|me)\b/i) || [''])[0].toLowerCase(), ing: /^\p{L}+ing\b/u.test(s) }; };
+const SHAPES = new Map();
+const optShape = t => { const s = String(t); let v = SHAPES.get(s); if (!v) SHAPES.set(s, v = shapeOf(s)); return v; };
+const shapeOf = s => { return { len: s.length, words: s.split(/\s+/).length, quote: /^[“"‘]/.test(s), maths: /[=÷×²³√∝⁺⁻₂₃→]/.test(s), num: /\d/.test(s), list: (s.match(/[,;]/g) || []).length >= 2, art: (s.match(/^(an?|the|el|la|los|las|un|una|to|se|me)\b/i) || [''])[0].toLowerCase(), ing: /^\p{L}+ing\b/u.test(s) }; };
 /* How alike two answers look: the closer, the harder the question */
 function lookAlike(a, b) {
   let sc = 0;
@@ -6845,19 +6885,35 @@ function lookAlike(a, b) {
 let SUB_GROUP = null;
 const groupOf = k => { if (!SUB_GROUP) { SUB_GROUP = new Map(); ALL_SUBS.forEach(s => SUB_GROUP.set(s.key, s.group)); } return SUB_GROUP.get(k); };
 const placeScore = (c, card) => (c.subKeys[0] === card.subKeys[0] ? 6 : 0) + (c.topicId === card.topicId ? 5 : (card.defId === 'el' || card.defId === 'rs' || card.defId === 'sp' ? -4 : 0)) + (groupOf(c.subKeys[0]) === groupOf(card.subKeys[0]) && c.topicId === card.topicId ? 2 : 0);
-/* Which side of a Spanish card is in Spanish */
+/* Which language a Spanish card's answer is in */
 const vocabLang = c => c.kind === 'reverse' ? 'es' : 'en';
+const vocabWord = c => c.kind === 'qa' ? c.label : c.front;
+/* Wrong answers come from the same topic first, then the rest of the subject */
+const POOLS = new WeakMap();
+function poolOf(card, all) {
+  let ix = POOLS.get(all);
+  if (!ix) { ix = { topic: new Map(), def: new Map() }; all.forEach(c => { if (!quizOK(c)) return; if (c.term === 'def') { c._pt = plainTerm(c.label); c._tq = qNorm(c._pt); c._tre = new RegExp(`(^|[^\\p{L}])${reEsc(c._pt)}([^\\p{L}]|$)`, 'iu'); } [['topic', c.topicId], ['def', c.defId]].forEach(([k, v]) => { if (!ix[k].has(v)) ix[k].set(v, []); ix[k].get(v).push(c); }); }); POOLS.set(all, ix); }
+  const near = ix.topic.get(card.topicId) || [], far = ix.def.get(card.defId) || [];
+  /* Not every card in a big subject: a random 160 from the rest of it is plenty */
+  let rest = far;
+  if (far.length > 200) { const pick = new Set(); while (pick.size < 160) pick.add(far[Math.floor(Math.random() * far.length)]); rest = [...pick]; }
+  return [...new Set(near.concat(rest))].filter(c => c !== card);
+}
 /* Pick the three most believable wrong answers from a list of [score, text] */
-function pickWrong(cands, right) {
+function pickWrong(cands, right, need = []) {
   const out = [], seen = new Set([qNorm(right)]);
   cands.map(([sc, t]) => [sc + Math.random() * 2, t]).sort((x, y) => y[0] - x[0]).forEach(([sc, t]) => {
     if (out.length >= 3 || sc < -6) return;
     const n = qNorm(t);
     if (!n || seen.has(n) || [...seen].some(x => x.length > 3 && (x.includes(n) || n.includes(x)))) return;
-    if (overlap(right, t) > .7 || out.some(o => overlap(o, t) > .7)) return; // two answers that mean the same thing
+    /* Two answers that mean the same thing (a lower bar between two longer wrong answers) */
+    if (overlap(right, t) > .7 || out.some(o => overlap(o, t) > (qWords(o).length >= 5 && qWords(t).length >= 5 ? .6 : .7))) return;
     seen.add(n); out.push(t);
   });
-  return out.length === 3 ? out : null;
+  if (out.length < 3) return null;
+  /* A word of the term in the right answer and in no wrong answer would point to it */
+  if (need.some(st => !out.some(o => hasStem(o, st)))) return null;
+  return out;
 }
 /* The right answer shouldn't stand out as the longest or shortest by far */
 function balanced(right, wrong) {
@@ -6868,95 +6924,153 @@ function finish(card, right, wrong, extra) {
   const options = shuffle([right, ...wrong]);
   return { card, options, correct: options.indexOf(right), ...extra };
 }
+/* A term as it reads in the middle of a sentence: "What is meant by osmosis?"
+   (names, abbreviations and RS teachings keep their capitals) */
+function termInText(t) {
+  t = plainTerm(t);
+  return /^\p{Lu}\p{Ll}/u.test(t) && !/\p{Lu}/u.test(t.slice(1).replace(/\([^)]*\)/g, '')) ? t[0].toLowerCase() + t.slice(1) : t;
+}
+/* How to ask for a term. A definition ("loss of electrons", "a protein that…",
+   "storing information by its sound") gets "What is meant by…?"; a description of what
+   it is or does ("lilac flame", "makes bile") gets "Which best describes…?"; exam
+   command words get their own question. */
+const COMMAND_WORDS = /^(explain|describe|identify|evaluate|outline|compare|suggest|discuss|assess|justify|analyse|state|name|calculate|define|give|contrast|examine|interpret|judge|summarise|predict|estimate|plan|complete|draw|label|sketch|use)$/i;
+const DEF_LIKE = /^(a|an|the|one|any|when|where|how|whether|being|having)\b|^\p{L}+ing\b|^\p{L}+(ion|ment|ness|ity|ance|ence|age|ure|ism|ship|hood)\b|^\p{L}+(\s\p{L}+)?\s(of|that|which|who|where|whose|in|with|without|by|from|between|to|for|on)\b/iu;
+function termAsk(term, back) {
+  const em = termInText(term);
+  if (COMMAND_WORDS.test(plainTerm(term))) return { ask: `What does the command word ${plainTerm(term)} ask you to do?`, em: plainTerm(term) };
+  const b = String(back).trim(), w1 = (b.match(/^\p{L}+/u) || [''])[0].toLowerCase();
+  const does = CLAUSE_VERB.has(w1) || /^(comes|carries|provides|shows|develops|equals|identifies|predicts|produces|absorbs|eats|stops|controls|detects|allows|helps|holds|joins|links|protects|transports|stores|releases|needs|uses)$/.test(w1);
+  return { ask: DEF_LIKE.test(b) && !does ? `What is meant by ${em}?` : `Which best describes ${em}?`, em };
+}
+const POEMS = new Set(['pc']);
+/* "Macbeth · Act 3 Scene 4" → "Macbeth, Act 3 Scene 4" */
+const sourceOpt = c => POEMS.has(c.topicId) ? (c.where || c.back) : [c.who === 'Narrator' ? 'The narrator' : c.who, c.where].filter(Boolean).join(', ') || c.back;
 function makeQuestion(card, all) {
   if (!quizOK(card)) return null;
-  const pool = all.filter(c => c !== card && c.defId === card.defId && quizOK(c));
+  const pool = poolOf(card, all);
   /* Spanish words and phrases: answers in the same language, the same kind of word */
   if (card.term === 'vocab') {
-    const lang = vocabLang(card), me = optShape(card.back), myFront = qNorm(card.kind === 'qa' ? card.label : card.front);
-    const cands = pool.filter(c => c.term === 'vocab' && vocabLang(c) === lang && qNorm(c.kind === 'qa' ? c.label : c.front) !== myFront).map(c => {
+    const lang = vocabLang(card), me = optShape(card.back), myFront = qNorm(vocabWord(card));
+    const cands = pool.filter(c => c.term === 'vocab' && vocabLang(c) === lang && qNorm(vocabWord(c)) !== myFront).map(c => {
       const sh = optShape(c.back);
       let sc = placeScore(c, card) * .6 + lookAlike(me, sh);
       if ((me.art === 'to') !== (sh.art === 'to')) sc -= 6;                         // a verb with verbs
       if (lang === 'es') { if (/\/a\b/.test(card.back) === /\/a\b/.test(c.back)) sc += 1.5; if ((card.back.match(/(ar|er|ir|se)$/) || [''])[0] === (c.back.match(/(ar|er|ir|se)$/) || [''])[0]) sc += 2; }
       if (/^[¿?]|\?$/.test(card.back) !== /^[¿?]|\?$/.test(c.back)) sc -= 4;
       sc -= Math.abs(me.words - sh.words) * 1.2;
-      return [sc, tidyOpt(c.back)];
+      return [sc, tidyOpt(c.back, lang === 'en')];
     });
-    const right = tidyOpt(card.back), wrong = pickWrong(cands, right);
-    return wrong ? finish(card, right, wrong) : null;
+    /* English answers start with a capital, Spanish ones as written ("la geografía") */
+    const right = tidyOpt(card.back, lang === 'en'), wrong = pickWrong(cands, right);
+    if (!wrong) return null;
+    const word = tidyOpt(vocabWord(card));
+    return lang === 'es'
+      ? finish(card, right, wrong, { ask: `How do you say ${word} in Spanish?`, em: word, say: 'answer' })
+      : finish(card, right, wrong, { ask: `What does ${word} mean?`, em: word, say: 'em' });
   }
-  /* English Literature: who says it (another speaker or place in the same text), or what it shows */
-  if (card.kind === 'source' || card.kind === 'meaning') {
-    const me = optShape(card.back), [who, where] = card.back.split(' · ');
-    const cands = pool.filter(c => c.kind === card.kind && c.topicId === card.topicId).map(c => {
-      let sc = lookAlike(me, optShape(c.back));
-      if (card.kind === 'source') { const [w2, p2] = c.back.split(' · '); if (w2 === who) sc += 3; if (p2 && p2 === where) sc += 3; }
-      return [sc, tidyOpt(c.back, true)];
+  /* English Literature: who says it and where (which poem, for poetry), or what it shows */
+  if (card.kind === 'source') {
+    const poem = POEMS.has(card.topicId), right = tidyOpt(sourceOpt(card), true);
+    const cands = pool.filter(c => c.kind === 'source' && c.topicId === card.topicId).map(c => {
+      /* (Poem titles are as long as they are: "London" next to "The Charge of the Light Brigade" gives nothing away) */
+      let sc = poem ? 0 : lookAlike(optShape(right), optShape(sourceOpt(c)));
+      if (!poem) { if (c.who === card.who) sc += 3; if (c.where && c.where === card.where) sc += 3; }
+      return [sc, tidyOpt(sourceOpt(c), true)];
     });
-    const right = tidyOpt(card.back, true), wrong = pickWrong(cands, right);
-    return wrong ? finish(card, right, wrong) : null;
+    const wrong = pickWrong(cands, right);
+    return wrong ? finish(card, right, wrong, { ask: poem ? 'Which poem is this from?' : 'Who says this, and where?', panel: card.front, quote: true }) : null;
   }
-  /* Key terms */
-  const term = card.label || card.front, defs = pool.filter(c => c.term === 'def' && qNorm(plainTerm(c.label)) !== qNorm(plainTerm(term)));
-  const masked = maskTerm(card.back, term), left = qWords(masked.replace(/____/g, ' ')).length;
-  /* The harder way round: the meaning, with the term blanked out; choose the term */
-  const canFlip = left >= 3 && masked.length >= 20;
-  const reverseQ = () => {
-    const me = optShape(plainTerm(term));
-    const cands = defs.filter(c => !new RegExp(`\\b${plainTerm(c.label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(masked)).map(c => {
-      const sh = optShape(plainTerm(c.label));
-      return [placeScore(c, card) + lookAlike(me, sh) - Math.abs(me.words - sh.words) * 1.5, tidyOpt(plainTerm(c.label), true)];
+  if (card.kind === 'meaning') {
+    const right = tidyOpt(card.back, true), me = optShape(right);
+    const cands = pool.filter(c => c.kind === 'meaning' && c.topicId === card.topicId).map(c => [lookAlike(me, optShape(c.back)), tidyOpt(c.back, true)]);
+    const wrong = pickWrong(cands, right);
+    return wrong ? finish(card, right, wrong, { ask: /^[“"]/.test(card.front) ? 'What does this quotation show?' : 'What does this moment show?', panel: card.front, quote: true }) : null;
+  }
+  /* Key terms, asked either way round */
+  const term = plainTerm(card.label || card.front), stems = termStems(term), myT = qNorm(term);
+  const stem1 = stems[0];
+  const sameThing = c => c._tq === myT || c._tq.replace(/s$/, '') === myT.replace(/s$/, '') || (stem1 && (c._st1 === undefined ? (c._st1 = termStems(c._pt)[0] || '') : c._st1) === stem1);
+  const defs = pool.filter(c => c.term === 'def' && !sameThing(c));
+  /* relax: the last try, when neither way round passes every check. The definition repeats a
+     word of the term ("Potable water: water that is safe to drink") and no wrong answer has it,
+     or the lengths are uneven. Still a fair question: you have to know what it means. */
+  const forward = relax => {
+    const right = tidyOpt(card.back, true), me = optShape(right), need = relax ? [] : stems.filter(st => hasStem(right, st)), want = stems.filter(st => hasStem(right, st));
+    const named = reFor(`(^|[^\\p{L}])${reEsc(term)}([^\\p{L}]|$)`, 'iu');
+    const cands = defs.filter(c => !named.test(c.back)).map(c => {
+      const t = tidyOpt(c.back, true);
+      return [placeScore(c, card) + lookAlike(me, optShape(t)) + (want.some(st => hasStem(t, st)) ? 6 : 0), t];
     });
-    const right = tidyOpt(plainTerm(term), true), wrong = pickWrong(cands, right);
-    return wrong ? finish(card, right, wrong, { ask: 'Which key term is this?', main: tidyOpt(masked, true) }) : null;
+    let wrong = pickWrong(cands, right, need);
+    if (wrong && !balanced(right, wrong)) {
+      /* Swap in answers closer in length, so the longest isn't always the right one */
+      const near = cands.filter(([, t]) => t.length >= right.length / 1.5 && t.length <= right.length * 1.5);
+      const w2 = pickWrong(near, right, need); if (w2) wrong = w2;
+    }
+    if (!wrong || !relax && !balanced(right, wrong)) return null;
+    return finish(card, right, wrong, termAsk(term, card.back));
   };
-  if (canFlip && Math.random() < .5) { const r = reverseQ(); if (r) return r; }
-  const right = tidyOpt(masked, true), me = optShape(right);
-  const cands = defs.map(c => { const t = tidyOpt(maskTerm(c.back, term), true); return [placeScore(c, card) + lookAlike(me, optShape(t)), t]; });
-  let wrong = pickWrong(cands, right);
-  if (wrong && !balanced(right, wrong)) {
-    /* Swap in answers closer in length, so the longest isn't always the right one */
-    const near = cands.filter(([, t]) => t.length >= right.length / 1.5 && t.length <= right.length * 1.5);
-    const w2 = pickWrong(near, right); if (w2) wrong = w2;
-  }
-  /* A blank only in the right answer would point to it: ask the other way round instead */
-  if (wrong && right.includes('____') && !wrong.some(w => w.includes('____'))) {
-    if (canFlip) { const r = reverseQ(); if (r) return r; }
-    /* Can't: show the answer as written ("Adrenal glands: adrenaline"), which is fair */
-    const plain = tidyOpt(card.back, true), w2 = pickWrong(defs.map(c => [placeScore(c, card) + lookAlike(optShape(plain), optShape(c.back)), tidyOpt(c.back, true)]), plain);
-    return w2 ? finish(card, plain, w2, { ask: 'What does this term mean?', main: plainTerm(term) }) : null;
-  }
-  return wrong ? finish(card, right, wrong, { ask: 'What does this term mean?', main: plainTerm(term) }) : null;
+  const reverse = () => {
+    const panel = tidyOpt(card.back, true), right = tidyOpt(term, true), me = optShape(right);
+    if (qWords(panel).length < 3) return null;
+    const need = stems.filter(st => hasStem(panel, st));
+    /* No wrong answer that the definition itself names */
+    const cands = defs.filter(c => !c._tre.test(panel)).map(c => {
+      const t = tidyOpt(c._pt, true), sh = optShape(t);
+      return [placeScore(c, card) + lookAlike(me, sh) - Math.abs(me.words - sh.words) * 1.5 + (need.some(st => hasStem(t, st)) ? 5 : 0), t];
+    });
+    const wrong = pickWrong(cands, right, need);
+    return wrong ? finish(card, right, wrong, { ask: 'Which key term is this?', panel }) : null;
+  };
+  const first = Math.random() < .5 ? forward : reverse;
+  return first() || (first === forward ? reverse() : forward()) || forward(true);
+}
+/* Where a question is from: subject and subtopic (or the text, for quotations) */
+function quizCtx(card) {
+  const sub = ALL_SUBS.find(x => x.key === card.subKeys[0]);
+  const def = SUBJECTS.find(d => d.id === card.defId);
+  const t = topicById(card.topicId);
+  const place = card.quote ? (t ? t.name : card.ctx) : sub ? sub.name : card.ctx;
+  return [def && def.title, place].filter(Boolean).join(' · ');
 }
 /* What a question says: where it's from, what it asks, and the thing to answer */
 function quizText(card, q) {
-  const sub = ALL_SUBS.find(x => x.key === card.subKeys[0]);
-  const def = SUBJECTS.find(d => d.id === card.defId);
-  const ctx = [def && def.title, sub ? sub.name : card.ctx].filter(Boolean).join(' · ');
-  if (q && q.ask) return { ctx, ask: q.ask, main: q.main };
-  let ask = card.prompt || 'Choose the right answer', main = card.front;
-  if (card.term === 'vocab') {
-    if (card.kind === 'reverse') ask = 'How do you say this in Spanish?';
-    else { ask = 'What does this mean in English?'; if (card.kind === 'qa') main = card.label; }
-  } else if (card.term === 'def') { ask = 'What does this term mean?'; main = plainTerm(card.label || card.front); }
-  return { ctx, ask, main };
+  if (!q) q = makeQuestion(card, buildCards());
+  return { ctx: quizCtx(card), ask: q ? q.ask : card.front, main: q ? (q.panel || q.em || '') : '' };
 }
+/* A card as a question and its answer, for lists (Mistakes, results) */
+function cardQA(c) {
+  if (c.term === 'vocab') return vocabLang(c) === 'es' ? [`How do you say “${tidyOpt(vocabWord(c))}” in Spanish?`, tidyOpt(c.back)] : [`What does “${tidyOpt(vocabWord(c))}” mean?`, tidyOpt(c.back)];
+  if (c.kind === 'source') return [`${POEMS.has(c.topicId) ? 'Which poem is this from' : 'Who says this, and where'}? ${c.front}`, tidyOpt(sourceOpt(c), true)];
+  if (c.kind === 'meaning') return [`What does this show? ${c.front}`, tidyOpt(c.back, true)];
+  if (c.term === 'def') return [termAsk(c.label || c.front, c.back).ask, tidyOpt(c.back, true)];
+  return [c.front, c.back];
+}
+
+/* ---------- Sessions ----------
+   Review and Quiz look the same: one question at a time, four answers, then a bar at the
+   bottom saying whether you were right (and what the answer was) with Continue.
+   - Review: the cards that are due, then some new ones. A question you miss comes back
+     a few questions later, until you get it.
+   - Quiz: a set number of questions, scored. Misses can be retried at the end.
+   Every answer moves the card's spaced-repetition box. */
+function buildQs(cards) {
+  const all = buildCards(), out = [];
+  cards.forEach(c => { const q = makeQuestion(c, all) || makeQuestion(c, all); if (q) out.push(q); });
+  return out;
+}
+const reshuffleQ = q => { const right = q.options[q.correct], options = shuffle(q.options); return { ...q, options, correct: options.indexOf(right), again: true }; };
 function startStudy(key, mode, poolOverride) {
   const all = deckCards(key);
   let cards = mode === 'quiz' ? all : reviewPool(all, poolOverride || studyOpts.pool);
   if (!cards.length && all.length) { toast('All caught up here. Nothing is due, so here’s a mixed set instead.'); cards = shuffle(all).slice(0, 20); }
-  if (studyOpts.order === 'shuffle') cards = shuffle(cards);
-  if (mode === 'quiz') {
-    const all = buildCards();
-    const want = studyOpts.len === 'all' ? Infinity : +studyOpts.len, qs = [];
-    for (const c of cards) { if (qs.length >= want) break; const q = makeQuestion(c, all); if (q) qs.push(q); }
-    if (!qs.length) { toast('Not enough cards here to build a quiz yet.'); return; }
-    S = { mode, key, qs, i: 0, score: 0, streak: 0, best: 0, answered: false, wrong: [] };
-  } else {
-    if (!cards.length) { toast('No flashcards here yet.'); return; }
-    S = { mode: 'cards', key, queue: cards.slice(), total: cards.length, done: 0, firstTry: 0, flipped: false, missed: new Set() };
-  }
+  if (studyOpts.order === 'shuffle' || mode === 'quiz') cards = shuffle(cards);
+  if (mode === 'quiz') { const want = studyOpts.len === 'all' ? Infinity : +studyOpts.len; cards = cards.slice(0, want === Infinity ? cards.length : want + 5); }
+  let qs = buildQs(cards);
+  if (mode === 'quiz' && studyOpts.len !== 'all') qs = qs.slice(0, +studyOpts.len);
+  if (!qs.length) { toast(all.length ? 'Not enough questions here yet.' : 'No questions here yet.'); return; }
+  S = { mode: mode === 'quiz' ? 'quiz' : 'cards', key, qs, i: 0, total: qs.length, cleared: 0, score: 0, streak: 0, best: 0, answered: false, missed: new Set(), wrong: [] };
   openStudy();
 }
 let studyReturn = null;
@@ -6969,207 +7083,122 @@ function openStudy() {
   }
   const [dt, ds] = deckTitle(S.key);
   $('st-title').textContent = dt; $('st-sub').textContent = ds || '';
-  $('st-mode').innerHTML = (S.mode === 'quiz' ? ICON_QUIZ : ICON_CARDS) + `<span>${S.mode === 'quiz' ? 'Quiz' : 'Flashcards'}</span>`;
-  S.mode === 'quiz' ? renderQ(true) : renderCard(true);
+  $('st-mode').textContent = S.mode === 'quiz' ? 'Quiz' : 'Review';
+  renderQ(true);
   st.focus({ preventScroll: true });
 }
 function closeStudy() {
   $('study').hidden = true; document.body.classList.remove('studying');
+  $('st-fb').hidden = true;
   S = null;
   renderEL(); refreshDetail();
   if (studyReturn && document.contains(studyReturn)) studyReturn.focus({ preventScroll: true });
 }
-const boxDots = b => `<span class="face-box" title="Mastery ${b} of 5" aria-label="Mastery ${b} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= b ? 'on' : ''}"></i>`).join('')}</span>`;
 const ST_ICO = {
-  again: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>',
   got: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
-  flip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>',
   cross: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>',
-  fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.5 3.2 4.5 5.2 4.5 9.6A4.5 4.5 0 0 1 12 17a4.5 4.5 0 0 1-4.5-4.4c0-1.8.9-3.1 1.9-4 .2 1.5 1 2.4 1.9 2.7C11.2 9.2 11 6 12 3Z"/><path d="M12 21a7 7 0 0 1-7-7"/></svg>'
+  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>',
+  say: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>'
 };
-function renderTally() {
-  const t = $('st-tally'); if (!t || !S) return;
-  if (S.mode === 'cards') {
-    const again = S.missed.size, left = S.queue.length;
-    t.innerHTML = `<span class="t-got">${ST_ICO.got}<b>${S.done}</b> got it</span><span class="t-bad">${ST_ICO.again}<b>${again}</b> again</span><span class="t-left"><b>${left}</b> to go</span>`;
-  } else {
-    const wrong = S.wrong.length;
-    t.innerHTML = `<span class="t-got">${ST_ICO.got}<b>${S.score}</b> right</span><span class="t-bad">${ST_ICO.cross}<b>${wrong}</b> wrong</span><span class="t-fire${S.streak >= 2 ? ' on' : ''}">${ST_ICO.fire}<b>${S.streak}</b> streak</span>`;
-  }
-}
-
-const stColor = v => getComputedStyle($('study')).getPropertyValue(v).trim() || '#5fe3a1';
+const stColor = v => getComputedStyle($('study')).getPropertyValue(v).trim() || '#34d399';
 function burst(x, y, color) {
   if (reduceMotion) return;
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 14; i++) {
     const p = document.createElement('i');
     p.className = 'spark'; p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.background = color;
     document.body.appendChild(p);
-    const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 80;
-    p.animate([{ transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(1)}px), calc(-50% + ${(Math.sin(a) * d).toFixed(1)}px)) scale(.2)`, opacity: 0 }], { duration: 600 + Math.random() * 350, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => p.remove();
+    const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 60;
+    p.animate([{ transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(1)}px), calc(-50% + ${(Math.sin(a) * d).toFixed(1)}px)) scale(.2)`, opacity: 0 }], { duration: 550 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => p.remove();
   }
 }
-
-/* ---------- Flashcards ---------- */
-function renderCard(enter) {
-  const c = S.queue[0];
-  if (!c) { endCards(); return; }
-  S.flipped = false;
-  const b = boxOf(c), left = S.queue.length;
-  $('st-count').textContent = `${S.done}/${S.total}`;
-  $('st-bar').style.width = (S.done / S.total * 100) + '%';
-  const stamps = `<span class="face-stamp good" aria-hidden="true">${ST_ICO.got}Got it</span><span class="face-stamp bad" aria-hidden="true">${ST_ICO.again}Again</span>`;
-  /* Spanish cards: a speaker on the side that shows the Spanish */
-  const esSide = c.defId === 'sp' ? (c.prompt === 'Say it in Spanish' ? 'back' : 'front') : '';
-  const say = side => esSide === side ? `<button type="button" class="say" data-lang="es-ES" data-say="${esc(side === 'front' ? c.front : c.back)}" aria-label="Hear it in Spanish" title="Hear it in Spanish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>` : '';
-  $('st-body').innerHTML = `<div class="stage" id="stage">
-      ${left > 2 ? '<div class="ghost g2"></div>' : ''}${left > 1 ? '<div class="ghost g1"></div>' : ''}
-      <div class="tilt${enter && !reduceMotion ? ' in' : ''}" id="tilt" aria-label="Flashcard. Press space to flip.">
-        <div class="card3d" id="card3d">
-          <div class="face front">
-            <div class="face-head"><span class="face-kicker"><i></i>${esc(c.prompt)}</span>${say('front')}${boxDots(b)}</div>
-            <div class="face-main${c.quote ? ' is-quote' : ''}${c.front.length > 140 ? ' is-long' : ''}">${esc(c.front)}</div>
-            <div class="face-foot"><span class="face-ctx">${esc(c.ctx)}</span><span class="face-tap">${ST_ICO.flip}${isTouch() ? 'Tap to reveal' : 'Space to reveal'}</span></div>
-            ${stamps}
-          </div>
-          <div class="face back">
-            <div class="face-head"><span class="face-kicker is-ans"><i></i>Answer</span>${say('back')}${boxDots(b)}</div>
-            <p class="face-q">${esc(c.front)}</p>
-            <div class="face-ans">${esc(c.term === 'def' ? c.back.replace(/^\p{Ll}/u, x => x.toUpperCase()) : c.back)}</div>
-            <div class="face-foot"><span class="face-ctx">${esc(c.quote ? c.ctx : c.prompt + ' · ' + c.ctx)}</span></div>
-            ${stamps}
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="fc-controls pre" id="fc-controls">
-      <button type="button" class="fc-btn again" data-act="again"><span class="fc-ico">${ST_ICO.again}</span><span class="fc-lab">Again</span><kbd>1</kbd></button>
-      <button type="button" class="fc-btn flip" data-act="flip"><span class="fc-ico">${ST_ICO.flip}</span><span class="fc-lab" id="fc-flip-lab">Reveal answer</span><kbd>Space</kbd></button>
-      <button type="button" class="fc-btn got" data-act="got"><span class="fc-ico">${ST_ICO.got}</span><span class="fc-lab">Got it</span><kbd>2</kbd></button>
-    </div>`;
-  renderTally();
-  $('st-hint').innerHTML = isTouch() ? 'Tap the card to reveal · swipe <b>right</b> if you knew it, <b>left</b> to see it again' : '<kbd>Space</kbd> reveal <kbd>1</kbd> again <kbd>2</kbd> got it <kbd>Esc</kbd> end';
-  bindCard();
+const sayBtn = text => `<button type="button" class="say" data-lang="es-ES" data-say="${esc(text)}" aria-label="Hear it in Spanish" title="Hear it in Spanish">${ST_ICO.say}</button>`;
+/* The question, with the term in it picked out */
+function askHTML(q) {
+  const a = esc(q.ask);
+  if (!q.em) return a;
+  const em = esc(q.em), i = a.lastIndexOf(em);
+  return i < 0 ? a : `${a.slice(0, i)}<b>${em}</b>${q.say === 'em' ? sayBtn(q.em) : ''}${a.slice(i + em.length)}`;
 }
-function bindCard() {
-  const tilt = $('tilt'), stage = $('stage');
-  let sx = 0, sy = 0, dx = 0, dragging = false, moved = false;
-  stage.addEventListener('pointermove', e => {
-    if (dragging || e.pointerType !== 'mouse' || reduceMotion) return;
-    const r = stage.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-    tilt.style.setProperty('--ry', ((px - .5) * 16).toFixed(2) + 'deg');
-    tilt.style.setProperty('--rx', ((.5 - py) * 12).toFixed(2) + 'deg');
-    tilt.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-    tilt.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-  });
-  stage.addEventListener('pointerleave', () => { tilt.style.setProperty('--rx', '0deg'); tilt.style.setProperty('--ry', '0deg'); });
-  tilt.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || S.busy || e.target.closest('.say')) return;
-    dragging = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0;
-    tilt.setPointerCapture(e.pointerId); tilt.classList.add('dragging');
-  });
-  tilt.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    dx = e.clientX - sx;
-    if (Math.abs(dx) > 8 || Math.abs(e.clientY - sy) > 8) moved = true;
-    const shown = S.flipped ? dx : dx * .3;
-    tilt.style.setProperty('--dx', shown.toFixed(1));
-    tilt.dataset.lean = S.flipped && dx > 70 ? 'right' : S.flipped && dx < -70 ? 'left' : '';
-  });
-  const end = () => {
-    if (!dragging) return;
-    dragging = false; tilt.classList.remove('dragging'); tilt.dataset.lean = '';
-    tilt.style.setProperty('--dx', '0');
-    if (!moved) { flip(); return; }
-    if (S.flipped && Math.abs(dx) > 100) rate(dx > 0);
-  };
-  tilt.addEventListener('pointerup', end);
-  tilt.addEventListener('pointercancel', end);
+function setProgress() {
+  const done = S.mode === 'quiz' ? S.i : S.cleared;
+  $('st-count').textContent = S.mode === 'quiz' ? `${Math.min(S.i + 1, S.total)} / ${S.total}` : `${S.cleared} / ${S.total}`;
+  $('st-bar').style.width = (done / S.total * 100) + '%';
 }
-function flip() {
-  if (!S || S.mode !== 'cards' || S.busy || !$('card3d')) return;
-  S.flipped = !S.flipped;
-  $('card3d').classList.toggle('flipped', S.flipped);
-  $('fc-controls').classList.toggle('pre', !S.flipped);
-  const l = $('fc-flip-lab'); if (l) l.textContent = S.flipped ? 'Show question' : 'Reveal answer';
-}
-function rate(got) {
-  if (!S || S.mode !== 'cards' || S.busy || !S.queue.length) return;
-  if (!S.flipped) { flip(); return; }
-  const c = S.queue[0];
-  S.busy = true;
-  setBox(c, got);
-  if (got) { S.done++; if (!S.missed.has(c.id)) S.firstTry++; S.queue.shift(); }
-  else { S.missed.add(c.id); S.queue.push(S.queue.shift()); }
-  const tilt = $('tilt');
-  if (got) { const r = tilt.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, stColor('--st-ok')); }
-  tilt.classList.remove('in'); tilt.style.setProperty('--dx', '0');
-  tilt.classList.add(got ? 'out-right' : 'out-left');
-  setTimeout(() => { if (!S) return; S.busy = false; renderCard(true); }, reduceMotion ? 0 : 380);
-}
-function endCards() {
-  S.ended = true;
-  const deck = deckCards(S.key), mastered = deck.filter(c => boxOf(c) >= 3).length;
-  const pct = Math.round(S.firstTry / S.total * 100);
-  $('st-count').textContent = `${S.total}/${S.total}`; $('st-bar').style.width = '100%';
-  $('st-body').innerHTML = resultHTML({ pct, label: 'first time', title: pct === 100 ? 'Flawless.' : pct >= 70 ? 'Strong session.' : 'Good work. Keep going.', stats: [[S.total, 'Cards'], [S.missed.size, 'Needed again'], [`${mastered}/${deck.length}`, 'Deck mastered']], actions: [['again-deck', 'Go again'], ['quiz-deck', 'Quiz this deck'], ['close', 'Done']] });
-  $('st-hint').innerHTML = '<kbd>Enter</kbd> go again <kbd>Esc</kbd> close';
-  animateResult(pct);
-}
-
-/* ---------- Quiz ---------- */
-const streakHTML = () => `Score <b>${S.score}</b>${S.streak >= 2 ? ` · <span class="fire">${S.streak} in a row</span>` : ''}`;
 function renderQ(enter) {
   const q = S.qs[S.i];
-  if (!q) { endQuiz(); return; }
+  if (!q) { endSession(); return; }
   S.answered = false;
-  const c = q.card;
-  const qt = quizText(c, q), prompt = qt.ask;
-  $('st-count').textContent = `${S.i + 1}/${S.qs.length}`;
-  $('st-bar').style.width = (S.i / S.qs.length * 100) + '%';
-  $('st-body').innerHTML = `<div class="quiz-wrap">
-      <div class="q3d${enter && !reduceMotion ? ' in' : ''}" id="qcard"><div class="face-head"><span class="face-kicker"><i></i>${esc(prompt)}</span><span class="q-num">Q${S.i + 1}</span></div><div class="face-main${c.quote ? ' is-quote' : ''}${qt.main.length > 140 ? ' is-long' : ''}">${esc(qt.main)}</div><span class="face-ctx">${esc(qt.ctx)}</span></div>
-      <div class="opts">${q.options.map((o, i) => `<button type="button" class="opt" data-opt="${i}" style="--i:${i}"><span class="opt-key">${'ABCD'[i]}</span><span class="opt-text">${esc(o)}</span><i class="opt-mark" aria-hidden="true"></i></button>`).join('')}</div>
-      <div class="quiz-foot"><span class="streak" id="streak" hidden></span><button type="button" class="primary next-btn" data-act="next" hidden>${S.i + 1 < S.qs.length ? 'Next question' : 'See results'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button></div>
+  $('st-fb').hidden = true; $('st-fb').className = 'st-fb';
+  setProgress();
+  const c = q.card, long = (q.panel || '').length > 160;
+  $('st-body').innerHTML = `<div class="qz${enter && !reduceMotion ? ' in' : ''}" id="qcard">
+      <p class="qz-ctx">${q.again ? '<span class="qz-again">Again</span>' : ''}${esc(quizCtx(c))}</p>
+      <h2 class="qz-ask">${askHTML(q)}</h2>
+      ${q.panel ? `<blockquote class="qz-panel${q.quote ? ' is-quote' : ''}${long ? ' is-long' : ''}">${esc(q.panel)}</blockquote>` : ''}
+      <div class="opts" role="group" aria-label="Answers">${q.options.map((o, i) => `<button type="button" class="opt" data-opt="${i}" style="--i:${i}"><span class="opt-key">${'ABCD'[i]}</span><span class="opt-text">${esc(o)}</span>${q.say === 'answer' ? `<span class="say opt-say" data-say="${esc(o)}" data-lang="es-ES" role="button" tabindex="-1" aria-label="Hear it in Spanish">${ST_ICO.say}</span>` : ''}<i class="opt-mark" aria-hidden="true"></i></button>`).join('')}</div>
+      <div class="qz-foot"><button type="button" class="qz-skip" data-act="skip">I don’t know</button></div>
     </div>`;
-  renderTally();
-  $('st-hint').innerHTML = isTouch() ? 'Tap an answer' : '<kbd>1</kbd>–<kbd>4</kbd> answer <kbd>Enter</kbd> next <kbd>Esc</kbd> end';
+  $('st-hint').innerHTML = isTouch() ? '' : '<kbd>1</kbd>–<kbd>4</kbd> answer <kbd>0</kbd> don’t know <kbd>Enter</kbd> continue <kbd>Esc</kbd> end';
+  $('st-body').scrollTop = 0;
 }
 function answer(i) {
-  if (!S || S.mode !== 'quiz' || S.answered || S.ended) return;
+  if (!S || S.answered || S.ended) return;
   const q = S.qs[S.i];
-  if (i < 0 || i >= q.options.length) return;
+  if (i !== -1 && (i < 0 || i >= q.options.length)) return;
   S.answered = true;
   const right = i === q.correct, btns = [...document.querySelectorAll('#st-body .opt')];
   btns.forEach((b, k) => { b.disabled = true; b.classList.add(k === q.correct ? 'correct' : k === i ? 'wrong' : 'dim'); });
+  const skip = document.querySelector('#st-body .qz-skip'); if (skip) skip.hidden = true;
   setBox(q.card, right);
   if (right) {
-    S.score++; S.streak++; S.best = Math.max(S.best, S.streak);
-    const r = btns[i].getBoundingClientRect(); burst(r.left + 34, r.top + r.height / 2, stColor('--st-ok'));
-  } else { S.streak = 0; S.wrong.push(q); }
-  renderTally();
-  const tb = $('st-tally').querySelector(right ? (S.streak >= 2 ? '.t-fire' : '.t-got') : '.t-bad'); if (tb && !reduceMotion) { tb.classList.remove('bump'); void tb.offsetWidth; tb.classList.add('bump'); }
+    S.streak++; S.best = Math.max(S.best, S.streak);
+    if (!q.again) S.score++;
+    S.cleared++;
+    const r = btns[i].getBoundingClientRect(); burst(r.left + 30, r.top + r.height / 2, stColor('--st-ok'));
+  } else {
+    S.streak = 0;
+    if (!S.missed.has(q.card.id)) { S.missed.add(q.card.id); S.wrong.push(q); }
+    /* Review: it comes back a few questions later */
+    if (S.mode === 'cards') S.qs.splice(Math.min(S.i + 4, S.qs.length), 0, reshuffleQ(q));
+  }
+  setProgress();
+  const fb = $('st-fb'), ans = q.options[q.correct];
+  const title = right ? (S.streak >= 3 ? `Correct · ${S.streak} in a row` : 'Correct') : i === -1 ? 'Here’s the answer' : 'Not quite';
+  const more = S.mode === 'cards' && !right ? '<p class="fb-more">It’ll come back in a moment.</p>' : '';
+  fb.className = 'st-fb ' + (right ? 'good' : 'bad');
+  fb.innerHTML = `<div class="fb-in">
+      <span class="fb-ico">${right ? ST_ICO.got : ST_ICO.cross}</span>
+      <div class="fb-text"><b>${title}</b>${right ? '' : `<p>The answer is <strong>${esc(ans)}</strong></p>`}${more}</div>
+      <button type="button" class="primary fb-next" data-act="next">${S.i + 1 < S.qs.length ? 'Continue' : 'See results'}${ST_ICO.next}</button>
+    </div>`;
+  fb.hidden = false;
+  const nb = fb.querySelector('.fb-next'); nb.focus({ preventScroll: true });
   const qc = $('qcard'); qc.classList.remove('in'); qc.classList.add(right ? 'good' : 'bad');
-  const nb = document.querySelector('#st-body .next-btn'); nb.hidden = false; nb.focus({ preventScroll: true });
-  requestAnimationFrame(() => nb.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }));
 }
-function nextQ() { if (!S || S.mode !== 'quiz' || !S.answered || S.ended) return; S.i++; renderQ(true); }
-function endQuiz() {
+function nextQ() { if (!S || !S.answered || S.ended) return; S.i++; renderQ(true); }
+function endSession() {
   S.ended = true;
-  const n = S.qs.length, pct = Math.round(S.score / n * 100);
-  $('st-count').textContent = `${n}/${n}`; $('st-bar').style.width = '100%';
-  $('st-body').innerHTML = resultHTML({ pct, label: 'correct', title: pct === 100 ? 'Perfect score.' : pct >= 80 ? 'Excellent.' : pct >= 60 ? 'Solid. Review the misses.' : 'Keep practising.', stats: [[`${S.score}/${n}`, 'Score'], [S.best, 'Best streak'], [S.wrong.length, 'To review']], misses: S.wrong, actions: [S.wrong.length ? ['retry', 'Retry mistakes'] : null, ['new-quiz', 'New quiz'], ['cards-deck', 'Flashcards'], ['close', 'Done']].filter(Boolean) });
-  $('st-hint').innerHTML = '<kbd>Enter</kbd> first option <kbd>Esc</kbd> close';
+  $('st-fb').hidden = true;
+  const n = S.total, pct = Math.round(S.score / n * 100);
+  $('st-count').textContent = `${n} / ${n}`; $('st-bar').style.width = '100%';
+  const deck = deckCards(S.key), mastered = deck.filter(c => boxOf(c) >= 3).length;
+  const title = pct === 100 ? 'Perfect.' : pct >= 80 ? 'Excellent.' : pct >= 60 ? 'Solid. Go over the misses.' : 'Keep going. It’s sinking in.';
+  const quiz = S.mode === 'quiz';
+  $('st-body').innerHTML = resultHTML({
+    pct, label: quiz ? 'correct' : 'first time', title,
+    stats: [[`${S.score}/${n}`, quiz ? 'Score' : 'Right first time'], [S.best, 'Best streak'], quiz ? [S.wrong.length, 'To review'] : [`${mastered}/${deck.length}`, 'Deck mastered']],
+    misses: S.wrong,
+    actions: [S.wrong.length ? ['retry', 'Retry my misses'] : null, quiz ? ['new-quiz', 'New quiz'] : ['again-deck', 'Review again'], quiz ? ['cards-deck', 'Review'] : ['quiz-deck', 'Quiz this'], ['close', 'Done']].filter(Boolean)
+  });
+  $('st-hint').innerHTML = isTouch() ? '' : '<kbd>Enter</kbd> first option <kbd>Esc</kbd> close';
   animateResult(pct);
 }
 function resultHTML({ pct, label, title, stats, misses, actions }) {
-  $('st-tally').innerHTML = '';
   return `<div class="result">
-    <div class="result-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rr-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="rr-s1"/><stop offset="1" class="rr-s2"/></linearGradient></defs><circle class="ring-bg" cx="60" cy="60" r="52" pathLength="100"/><circle class="ring-fg" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - pct}"/></svg><div class="rr-label"><b id="rr-num">${reduceMotion ? pct : 0}%</b><span>${label}</span></div></div>
-    <p class="result-k">Session complete</p>
+    <div class="result-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52" pathLength="100"/><circle class="ring-fg" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - pct}"/></svg><div class="rr-label"><b id="rr-num">${reduceMotion ? pct : 0}%</b><span>${label}</span></div></div>
     <h2>${title}</h2>
     <div class="stats three">${stats.map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join('')}</div>
-    ${misses && misses.length ? `<p class="result-sub">Go over these</p><div class="miss-list">${misses.map(q => `<div class="miss"><b>${esc(q.card.front)}</b><span>${esc(q.card.back)}</span></div>`).join('')}</div>` : ''}
+    ${misses && misses.length ? `<p class="result-sub">Go over these</p><div class="miss-list">${misses.map(q => `<div class="miss"><span class="miss-q">${q.panel ? `${esc(q.ask)} <i>${esc(q.panel)}</i>` : esc(q.ask)}</span><b>${esc(q.options[q.correct])}</b></div>`).join('')}</div>` : ''}
     <div class="result-actions">${actions.map(([a, t], i) => `<button type="button" class="${i === 0 ? 'primary' : 'chip'}" data-act="${a}">${t}</button>`).join('')}</div>
   </div>`;
 }
@@ -7177,9 +7206,9 @@ function animateResult(pct) {
   const el = $('rr-num');
   if (!reduceMotion) {
     const st = performance.now();
-    const tick = now => { const p = Math.min(1, (now - st) / 1300), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(pct * e) + '%'; if (p < 1) requestAnimationFrame(tick); };
+    const tick = now => { const p = Math.min(1, (now - st) / 1100), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(pct * e) + '%'; if (p < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
-    if (pct >= 90) setTimeout(() => { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, stColor('--acc')); burst(r.left + r.width / 2, r.top, stColor('--st-ok')); }, 1100);
+    if (pct >= 90) setTimeout(() => { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, stColor('--st-ok')); }, 900);
   }
   const p = document.querySelector('#st-body .result-actions .primary');
   if (p) p.focus({ preventScroll: true });
@@ -7190,22 +7219,19 @@ function doAct(act) {
   if (!S && act !== 'close') return;
   switch (act) {
     case 'close': closeStudy(); break;
-    case 'flip': flip(); break;
-    case 'again': rate(false); break;
-    case 'got': rate(true); break;
+    case 'skip': answer(-1); break;
     case 'next': nextQ(); break;
-    case 'again-deck': startStudy(S.key, 'cards'); break;
-    case 'quiz-deck': startStudy(S.key, 'quiz'); break;
-    case 'cards-deck': startStudy(S.key, 'cards'); break;
-    case 'new-quiz': startStudy(S.key, 'quiz'); break;
+    case 'again-deck': case 'cards-deck': startStudy(S.key, 'cards'); break;
+    case 'quiz-deck': case 'new-quiz': startStudy(S.key, 'quiz'); break;
     case 'retry': {
-      const qs = shuffle(S.wrong).map(q => { const right = q.options[q.correct], options = shuffle(q.options); return { card: q.card, options, correct: options.indexOf(right) }; });
-      S = { mode: 'quiz', key: S.key, qs, i: 0, score: 0, streak: 0, best: 0, answered: false, wrong: [] };
+      const qs = shuffle(S.wrong).map(q => ({ ...reshuffleQ(q), again: false }));
+      S = { mode: 'cards', key: S.key, qs, i: 0, total: qs.length, cleared: 0, score: 0, streak: 0, best: 0, answered: false, missed: new Set(), wrong: [] };
       openStudy(); break;
     }
   }
 }
 $('study').addEventListener('click', e => {
+  if (e.target.closest('[data-say]')) return; // the speaker plays the word, nothing else
   const o = e.target.closest('[data-opt]');
   if (o) { answer(+o.dataset.opt); return; }
   const a = e.target.closest('[data-act]');
@@ -7223,15 +7249,11 @@ document.addEventListener('keydown', e => {
     if (k === 'Enter' && !e.target.closest('button')) { e.preventDefault(); const p = document.querySelector('#st-body .result-actions .primary'); if (p) p.click(); }
     return;
   }
-  if (S.mode === 'cards') {
-    if (k === ' ' || k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (document.activeElement && document.activeElement.tagName === 'BUTTON') $('study').focus({ preventScroll: true }); flip(); }
-    else if (k === '1' || k === 'ArrowLeft') { e.preventDefault(); rate(false); }
-    else if (k === '2' || k === 'ArrowRight') { e.preventDefault(); rate(true); }
-    else if (k === 'Enter') { e.preventDefault(); S.flipped ? rate(true) : flip(); }
-  } else {
-    if (/^[1-4]$/.test(k)) { e.preventDefault(); answer(+k - 1); }
-    else if (k === 'Enter') { e.preventDefault(); if (S.answered) nextQ(); }
-  }
+  if (!S.answered) {
+    const m = /^[1-4]$/.test(k) ? +k - 1 : /^[a-d]$/i.test(k) && !e.metaKey && !e.ctrlKey ? 'abcd'.indexOf(k.toLowerCase()) : -2;
+    if (m >= 0) { e.preventDefault(); answer(m); }
+    else if (k === '0' || k === '?') { e.preventDefault(); answer(-1); }
+  } else if (k === 'Enter' || k === ' ' || k === 'ArrowRight') { e.preventDefault(); nextQ(); }
 }, true);
 
 
@@ -9556,13 +9578,13 @@ function renderCardsPane(def) {
   const el = def.el && def.el.panes && def.el.panes.cards;
   if (!el || el.hidden || !STUDY_READY) return;
   const key = `subject:${def.id}`, all = deckCards(key), st = srsStats(all);
-  if (!all.length) { el.innerHTML = '<p class="empty">No flashcards for this subject yet.</p>'; return; }
+  if (!all.length) { el.innerHTML = '<p class="empty">No flashcard questions for this subject yet.</p>'; return; }
   const ready = Math.min(st.due + Math.min(st.fresh, NEW_PER_SESSION), all.length);
   const pct = all.length ? Math.round(st.mastered / all.length * 100) : 0;
   el.innerHTML = `<div class="fc-hero glass">
       <div class="fc-hero-main">
         <p class="tc-k">Today’s review</p>
-        <div class="fc-due"><b>${ready}</b><span>${ready === 1 ? "card" : "cards"} ready<br><small>${st.due} due · ${Math.min(st.fresh, NEW_PER_SESSION)} new</small></span></div>
+        <div class="fc-due"><b>${ready}</b><span>${ready === 1 ? "question" : "questions"} ready<br><small>${st.due} due · ${Math.min(st.fresh, NEW_PER_SESSION)} new</small></span></div>
         <div class="fc-hero-btns">
           <button type="button" class="primary" data-deck="${key}" data-review="1"${ready ? "" : " disabled"}>${ready ? "Start review" : "All caught up"}</button>
           <button type="button" class="chip" data-deck="${key}" data-mode="quiz">${ICON_QUIZ}Quiz</button>
@@ -9571,7 +9593,7 @@ function renderCardsPane(def) {
         <p class="fc-next">${st.tomorrow ? `${st.tomorrow} due tomorrow · ` : ""}${st.week} due in the next 7 days</p>
       </div>
       <div class="fc-hero-side">
-        <div class="fc-hero-top"><span class="fc-hero-total"><b>${all.length.toLocaleString()}</b> cards</span><span class="fc-hero-pct">${pct}% mastered</span></div>
+        <div class="fc-hero-top"><span class="fc-hero-total"><b>${all.length.toLocaleString()}</b> questions</span><span class="fc-hero-pct">${pct}% mastered</span></div>
         ${bar3(st)}
         <div class="fc-hero-stats">
           <div><i class="fc-dot fresh"></i><b>${st.fresh.toLocaleString()}</b><span>New</span></div>
@@ -9580,10 +9602,10 @@ function renderCardsPane(def) {
         </div>
       </div>
     </div>
-    <div class="fc-how"><span><b>1</b> Review what’s due every day</span><span><b>2</b> Got it pushes a card further away: 1, 3, 7, 14, then 30 days</span><span><b>3</b> Again brings it back today</span></div>
+    <div class="fc-how"><span><b>1</b> Answer what’s due every day</span><span><b>2</b> Right answers come back later: 1, 3, 7, 14, then 30 days</span><span><b>3</b> Misses come back in the same session</span></div>
     <section class="fc-build">
       <div class="fc-build-head">
-        <div><h2>Choose what to study</h2><p>Tick whole topics, sections or single subtopics, then run flashcards or a quiz on just those.</p></div>
+        <div><h2>Choose what to study</h2><p>Tick whole topics, sections or single subtopics, then review or quiz just those.</p></div>
         <label class="qx-search fc-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input class="input" type="search" placeholder="Find a topic or subtopic" aria-label="Find a topic or subtopic" autocomplete="off" value="${esc(def.ui.fcFind || '')}"></label>
       </div>
       <div data-r="fctree"></div>
@@ -9613,14 +9635,14 @@ function renderFcTree(def) {
         const gs = vis.filter(x => x.group === g); if (!gs.length) return '';
         const gk = subs.filter(x => x.group === g).map(x => x.key);
         return `<div class="fc-group">
-          <button type="button" class="fc-ghead" data-fcpick="g:${esc(t.id)}|${esc(g)}" aria-pressed="${stateOf(gk) === 'on'}">${FC_CHECK(stateOf(gk))}<span>${esc(g)}</span><em>${uniq(gk).length} cards</em></button>
+          <button type="button" class="fc-ghead" data-fcpick="g:${esc(t.id)}|${esc(g)}" aria-pressed="${stateOf(gk) === 'on'}">${FC_CHECK(stateOf(gk))}<span>${esc(g)}</span><em>${uniq(gk).length} questions</em></button>
           <div class="fc-sublist">${gs.map(x => { const c = ix.get(x.key); const due = c.filter(x2 => isDueCard(x2)).length; return `<button type="button" class="fc-sub" data-fcpick="s:${esc(x.key)}" aria-pressed="${sel.has(x.key)}">${FC_CHECK(sel.has(x.key) ? 'on' : 'off')}<span class="fc-sub-name">${esc(x.name)}</span><span class="fc-sub-meta">${due ? `<em>${due} due</em>` : ''}${c.length}</span>${mini(c)}</button>`; }).join('')}</div>
         </div>`;
       }).join('');
       return `<div class="fc-topic${isOpen ? ' open' : ''}${nSel ? ' has-sel' : ''}">
         <div class="fc-row">
           <button type="button" class="fc-tick" data-fcpick="t:${esc(t.id)}" aria-pressed="${stateOf(keys) === 'on'}" aria-label="Choose all of ${esc(t.name)}">${FC_CHECK(stateOf(keys))}</button>
-          <button type="button" class="fc-row-main" data-fcopen="${esc(t.id)}" aria-expanded="${isOpen}"><b>${esc(t.name)}</b><span>${cs.length} cards · ${s.mastered} mastered${s.due ? ` · <em>${s.due} due</em>` : ""}${nSel ? ` · <strong>${nSel} of ${keys.length} chosen</strong>` : ""}</span>${bar3(s)}</button>
+          <button type="button" class="fc-row-main" data-fcopen="${esc(t.id)}" aria-expanded="${isOpen}"><b>${esc(t.name)}</b><span>${cs.length} questions · ${s.mastered} mastered${s.due ? ` · <em>${s.due} due</em>` : ""}${nSel ? ` · <strong>${nSel} of ${keys.length} chosen</strong>` : ""}</span>${bar3(s)}</button>
           <div class="fc-row-act">
             <button type="button" class="chip sm" data-deck="topic:${esc(t.id)}" data-review="1" aria-label="Review ${esc(t.name)}">${ICON_CARDS}Review</button>
             <button type="button" class="chip sm" data-deck="topic:${esc(t.id)}" data-mode="quiz" aria-label="Quiz on ${esc(t.name)}">${ICON_QUIZ}Quiz</button>
@@ -9640,12 +9662,12 @@ function renderFcTree(def) {
   if (keys.length) {
     const quizable = cs.filter(c => !c.noQuiz).length;
     bar.innerHTML = `<div class="fc-selbar-in">
-      <div class="fc-sel-main"><b>${keys.length} subtopic${keys.length === 1 ? '' : 's'} chosen</b><span>${cs.length} cards · ${srsStats(cs).mastered} mastered</span></div>
+      <div class="fc-sel-main"><b>${keys.length} subtopic${keys.length === 1 ? '' : 's'} chosen</b><span>${cs.length} questions · ${srsStats(cs).mastered} mastered</span></div>
       <div class="fc-sel-act">
         <button type="button" class="chip sm quiet" data-fcclear>Clear</button>
         <button type="button" class="chip" data-fcgo="opts">Options</button>
         <button type="button" class="chip" data-fcgo="quiz"${quizable >= 4 ? '' : ' disabled title="Choose a few more subtopics to make a quiz"'}>${ICON_QUIZ}Quiz</button>
-        <button type="button" class="primary" data-fcgo="cards">${ICON_CARDS}Flashcards</button>
+        <button type="button" class="primary" data-fcgo="cards">${ICON_CARDS}Review</button>
       </div></div>`;
   }
 }
@@ -10061,10 +10083,10 @@ function renderMistakes(def) {
   const head = `<div class="fc-hero glass mk-hero">
       <div class="fc-hero-main">
         <p class="tc-k">Your mistakes</p>
-        <div class="fc-due"><b>${list.length}</b><span>${list.length === 1 ? "card" : "cards"} to fix<br><small>A card leaves this list when you get it right twice in a row</small></span></div>
+        <div class="fc-due"><b>${list.length}</b><span>${list.length === 1 ? "question" : "questions"} to fix<br><small>A question leaves this list when you get it right twice in a row</small></span></div>
         <div class="fc-hero-btns">
           <button type="button" class="primary" data-miss="quiz" data-deck="${key}"${list.length ? "" : " disabled"}>Quiz my mistakes</button>
-          <button type="button" class="chip" data-miss="cards" data-deck="${key}"${list.length ? "" : " disabled"}>${ICON_CARDS}Flashcards</button>
+          <button type="button" class="chip" data-miss="cards" data-deck="${key}"${list.length ? "" : " disabled"}>${ICON_CARDS}Review them</button>
           ${list.length ? `<button type="button" class="chip quiet" data-missclear="${def.id}">Clear the list</button>` : ""}
         </div>
       </div>
@@ -10078,9 +10100,9 @@ function renderMistakes(def) {
   el.innerHTML = head + Object.entries(byTopic).map(([tid, cs]) => {
     const t = topicById(tid);
     return `<div class="fc-paper"><div class="fc-paper-head"><h3>${esc(t ? t.name : "Other")}</h3><span class="muted">${cs.length}</span></div>
-      ${cs.map(c => { const m = syl.miss[c.id]; return `<div class="mk-row">
-        <div class="mk-q"><span class="mk-prompt">${esc(c.prompt)}</span><b class="${c.quote ? "is-quote" : ""}">${esc(c.front)}</b></div>
-        <div class="mk-a">${esc(c.back)}</div>
+      ${cs.map(c => { const m = syl.miss[c.id], [mq, ma] = cardQA(c); return `<div class="mk-row">
+        <div class="mk-q"><b>${esc(mq)}</b></div>
+        <div class="mk-a">${esc(ma)}</div>
         <div class="mk-meta"><span class="mk-n">Missed ${m.n === 1 ? "once" : m.n + " times"}</span><span>${relDay(m.d)}</span>${m.ok ? `<span class="mk-ok">1 right so far</span>` : ""}<button type="button" class="chip sm quiet" data-missdel="${c.id}" aria-label="Remove from mistakes">Remove</button></div>
       </div>`; }).join("")}</div>`;
   }).join("");
@@ -10350,7 +10372,7 @@ renderPapers();
       traps: ["Forgetting to convert units first (kJ to J, g to kg, minutes to seconds).", "Rearranging wrongly under pressure: write the equation down before you substitute.", "Missing units or significant figures on the final answer.", "Vague answers about energy: name the stores and how energy is transferred."] },
     geo: { spec: "AQA GCSE 8035 · three papers · Paper 3 has a pre-release booklet",
       marks: ["Knowledge and understanding of places, processes and named case studies.", "Applying it: explaining and judging, especially in the 9-mark questions.", "Skills: maps, graphs, numbers and the pre-release booklet for Paper 3.", "SPaG marks on one 9-marker in each paper."],
-      loop: [["Flashcards for key terms and case study facts: places, numbers, dates.", "cards"], ["Blurt a case study, then check it.", "seg:blurt"], ["Label a diagram from memory: coasts, rivers, hazards.", "seg:diagrams"], ["Plan or write one 9-mark answer.", "seg:essays"]],
+      loop: [["Flashcards due today: key terms.", "cards"], ["Blurt a case study, then check it.", "seg:blurt"], ["Label a diagram from memory: coasts, rivers, hazards.", "seg:diagrams"], ["Plan or write one 9-mark answer.", "seg:essays"]],
       prompts: ["Mark my 9-mark answer with the AQA levels. Tell me if my judgement is clear and if I used enough case study detail:\n[paste question and answer]", "Quiz me on my case studies: you name one, I give 5 specific facts (places, numbers, dates). Tell me what I missed.", "Here is the Paper 3 pre-release booklet summary. Ask me the kinds of questions AQA could set on it:\n[paste summary]"],
       traps: ["Case studies with no specific facts or numbers.", "“Evaluate” and “to what extent” answers with no final judgement.", "Skipping the skills questions you can practise: grid references, graphs, percentages.", "Not knowing the pre-release booklet well before Paper 3."] },
     psy: { spec: "AQA GCSE 8182 · two papers",
