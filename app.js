@@ -1448,6 +1448,12 @@ const QUOTES = [];
 const SUBJECTS = [];
 const ALL_SUBS = [];
 const G9 = '<span class="g9-badge"><i>9</i>Grade 9 insight</span>';
+/* YouTube video links (notes/videos-science.js): a "Video" button with a TV icon that opens the video in a new tab */
+const ICON_TV = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="m8.5 3 3.5 4 3.5-4M10.5 11.2v5.6l4.6-2.8z"/></svg>';
+const videoBtn = (kind, x) => {
+  const v = window.ORBIT_VIDEO && window.ORBIT_VIDEO[kind](x);
+  return v ? `<a class="chip sm vid-btn" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" title="${esc(v.title)}" aria-label="Video: ${esc(v.title)}">${ICON_TV}Video</a>` : '';
+};
 const qOpen = new Set();
 const isPlotTag = t => /^(Act|Stave) /.test(t);
 const MODEL_HEADS = ['Model sentence', 'Comparison starter', 'Sample opening', 'Sample thesis statements', 'Model answer'];
@@ -1722,7 +1728,7 @@ function renderSubject(def) {
             <span><span class="topic-name">${esc(t.name)}</span><span class="topic-kind">${t.kind} · ${t.subs.length} subtopics${tm ? ` · ${fmtTime(tm)} logged` : ""}</span></span>
             ${ragBar(c)}<span class="topic-pct">${c.score}%</span>${chev}
           </button>
-          <div class="drop-body" role="region" aria-label="${esc(t.name)} subtopics"><div class="drop-inner"><div class="drop-content"><button type="button" class="chip sm ss-btn" data-summary="${t.id}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>One-page summary</button><div class="sub-groups">
+          <div class="drop-body" role="region" aria-label="${esc(t.name)} subtopics"><div class="drop-inner"><div class="drop-content"><div class="topic-acts"><button type="button" class="chip sm ss-btn" data-summary="${t.id}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>One-page summary</button>${videoBtn("topic", t)}</div><div class="sub-groups">
             ${t.groups.map(([g], gi) => `<div class="sub-group dc-item" style="--i:${gi}">${def.noCards ? `<h4 class="plain">${g}</h4>` : `<h4><button type="button" class="group-deck" data-deck="group:${t.id}|${esc(g)}" title="Revise all of ${esc(g)}">${g}<span>${deckCount(`group:${t.id}|${g}`)} cards →</span></button></h4>`}${t.subs.filter(s => s.group === g).map(s => {
               const r = syl.ratings[s.key] || "";
               return `<div class="sub-row"><button type="button" class="rag-dot" data-key="${s.key}" data-r="${r}" aria-label="${esc(s.name)}: ${RAG_LABEL[r]}. Tap to change"><i></i></button><button type="button" class="sub-link" data-open="${s.key}"${def.ui.detailKey === s.key && isSplit(def) ? ' aria-current="true"' : ''}><span>${esc(s.name)}</span>${arrow}</button></div>`;
@@ -1755,6 +1761,7 @@ function renderSubjectDetail(def, animate) {
     <div class="sd-bar"><button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button></div>
     <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
     <h1 class="page-title">${esc(s.name)}</h1>
+    ${videoBtn("sub", s)}
     <div class="field"><span>How confident are you?</span>
       <div class="chips rag">${["red", "amber", "green"].map(k => `<button type="button" class="chip" data-set="${k}" aria-pressed="${r === k}"><i class="dot ${k}"></i>${RAG_LABEL[k]}</button>`).join("")}</div>
     </div>

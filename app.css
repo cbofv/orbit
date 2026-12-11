@@ -1661,6 +1661,13 @@ body.nav-dragging, body.nav-dragging * { cursor: grabbing !important; }
 .mk-ok { color: #5fe3a1; }
 .mk-meta .chip { margin-left: auto; }
 .ss-btn { margin: 0 0 16px; }
+.topic-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+.topic-acts .ss-btn { margin: 0; }
+/* Video buttons (YouTube) */
+.vid-btn { text-decoration: none; }
+.vid-btn svg { color: #ff4e45; }
+.vid-btn:hover { border-color: rgba(255, 78, 69, .55); }
+.sub-detail > .vid-btn { margin: 2px 0 14px; }
 
 /* Summary sheet overlay */
 .sumsheet { position: fixed; inset: 0; z-index: 72; display: flex; flex-direction: column; background: var(--scrim); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
