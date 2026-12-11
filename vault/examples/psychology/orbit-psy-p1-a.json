@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "id": "orchard-psy-p1-a",
+  "id": "orbit-psy-p1-a",
   "official": false,
   "subject": "Psychology",
   "qualification": "GCSE",
@@ -8,7 +8,7 @@
   "spec": "8182",
   "tier": null,
   "year": 2026,
-  "series": "Orchard practice set A",
+  "series": "Orbit practice set A",
   "paper": "Paper 1",
   "paperNum": 1,
   "title": "Cognition and behaviour: memory and research methods",
@@ -22,7 +22,7 @@
   "instructions": [
     "Answer all questions.",
     "Use the item to help you answer question 02.",
-    "This is a shortened Orchard practice paper in the AQA Paper 1 style. It is not an official AQA paper."
+    "This is a shortened Orbit practice paper in the AQA Paper 1 style. It is not an official AQA paper."
   ],
   "sources": [
     {

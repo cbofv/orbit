@@ -1,4 +1,4 @@
-/* The Orchard: diagrams and tables for the Spanish notes (AQA GCSE Spanish 8692, Higher tier).
+/* Orbit: diagrams and tables for the Spanish notes (AQA GCSE Spanish 8692, Higher tier).
    Each entry in window.NOTE_FIGS is an SVG drawing or an HTML table. A subtopic shows one with
    figs: [[where, key, caption]] in notes/spanish.js (see figHTML() in app.js).
    Drawings use currentColor and the colour classes in app.css (.nfig …), so they suit every theme.

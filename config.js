@@ -4,7 +4,7 @@
    Both are safe to be public: what each person can read or change
    is enforced by the rules in supabase/setup.sql.
    ============================================================ */
-window.ORCHARD_CONFIG = {
+window.ORBIT_CONFIG = {
   supabaseUrl: "https://jxxbadgsundbrkdfvpwp.supabase.co",
   supabaseKey: "sb_publishable_04P31SSfUIRKNHRQf7HlIg_NqDyTUmo",
   // Change to true once Google sign-in is set up in Supabase (see the README)

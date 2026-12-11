@@ -1,4 +1,4 @@
-/* The Orchard: The Vault. Built only from the theme's variables, so it follows every theme. */
+/* Orbit: The Vault. Built only from the theme's variables, so it follows every theme. */
 #view-vault { --vt-r: 18px; }
 #view-vault .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #view-vault svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

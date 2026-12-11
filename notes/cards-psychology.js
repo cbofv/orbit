@@ -1,7 +1,7 @@
-/* The Orchard: hand-written flashcards for Psychology (AQA 8182). The named studies have their own cards
+/* Orbit: hand-written flashcards for Psychology (AQA 8182). The named studies have their own cards
    in the Named Studies tab; these cover the rest of the specification. */
 (function () {
-  const C = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
+  const C = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
 
   C('pmem', {
     'Encoding, storage and retrieval': [['Name three types of encoding.', 'Acoustic, visual and semantic.'], ['Define retrieval.', 'Recovering information from storage.'], ['What is the difference between recall and recognition?', 'Recall: retrieving without cues. Recognition: identifying from options.']],

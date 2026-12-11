@@ -1,4 +1,4 @@
-/* The Orchard: diagrams and summary tables for the Maths and Further Maths notes
+/* Orbit: diagrams and summary tables for the Maths and Further Maths notes
    (AQA GCSE Mathematics 8300 and AQA Level 2 Further Mathematics 8365).
    Each entry in window.NOTE_FIGS is an SVG drawing or an HTML table. A subtopic shows one with
    figs: [[where, key, caption]] in notes/maths.js or notes/further-maths.js (see figHTML() in app.js).

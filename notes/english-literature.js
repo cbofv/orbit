@@ -1,4 +1,4 @@
-/* The Orchard: English Literature notes (AQA GCSE English Literature 8702).
+/* Orbit: English Literature notes (AQA GCSE English Literature 8702).
    Set texts: Macbeth, A Christmas Carol, An Inspector Calls, Power and Conflict poetry, plus unseen poetry.
    This file is the single source for these notes: app.js starts each NOTES entry empty and
    applyExtraNotes() fills it from here. Each subtopic has a summary (s), key points (p), sections such as
@@ -7,7 +7,7 @@
    paraphrased rather than quoted, as they are still in copyright. Hand-written flashcards are in
    notes/cards-english-literature.js. */
 (function () {
-  const add = (topic, notes) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes });
+  const add = (topic, notes) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes });
 
   /* ============ Macbeth ============ */
   add('macbeth', {

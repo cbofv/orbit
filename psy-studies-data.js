@@ -1,4 +1,4 @@
-/* The Orchard: Psychology named studies and theories, Paper 1 (Cognition and behaviour).
+/* Orbit: Psychology named studies and theories, Paper 1 (Cognition and behaviour).
    Read by psy-studies.js. Text may use <b> and <i> only.
    Figures follow those taught for AQA GCSE Psychology (8182); where sources disagree,
    the note says so. */

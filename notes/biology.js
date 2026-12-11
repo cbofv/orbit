@@ -1,4 +1,4 @@
-/* The Orchard: complete Biology notes (AQA GCSE Biology 8461, separate science, Higher tier).
+/* Orbit: complete Biology notes (AQA GCSE Biology 8461, separate science, Higher tier).
    This file is the only source of the Biology notes: app.js keeps empty NOTES objects for Biology and
    applyExtraNotes() fills them from here. Each subtopic has:
      s     a one-line summary
@@ -8,7 +8,7 @@
      g9    a Grade 9 insight (notes/g9-biology.js fills any that are missing)
    "(HT)" marks Higher-tier-only content. Spec references: notes-progress/SPEC_CHECKLIST.md. */
 (function () {
-  const add = (topic, notes, groups) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes, groups });
+  const add = (topic, notes, groups) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes, groups });
 
   /* ============ 4.1 Cell biology ============ */
   add('bcell', {

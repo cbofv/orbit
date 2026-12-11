@@ -1,4 +1,4 @@
-/* The Orchard: Practice questions (a tab on every subject page).
+/* Orbit: Practice questions (a tab on every subject page).
 
    Every subtopic gets a bank of exam-style questions worth a range of marks, built from that
    subject's notes, so the questions always match what the notes teach:
@@ -11,12 +11,12 @@
      - Psychology: the 9-mark question for each named study, with its plan and model answer
      - Maths and Further Maths: freshly generated questions at five levels (new ones every time)
    Practise one subtopic, quiz a whole topic, or the whole subject. Answers are marked by the
-   student against the mark scheme (like the Vault), and results sync through orchardDoc. */
+   student against the mark scheme (like the Vault), and results sync through orbitDoc. */
 (function () {
   "use strict";
   if (typeof SUBJECTS === "undefined") return;
-  const H = OrchardUtil.esc;
-  const doc = window.orchardDoc ? window.orchardDoc("practice", { runs: [] })
+  const H = OrbitUtil.esc;
+  const doc = window.orbitDoc ? window.orbitDoc("practice", { runs: [] })
     : { data: { runs: [] }, save() {}, on() {} };
   const HISTORY_MAX = 120;
   const rnd = n => Math.floor(Math.random() * n);
@@ -29,7 +29,7 @@
   const KIND = { exam: "Exam-style", worked: "Worked problem", card: "Short answer", fact: "Recall", trans: "Translation", explain: "Describe and explain", mistake: "Spot the error", nine: "Extended answer", gen: "Generated" };
   const BANDS = [["all", "All marks"], ["1-2", "1–2 marks"], ["3-4", "3–4 marks"], ["5-6", "5–6 marks"], ["7+", "7+ marks"]];
   const inBand = (m, b) => b === "all" || (b === "1-2" ? m <= 2 : b === "3-4" ? m >= 3 && m <= 4 : b === "5-6" ? m >= 5 && m <= 6 : m >= 7);
-  const LEN_KEY = "orchard-pq-len";
+  const LEN_KEY = "orbit-pq-len";
   let quizLen = 10;
   try { quizLen = +localStorage.getItem(LEN_KEY) || 10; } catch (e) {}
 
@@ -163,7 +163,7 @@
   }
   /* Maths and Further Maths: fresh generated questions, two at each level */
   function genFor(s, seed) {
-    const g = window.orchardGen && window.orchardGen[s.topic.def.id]; if (!g) return [];
+    const g = window.orbitGen && window.orbitGen[s.topic.def.id]; if (!g) return [];
     const key = s.topic.id + "|" + s.name, out = [];
     if (!g.keys().includes(key)) return out;
     [1, 1, 2, 2, 3, 3, 4, 4, 5, 5].forEach((d, i) => {
@@ -173,8 +173,8 @@
     });
     return out;
   }
-  const hasGen = def => !!(window.orchardGen && window.orchardGen[def.id]);
-  const genCount = s => { const g = window.orchardGen && window.orchardGen[s.topic.def.id]; return g && g.keys().includes(s.topic.id + "|" + s.name) ? 10 : 0; };
+  const hasGen = def => !!(window.orbitGen && window.orbitGen[def.id]);
+  const genCount = s => { const g = window.orbitGen && window.orbitGen[s.topic.def.id]; return g && g.keys().includes(s.topic.id + "|" + s.name) ? 10 : 0; };
   const fullBank = (s, seed) => bankFor(s).concat(genFor(s, seed == null ? (Math.random() * 2 ** 31) >>> 0 : seed));
 
   /* ---------------- State ---------------- */
@@ -256,7 +256,7 @@
     if (runs().length > HISTORY_MAX) doc.data.runs = runs().slice(-HISTORY_MAX);
     r.runId = rec.id;
     doc.save();
-    document.dispatchEvent(new CustomEvent("orchard-grow", { detail: { kind: "practice", n: 1 } }));
+    document.dispatchEvent(new CustomEvent("orbit-grow", { detail: { kind: "practice", n: 1 } }));
   }
   const runById = id => runs().find(x => x.id === id);
   function setCounted(id, on) { const x = runById(id); if (!x) return; x.c = !!on; doc.save(); }
@@ -505,12 +505,12 @@
   }
 
   /* ---------------- Register the tab's renderer on every subject ---------------- */
-  window.orchardPanes = window.orchardPanes || {};
-  SUBJECTS.forEach(def => { (window.orchardPanes[def.id] = window.orchardPanes[def.id] || {}).practice = draw; });
+  window.orbitPanes = window.orbitPanes || {};
+  SUBJECTS.forEach(def => { (window.orbitPanes[def.id] = window.orbitPanes[def.id] || {}).practice = draw; });
   // The tab may already be open (e.g. a page reload while it was selected)
   SUBJECTS.forEach(def => { if (def.ui && def.ui.seg === "practice" && def.el && def.el.panes.practice) draw(def.el.panes.practice, def); });
   doc.on && doc.on(() => SUBJECTS.forEach(def => { const p = def.el && def.el.panes.practice; if (p && !p.hidden && !st(def).run) draw(p, def); }));
 
   /* For the tests and for anything else that wants the bank */
-  window.orchardPractice = { bankFor, fullBank, runs, derived, count: def => def.subs.reduce((a, s) => a + bankFor(s).length + genCount(s), 0) };
+  window.orbitPractice = { bankFor, fullBank, runs, derived, count: def => def.subs.reduce((a, s) => a + bankFor(s).length + genCount(s), 0) };
 })();

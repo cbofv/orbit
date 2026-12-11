@@ -1,4 +1,4 @@
-/* The Orchard: Practice questions tab (practice.js) */
+/* Orbit: Practice questions tab (practice.js) */
 #o .pq { display: grid; gap: 16px; }
 #o .pq[hidden] { display: none; }
 #o .pq .glass { border-radius: var(--o-r-lg, 18px); padding: 20px 22px; background: var(--o-surface, var(--glass)); border: 1px solid var(--o-border, var(--line)); }

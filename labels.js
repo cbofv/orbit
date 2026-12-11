@@ -1,4 +1,4 @@
-/* The Orchard: Label the diagram.
+/* Orbit: Label the diagram.
    Any notes diagram with three or more labels can be turned into a test: the labels are hidden
    behind numbers and you type what each one is. Labels are the ones drawn with a leader line
    (L() in notes/figs-*.js) plus any text with the class "lq".
@@ -7,8 +7,8 @@
    Best scores are saved to your account (data/users/<uid>/labels). */
 (function () {
   "use strict";
-  const H = OrchardUtil.esc;
-  const Doc = window.orchardDoc || ((n, d) => ({ data: JSON.parse(JSON.stringify(d)), save() {}, on() {} }));
+  const H = OrbitUtil.esc;
+  const Doc = window.orbitDoc || ((n, d) => ({ data: JSON.parse(JSON.stringify(d)), save() {}, on() {} }));
   const prog = Doc("labels", { best: {} });
   const FIGS = () => window.NOTE_FIGS || {};
   const TAB_SUBJECTS = ["bio", "chem", "phys", "geo"];
@@ -202,8 +202,8 @@
         ${todo ? `<button type="button" class="primary" data-lq-open="${H(todo.key)}">${full === all.length ? "Do one again" : Object.keys(best).some(k => all.some(x => x.key === k)) ? "Next diagram" : "Start"}</button>` : ""}</section>
       ${topics.map(t => `<section class="lq-topic"><h3>${H(t)}</h3><div class="lq-grid">${all.filter(x => x.topic === t).map(x => `<button type="button" class="lq-tile glass" data-lq-open="${H(x.key)}"><span class="lq-thumb nfig" aria-hidden="true">${FIGS()[x.key]}</span><span class="lq-tt"><b>${H(x.title)}</b><small>${H(x.sub)} · ${countOf(x.key)} labels</small></span>${badge(x.key)}</button>`).join("")}</div></section>`).join("")}`;
   }
-  window.orchardPanes = window.orchardPanes || {};
-  TAB_SUBJECTS.forEach(id => { (window.orchardPanes[id] = window.orchardPanes[id] || {}).diagrams = pane; });
+  window.orbitPanes = window.orbitPanes || {};
+  TAB_SUBJECTS.forEach(id => { (window.orbitPanes[id] = window.orbitPanes[id] || {}).diagrams = pane; });
   const paneOf = node => node.closest("[data-lq-pane]");
   const defOf = el => (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).find(d => d.id === el.dataset.lqPane);
   function redraw(el) { const def = defOf(el); if (def) { pane(el, def); el.scrollIntoView({ block: "start" }); scrollBy(0, -90); } }
@@ -242,5 +242,5 @@
     box.querySelectorAll(".lq-m").forEach(g => g.classList.toggle("lq-cur", +g.dataset.i === i));
   });
 
-  window.orchardLabels = { list, eligible, right, keysOf };
+  window.orbitLabels = { list, eligible, right, keysOf };
 })();

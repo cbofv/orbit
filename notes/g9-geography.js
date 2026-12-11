@@ -1,7 +1,7 @@
-/* The Orchard: Grade 9 insights for Geography subtopics that did not have one (AQA 8035).
+/* Orbit: Grade 9 insights for Geography subtopics that did not have one (AQA 8035).
    Added by applyExtraNotes(); an existing insight is never replaced. */
 (function () {
-  const G = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
+  const G = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
 
   G('ghaz', {
     'What is a natural hazard?': 'Risk depends on vulnerability and capacity to cope, not just the size of the event. The same hazard can be a minor event in a wealthy country and a disaster in a poorer one — use this idea to frame any hazard essay.',

@@ -1,4 +1,4 @@
-/* The Orchard: small helpers shared by every script. index.html loads this first.
+/* Orbit: small helpers shared by every script. index.html loads this first.
    esc(s): makes text safe to put inside HTML, including inside attributes in
    either kind of quotes. null and undefined become "". */
 (function () {
@@ -11,5 +11,5 @@
     const s = w.length >= 2 ? (w[0][0] || "") + (w[1][0] || "") : (w[0] || "").slice(0, 2);
     return s.toUpperCase() || "?";
   };
-  window.OrchardUtil = Object.freeze({ esc, initials });
+  window.OrbitUtil = Object.freeze({ esc, initials });
 })();

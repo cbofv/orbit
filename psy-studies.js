@@ -1,4 +1,4 @@
-/* The Orchard: Psychology → Named Studies.
+/* Orbit: Psychology → Named Studies.
    Every named study and theory in AQA GCSE Psychology (8182): for studies the aim,
    procedure, results and conclusion (APRC), key facts and a full evaluation; for
    theories the key ideas, evidence and evaluation. Each has its own flashcards and a
@@ -8,7 +8,7 @@
    when signed out. */
 (function () {
   "use strict";
-  const H = s => OrchardUtil.esc(String(s == null ? "" : s));
+  const H = s => OrbitUtil.esc(String(s == null ? "" : s));
   /* Content uses <b>…</b> and <i>…</i> only; everything else is escaped */
   const rich = s => H(s).replace(/&lt;(\/?)(b|i)&gt;/g, "<$1$2>");
   const ALL = () => (window.PSY_NAMED || []);
@@ -16,7 +16,7 @@
   const U = { view: null, paper: "all", kind: "all", q: "", deck: null, i: 0, flip: false, all: false };
 
   /* ---------- saved progress ---------- */
-  const LS = "orchard-psy-studies";
+  const LS = "orbit-psy-studies";
   const P = { known: {}, drafts: {}, doc: null };
   try { Object.assign(P, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
   let saveT = 0;
@@ -30,8 +30,8 @@
   }
   (async () => {
     try {
-      if (!window.orchardStore || !window.orchardStore.use) return;
-      const db = await window.orchardStore.use("db"), user = db && await window.orchardStore.use("user");
+      if (!window.orbitStore || !window.orbitStore.use) return;
+      const db = await window.orbitStore.use("db"), user = db && await window.orbitStore.use("user");
       const uid = user && await user.id();
       if (!db || !uid) return;
       P.doc = db.doc(`data/users/${uid}/psy-studies`);
@@ -174,7 +174,7 @@
   }
   function top(el) { const t = el.getBoundingClientRect().top + scrollY - 90; if (scrollY > t) scrollTo({ top: Math.max(0, t) }); }
 
-  (window.orchardPanes = window.orchardPanes || {}).psy = Object.assign((window.orchardPanes || {}).psy || {}, {
+  (window.orbitPanes = window.orbitPanes || {}).psy = Object.assign((window.orbitPanes || {}).psy || {}, {
     studies(el) {
       render(el);
       if (el.dataset.wired) return;

@@ -21,7 +21,7 @@ from fractions import Fraction
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAPERS = ROOT / "vault" / "papers"
 INDEX = ROOT / "vault" / "index.json"
-# Worked examples of every feature (the old "Orchard practice" papers). They are not listed on the
+# Worked examples of every feature (the old "Orbit practice" papers). They are not listed on the
 # site; the smoke tests and previews read their own catalogue, vault/examples/index.json.
 EXAMPLES = ROOT / "vault" / "examples"
 EXAMPLES_INDEX = EXAMPLES / "index.json"

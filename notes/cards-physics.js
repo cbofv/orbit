@@ -1,7 +1,7 @@
-/* The Orchard: hand-written flashcards for Physics (AQA 8463), in exam wording.
+/* Orbit: hand-written flashcards for Physics (AQA 8463), in exam wording.
    Equation cards give the equation and units; calculation cards give a worked answer. */
 (function () {
-  const C = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
+  const C = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
 
   C('fen', {
     'Energy stores and systems': [['Name eight energy stores.', 'Kinetic, gravitational potential, elastic potential, thermal (internal), chemical, magnetic, electrostatic, nuclear.'], ['Describe the energy transfer when a ball is thrown upwards.', 'Kinetic store decreases; gravitational potential store increases.'], ['What is a system?', 'An object or group of objects.']],

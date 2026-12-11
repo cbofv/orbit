@@ -1,4 +1,4 @@
-/* The Orchard: The Vault's handwriting canvas, made for Apple Pencil.
+/* Orbit: The Vault's handwriting canvas, made for Apple Pencil.
 
    - Only a pen (or a mouse) draws. A finger scrolls the page, so a resting palm
      does nothing. Devices without a pen can turn on "Finger" drawing.
@@ -27,7 +27,7 @@
   const RULE = { lined: 44, grid: 25 };
   const STEADY = 0.6;                   // how far each point moves towards the pen (1 = no steadying)
   const ERASERS = [[9, "Small"], [18, "Medium"], [34, "Large"]];   // radius on the 1000-wide page
-  const PEN_KEY = "orchard-vault-pen";
+  const PEN_KEY = "orbit-vault-pen";
 
   const read = () => { try { return JSON.parse(localStorage.getItem(PEN_KEY) || "{}") || {}; } catch (e) { return {}; } };
   const tool = Object.assign({ colour: 0, size: 1, finger: false, erase: "part", eSize: 1 }, read(), { mode: "pen" });

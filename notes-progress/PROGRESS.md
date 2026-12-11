@@ -6,7 +6,7 @@ without changing the site's design. Agreed plan (30 November 2026):
 - **Add, don't rewrite.** Existing subtopic names and points stay as they are (renaming a subtopic loses its
   red/amber/green rating; rewording a point resets that flashcard). New points and sections are added.
 - **Where the new notes live:** `notes/<subject>.js`, loaded before `app.js`. Each file pushes
-  `{ topic, groups?, notes }` onto `window.ORCHARD_NOTES`; `app.js` merges them in (`addExtraSubtopics`,
+  `{ topic, groups?, notes }` onto `window.ORBIT_NOTES`; `app.js` merges them in (`addExtraSubtopics`,
   `applyExtraNotes`). Maths and Further Maths entries use `maths: true` and merge into the method notes (MXN).
   Every new `<b>Label:</b>` point and every new section also becomes flashcards automatically.
 - **What goes in:** key terms worded as mark schemes expect, deeper explanations, equations and units, worked
@@ -111,14 +111,14 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   “Key terms” (worked examples and long sentences made poor “first words … rest” cards, which also became poor
   Exam mixer questions). Hand-written question cards go in `notes/cards-<subject>.js` as `cards: [[q, a], …]`
   (kind "qa" in buildCards).
-- **Exam questions:** new Orchard practice papers go in `vault/papers/<subject>/` (own questions, mark schemes and
+- **Exam questions:** new Orbit practice papers go in `vault/papers/<subject>/` (own questions, mark schemes and
   topic tags), built with `python3 tools/vault_build.py`.
 
 **Where Session 2 ended (1 December 2026):**
 - Hand-written question cards for every content subject (Biology, Chemistry, Physics, Psychology, Geography, RS,
   English Literature, Spanish): about 1,700 cards. The deck is now about 9,600 cards.
 - A Grade 9 insight on every subtopic of every subject (about 600 added; Maths uses the method-note tip).
-- 15 new Orchard practice papers, so the Vault has 18 in all: Biology 1–2, Chemistry 1–2, Physics 1–2, Maths 1–2,
+- 15 new Orbit practice papers, so the Vault has 18 in all: Biology 1–2, Chemistry 1–2, Physics 1–2, Maths 1–2,
   Further Maths 1, Psychology 1–2, Geography 1–2, RS 1–2, English Literature 1–2, Spanish Reading. Every topic tag
   is real and every numerical answer was checked by computation.
 - Evaluation sections for Psychology theories that only had description; 12-mark angles for six RS Themes issues.
@@ -130,7 +130,7 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
 - Biology question cards for 4.5–4.7 (bhom, binh, beco).
 - Chemistry question cards for every topic (notes/cards-chemistry.js).
 - Physics question cards for every topic (notes/cards-physics.js).
-- Exam questions: new Orchard practice papers in the Vault — Biology Paper 2 set A (33 marks), Chemistry Papers 1 and 2 set A (31 and 29 marks), with mark schemes, 6-mark level descriptors and topic tags (so they feed topic practice and Questions to redo).
+- Exam questions: new Orbit practice papers in the Vault — Biology Paper 2 set A (33 marks), Chemistry Papers 1 and 2 set A (31 and 29 marks), with mark schemes, 6-mark level descriptors and topic tags (so they feed topic practice and Questions to redo).
 - Physics Papers 1 and 2 set A (29 and 30 marks). tests/vault-check.mjs opens every Vault paper and the Check papers page: all 8 papers open, every topic tag is real.
 - Psychology and Geography question cards (notes/cards-psychology.js, notes/cards-geography.js).
 - Vault: Psychology Paper 2 set A (30 marks, with a 9-marker) and Geography Paper 1 set A (32 marks, 4-markers and a 9+3 SPaG question).

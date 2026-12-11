@@ -1,4 +1,4 @@
-/* The Orchard: interface chrome.
+/* Orbit: interface chrome.
    Adds the header breadcrumb, search button, account avatar, sidebar account
    card, page footer and keyboard shortcuts. Purely additive: it reads the
    app's own TABS list and buttons, and never changes saved data. */
@@ -6,7 +6,7 @@
   "use strict";
   const $ = s => document.querySelector(s);
   const el = (tag, attrs, html) => { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (html != null) e.innerHTML = html; return e; };
-  const escH = OrchardUtil.esc;
+  const escH = OrbitUtil.esc;
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const tabs = typeof TABS !== "undefined" ? TABS : [];
 
@@ -17,8 +17,8 @@
   function updateCrumbs() {
     const id = (location.hash || "#home").slice(1).split("/")[0];
     const t = tabs.find(x => x.id === id) || tabs[0] || { label: "Home" };
-    // "The Orchard" always leads home
-    crumbs.innerHTML = `<a class="o-home" href="#home" title="Home">The Orchard</a><i aria-hidden="true"></i><b>${escH(t.label)}</b>`;
+    // "Orbit" always leads home
+    crumbs.innerHTML = `<a class="o-home" href="#home" title="Home">Orbit</a><i aria-hidden="true"></i><b>${escH(t.label)}</b>`;
   }
   addEventListener("hashchange", updateCrumbs);
   updateCrumbs();
@@ -59,26 +59,26 @@
 
   function showMe(me) {
     if (!me) return;
-    const initials = OrchardUtil.initials(me.name);
-    if (!window.orchardProfile) document.querySelectorAll(".o-avatar").forEach(a => (a.textContent = initials));
+    const initials = OrbitUtil.initials(me.name);
+    if (!window.orbitProfile) document.querySelectorAll(".o-avatar").forEach(a => (a.textContent = initials));
     avatar.title = `${me.name} · ${me.email}`;
     foot.querySelector(".o-acct-who").innerHTML = `<b>${escH(me.name)}</b><span>${escH(me.email)}</span>`;
   }
-  if (window.orchardAuth) window.orchardAuth.me().then(showMe).catch(() => {});
+  if (window.orbitAuth) window.orbitAuth.me().then(showMe).catch(() => {});
   /* With a Social profile, show its picture and name instead of initials */
   function showProfile(p) {
-    if (!p || !window.orchardSocial || !window.orchardSocial.avatar) return;
-    const pic = window.orchardSocial.avatar(p);
+    if (!p || !window.orbitSocial || !window.orbitSocial.avatar) return;
+    const pic = window.orbitSocial.avatar(p);
     document.querySelectorAll(".o-avatar").forEach(a => { a.innerHTML = pic; a.classList.add("has-pic"); });
     const who = foot.querySelector(".o-acct-who b");
     if (who) who.textContent = p.display_name;
   }
-  addEventListener("orchard-profile", e => showProfile(e.detail));
-  if (window.orchardProfile) showProfile(window.orchardProfile);
+  addEventListener("orbit-profile", e => showProfile(e.detail));
+  if (window.orbitProfile) showProfile(window.orbitProfile);
   // Keep in step when the name changes in Settings
   new MutationObserver(() => {
     const n = document.getElementById("acct-name");
-    if (n && window.orchardAuth) window.orchardAuth.me().then(me => { me.name = n.textContent; showMe(me); });
+    if (n && window.orbitAuth) window.orbitAuth.me().then(me => { me.name = n.textContent; showMe(me); });
   }).observe(document.getElementById("prefs") || document.body, { subtree: true, characterData: true, childList: true });
 
   /* ---------- Home: date under the greeting ---------- */
@@ -110,7 +110,7 @@
   const main = document.querySelector("main");
   const year = new Date().getFullYear();
   const footer = el("footer", { className: "o-foot" },
-    `<span><b>The Orchard</b> · GCSE revision planner</span>
+    `<span><b>Orbit</b> · GCSE revision planner</span>
      <span class="o-sync"><i aria-hidden="true"></i>Saved to your account</span>
      <span class="o-foot-r">
        <button type="button" data-o="keys">Keyboard shortcuts <kbd>?</kbd></button>
@@ -170,7 +170,7 @@ const O_SUBJECT_COLOURS = {
   const nav = document.getElementById("nav");
   const drawer = document.getElementById("drawer");
   if (!nav || !drawer) return;
-  const escH = OrchardUtil.esc;
+  const escH = OrbitUtil.esc;
 
   /* Brand: add the course line under the name */
   const title = drawer.querySelector(".drawer-title");
@@ -178,13 +178,13 @@ const O_SUBJECT_COLOURS = {
     const name = [...title.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
     const wrap = document.createElement("span");
     wrap.className = "o-brand-text";
-    wrap.innerHTML = `<b>The Orchard</b><span class="o-brand-sub">GCSE · Summer 2027</span>`;
+    wrap.innerHTML = `<b>Orbit</b><span class="o-brand-sub">GCSE · Summer 2027</span>`;
     if (name) name.replaceWith(wrap); else title.appendChild(wrap);
   }
 
   let collapsed = {};
-  try { collapsed = JSON.parse(localStorage.getItem("orchard-nav-collapsed") || "{}") || {}; } catch (e) {}
-  const saveCollapsed = () => { try { localStorage.setItem("orchard-nav-collapsed", JSON.stringify(collapsed)); } catch (e) {} };
+  try { collapsed = JSON.parse(localStorage.getItem("orbit-nav-collapsed") || "{}") || {}; } catch (e) {}
+  const saveCollapsed = () => { try { localStorage.setItem("orbit-nav-collapsed", JSON.stringify(collapsed)); } catch (e) {} };
 
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   function meta(id) {
@@ -206,7 +206,7 @@ const O_SUBJECT_COLOURS = {
         const n = evStore.events.filter(e => e.date === today()).length;
         return n ? String(n) : "";
       }
-      if (id === "social" && window.orchardSocial) return window.orchardSocial.badge() || "";
+      if (id === "social" && window.orbitSocial) return window.orbitSocial.badge() || "";
     } catch (e) {}
     return "";
   }
@@ -252,7 +252,7 @@ const O_SUBJECT_COLOURS = {
   addEventListener("hashchange", () => setTimeout(decorate, 0));
   decorate();
   setInterval(decorate, 20000);
-  window.orchardNavRefresh = decorate;
+  window.orbitNavRefresh = decorate;
 })();
 
 /* ==========================================================================
@@ -261,7 +261,7 @@ const O_SUBJECT_COLOURS = {
 (function subjects() {
   "use strict";
   if (typeof SUBJECTS === "undefined" || typeof renderSubject !== "function") return;
-  const escH = OrchardUtil.esc;
+  const escH = OrbitUtil.esc;
   const RANK = { red: 3, amber: 2, "": 1, green: 0 };
   const LABEL = { red: "Struggled", amber: "Getting there", "": "Not rated", green: "Confident" };
   const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -379,7 +379,7 @@ const O_SUBJECT_COLOURS = {
   const dock = document.querySelector(".dock"), foot = document.querySelector(".o-foot .o-foot-r");
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "icon-btn o-install"; btn.hidden = true;
-  btn.title = "Install The Orchard as an app"; btn.setAttribute("aria-label", "Install The Orchard as an app");
+  btn.title = "Install Orbit as an app"; btn.setAttribute("aria-label", "Install Orbit as an app");
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>';
   if (dock) dock.insertBefore(btn, dock.querySelector("#focus-btn") || null);
   const link = document.createElement("button");
@@ -388,7 +388,7 @@ const O_SUBJECT_COLOURS = {
   const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if (!standalone()) { btn.hidden = false; link.hidden = false; } });
   async function install() {
-    if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; btn.hidden = link.hidden = true; if (r && r.outcome === "accepted" && typeof toast === "function") toast("Installed. Find The Orchard with your other apps."); return; }
+    if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; btn.hidden = link.hidden = true; if (r && r.outcome === "accepted" && typeof toast === "function") toast("Installed. Find Orbit with your other apps."); return; }
     if (typeof toast === "function") toast(/iPhone|iPad/.test(navigator.userAgent) ? "On iPhone or iPad: tap Share, then Add to Home Screen." : "Use your browser menu and choose Install or Add to Home Screen.");
   }
   btn.addEventListener("click", install); link.addEventListener("click", install);
@@ -405,7 +405,7 @@ const O_SUBJECT_COLOURS = {
   "use strict";
   if (typeof renderNow !== "function" || typeof subjectScores !== "function") return;
   const sheet = document.getElementById("now-sheet"); if (!sheet) return;
-  const escH = OrchardUtil.esc;
+  const escH = OrbitUtil.esc;
   const len = sheet.querySelector(".now-len");
   let mode = "now", hours = 2, plan = null;
   len.insertAdjacentHTML("beforebegin", `<div class="o-now-mode" role="tablist" aria-label="Plan type"><button type="button" role="tab" data-nowmode="now" aria-selected="true">Next session</button><button type="button" role="tab" data-nowmode="day" aria-selected="false">Plan my day</button></div>`);
@@ -491,7 +491,7 @@ const O_SUBJECT_COLOURS = {
   "use strict";
   const home = document.getElementById("view-home");
   if (!home || typeof store === "undefined") return;
-  const escH = OrchardUtil.esc;
+  const escH = OrbitUtil.esc;
   const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const fmtM = m => (typeof fmtTime === "function" ? fmtTime(m) : `${m}m`);
   const monday = off => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); return d; };
@@ -509,11 +509,11 @@ const O_SUBJECT_COLOURS = {
     const top = Object.entries(by).sort((x, y) => y[1] - x[1]);
     const days = new Set(sess.map(s => s.date)).size;
     let cards = null;
-    try { const cl = window.orchardSocial && window.orchardSocial.cardDays && window.orchardSocial.cardDays(); if (cl) cards = Object.entries(cl).filter(([k]) => k >= a && k <= b).reduce((x, [, n]) => x + n, 0); } catch (e) {}
+    try { const cl = window.orbitSocial && window.orbitSocial.cardDays && window.orbitSocial.cardDays(); if (cl) cards = Object.entries(cl).filter(([k]) => k >= a && k <= b).reduce((x, [, n]) => x + n, 0); } catch (e) {}
     let conf = null;
     try { if (typeof ALL_SUBS !== "undefined" && typeof ragCounts === "function") conf = ragCounts(ALL_SUBS).score; } catch (e) {}
     let rank = null;
-    try { rank = window.orchardSocial && window.orchardSocial.rank && window.orchardSocial.rank(); } catch (e) {}
+    try { rank = window.orbitSocial && window.orbitSocial.rank && window.orbitSocial.rank(); } catch (e) {}
     const now = new Date(), wk = new Date(now); wk.setDate(now.getDate() + 7);
     const ahead = [
       ...(typeof EXAMS !== "undefined" ? EXAMS.filter(x => x.start > now && x.start < wk).map(x => ({ d: x.start, t: `${x.subject} ${x.paper}`, k: "Exam" })) : []),
@@ -523,7 +523,7 @@ const O_SUBJECT_COLOURS = {
   }
   function render() {
     const wkKey = range(-1)[0];
-    let dismissed = ""; try { dismissed = localStorage.getItem("orchard-recap-seen") || ""; } catch (e) {}
+    let dismissed = ""; try { dismissed = localStorage.getItem("orbit-recap-seen") || ""; } catch (e) {}
     const dow = (new Date().getDay() + 6) % 7;
     const show = forced || (dow <= 2 && dismissed !== wkKey);
     card.hidden = !show;
@@ -545,7 +545,7 @@ const O_SUBJECT_COLOURS = {
       </div>`;
   }
   card.addEventListener("click", e => {
-    if (e.target.closest("[data-recap-close]")) { forced = false; try { localStorage.setItem("orchard-recap-seen", range(-1)[0]); } catch (x) {} render(); }
+    if (e.target.closest("[data-recap-close]")) { forced = false; try { localStorage.setItem("orbit-recap-seen", range(-1)[0]); } catch (x) {} render(); }
     if (e.target.closest("[data-recap-plan]")) { document.getElementById("now-btn")?.click(); setTimeout(() => document.querySelector('[data-nowmode="day"]')?.click(), 30); }
   });
   const ins = home.querySelector(".o-insights .section-head") || [...home.querySelectorAll(".section-head")].find(h => /Insights/.test(h.textContent));
@@ -585,7 +585,7 @@ const O_SUBJECT_COLOURS = {
    ========================================================================== */
 (function notesFull() {
   "use strict";
-  const KEY = "orchard-notes-full", root = document.documentElement;
+  const KEY = "orbit-notes-full", root = document.documentElement;
   try { if (localStorage.getItem(KEY) === "1") root.classList.add("notes-full"); } catch (e) {}
   const on = () => root.classList.contains("notes-full");
   const ICON_IN = '<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>';

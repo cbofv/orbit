@@ -1,4 +1,4 @@
-/* The Orchard · Practicals lab: AQA GCSE Physics (8463) required practicals 1–10.
+/* Orbit · Practicals lab: AQA GCSE Physics (8463) required practicals 1–10.
    Each entry: what the practical is (plan, method, risks, exam questions) and scene(S),
    which builds it on the bench and animates each reading. Numbers come from the
    physics (with a little random noise, as real readings have). */

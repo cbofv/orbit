@@ -1,4 +1,4 @@
-/* The Orchard: Social.
+/* Orbit: Social.
    Pages under one tab: The Neighbourhood (a 3D plaza where friends gather
    around floating tiles), Messages, Leaderboards, Friends, Your neighbour,
    and Badges (admins only). Data lives in Supabase; the database rules in
@@ -6,12 +6,12 @@
 (function () {
   "use strict";
   const root = document.getElementById("view-social");
-  const A = window.orchardAuth;
+  const A = window.orbitAuth;
   if (!root || !A || !A.client) return;
   const sb = A.client;
 
   /* ---------- helpers ---------- */
-  const escH = OrchardUtil.esc;
+  const escH = OrbitUtil.esc;
   const say = m => (typeof window.toast === "function" ? window.toast(m) : alert(m));
   const fmt = m => (typeof fmtTime === "function" ? fmtTime(m) : `${m}m`);
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -46,12 +46,12 @@
   /* ---------- profile pictures ---------- */
   /* Every profile picture is two initials, warm stone on black */
   function avatar(p, cls) {
-    return `<span class="nb-avt${cls ? " " + cls : ""}" aria-hidden="true"><span class="nb-avt-t">${escH(OrchardUtil.initials(p && p.display_name))}</span></span>`;
+    return `<span class="nb-avt${cls ? " " + cls : ""}" aria-hidden="true"><span class="nb-avt-t">${escH(OrbitUtil.initials(p && p.display_name))}</span></span>`;
   }
 
   /* ---------- badges ---------- */
   const BADGES = {
-    admin: { name: "Admin", desc: "Runs The Orchard" },
+    admin: { name: "Admin", desc: "Runs Orbit" },
     crown: { name: "Crown", desc: "Top of the class" },
     diamond: { name: "Diamond", desc: "Rare and brilliant" },
     star: { name: "Star", desc: "Outstanding effort" },
@@ -93,12 +93,12 @@
     rooms: [], members: [], announcements: [], stats: null, setup4: true, room: null, skew: 0,
     seg: "hood", draft: null, thread: null, sig: ""
   };
-  try { S.seg = localStorage.getItem("orchard-social-seg") || "hood"; } catch (e) {}
+  try { S.seg = localStorage.getItem("orbit-social-seg") || "hood"; } catch (e) {}
   const friends = () => S.requests.filter(r => r.status === "accepted").map(r => S.people.get(r.from_id === S.uid ? r.to_id : r.from_id)).filter(Boolean);
   const incoming = () => S.requests.filter(r => r.status === "pending" && r.to_id === S.uid).map(r => ({ r, p: S.people.get(r.from_id) })).filter(x => x.p);
   const unreadFrom = id => S.messages.filter(m => m.to_id === S.uid && !m.read_at && (!id || m.from_id === id)).length;
   const badgesOf = id => [
-    ...(S.adminIds && S.adminIds.has(id) ? [{ badge: "admin", user_id: id, note: "Runs The Orchard" }] : []),
+    ...(S.adminIds && S.adminIds.has(id) ? [{ badge: "admin", user_id: id, note: "Runs Orbit" }] : []),
     ...S.awards.filter(a => a.user_id === id).sort((a, b) => BADGE_ORDER.indexOf(a.badge) - BADGE_ORDER.indexOf(b.badge))
   ];
   const badgeRow = (id, n) => badgesOf(id).slice(0, n || 3).map(a => badgeSVG(a.badge, "sm")).join("");
@@ -107,7 +107,7 @@
   const cardLog = { days: {}, doc: null };
   (async () => {
     try {
-      const me = await A.me(), db = await window.orchardStore.use("db");
+      const me = await A.me(), db = await window.orbitStore.use("db");
       cardLog.doc = db.doc(`data/users/${me.id}/cardlog`);
       cardLog.doc.onSnapshot(s => { const d = s.exists ? s.data() : null; cardLog.days = (d && d.days) || {}; }, () => {});
     } catch (e) {}
@@ -212,7 +212,7 @@
       console.error(e);
       S.loaded = true;
       if (!S.profile) root.innerHTML = shell(`<div class="nb-empty"><h2>Couldn’t load Social</h2><p>${escH(e.message || "Please try again.")}</p><button class="primary" data-act="retry">Try again</button></div>`);
-    } finally { S.loading = false; window.orchardNavRefresh && window.orchardNavRefresh(); }
+    } finally { S.loading = false; window.orbitNavRefresh && window.orbitNavRefresh(); }
   }
 
   let lastBeat = 0;
@@ -364,7 +364,7 @@
     const wrap = document.getElementById("nb-plaza"), cv = document.getElementById("nb-floor"), world = document.getElementById("nb-world");
     if (!wrap || !cv) return;
     const ctx = cv.getContext("2d");
-    let zoomI = 1; try { const z = localStorage.getItem("orchard-plaza-zoom"); if (z !== null) zoomI = +z; } catch (e) {}
+    let zoomI = 1; try { const z = localStorage.getItem("orbit-plaza-zoom"); if (z !== null) zoomI = +z; } catch (e) {}
     const Z = [0.82, 1, 1.18, 1.38];
     P = { wrap, cv, ctx, world, W: 0, H: 0, dpr: 1, pan: 0, panV: 0, zoomI, zoom: Z[zoomI], zoomT: Z[zoomI], tiles: [], actors: [], raf: 0, t0: performance.now(), drag: null };
     const tileMap = {};
@@ -523,7 +523,7 @@
   function setZoom(i) {
     if (!P) return;
     P.zoomI = Math.max(0, Math.min(3, i)); P.zoomT = [0.82, 1, 1.18, 1.38][P.zoomI];
-    try { localStorage.setItem("orchard-plaza-zoom", P.zoomI); } catch (e) {}
+    try { localStorage.setItem("orbit-plaza-zoom", P.zoomI); } catch (e) {}
     zoomDots();
   }
   const zoomDots = () => { if (P) document.querySelectorAll(".nb-zoom-dots i").forEach(d => d.classList.toggle("on", +d.dataset.zi === P.zoomI)); };
@@ -602,7 +602,7 @@
       const r = await sb.rpc("mark_read", { friend: S.thread });
       if (!r.error) {
         S.messages.forEach(m => { if (m.from_id === S.thread && m.to_id === S.uid && !m.read_at) m.read_at = new Date().toISOString(); });
-        window.orchardNavRefresh && window.orchardNavRefresh();
+        window.orbitNavRefresh && window.orbitNavRefresh();
         const seg = root.querySelector('.nb-seg [data-seg="messages"] .nb-count'); if (seg && !unreadFrom()) seg.remove();
         root.querySelector(`.nb-dm-item[data-thread="${S.thread}"] .nb-count`)?.remove();
       }
@@ -644,7 +644,7 @@
           : `<p class="o-dim">Stats need <code>supabase/setup.sql</code> to be run in Supabase.</p>`}
       </section>
       <section class="o-card"><h3>Announcements</h3>
-        <p class="o-dim o-small">Shown as a banner at the top of The Orchard for everyone, until it expires or they dismiss it.</p>
+        <p class="o-dim o-small">Shown as a banner at the top of Orbit for everyone, until it expires or they dismiss it.</p>
         ${S.setup4 ? `<form id="nb-ann" class="nb-ann">
           <textarea class="input" name="body" maxlength="240" rows="2" required placeholder="e.g. Mocks start Monday. Good luck, everyone."></textarea>
           <div class="nb-ann-row">
@@ -743,7 +743,7 @@
     document.getElementById("nb-clock-s").textContent = label;
   }
   function finishRoom(r) {
-    const key = `orchard-room-${r.id}-${r.started_at}`;
+    const key = `orbit-room-${r.id}-${r.started_at}`;
     try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) { return; }
     const me = S.members.find(m => m.room_id === r.id && m.user_id === S.uid); if (!me) return;
     const from = Math.max(new Date(r.started_at).getTime(), new Date(me.joined_at).getTime());
@@ -790,7 +790,7 @@
   }
   function showBanner() {
     let dismissed = [];
-    try { dismissed = JSON.parse(localStorage.getItem("orchard-ann-dismissed") || "[]"); } catch (e) {}
+    try { dismissed = JSON.parse(localStorage.getItem("orbit-ann-dismissed") || "[]"); } catch (e) {}
     const a = S.announcements.find(x => !dismissed.includes(x.id));
     let el = document.getElementById("o-announce");
     if (!a) { if (el) el.remove(); return; }
@@ -800,15 +800,15 @@
   }
   document.addEventListener("click", e => {
     const d = e.target.closest("[data-ann-dismiss]"); if (!d) return;
-    let list = []; try { list = JSON.parse(localStorage.getItem("orchard-ann-dismissed") || "[]"); } catch (x) {}
-    list.push(+d.dataset.annDismiss); try { localStorage.setItem("orchard-ann-dismissed", JSON.stringify(list.slice(-50))); } catch (x) {}
+    let list = []; try { list = JSON.parse(localStorage.getItem("orbit-ann-dismissed") || "[]"); } catch (x) {}
+    list.push(+d.dataset.annDismiss); try { localStorage.setItem("orbit-ann-dismissed", JSON.stringify(list.slice(-50))); } catch (x) {}
     showBanner();
   });
 
   /* ==========================================================================
      NOTIFICATIONS: tab count, favicon dot and desktop alerts
      ========================================================================== */
-  const notifyOn = () => { try { return localStorage.getItem("orchard-notify") === "on" && "Notification" in window && Notification.permission === "granted"; } catch (e) { return false; } };
+  const notifyOn = () => { try { return localStorage.getItem("orbit-notify") === "on" && "Notification" in window && Notification.permission === "granted"; } catch (e) { return false; } };
   function notify(title, body, tag, go) {
     if (!notifyOn() || (document.visibilityState === "visible" && document.hasFocus())) return;
     showNote(title, { body, tag, icon: "icon-192.png", badge: "icon-192.png" }, () => { window.focus(); if (go) { location.hash = "#social"; S.seg = go.seg; if (go.thread) S.thread = go.thread; render(); } });
@@ -826,7 +826,7 @@
   function checkAlerts() {
     if (!S.profile) return;
     let seen = { m: [], r: [], a: [], room: [] };
-    try { seen = { ...seen, ...JSON.parse(localStorage.getItem("orchard-seen-" + S.uid) || "{}") }; } catch (e) {}
+    try { seen = { ...seen, ...JSON.parse(localStorage.getItem("orbit-seen-" + S.uid) || "{}") }; } catch (e) {}
     const msgs = S.messages.filter(m => m.to_id === S.uid && !m.read_at);
     const reqs = incoming().map(x => x.r);
     const mine = S.awards.filter(a => a.user_id === S.uid);
@@ -840,7 +840,7 @@
     }
     seenInit = true;
     const next = { init: 1, m: msgs.map(x => x.id).slice(-200), r: reqs.map(x => x.id), a: mine.map(x => x.id), room: rooms.map(x => x.id).slice(-50) };
-    try { localStorage.setItem("orchard-seen-" + S.uid, JSON.stringify(next)); } catch (e) {}
+    try { localStorage.setItem("orbit-seen-" + S.uid, JSON.stringify(next)); } catch (e) {}
     updateTitle();
   }
   const baseIcon = document.querySelector('link[rel="icon"]')?.getAttribute("href") || "icon.svg";
@@ -869,7 +869,7 @@
     const perm = supported ? Notification.permission : "unsupported";
     const on = notifyOn();
     return `<section class="o-card nb-notify"><h3>Notifications</h3>
-      <p class="o-dim o-small">Get a desktop or phone notification for new messages, friend requests, badges and friends’ study rooms. They arrive while The Orchard is open in a tab or installed as an app.</p>
+      <p class="o-dim o-small">Get a desktop or phone notification for new messages, friend requests, badges and friends’ study rooms. They arrive while Orbit is open in a tab or installed as an app.</p>
       ${!supported ? `<p class="o-dim">This browser doesn’t support notifications.</p>`
         : perm === "denied" ? `<p class="o-dim">Notifications are blocked for this site. Allow them in your browser’s site settings, then reload.</p>`
         : `<div class="nb-row-act nb-left-act"><button class="${on ? "chip" : "primary"}" data-act="notify-toggle">${on ? "Turn off notifications" : "Turn on notifications"}</button>${on ? `<button class="chip" data-act="notify-test">Send a test</button>` : ""}</div>`}
@@ -968,7 +968,7 @@
   /* ==========================================================================
      ACTIONS
      ========================================================================== */
-  function go(seg) { S.seg = seg; try { localStorage.setItem("orchard-social-seg", seg); } catch (x) {} render(); window.scrollTo(0, 0); }
+  function go(seg) { S.seg = seg; try { localStorage.setItem("orbit-social-seg", seg); } catch (x) {} render(); window.scrollTo(0, 0); }
   root.addEventListener("click", async e => {
     const seg = e.target.closest("[data-seg]");
     if (seg) { go(seg.dataset.seg); return; }
@@ -1007,7 +1007,7 @@
       if (act === "close-pop") { document.getElementById("nb-pop").hidden = true; return; }
       if (act === "recentre") { if (P) { P.pan = 0; P.panV = 0; setZoom(1); } return; }
       if (act === "dm") { S.thread = id; go("messages"); setTimeout(() => document.getElementById("nb-dm-text")?.focus(), 50); return; }
-      if (act === "copy") { const text = `Add me on The Orchard: @${S.profile.handle}`; try { await navigator.clipboard.writeText(text); say("Copied. Send it to a friend."); } catch (x) { say(text); } return; }
+      if (act === "copy") { const text = `Add me on Orbit: @${S.profile.handle}`; try { await navigator.clipboard.writeText(text); say("Copied. Send it to a friend."); } catch (x) { say(text); } return; }
       if (act === "cheer") {
         const c = S.cheers.get(+id) || { n: 0, mine: false };
         const r = c.mine ? await sb.from("cheers").delete().eq("note_id", +id).eq("user_id", S.uid) : await sb.from("cheers").insert({ note_id: +id, user_id: S.uid });
@@ -1048,12 +1048,12 @@
       }
       if (act === "ann-del") { const r = await sb.from("announcements").delete().eq("id", +id); if (r.error) throw r.error; S.sig = ""; await loadAnnouncements(); return load(); }
       if (act === "notify-toggle") {
-        if (notifyOn()) { try { localStorage.setItem("orchard-notify", "off"); } catch (x) {} render(); return; }
+        if (notifyOn()) { try { localStorage.setItem("orbit-notify", "off"); } catch (x) {} render(); return; }
         const perm = await Notification.requestPermission();
-        if (perm === "granted") { try { localStorage.setItem("orchard-notify", "on"); } catch (x) {} say("Notifications are on."); }
+        if (perm === "granted") { try { localStorage.setItem("orbit-notify", "on"); } catch (x) {} say("Notifications are on."); }
         render(); return;
       }
-      if (act === "notify-test") { showNote("The Orchard", { body: "Notifications are working.", icon: "icon-192.png", tag: "test" }); return; }
+      if (act === "notify-test") { showNote("Orbit", { body: "Notifications are working.", icon: "icon-192.png", tag: "test" }); return; }
       if (act === "revoke") { if (!confirm("Take this badge back?")) return; const r = await sb.from("awards").delete().eq("id", +id); if (r.error) throw r.error; say("Badge taken back."); S.sig = ""; return load(); }
     } catch (x) { say(x.message || "Something went wrong."); }
   });
@@ -1150,7 +1150,7 @@
       render();
       const d = document.getElementById("nb-dm-text"); if (d) { d.value = txt; if (focused) d.focus(); }
     }
-    window.orchardNavRefresh && window.orchardNavRefresh();
+    window.orbitNavRefresh && window.orbitNavRefresh();
   }
 
   /* ---------- lifecycle ---------- */
@@ -1179,14 +1179,14 @@
     const sig = JSON.stringify(p ? [p.display_name, p.avatar, p.handle] : null);
     if (sig === lastProfile) return;
     lastProfile = sig;
-    window.orchardProfile = p ? { id: p.id, display_name: p.display_name, handle: p.handle, avatar: p.avatar } : null;
-    window.dispatchEvent(new CustomEvent("orchard-profile", { detail: window.orchardProfile }));
+    window.orbitProfile = p ? { id: p.id, display_name: p.display_name, handle: p.handle, avatar: p.avatar } : null;
+    window.dispatchEvent(new CustomEvent("orbit-profile", { detail: window.orbitProfile }));
   }
   // Fetch just your own profile at start-up, without loading the rest of Social
   A.me().then(me => sb.from("profiles").select("id,display_name,handle,avatar").eq("id", me.id).maybeSingle())
     .then(r => { if (r && !r.error && r.data && !S.profile) emitProfile(r.data); }).catch(() => {});
 
-  window.orchardSocial = {
+  window.orbitSocial = {
     badge: () => { if (!S.profile) return ""; const n = incoming().length + unreadFrom(); return n ? String(n) : ""; },
     avatar, badgeSVG,
     cardDays: () => ({ ...cardLog.days }),

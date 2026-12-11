@@ -1,5 +1,5 @@
 /* ==========================================================================
-   The Orchard: the notes page (a subtopic opened from a subject).
+   Orbit: the notes page (a subtopic opened from a subject).
    Loaded last, so these rules win over the older layers.
    - Wider screens: the topic sidebar stays on screen and scrolls on its own;
      the notes use the rest of the width.

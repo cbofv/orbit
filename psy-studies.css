@@ -1,4 +1,4 @@
-/* The Orchard: Psychology → Named Studies (psy-studies.js) */
+/* Orbit: Psychology → Named Studies (psy-studies.js) */
 .ns { display: grid; gap: 18px; }
 .ns .muted { color: var(--ink-soft); margin: 0; line-height: 1.55; }
 .ns-head { display: grid; gap: 12px; }

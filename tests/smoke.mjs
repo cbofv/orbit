@@ -1,4 +1,4 @@
-/* The Orchard: smoke tests.
+/* Orbit: smoke tests.
 
      npm install        (once)
      npm test
@@ -125,11 +125,11 @@ async function check(name, fn) {
   catch (e) { failed++; console.log("  ✗ " + name + "\n    " + String(e.message || e).split("\n").join("\n    ")); }
 }
 const until = async (fn, what, ms = 8000) => { const end = Date.now() + ms; for (;;) { if (await fn()) return; if (Date.now() > end) throw new Error("Timed out waiting for " + what); await new Promise(r => setTimeout(r, 100)); } };
-const db = (fnBody, arg) => page.evaluate(async ([src, a]) => { const db = await window.orchardStore.use("db"); const uid = (await (await window.orchardStore.use("user")).id()); return new Function("db", "uid", "arg", `return (async () => { ${src} })()`)(db, uid, a); }, [fnBody, arg]);
+const db = (fnBody, arg) => page.evaluate(async ([src, a]) => { const db = await window.orbitStore.use("db"); const uid = (await (await window.orbitStore.use("user")).id()); return new Function("db", "uid", "arg", `return (async () => { ${src} })()`)(db, uid, a); }, [fnBody, arg]);
 
-console.log("The Orchard smoke tests");
+console.log("Orbit smoke tests");
 await page.goto(SITE + "index.html");
-await page.waitForFunction(() => window.orchardStore && window.TABS !== undefined || document.querySelector("#nav a"), null, { timeout: 15000 });
+await page.waitForFunction(() => window.orbitStore && window.TABS !== undefined || document.querySelector("#nav a"), null, { timeout: 15000 });
 
 await check("every tab opens without a script error", async () => {
   const tabs = await page.$$eval("#nav a[data-tab]", as => as.map(a => a.dataset.tab));
@@ -145,7 +145,7 @@ const P = `data/users/${UID}/`;
 await check("every extra note (notes/*.js) belongs to a real subtopic", async () => {
   const bad = await page.evaluate(() => {
     const out = [];
-    (window.ORCHARD_NOTES || []).forEach(x => Object.keys(x.notes || {}).forEach(name => {
+    (window.ORBIT_NOTES || []).forEach(x => Object.keys(x.notes || {}).forEach(name => {
       if (!ALL_SUBS.some(s => s.topic.id === x.topic && s.name === name)) out.push(x.topic + " › " + name);
     }));
     return out;
@@ -163,18 +163,18 @@ await check("offline changes wait on the device, then save", async () => {
   offline = true;
   await db(`await db.doc("data/users/" + uid + "/smoke").set({ a: 2 });`);
   await until(() => page.evaluate(() => { const p = document.querySelector(".sync-pill"); return p && !p.hidden && /Offline/.test(p.textContent); }), "the Offline pill");
-  const queued = await page.evaluate(() => window.orchardSync.state().waiting);
+  const queued = await page.evaluate(() => window.orbitSync.state().waiting);
   if (queued !== 1) throw new Error("Expected 1 change waiting, got " + queued);
   if (docs.get("smoke").data.a !== 1) throw new Error("The server changed while offline");
   // The change survives a reload while offline
   await page.reload();
-  await page.waitForFunction(() => window.orchardSync, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.orbitSync, null, { timeout: 15000 });
   await db(`return 1;`);
-  await until(() => page.evaluate(() => window.orchardSync.state().waiting === 1), "the queue to load after reload");
+  await until(() => page.evaluate(() => window.orbitSync.state().waiting === 1), "the queue to load after reload");
   offline = false;
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await until(() => docs.get("smoke").data.a === 2, "the change to reach the server");
-  await until(() => page.evaluate(() => window.orchardSync.state().waiting === 0), "the queue to empty");
+  await until(() => page.evaluate(() => window.orbitSync.state().waiting === 0), "the queue to empty");
 });
 
 await check("a save from another device is merged, not overwritten", async () => {
@@ -195,7 +195,7 @@ await check("update() changes only the fields it names", async () => {
 });
 
 await check("the Vault asks the student to mark a written answer", async () => {
-  await page.evaluate(() => { location.hash = "#vault/paper/orchard-bio-p1h-a/answer"; });
+  await page.evaluate(() => { location.hash = "#vault/paper/orbit-bio-p1h-a/answer"; });
   const box = page.locator("#vt-p-01-3 textarea").first();
   await box.waitFor({ timeout: 10000 });
   await box.fill("The nucleus controls the cell and the cell membrane controls what enters.");
@@ -211,8 +211,8 @@ await check("the Vault asks the student to mark a written answer", async () => {
 
 await check("the Vault: questions to redo, grades over time and automatic ratings", async () => {
   const now = Date.now();
-  await db(`await db.doc("data/users/" + uid + "/vault/attempts/orchard-ma-p1h-a").set(arg);`, {
-    paperId: "orchard-ma-p1h-a", status: "completed", startedAt: now - 9e5, completedAt: now, total: 30, score: 3,
+  await db(`await db.doc("data/users/" + uid + "/vault/attempts/orbit-ma-p1h-a").set(arg);`, {
+    paperId: "orbit-ma-p1h-a", status: "completed", startedAt: now - 9e5, completedAt: now, total: 30, score: 3,
     result: { score: 3, total: 30, pct: 10, grade: 0 },
     history: [{ score: 20, total: 30, grade: 6, completedAt: now - 5 * 864e5 }],
     answers: { "1": { choice: ["A"], mark: { awarded: 0, max: 1, by: "rule" } }, "2": { final: "1", mark: { awarded: 3, max: 3, by: "rule" } }, "3": { final: "0", mark: { awarded: 0, max: 2, by: "rule" } } },
@@ -227,17 +227,17 @@ await check("the Vault: questions to redo, grades over time and automatic rating
   if (!/Maths/.test(card) || !/Predicted/.test(card)) throw new Error("Grades card says: " + card);
   // Redo the two questions: get question 1 right this time and hand in
   await page.evaluate(() => { location.hash = "#vault/redo"; });
-  const q1 = page.locator('[id="vt-p-orchard-ma-p1h-a--1"]');
+  const q1 = page.locator('[id="vt-p-orbit-ma-p1h-a--1"]');
   await q1.waitFor({ timeout: 10000 });
-  if (await page.locator('[id="vt-p-orchard-ma-p1h-a--3"]').count() !== 1) throw new Error("Question 3 isn’t in the redo set");
-  const right = await page.evaluate(() => window.orchardVault.loadPaper("orchard-ma-p1h-a").then(d => d.parts.find(p => p.id === "1").scheme.correct[0]));
+  if (await page.locator('[id="vt-p-orbit-ma-p1h-a--3"]').count() !== 1) throw new Error("Question 3 isn’t in the redo set");
+  const right = await page.evaluate(() => window.orbitVault.loadPaper("orbit-ma-p1h-a").then(d => d.parts.find(p => p.id === "1").scheme.correct[0]));
   await q1.locator(`.vt-opt[data-opt="${right}"]`).click();
   await page.waitForTimeout(500);
   const hand = page.locator('[data-act="handin"]');
   await hand.click(); await hand.click();
   await page.waitForFunction(() => /\/review$/.test(location.hash), null, { timeout: 10000 });
   await page.locator(".vt-autorated").waitFor({ timeout: 5000 });
-  const left = await page.evaluate(() => window.orchardVault.test.redoHits("all").map(h => h.pid));
+  const left = await page.evaluate(() => window.orbitVault.test.redoHits("all").map(h => h.pid));
   if (left.join() !== "3") throw new Error("Still to redo: " + left.join());
   const rated = await page.evaluate(() => Object.keys(syl.ratings).length);
   if (!rated) throw new Error("No ratings were set");
@@ -245,21 +245,21 @@ await check("the Vault: questions to redo, grades over time and automatic rating
 
 await check("the Vault: examiner reports show on the cover and under the mark scheme", async () => {
   const res = await page.evaluate(async () => {
-    const d = await window.orchardVault.loadPaper("orchard-ma-p1h-a");
-    return window.orchardVault.test.applyReport(d, { url: "https://example.com/report.pdf", series: "June 2026", summary: "Most students did well.", questions: { "01": "Read the options carefully.", "Q4(a)": "Expand fully.", "99": "No such question" } });
+    const d = await window.orbitVault.loadPaper("orbit-ma-p1h-a");
+    return window.orbitVault.test.applyReport(d, { url: "https://example.com/report.pdf", series: "June 2026", summary: "Most students did well.", questions: { "01": "Read the options carefully.", "Q4(a)": "Expand fully.", "99": "No such question" } });
   });
   if (res.n !== 2 || res.missed.join() !== "99") throw new Error("Applied " + JSON.stringify(res));
-  await page.evaluate(() => { location.hash = "#vault/paper/orchard-ma-p1h-a"; });
+  await page.evaluate(() => { location.hash = "#vault/paper/orbit-ma-p1h-a"; });
   await page.locator(".vt-report").first().waitFor({ timeout: 5000 });
   const txt = await page.locator(".vt-report").first().innerText();
   if (!/Most students did well/.test(txt) || !/full report/i.test(txt)) throw new Error("Report box says: " + txt);
 });
 
 await check("the Vault: a speaking test shows its cards with nothing to answer", async () => {
-  await page.evaluate(() => { location.hash = "#vault/paper/orchard-sp-p2h-a/answer"; });
+  await page.evaluate(() => { location.hash = "#vault/paper/orbit-sp-p2h-a/answer"; });
   await page.locator(".vt-spk-card").first().waitFor({ timeout: 5000 });
   const hash = await page.evaluate(() => location.hash);
-  if (hash !== "#vault/paper/orchard-sp-p2h-a") throw new Error("The answer page wasn't sent back to the cards: " + hash);
+  if (hash !== "#vault/paper/orbit-sp-p2h-a") throw new Error("The answer page wasn't sent back to the cards: " + hash);
   const n = await page.locator(".vt-spk-card").count();
   if (n !== 4) throw new Error(`Expected 4 cards, saw ${n}`);
   if (await page.locator('#view-vault .vt-part, #view-vault [data-vt="start"], #view-vault textarea').count()) throw new Error("A speaking test shows answer boxes or a Start button");
@@ -271,7 +271,7 @@ await check("the Vault: a speaking test shows its cards with nothing to answer",
 });
 
 await check("Label diagrams: a diagram's labels hide behind numbers, typed answers are marked and the best score saves", async () => {
-  const fair = await page.evaluate(() => { const L = window.orchardLabels; return [
+  const fair = await page.evaluate(() => { const L = window.orbitLabels; return [
     L.right("mitochondria", ["Mitochondrion"]), L.right("cell wal", ["Cell wall"]), L.right("vacuole", ["Permanent", "vacuole"]),
     L.right("outer core", ["Outer core", "liquid iron and nickel"]), L.right("acrosome", ["Acrosome (enzymes)"]), !L.right("nucleus", ["Cell membrane"]), !L.right("", ["Lens"])]; });
   if (fair.some(x => !x)) throw new Error("Marking got these wrong: " + JSON.stringify(fair));
@@ -318,7 +318,7 @@ await check("no request goes anywhere but this site and Supabase", async () => {
 await check("saving still works before the database is updated", async () => {
   oldDatabase = true;
   await page.reload();
-  await page.waitForFunction(() => window.orchardSync, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.orbitSync, null, { timeout: 15000 });
   await db(`await db.doc("data/users/" + uid + "/old").set({ a: 1 }); await db.doc("data/users/" + uid + "/old").update({ b: 2 });`);
   const now = docs.get("old") && docs.get("old").data;
   if (!now || now.a !== 1 || now.b !== 2) throw new Error("Got " + JSON.stringify(now));
@@ -326,7 +326,7 @@ await check("saving still works before the database is updated", async () => {
 });
 
 await check("the dock opens, navigates, opens folders, can be rearranged, can stay on screen and icons can be hidden", async () => {
-  await page.evaluate(() => { location.hash = "#home"; localStorage.removeItem("orchard-folder-order"); });
+  await page.evaluate(() => { location.hash = "#home"; localStorage.removeItem("orbit-folder-order"); });
   await page.waitForTimeout(300);
   const isOpen = () => page.evaluate(() => document.querySelector(".o-dock-wrap").classList.contains("open"));
   await page.click(".o-dock-open"); await page.waitForTimeout(500);
@@ -346,7 +346,7 @@ await check("the dock opens, navigates, opens folders, can be rearranged, can st
   await page.mouse.move(b.x + b.width - 6, b.y + b.height / 2, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(300);
   const after = await order();
   if (after.indexOf("exams") <= after.indexOf("grades")) throw new Error("Dragging didn't move Exams after Grades: " + after.join(","));
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("orchard-folder-order") || "{}")._dock || []);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("orbit-folder-order") || "{}")._dock || []);
   if (saved.indexOf("exams") <= saved.indexOf("grades")) throw new Error("The new dock order wasn't saved");
   // A folder opens and its pages can be rearranged
   await page.click('[data-folder="Subjects"]'); await page.waitForTimeout(400);
@@ -361,7 +361,7 @@ await check("the dock opens, navigates, opens folders, can be rearranged, can st
   if (f1.indexOf(f0[f0.length - 1]) >= f0.length - 1) throw new Error("Dragging inside the folder didn't move anything");
   if ((await page.evaluate(() => location.hash)) !== "#calendar") throw new Error("Dragging opened a page");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-  await page.evaluate(() => localStorage.removeItem("orchard-folder-order"));
+  await page.evaluate(() => localStorage.removeItem("orbit-folder-order"));
   // Settings → Dock → Show the dock: Always keeps it on screen
   await page.evaluate(() => { location.hash = "#settings"; }); await page.waitForTimeout(400);
   await page.click('[data-pref="dockshow"][data-val="always"]'); await page.waitForTimeout(500);
@@ -375,13 +375,13 @@ await check("the dock opens, navigates, opens folders, can be rearranged, can st
   // Settings → Dock → Dock icons: hide Quests and a page in a folder, then bring them back
   await page.click('#o-hide-list [data-dockhide="quests"]'); await page.click('#o-hide-list [data-dockhide="mixer"]'); await page.waitForTimeout(200);
   if (await page.locator('.o-dock-item[data-tab="quests"]').count()) throw new Error("Hiding Quests didn't take it out of the dock");
-  await page.evaluate(() => window.orchardDock.folder("Revision")); await page.waitForTimeout(500);
+  await page.evaluate(() => window.orbitDock.folder("Revision")); await page.waitForTimeout(500);
   const rev = await page.$$eval(".o-folder-item", a => a.map(x => x.dataset.tab));
   if (rev.includes("mixer") || rev.includes("practicals") || !rev.includes("plan")) throw new Error("The Revision folder shows " + rev.join(","));
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   await page.click('#o-hide-list [data-dockhide="quests"]'); await page.click('#o-hide-list [data-dockhide="mixer"]'); await page.waitForTimeout(200);
   if (!(await page.locator('.o-dock-item[data-tab="quests"]').count())) throw new Error("Showing Quests again didn't put it back");
-  if (await page.evaluate(() => JSON.parse(localStorage.getItem("orchard-dock-hidden") || "[]").length)) throw new Error("Hidden icons weren't cleared");
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem("orbit-dock-hidden") || "[]").length)) throw new Error("Hidden icons weren't cleared");
 });
 
 await check("the top-bar widget, the Papers tabs and the scrolling subject tabs work", async () => {
@@ -415,10 +415,10 @@ await check("the top-bar widget, the Papers tabs and the scrolling subject tabs 
 });
 
 await check("practice questions: every subtopic has some, a topic quiz runs, and quiz history can be uncounted, re-marked and deleted", async () => {
-  const counts = await page.evaluate(() => SUBJECTS.map(d => ({ id: d.id, empty: d.subs.filter(s => !window.orchardPractice.fullBank(s, 1).length).map(s => s.name), n: window.orchardPractice.count(d) })));
+  const counts = await page.evaluate(() => SUBJECTS.map(d => ({ id: d.id, empty: d.subs.filter(s => !window.orbitPractice.fullBank(s, 1).length).map(s => s.name), n: window.orbitPractice.count(d) })));
   const empty = counts.filter(c => c.empty.length);
   if (empty.length) throw new Error("Subtopics with no practice questions: " + empty.map(c => c.id + ": " + c.empty.slice(0, 5).join(", ")).join("; "));
-  const bad = await page.evaluate(() => { const out = []; SUBJECTS.forEach(d => d.subs.forEach(s => window.orchardPractice.fullBank(s, 1).forEach(q => { if (!(q.m >= 1) || !q.q || !q.ms.length) out.push(s.key + " " + q.kind); }))); return out; });
+  const bad = await page.evaluate(() => { const out = []; SUBJECTS.forEach(d => d.subs.forEach(s => window.orbitPractice.fullBank(s, 1).forEach(q => { if (!(q.m >= 1) || !q.q || !q.ms.length) out.push(s.key + " " + q.kind); }))); return out; });
   if (bad.length) throw new Error("Questions without marks or a mark scheme: " + bad.slice(0, 5).join(", "));
   await page.evaluate(() => { location.hash = "#biology"; }); await page.waitForTimeout(700);
   await page.click('#view-biology .seg [data-seg="practice"]'); await page.waitForTimeout(400);
@@ -432,8 +432,8 @@ await check("practice questions: every subtopic has some, a topic quiz runs, and
   page.once("dialog", d => d.accept());
   await page.click("#view-biology [data-pq-back]");
   await page.waitForTimeout(400);
-  const redo = () => page.evaluate(() => Object.keys(window.orchardPractice.derived(SUBJECTS.find(d => d.id === "bio")).redo).length);
-  const saved = await page.evaluate(() => (JSON.parse(localStorage.getItem("orchard-practice") || "{}").runs || []).length);
+  const redo = () => page.evaluate(() => Object.keys(window.orbitPractice.derived(SUBJECTS.find(d => d.id === "bio")).redo).length);
+  const saved = await page.evaluate(() => (JSON.parse(localStorage.getItem("orbit-practice") || "{}").runs || []).length);
   if (saved !== 1) throw new Error("The quiz wasn't saved to history");
   if (!(await redo())) throw new Error("The dropped mark wasn't added to redo");
   // History: the quiz is listed; not counting it takes it out of redo; deleting removes it, and undo brings it back

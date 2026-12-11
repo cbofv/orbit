@@ -1,4 +1,4 @@
-/* The Orchard: complete Physics notes (AQA GCSE Physics 8463, separate science, Higher tier).
+/* Orbit: complete Physics notes (AQA GCSE Physics 8463, separate science, Higher tier).
    This file is the only source of the Physics notes: app.js keeps empty NOTES objects for Physics and
    applyExtraNotes() fills them from here. Each subtopic has:
      s     a one-line summary
@@ -9,7 +9,7 @@
    "(HT)" marks Higher-tier-only content. Equations marked "(given)" are on the Physics equation sheet;
    all others must be learned. Spec references: notes-progress/SPEC_CHECKLIST.md. */
 (function () {
-  const add = (topic, notes, groups) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes, groups });
+  const add = (topic, notes, groups) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes, groups });
 
   /* ============ 4.1 Energy ============ */
   add('fen', {

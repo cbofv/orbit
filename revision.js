@@ -1,14 +1,14 @@
-/* The Orchard: revision tools.
+/* Orbit: revision tools.
    - Equation drill (#drill): recall, rearrange, calculate and units, spaced out with boxes
    - Physics Equation sheet tab
    - Exam mixer (#mixer): a mixed paper from your subjects, weak topics first
    - Teach it back: explain a topic in your own words, then check it against the notes
    - Mind maps tab on every subject
    - Revision sheets: a topic's notes laid out to print or save as PDF
-   Progress syncs with your account through orchardDoc. */
+   Progress syncs with your account through orbitDoc. */
 (function () {
   "use strict";
-  const H = OrchardUtil.esc;
+  const H = OrbitUtil.esc;
   const $ = id => document.getElementById(id);
   const say = m => { if (typeof toast === "function") toast(m); };
   const rnd = n => Math.floor(Math.random() * n);
@@ -18,15 +18,15 @@
   const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
   /* ---------- a small synced document (local first, then your account) ---------- */
-  window.orchardDoc = function (name, defaults) {
-    const LS = "orchard-" + name, subs = [];
+  window.orbitDoc = function (name, defaults) {
+    const LS = "orbit-" + name, subs = [];
     const fresh = () => JSON.parse(JSON.stringify(defaults));
     let data = fresh(), doc = null;
     try { data = Object.assign(fresh(), JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
     (async () => {
       try {
-        if (!window.orchardStore) return;
-        const db = await window.orchardStore.use("db"), user = await window.orchardStore.use("user");
+        if (!window.orbitStore) return;
+        const db = await window.orbitStore.use("db"), user = await window.orbitStore.use("user");
         doc = db.doc(`data/users/${await user.id()}/${name}`);
         doc.onSnapshot(s => { if (s.exists) { data = Object.assign(fresh(), s.data()); try { localStorage.setItem(LS, JSON.stringify(data)); } catch (e) {} subs.forEach(f => f(data)); } }, () => {});
       } catch (e) {}
@@ -41,10 +41,10 @@
     };
   };
 
-  /* A gentle reward hook for My Orchard (fun.js listens) */
-  const grow = (kind, n) => document.dispatchEvent(new CustomEvent("orchard-grow", { detail: { kind, n: n || 1 } }));
+  /* A gentle reward hook for My Orbit (fun.js listens) */
+  const grow = (kind, n) => document.dispatchEvent(new CustomEvent("orbit-grow", { detail: { kind, n: n || 1 } }));
 
-  const EQ = window.ORCHARD_EQ || [];
+  const EQ = window.ORBIT_EQ || [];
   const fmt = x => {
     if (!isFinite(x)) return "–";
     const a = Math.abs(x);
@@ -55,7 +55,7 @@
   const pick = ([, , lo, hi, st]) => { if (lo === hi) return lo; const n = Math.round((hi - lo) / st); return +(lo + rnd(n + 1) * st).toFixed(6); };
 
   /* ================= Equation drill ================= */
-  const drillDoc = window.orchardDoc("eqdrill", { b: {}, days: {}, best: 0 });
+  const drillDoc = window.orbitDoc("eqdrill", { b: {}, days: {}, best: 0 });
   /* b[id] = [box 0-5, next due day, times right, times seen] */
   const GAPS = [0, 1, 3, 7, 14, 30];
   const boxOf = id => (drillDoc.data.b[id] || [0])[0];
@@ -137,8 +137,8 @@
   }
 
   const drill = { subject: "Physics", modes: ["recall", "rearrange", "calc", "units"], ht: true, run: null };
-  try { Object.assign(drill, JSON.parse(localStorage.getItem("orchard-drill-ui") || "{}"), { run: null }); } catch (e) {}
-  const saveUI = () => { try { localStorage.setItem("orchard-drill-ui", JSON.stringify({ subject: drill.subject, modes: drill.modes, ht: drill.ht })); } catch (e) {} };
+  try { Object.assign(drill, JSON.parse(localStorage.getItem("orbit-drill-ui") || "{}"), { run: null }); } catch (e) {}
+  const saveUI = () => { try { localStorage.setItem("orbit-drill-ui", JSON.stringify({ subject: drill.subject, modes: drill.modes, ht: drill.ht })); } catch (e) {} };
   const pool = () => EQ.filter(e => e.subject === drill.subject && (drill.ht || !e.ht));
   const tint = s => (typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[s.toLowerCase()]) || "var(--acc)";
 
@@ -267,11 +267,11 @@
     addEventListener("hashchange", () => { if (location.hash.slice(1).split("/")[0] === "drill") renderDrill(); });
     if (location.hash === "#drill") renderDrill();
   }
-  window.orchardDrill = { start(subject) { drill.subject = subject || drill.subject; location.hash = "#drill"; } };
+  window.orbitDrill = { start(subject) { drill.subject = subject || drill.subject; location.hash = "#drill"; } };
 
   /* ================= Physics equation sheet tab ================= */
-  window.orchardPanes = window.orchardPanes || {};
-  (window.orchardPanes.phys = window.orchardPanes.phys || {}).eqsheet = function (el) {
+  window.orbitPanes = window.orbitPanes || {};
+  (window.orbitPanes.phys = window.orbitPanes.phys || {}).eqsheet = function (el) {
     const ph = EQ.filter(e => e.subject === "Physics"), groups = [...new Set(ph.map(e => e.g))];
     const hide = el.dataset.hide === "1";
     el.innerHTML = `
@@ -292,10 +292,10 @@
       el.dataset.wired = "1";
       el.addEventListener("click", e => {
         const b = e.target.closest("button"); if (!b) return;
-        if (b.dataset.eshide !== undefined) { el.dataset.hide = el.dataset.hide === "1" ? "0" : "1"; window.orchardPanes.phys.eqsheet(el); return; }
+        if (b.dataset.eshide !== undefined) { el.dataset.hide = el.dataset.hide === "1" ? "0" : "1"; window.orbitPanes.phys.eqsheet(el); return; }
         if (b.dataset.esreveal !== undefined) { b.closest(".eqs-row").classList.toggle("covered"); return; }
         if (b.dataset.esprint !== undefined) { printSheet("Physics equations", `<p class="sub">AQA GCSE Physics (8463). HT = Higher tier only.</p>` + groups.map(g => `<h2>${H(g)}</h2><table>${ph.filter(x => x.g === g).map(x => `<tr><td><b>${H(x.name)}</b>${x.ht ? " (HT)" : ""}</td><td class="sym">${H(x.sym)}</td><td>${H(x.words)}</td></tr>`).join("")}</table>`).join("")); return; }
-        if (b.dataset.esdrill !== undefined) window.orchardDrill.start("Physics");
+        if (b.dataset.esdrill !== undefined) window.orbitDrill.start("Physics");
       });
     }
   };
@@ -319,7 +319,7 @@
       table { width: 100%; border-collapse: collapse; } td { border-bottom: 1px solid #ddd; padding: 4px 6px; vertical-align: top; } td.sym { font-weight: 600; white-space: nowrap; }
       blockquote { margin: 0 0 4px; padding-left: 8px; border-left: 2px solid #999; font-style: italic; }
       .foot { margin-top: 14px; color: #888; font-size: 8pt; }
-    </style></head><body><h1>${H(title)}</h1>${body}<p class="foot">From The Orchard · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p></body></html>`);
+    </style></head><body><h1>${H(title)}</h1>${body}<p class="foot">From Orbit · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p></body></html>`);
     d.close();
     setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { say("Couldn’t open printing here."); } setTimeout(() => f.remove(), 60000); }, 250);
   }
@@ -392,7 +392,7 @@
     if (!s) return;
     if (!n) { say("There are no notes to check against for this yet."); return; }
     const points = [stripTags(n.s), ...n.p.map(stripTags)].filter(Boolean);
-    let draft = ""; try { draft = (JSON.parse(localStorage.getItem("orchard-teach") || "{}")[key] || {}).t || ""; } catch (e) {}
+    let draft = ""; try { draft = (JSON.parse(localStorage.getItem("orbit-teach") || "{}")[key] || {}).t || ""; } catch (e) {}
     tb = { key, s, points, step: "write", text: draft, ticks: [], ret: document.activeElement };
     $("tb-title").textContent = s.name;
     $("tb-eyebrow").textContent = `Teach it back · ${s.topic.def.title}`;
@@ -401,7 +401,7 @@
     setTimeout(() => { const t = $("tb-text"); if (t) t.focus(); }, 40);
   }
   function closeTB() { stopRec(); if (tb) saveDraft(); $("tb-sheet").hidden = true; tb?.ret?.focus?.({ preventScroll: true }); tb = null; }
-  function saveDraft() { try { const all = JSON.parse(localStorage.getItem("orchard-teach") || "{}"); all[tb.key] = { t: tb.text, at: Date.now() }; localStorage.setItem("orchard-teach", JSON.stringify(all)); } catch (e) {} }
+  function saveDraft() { try { const all = JSON.parse(localStorage.getItem("orbit-teach") || "{}"); all[tb.key] = { t: tb.text, at: Date.now() }; localStorage.setItem("orbit-teach", JSON.stringify(all)); } catch (e) {} }
   const canRec = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   function renderTB() {
     const b = $("tb-body");
@@ -467,7 +467,7 @@
   });
 
   /* ================= Mind maps (a tab on every subject) ================= */
-  const mapsDoc = window.orchardDoc("mindmaps", { maps: {} });
+  const mapsDoc = window.orbitDoc("mindmaps", { maps: {} });
   /* maps[id] = { def, name, at, nodes: [{id, p (parent id), t (text), x, y, c (colour index)}] } */
   const MAP_COLS = ["#7aa2ff", "#ff9f7a", "#7ad6a8", "#e7c45c", "#c792ea", "#5ccfe6", "#f78c9b"];
   const mm = {}; // per subject: { open: mapId|null, sel: nodeId, zoom, panX, panY }
@@ -643,7 +643,7 @@
     if (mm[def.id].open && mapsDoc.data.maps[mm[def.id].open]) mapEditor(el, def); else mapList(el, def);
   }
   /* Register the tab for every subject that has one (they are registered in app.js before this runs) */
-  (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).forEach(def => { (window.orchardPanes[def.id] = window.orchardPanes[def.id] || {}).maps = mapsPane; });
+  (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).forEach(def => { (window.orbitPanes[def.id] = window.orbitPanes[def.id] || {}).maps = mapsPane; });
   mapsDoc.on(() => {
     (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).forEach(def => {
       const el = def.el && def.el.panes && def.el.panes.maps, st = mm[def.id];
@@ -653,10 +653,10 @@
 
   /* ================= Exam mixer ================= */
   const mixRoot = $("view-mixer");
-  const mxDoc = window.orchardDoc("mixer", { runs: [] });
+  const mxDoc = window.orbitDoc("mixer", { runs: [] });
   const mx = { subjects: null, n: 20, focus: "weak", timed: false, run: null };
-  try { Object.assign(mx, JSON.parse(localStorage.getItem("orchard-mixer-ui") || "{}"), { run: null }); } catch (e) {}
-  const mxUI = () => { try { localStorage.setItem("orchard-mixer-ui", JSON.stringify({ subjects: mx.subjects, n: mx.n, focus: mx.focus, timed: mx.timed })); } catch (e) {} };
+  try { Object.assign(mx, JSON.parse(localStorage.getItem("orbit-mixer-ui") || "{}"), { run: null }); } catch (e) {}
+  const mxUI = () => { try { localStorage.setItem("orbit-mixer-ui", JSON.stringify({ subjects: mx.subjects, n: mx.n, focus: mx.focus, timed: mx.timed })); } catch (e) {} };
   const mxDefs = () => (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).filter(d => d.subs && d.subs.length);
   const ratingKey = k => (typeof syl !== "undefined" && syl.ratings && syl.ratings[k]) || "";
   const W = { red: 5, "": 3, amber: 2, green: 1 };
@@ -676,7 +676,7 @@
     const per = Math.ceil(mx.n / defs.length), items = [];
     defs.forEach(def => {
       const got = [];
-      const gen = window.orchardGen && window.orchardGen[def.id];
+      const gen = window.orbitGen && window.orbitGen[def.id];
       if (gen) {
         const keys = gen.keys().filter(k => { const s = gen.subOf(k); return !!s; });
         weightPick(keys, k => mx.focus === "all" ? 1 : W[ratingKey(gen.subOf(k).key)], per).forEach(k => {
@@ -709,7 +709,7 @@
         <p class="page-sub">A mixed paper from all your subjects, like the real exam season. Weak and unrated topics turn up most. Your mistakes go into each subject’s Mistakes tab.</p></div>
       <section class="glass mx-set">
         <p class="block-label">Subjects</p>
-        <div class="chips">${defs.map(d => `<button type="button" class="chip" data-mxs="${d.id}" aria-pressed="${sel.includes(d.id)}" style="--c:${(typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[d.view]) || "var(--acc)"}">${window.orchardSubjectIcon ? orchardSubjectIcon(d.view) : ""}${H(d.title)}</button>`).join("")}</div>
+        <div class="chips">${defs.map(d => `<button type="button" class="chip" data-mxs="${d.id}" aria-pressed="${sel.includes(d.id)}" style="--c:${(typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[d.view]) || "var(--acc)"}">${window.orbitSubjectIcon ? orbitSubjectIcon(d.view) : ""}${H(d.title)}</button>`).join("")}</div>
         <p class="block-label">Questions</p>
         <div class="chips">${[10, 20, 30].map(n => `<button type="button" class="chip" data-mxn="${n}" aria-pressed="${mx.n === n}">${n}</button>`).join("")}</div>
         <p class="block-label">Focus on</p>
@@ -752,7 +752,7 @@
     r.items.forEach((it, i) => { const k = it.def.id; by[k] = by[k] || { def: it.def, n: 0, r: 0 }; by[k].n++; if (r.ans[i] && r.ans[i].right) by[k].r++; });
     const weak = [...new Map(r.items.filter((it, i) => !(r.ans[i] && r.ans[i].right) && it.sub).map(it => [it.sub.key, it.sub])).values()].slice(0, 8);
     return `<section class="dr-card glass dr-end"><p class="eyebrow">Mix finished</p><h2>${right} out of ${n} · ${pct}%</h2>
-      <ul class="mx-by">${Object.values(by).map(b => `<li style="--c:${(typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[b.def.view]) || "var(--acc)"}">${window.orchardSubjectIcon ? orchardSubjectIcon(b.def.view) : "<i></i>"}${H(b.def.title)}<span>${b.r} / ${b.n}</span></li>`).join("")}</ul>
+      <ul class="mx-by">${Object.values(by).map(b => `<li style="--c:${(typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[b.def.view]) || "var(--acc)"}">${window.orbitSubjectIcon ? orbitSubjectIcon(b.def.view) : "<i></i>"}${H(b.def.title)}<span>${b.r} / ${b.n}</span></li>`).join("")}</ul>
       ${weak.length ? `<p class="block-label">Go over these</p><ul class="mx-weak">${weak.map(s => `<li><span>${H(s.topic.def.title)} · ${H(s.name)}</span><button type="button" class="chip sm" data-mxopen="${H(s.key)}">Open</button></li>`).join("")}</ul>` : ""}
       <div class="dr-next"><button type="button" class="chip" data-mxquit>Back</button><button type="button" class="primary" data-mxgo>Mix another</button></div></section>`;
   }

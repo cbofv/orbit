@@ -1,8 +1,8 @@
-/* The Orchard: hand-written flashcards for Biology (AQA 8461), in exam wording.
+/* Orbit: hand-written flashcards for Biology (AQA 8461), in exam wording.
    Each subtopic gets question → answer cards; applyExtraNotes() attaches them and buildCards() makes them
    into flashcards (kind "qa"), which also feed quizzes and the Exam mixer. */
 (function () {
-  const C = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
+  const C = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
 
   C('bcell', {
     'Eukaryotic and prokaryotic cells': [['Name two structures found in prokaryotic cells but not in eukaryotic cells.', 'Plasmids and a single loop of DNA (free in the cytoplasm).'], ['Where is the genetic material in a bacterial cell?', 'In a single DNA loop free in the cytoplasm, plus plasmids; there is no nucleus.'], ['Give the typical size of a bacterium and of an animal cell.', 'Bacterium about 1–10 µm; animal cell about 10–100 µm.'], ['How many micrometres are in a millimetre?', '1000 µm.']],

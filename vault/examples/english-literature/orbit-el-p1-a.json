@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "id": "orchard-el-p1-a",
+ "id": "orbit-el-p1-a",
  "official": false,
  "subject": "English Literature",
  "qualification": "GCSE",
@@ -8,7 +8,7 @@
  "spec": "8702",
  "tier": null,
  "year": 2026,
- "series": "Orchard practice set A",
+ "series": "Orbit practice set A",
  "paper": "Paper 1",
  "paperNum": 1,
  "title": "Shakespeare and the 19th-century novel",
@@ -31,7 +31,7 @@
   "Answer all questions in the spaces provided.",
   "Answer all questions.",
   "Write clearly.",
-  "This is an Orchard practice paper in the AQA Paper 1 style. It is not an official AQA paper."
+  "This is an Orbit practice paper in the AQA Paper 1 style. It is not an official AQA paper."
  ],
  "questions": [
   {

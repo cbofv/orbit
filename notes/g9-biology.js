@@ -1,8 +1,8 @@
-/* The Orchard: Grade 9 insights for Biology subtopics that did not have one (AQA 8461).
+/* Orbit: Grade 9 insights for Biology subtopics that did not have one (AQA 8461).
    Each insight is the extra step a top-grade answer takes: a link, a precise term or an examiner’s trap.
    Added by applyExtraNotes(); an existing insight is never replaced. */
 (function () {
-  const G = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
+  const G = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
 
   G('bcell', {
     'Chromosomes': 'Body cells hold chromosomes in pairs (one from each parent), which is why meiosis must halve the number and fertilisation restores it. Linking chromosome number to mitosis, meiosis and variation in one answer is what separates a 9 from a 7.',

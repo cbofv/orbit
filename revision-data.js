@@ -1,9 +1,9 @@
-/* The Orchard: equations for the Equation drill and the Physics equation sheet.
+/* Orbit: equations for the Equation drill and the Physics equation sheet.
    Physics follows AQA's Physics Equations Sheet (8463), which lists every equation.
    Each equation: name, words, sym (symbols), vars {symbol: [name, unit, low, high, step]},
    out (the subject symbol), f (works out `out` from the others), forms (rearranged for each other symbol),
    ht (Higher tier only), g (group). */
-window.ORCHARD_EQ = (function () {
+window.ORBIT_EQ = (function () {
   "use strict";
   const sq = x => x * x;
   const P = (id, g, name, words, sym, out, vars, f, forms, extra) => Object.assign({ id, subject: "Physics", g, name, words, sym, out, vars, f, forms }, extra || {});

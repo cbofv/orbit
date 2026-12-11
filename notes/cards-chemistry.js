@@ -1,6 +1,6 @@
-/* The Orchard: hand-written flashcards for Chemistry (AQA 8462), in exam wording. */
+/* Orbit: hand-written flashcards for Chemistry (AQA 8462), in exam wording. */
 (function () {
-  const C = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
+  const C = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
 
   C('catom', {
     'Atoms, elements and compounds': [['Define an element.', 'A substance made of only one type of atom.'], ['Define a compound.', 'Two or more elements chemically combined in fixed proportions.'], ['Can compounds be separated by physical methods?', 'No, only by chemical reactions.']],

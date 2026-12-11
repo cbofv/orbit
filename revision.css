@@ -1,4 +1,4 @@
-/* The Orchard: revision tools (revision.js) */
+/* Orbit: revision tools (revision.js) */
 .eq-sym { font: 600 1rem var(--display); letter-spacing: .01em; white-space: nowrap; }
 .ht { font-style: normal; font-size: .62rem; font-weight: 700; letter-spacing: .06em; padding: 1px 5px; border-radius: 5px; background: var(--acc-soft); color: var(--ink); vertical-align: 2px; }
 #view-drill section, #view-mixer section { margin: 0 0 18px; }

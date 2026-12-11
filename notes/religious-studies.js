@@ -1,11 +1,11 @@
-/* The Orchard: Religious Studies notes (AQA GCSE Religious Studies A 8062: Christianity, Buddhism and Themes A, B, D and E).
+/* Orbit: Religious Studies notes (AQA GCSE Religious Studies A 8062: Christianity, Buddhism and Themes A, B, D and E).
    This file is the single source for these notes: app.js starts each NOTES entry empty and applyExtraNotes()
    fills it from here. Each subtopic has a summary (s), key points (p), sections such as influences and
    12-mark angles, an exam-style question in the 2026 format (1, 1, 4, 6 and 12 marks) with mark-scheme points,
    common mistakes, diagrams (figs, drawn in notes/figs-religious-studies.js) and a Grade 9 tip. Key teachings
    (sources of authority) are in app.js; hand-written flashcards are in notes/cards-religious-studies.js. */
 (function () {
-  const add = (topic, notes, groups) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes, groups });
+  const add = (topic, notes, groups) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes, groups });
 
   /* ============ Paper 1: Christianity, beliefs and teachings ============ */
   add('cbel', {

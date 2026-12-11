@@ -1,7 +1,7 @@
-/* The Orchard: hand-written flashcards for English Literature (AQA 8702: Macbeth, A Christmas Carol,
+/* Orbit: hand-written flashcards for English Literature (AQA 8702: Macbeth, A Christmas Carol,
    An Inspector Calls, Power and conflict, unseen poetry). Each card is [question, answer]. */
 (function () {
-  const C = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
+  const C = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
 
   C('macbeth', {
     'Act 1': [['What do the witches predict for Macbeth in Act 1 Scene 3?', 'He will be Thane of Glamis, Thane of Cawdor and “king hereafter”.'], ['What do the witches predict for Banquo?', 'He will “get kings, though thou be none” — his descendants will be kings.'], ['How does Lady Macbeth react to Macbeth’s letter?', 'She fears he is “too full o’ th’ milk of human kindness” and calls on spirits to “unsex me here”.']],

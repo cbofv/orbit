@@ -1,4 +1,4 @@
-/* The Orchard: phone mode.
+/* Orbit: phone mode.
    Works out whether this is a phone (held upright or sideways) and, if so,
    gives it a compact header that tucks away as you scroll. (Pages are in the
    dock, dock.js.) Desktops and iPads are left
@@ -18,25 +18,25 @@
     if (root.dataset.device === device && root.dataset.orient === orient) return;
     root.dataset.device = device;
     root.dataset.orient = orient;
-    dispatchEvent(new CustomEvent("orchard:device", { detail: { phone, sideways } }));
+    dispatchEvent(new CustomEvent("orbit:device", { detail: { phone, sideways } }));
   }
   detect();
   [UPRIGHT, SIDEWAYS].forEach(q => (q.addEventListener ? q.addEventListener("change", detect) : q.addListener(detect)));
   addEventListener("orientationchange", () => setTimeout(detect, 120));
   addEventListener("resize", detect);
-  window.orchardIsPhone = () => root.dataset.device === "phone";
+  window.orbitIsPhone = () => root.dataset.device === "phone";
 
   document.addEventListener("DOMContentLoaded", build); // build() does nothing outside the app page
 
   function build() {
     if (!document.querySelector(".topbar") || typeof TABS === "undefined") return;
     const $ = s => document.querySelector(s);
-    const escH = OrchardUtil.esc;
+    const escH = OrbitUtil.esc;
     function currentId() { return (location.hash || "#home").slice(1).split("/")[0] || "home"; }
     function markActive() {
       // Title in the header (shown once the big page title has scrolled away)
       const id = currentId(), t = TABS.find(x => x.id === id);
-      title.innerHTML = `<a class="o-pt-brand" href="#home" tabindex="-1"><i class="brand-mark"></i>The Orchard</a><span class="o-pt-page">${escH(t ? t.label : "The Orchard")}</span>`;
+      title.innerHTML = `<a class="o-pt-brand" href="#home" tabindex="-1"><i class="brand-mark"></i>Orbit</a><span class="o-pt-page">${escH(t ? t.label : "Orbit")}</span>`;
     }
 
     /* ---------- Header: page title + tuck away while scrolling ---------- */
@@ -49,7 +49,7 @@
     let lastY = scrollY, ticking = false;
     function onScroll() {
       ticking = false;
-      if (!window.orchardIsPhone()) { document.body.classList.remove("o-head-away", "o-scrolled"); return; }
+      if (!window.orbitIsPhone()) { document.body.classList.remove("o-head-away", "o-scrolled"); return; }
       const y = Math.max(0, scrollY), dy = y - lastY;
       document.body.classList.toggle("o-scrolled", y > 72);
       const sheetOpen = document.body.classList.contains("o-dock-open");
@@ -66,7 +66,7 @@
       const p = wrap.querySelector(".sheet"); if (!p) return;
       let y0 = null, dy = 0;
       p.addEventListener("touchstart", e => {
-        if (!window.orchardIsPhone() || p.scrollTop > 0 || e.touches.length !== 1) { y0 = null; return; }
+        if (!window.orbitIsPhone() || p.scrollTop > 0 || e.touches.length !== 1) { y0 = null; return; }
         y0 = e.touches[0].clientY; dy = 0; p.style.transition = "none";
       }, { passive: true });
       p.addEventListener("touchmove", e => {
@@ -85,7 +85,7 @@
     const focus = $("#focus");
     if (focus) swipeToClose(focus, () => focus.querySelector("[data-fclose]")?.click());
 
-    addEventListener("orchard:device", onScroll);
+    addEventListener("orbit:device", onScroll);
     markActive();
   }
 })();

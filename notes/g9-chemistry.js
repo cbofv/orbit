@@ -1,7 +1,7 @@
-/* The Orchard: Grade 9 insights for Chemistry subtopics that did not have one (AQA 8462).
+/* Orbit: Grade 9 insights for Chemistry subtopics that did not have one (AQA 8462).
    Added by applyExtraNotes(); an existing insight is never replaced. */
 (function () {
-  const G = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
+  const G = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
 
   G('catom', {
     'Atoms, elements and compounds': 'A compound has fixed proportions and different properties from its elements (sodium is reactive and chlorine toxic, but sodium chloride is table salt). Separating a compound needs a chemical reaction, which is the key contrast with mixtures.',

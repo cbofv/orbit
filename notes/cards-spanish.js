@@ -1,7 +1,7 @@
-/* The Orchard: hand-written flashcards for Spanish (AQA 8692). Vocabulary cards go Spanish → English;
+/* Orbit: hand-written flashcards for Spanish (AQA 8692). Vocabulary cards go Spanish → English;
    grammar cards ask how a structure works. Each card is [question, answer]. */
 (function () {
-  const C = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
+  const C = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
   const V = list => list.map(([es, en]) => [`What does “${es}” mean?`, en]);
 
   C('spcore', {

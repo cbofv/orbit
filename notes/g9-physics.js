@@ -1,7 +1,7 @@
-/* The Orchard: Grade 9 insights for Physics subtopics that did not have one (AQA 8463).
+/* Orbit: Grade 9 insights for Physics subtopics that did not have one (AQA 8463).
    Added by applyExtraNotes(); an existing insight is never replaced. */
 (function () {
-  const G = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
+  const G = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
 
   G('fen', {
     'Energy stores and systems': 'Describe every change as energy moving between named stores by a named pathway (mechanically, electrically, by heating, by radiation). “A falling ball: gravitational store → kinetic store, transferred mechanically by the weight doing work” beats “GPE turns into KE”.',

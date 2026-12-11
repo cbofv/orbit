@@ -1,4 +1,4 @@
-/* The Orchard: diagrams and summary tables for the English Literature notes
+/* Orbit: diagrams and summary tables for the English Literature notes
    (AQA GCSE English Literature 8702).
    Each entry in window.NOTE_FIGS is an SVG drawing or an HTML table. A subtopic shows one with
    figs: [[where, key, caption]] in notes/english-literature.js (see figHTML() in app.js).

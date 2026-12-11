@@ -1,5 +1,5 @@
 {
-  "name": "the-orchard",
+  "name": "orbit",
   "private": true,
   "description": "Development tools only. The site itself needs no build step.",
   "scripts": {
