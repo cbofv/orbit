@@ -667,11 +667,9 @@
    so nothing shows through blurred behind the time and battery */
 :root:not([data-device="phone"]) body::before { height: var(--o-safe-top); z-index: 55; background: var(--bg); }
 
-/* ---------- Notes full screen (button on a subtopic's notes) ---------- */
+/* ---------- Notes: hidden sidebar (panel button on the topic sidebar) ---------- */
 #o .sd-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 #o .sd-bar .back-btn { margin: 0; }
-#o .notes-full-btn { display: inline-flex; align-items: center; gap: 7px; }
-#o .notes-full-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :root.notes-full:has(.subject-view:not([hidden]) .s-detail:not([hidden]) .sub-detail) #o .subject-view.split:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
 :root.notes-full:has(.subject-view:not([hidden]) .s-detail:not([hidden]) .sub-detail) #o .subject-view.split .s-main { display: none; }
 :root.notes-full:has(.subject-view:not([hidden]) .s-detail:not([hidden]) .sub-detail) #o .subject-view .s-detail { max-width: 880px; width: 100%; margin-left: auto; margin-right: auto; }
@@ -682,7 +680,6 @@
   :root.notes-full:has(.subject-view:not([hidden]) .s-detail:not([hidden]) .sub-detail) #o .o-side-show { display: none; }
   :root.notes-full:has(.subject-view:not([hidden]) .s-detail:not([hidden]) .sub-detail) #o main > .view { margin-left: auto; }
 }
-@media (max-width: 640px) { #o .notes-full-btn span { display: none; } }
 
 /* ==========================================================================
    Settings page: the settings panel shown as a page, not a pop-up.

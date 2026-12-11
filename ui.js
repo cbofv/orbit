@@ -577,39 +577,32 @@ const O_SUBJECT_COLOURS = {
   };
 })();
 
-/* ==========================================================================
-   Notes full screen: on a subtopic's notes, a button (like the sidebar's)
-   hides the sidebar and the topic list so the notes fill the page. Esc or the
-   button again brings them back. Remembered on this device. The layout only
-   applies while notes are open, so leaving them restores everything.
-   ========================================================================== */
-(function notesFull() {
+/* Notes pages: hide the topic sidebar to give the notes the whole width.
+   A small panel button in the sidebar's header hides it; the same button at the
+   top left brings it back. Remembered on this device. (The class is still
+   called notes-full, from when this was a Full screen button.) */
+(function notesSidebar() {
   "use strict";
   const KEY = "orbit-notes-full", root = document.documentElement;
   try { if (localStorage.getItem(KEY) === "1") root.classList.add("notes-full"); } catch (e) {}
   const on = () => root.classList.contains("notes-full");
-  const ICON_IN = '<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>';
-  const ICON_OUT = '<path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/>';
-  const label = () => on() ? "Exit full screen" : "Full screen";
-  window.notesFullButton = () => `<button type="button" class="chip notes-full-btn" data-notesfull aria-pressed="${on()}" title="${label()} (Esc to exit)"><svg viewBox="0 0 24 24" aria-hidden="true">${on() ? ICON_OUT : ICON_IN}</svg><span>${label()}</span></button>`;
+  const show = document.createElement("button");
+  show.type = "button"; show.className = "tn-toggle tn-show"; show.dataset.notesfull = "";
+  show.setAttribute("aria-label", "Show sidebar"); show.title = "Show sidebar";
+  show.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>';
+  (document.getElementById("o") || document.body).appendChild(show);
   function set(v) {
     root.classList.add("side-anim");
     root.classList.toggle("notes-full", v);
     try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {}
-    document.querySelectorAll("[data-notesfull]").forEach(b => { b.outerHTML = window.notesFullButton(); });
-    clearTimeout(set.t); set.t = setTimeout(() => { root.classList.remove("side-anim"); dispatchEvent(new Event("resize")); }, 320);
+    clearTimeout(set.t); set.t = setTimeout(() => { root.classList.remove("side-anim"); dispatchEvent(new Event("resize")); }, 340);
   }
-  const notesOpen = () => !!document.querySelector(".subject-view:not([hidden]) .s-detail:not([hidden]) .sub-detail");
   document.addEventListener("click", e => {
     if (!e.target.closest || !e.target.closest("[data-notesfull]")) return;
-    set(!on());
-    requestAnimationFrame(() => document.querySelector("[data-notesfull]")?.focus({ preventScroll: true }));
-  });
-  document.addEventListener("keydown", e => {
-    if (e.key !== "Escape" || !on() || !notesOpen()) return;
-    if (document.body.classList.contains("menu-open") || !document.getElementById("prefs")?.hidden || document.querySelector(".o-keys:not([hidden]), .sumsheet:not([hidden])")) return;
-    if (e.target.closest && e.target.closest("input, textarea, select")) return;
-    set(false);
+    const hiding = !on();
+    set(hiding);
+    // Keyboard users: keep focus on the button that now does the opposite
+    if (e.detail === 0) requestAnimationFrame(() => (hiding ? show : document.querySelector(".subject-view:not([hidden]) .tn-hide"))?.focus({ preventScroll: true }));
   });
 })();
 

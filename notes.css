@@ -153,3 +153,32 @@
   }
   #o .subject-view.split > .s-tnav .tn-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--o-dock-space, 24px) + 8px); }
 }
+
+/* ---------- Hide the notes sidebar (the panel button, like Claude's) ---------- */
+#o .tn-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#o .tn-toggle {
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: var(--ink-faint); cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+#o .tn-toggle:hover, #o .tn-toggle:focus-visible { background: var(--o-hover); color: var(--ink); }
+#o .tn-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#o .tn-show { display: none; }
+@media (max-width: 899px) { #o .tn-hide { display: none; } }
+@media (min-width: 900px) {
+  /* Shown at the top left while the sidebar is hidden on a notes page */
+  #o .tn-show {
+    position: fixed; z-index: 21; left: 12px; top: calc(var(--o-head) + var(--o-safe-top, 0px) + 12px);
+    background: #0b0b0b; border: 1px solid rgba(255,255,255,.1);
+  }
+  :root.notes-full:has(.subject-view:not([hidden]) .s-detail:not([hidden]) .sub-detail) #o .tn-show { display: grid; animation: tn-show-in .3s ease .12s both; }
+  @keyframes tn-show-in { from { opacity: 0; transform: translateX(-6px); } }
+  /* The sidebar slides away, and the notes move over to fill the space */
+  #o .subject-view.split > .s-tnav { transition: transform .32s cubic-bezier(.2,.7,.2,1), visibility .32s; }
+  :root.notes-full #o .subject-view.split > .s-tnav { display: flex; transform: translateX(-100%); visibility: hidden; }
+  :root #o main > .subject-view.split:not([hidden]) { transition: margin-left .32s cubic-bezier(.2,.7,.2,1); }
+  :root.notes-full #o main > .subject-view.split:not([hidden]) { margin-left: 0; }
+  :root.reduce-motion #o :is(.subject-view.split > .s-tnav, main > .subject-view.split, .tn-show) { transition: none; animation: none; }
+}
+/* With the sidebar hidden, the notes keep their own Back button */
+@media (min-width: 900px) { :root.notes-full #o .subject-view.split .sd-bar .back-btn { display: inline-flex; } }
