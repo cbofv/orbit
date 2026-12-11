@@ -21,7 +21,7 @@
   /* ---------- the extra settings ---------- */
   // Dock names: under the icons on touch screens (no hover there), on hover with a mouse
   const NAMES_DEFAULT = matchMedia("(hover: none)").matches ? "below" : "hover";
-  const DEFAULTS = { palette: "obsidian", dockopen: "line", dockshow: "always", docknames: NAMES_DEFAULT, bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { ui: "nova", palette: "obsidian", dockopen: "line", dockshow: "always", docknames: NAMES_DEFAULT, bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
   const ATTRS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
@@ -40,6 +40,8 @@
       const v = p[k] || def;
       if (v === def) root.removeAttribute("data-" + k); else root.setAttribute("data-" + k, v);
     });
+    // Interface: Nova, or Original (no attribute at all, so the page is exactly as it was)
+    if (p.ui === "original") root.removeAttribute("data-ui"); else root.dataset.ui = "nova";
   };
   window.orbitApplyExtras();
 
@@ -80,6 +82,12 @@
     const gSize = byTitle("Text size"), gMotion = byTitle("Motion");
 
     const add = html => sheet.insertAdjacentHTML("beforeend", html);
+    add(group("Interface",
+      `<div class="pp-opener nv-pick">
+        <button type="button" class="pp-op" data-pref="ui" data-val="nova" aria-pressed="false"><span class="pp-op-pic nv-pic-nova" aria-hidden="true"><i></i><i></i><i></i></span><b>Nova</b><span>The new look: colour, motion and a Home dashboard</span></button>
+        <button type="button" class="pp-op" data-pref="ui" data-val="original" aria-pressed="false"><span class="pp-op-pic nv-pic-orig" aria-hidden="true"><i class="bar"></i></span><b>Original</b><span>Orbit exactly as it was before Nova</span></button>
+      </div>`,
+      "Switch whenever you like. Nothing you've saved changes, only how Orbit looks."));
     add(group("Dock opener",
       `<div class="pp-opener">
         <button type="button" class="pp-op" data-pref="dockopen" data-val="line" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>Line</b><span>A thin line at the bottom of the screen</span></button>
@@ -111,6 +119,7 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
+      ["look", "Look", ["Interface"]],
       ["dock", "Dock", ["Show the dock", "Dock names", "Dock opener"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast", "Rating colours"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],

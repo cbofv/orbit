@@ -24,7 +24,9 @@
         Grade 9 cards, and number answers all written the same way.
     14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
     15. Practicals lab: every practical opens; a run fills the table and graph and is saved as done;
-        the Physics tab shows it and ↺ clears the tick. */
+        the Physics tab shows it and ↺ clears the tick.
+    16. Nova: the new interface switches on, every tab opens, and Switch to Original takes it all away again.
+   The checks run in the Original interface, as they test its layout. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -110,6 +112,8 @@ const session = () => ({ access_token: "test-token", refresh_token: "test-refres
 const browser = await chromium.launch();
 const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } });
 await context.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
+// Most checks are about the Original interface's layout; the Nova check below switches over and back
+await context.addInitScript(() => { try { if (!localStorage.getItem("orbit-ui-set")) { localStorage.setItem("orbit-ui-set", "1"); const p = JSON.parse(localStorage.getItem("orbit-prefs") || "{}"); p.ui = "original"; localStorage.setItem("orbit-prefs", JSON.stringify(p)); } } catch (e) {} });
 await context.route(SB + "/**", fakeSupabase);
 await context.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 await context.routeWebSocket(/supabase\.co/, ws => ws.close());
@@ -139,6 +143,26 @@ await check("every tab opens without a script error", async () => {
     await page.waitForFunction(id => { const v = document.getElementById("view-" + id); return v && !v.hidden; }, id, { timeout: 5000 });
     await page.waitForTimeout(150);
   }
+});
+
+await check("Nova: switches on, every tab opens, and Original comes back exactly", async () => {
+  await page.evaluate(() => { location.hash = "#settings"; });
+  await page.click('[data-pref="ui"][data-val="nova"]'); await page.waitForTimeout(300);
+  if (await page.evaluate(() => document.documentElement.dataset.ui) !== "nova") throw new Error("Nova didn't switch on");
+  await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(400);
+  const parts = await page.evaluate(() => ["nv-sky", "nv-switch", "nv-hud", "nv-ticker"].filter(c => !document.querySelector("." + c)));
+  if (parts.length) throw new Error("Missing: " + parts.join(", "));
+  const tabs = await page.$$eval("#nav a[data-tab]", as => as.map(a => a.dataset.tab));
+  for (const id of tabs) {
+    await page.evaluate(id => { location.hash = "#" + id; }, id);
+    await page.waitForFunction(id => { const v = document.getElementById("view-" + id); return v && !v.hidden; }, id, { timeout: 5000 });
+    await page.waitForTimeout(100);
+  }
+  // The top bar's Nova button goes back to Original, and every Nova part goes with it
+  await page.click(".nv-switch"); await page.click(".nv-go-orig"); await page.waitForTimeout(900);
+  const left = await page.evaluate(() => ({ ui: document.documentElement.dataset.ui || "", nv: [...document.querySelectorAll("[class*='nv-']")].filter(e => !e.closest(".nv-pick")).length, saved: JSON.parse(localStorage.getItem("orbit-prefs")).ui }));
+  if (left.ui || left.nv || left.saved !== "original") throw new Error("Original didn't come back cleanly: " + JSON.stringify(left));
+  await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(200);
 });
 
 const P = `data/users/${UID}/`;
