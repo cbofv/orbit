@@ -18,8 +18,12 @@
     const id = (location.hash || "#home").slice(1).split("/")[0];
     const t = tabs.find(x => x.id === id) || tabs[0] || { label: "Home" };
     // "Orbit" always leads home
-    crumbs.innerHTML = `<a class="o-home" href="#home" title="Home">Orbit</a><i aria-hidden="true"></i><b>${escH(t.label)}</b>`;
+    // A page inside a page (e.g. a game: #games/krillion) adds a third step
+    const sub = (window.orbitCrumb || {})[(location.hash || "").slice(1)];
+    crumbs.innerHTML = `<a class="o-home" href="#home" title="Home">Orbit</a><i aria-hidden="true"></i>` +
+      (sub ? `<a href="#${escH(t.id)}">${escH(t.label)}</a><i aria-hidden="true"></i><b>${escH(sub)}</b>` : `<b>${escH(t.label)}</b>`);
   }
+  window.orbitUpdateCrumbs = updateCrumbs;
   addEventListener("hashchange", updateCrumbs);
   updateCrumbs();
   // Already home: back to the top instead

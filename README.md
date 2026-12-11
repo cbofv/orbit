@@ -224,13 +224,16 @@ Without WebGL the 3D bench is hidden but everything else still works.
 - Tutor links live in `TUTORS` at the top of the Guide code in `app.js`. A subject with no link yet opens Claude's
   projects list.
 
-## Krillion
-- **Krillion** (in the dock) is rare-answer trivia: name the answer nobody else would. It opens full screen
+## Games
+- **Games** (in the dock) is a library of square tiles with cover art. Add a game by adding an entry to `GAMES`
+  in `fun.js` (id, name, cover SVG, page). A game plays on the site at `#games/<id>`, filling the space between
+  the top bar and the dock (it never takes over the browser's full screen); the breadcrumb reads Games / name.
+- **Krillion** is rare-answer trivia: name the answer nobody else would. It plays on the site
   (`games/krillion.html` in a frame that takes on the site's look) and remembers your deepest dive. There are 391
   prompts, most with well over 100 accepted answers. After a dive, **See all answers** under each prompt lists every
   accepted answer, rarest first, with yours highlighted (**Open all** opens every list at once). **Report a
   problem** under a prompt flags a wrong answer or one that should count; reports are saved to your account
-  and listed on the Krillion page, with **Copy all** to send them on.
+  and listed on the Games page, with **Copy all** to send them on.
 - **Adding Krillion prompts:** write them in a text file like the ones in `tools/krillion/` (category, prompt, then
   answers by rarity from 1 to 6, with exactly one rarity-6 "One in a Krillion"), then run
   `python3 tools/krillion_add.py file.txt` to check them and `python3 tools/krillion_add.py --write file.txt` to add
@@ -404,7 +407,7 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 | `practice.js`, `practice.css` | The Practice questions tab on every subject |
 | `revision.js`, `revision.css`, `revision-data.js` | Teach it back, Mind maps, Revision sheets, the Physics equation sheet, and the equations |
 | `psy-studies.js`, `psy-studies.css`, `psy-studies-data*.js` | Psychology’s Named Studies tab and its content |
-| `fun.js`, `fun.css` | Krillion and focus sounds |
+| `fun.js`, `fun.css` | Games (the library and Krillion) and focus sounds |
 | `labels.js` | Label the diagram (styles in `notes.css`) |
 | `phone.js`, `phone.css` | Phone mode (see above) |
 | `vault.js`, `vault.css` | The Vault: browsing, answering, marking |

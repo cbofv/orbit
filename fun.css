@@ -1,6 +1,36 @@
-/* Orbit: Krillion and focus sounds (fun.js) */
+/* Orbit: Games and focus sounds (fun.js) */
 
-/* ---------- Krillion page ---------- */
+/* ---------- Games: a library of square tiles ---------- */
+#o .gl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 220px)); gap: 28px 20px; margin: 6px 0 12px; }
+#o .gl-game { display: grid; gap: 4px; align-content: start; color: var(--ink); text-decoration: none; border-radius: 20px; outline-offset: 6px; }
+#o .gl-cover { position: relative; display: block; aspect-ratio: 1; margin-bottom: 8px; border-radius: 20px; overflow: hidden; background: #050505;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.45); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+#o .gl-cover svg { display: block; width: 100%; height: 100%; }
+#o .gl-cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, rgba(255,255,255,.14), transparent 40%); pointer-events: none; }
+#o a.gl-game:hover .gl-cover, #o a.gl-game:focus-visible .gl-cover { transform: translateY(-4px) scale(1.015); box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 18px 44px rgba(0,0,0,.55), 0 0 40px rgba(120,210,255,.12); }
+#o .gl-cover .krc-krill { animation: krc-bob 5s ease-in-out infinite; transform-box: view-box; }
+#o .gl-cover .krc-bubs { animation: krc-rise 6s linear infinite; }
+@keyframes krc-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes krc-rise { from { translate: 0 6px; opacity: 0; } 20% { opacity: 1; } to { translate: 0 -16px; opacity: 0; } }
+:root.reduce-motion #o .gl-cover :is(.krc-krill, .krc-bubs) { animation: none; }
+@media (prefers-reduced-motion: reduce) { #o .gl-cover :is(.krc-krill, .krc-bubs) { animation: none; } }
+#o .gl-name { font-weight: 600; font-size: 1rem; }
+#o .gl-meta { color: var(--ink-faint); font-size: .84rem; }
+#o .gl-soon .gl-cover { background: none; box-shadow: none; border: 1px dashed rgba(255,255,255,.16); }
+#o .gl-soon .gl-cover::after { display: none; }
+#o .gl-soon .gl-cover i { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; translate: -50% -50%; }
+#o .gl-soon .gl-cover i::before, #o .gl-soon .gl-cover i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 1.5px; translate: -50% -50%; background: rgba(255,255,255,.3); }
+#o .gl-soon .gl-cover i::after { rotate: 90deg; }
+#o .gl-soon .gl-name { color: var(--ink-soft); }
+
+/* A game playing: fills the page between the top bar and the dock */
+.gm-stage { position: fixed; left: 0; right: 0; top: var(--gm-top, 56px); bottom: var(--o-dock-space, 0px); z-index: 30; background: #000; animation: o-fade .25s ease backwards; }
+.gm-stage[hidden] { display: none; }
+.gm-stage > .gm-frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
+html.gm-on, html.gm-on body { overflow: hidden; }
+html.gm-on #o main > #view-games { visibility: hidden; }
+
+/* ---------- Old Krillion page (the Practicals lab still uses .gm-one) ---------- */
 #o .gm-one { display: flex; align-items: center; gap: 16px; max-width: 640px; padding: 18px 20px; border: 1px solid var(--o-border); border-radius: var(--o-r-lg); background: var(--o-surface); }
 #o .gm-one > svg { flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 12px; background: var(--o-sunken); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #o .gm-one > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
@@ -11,9 +41,6 @@ html.gm-open, html.gm-open body { overflow: hidden; }
 .gm-full { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; background: var(--bg); background-image: radial-gradient(ellipse at 50% 0%, var(--acc-soft), transparent 60%); color: var(--ink); }
 .gm-full[hidden] { display: none; }
 .gm-earn { color: var(--cash); font-variant-numeric: tabular-nums; }
-/* Krillion: a whole page in a frame, edge to edge */
-#o .gm-full > .gm-body.gm-krillion { padding: 0; }
-.gm-body.gm-krillion > .gm-frame { flex: 1; width: 100%; max-width: none; border: 0; display: block; background: transparent; color-scheme: normal; }
 .gm-probe { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 .gm-bar { display: flex; align-items: center; gap: 14px; padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px 12px; border-bottom: 1px solid var(--line); }
 .gm-bar h2 { margin: 0; font: 600 1.1rem var(--display); }

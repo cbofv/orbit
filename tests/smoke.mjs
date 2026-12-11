@@ -530,6 +530,35 @@ await check("Krillion: every answer matches itself, one gem per prompt, and answ
   if (!res.report || !res.all) throw new Error("The results screen is missing See all answers or Report");
 });
 
+await check("Games: a library of square tiles, and Krillion plays between the top bar and the dock", async () => {
+  await page.evaluate(() => { location.hash = "#games"; });
+  await page.locator('#view-games a.gl-game[href="#games/krillion"]').waitFor({ timeout: 5000 });
+  const box = await page.locator("#view-games .gl-game .gl-cover").first().boundingBox();
+  if (Math.abs(box.width - box.height) > 1) throw new Error("The cover isn't square: " + box.width + "×" + box.height);
+  await page.locator('#view-games a.gl-game[href="#games/krillion"]').click();
+  await page.frameLocator(".gm-stage iframe").locator("#krRoot .kr-hero").waitFor({ timeout: 15000 });
+  const fit = await page.evaluate(() => {
+    const st = document.querySelector(".gm-stage").getBoundingClientRect(), bar = document.querySelector(".topbar").getBoundingClientRect();
+    return { top: st.top, bar: bar.bottom, full: !!document.fullscreenElement, crumbs: document.querySelector(".o-crumbs").textContent.replace(/\s+/g, " ") };
+  });
+  if (Math.abs(fit.top - fit.bar) > 2) throw new Error(`The game starts at ${fit.top}px, not under the top bar (${fit.bar}px)`);
+  if (fit.full) throw new Error("Krillion went browser full screen");
+  if (!/Games.*Krillion/.test(fit.crumbs)) throw new Error("Breadcrumb reads " + fit.crumbs);
+  await page.evaluate(() => { location.hash = "#games"; });
+  await page.waitForFunction(() => document.querySelector(".gm-stage").hidden && !document.documentElement.classList.contains("gm-on"), null, { timeout: 5000 });
+});
+
+await check("Study log: log a session and it shows in the history", async () => {
+  await page.evaluate(() => { location.hash = "#study-log"; });
+  await page.locator("#f-topic").fill("Smoke test topic");
+  await page.locator('#f-time [data-m="30"]').click();
+  await page.locator("#log-btn").click();
+  await page.locator("#log-list .entry", { hasText: "Smoke test topic" }).waitFor({ timeout: 5000 });
+  const subs = await page.$$eval("#subject-tabs .stab", b => b.map(x => x.dataset.s));
+  if (subs.indexOf("Geography") > subs.indexOf("Psychology") || subs.indexOf("Psychology") > subs.indexOf("Religious Studies")) throw new Error("Subjects out of order: " + subs.join(", "));
+  await page.locator('#log-list .entry:has-text("Smoke test topic") .del').click({ force: true });
+});
+
 await check("Practicals lab: every practical opens, a run is saved as done, and a science tab can clear the tick", async () => {
   await page.evaluate(() => { location.hash = "#practicals"; });
   await page.locator('#view-practicals [data-lab="p-spring"]').click();
