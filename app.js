@@ -4,6 +4,7 @@ const TABS = [
   { id: "home",     label: "Home" },
   { id: "calendar", label: "Calendar" },
   { id: "exams", label: "Exams" },
+  { id: "plan", label: "Revision timetable" },
   { id: "grades",   label: "Grades" },
   { id: "past-papers", label: "The Vault" },
   { id: "vault", label: "The Vault" },
@@ -12,10 +13,7 @@ const TABS = [
   { id: "guide", label: "The Guide" },
   { id: "social", label: "Social" },
   { id: "settings", label: "Settings" },
-  { id: "plan", label: "Revision plan", group: "Revision" },
-  { id: "drill", label: "Equation drill", group: "Revision" },
-  { id: "mixer", label: "Exam mixer", group: "Revision" },
-  { id: "practicals", label: "Practicals lab", group: "Revision", noDock: true }, // reached from each science's Practicals lab tab
+  { id: "practicals", label: "Practicals lab", noDock: true }, // reached from each science's Practicals lab tab
   { id: "games", label: "Krillion" },
   // Subjects, in the order used everywhere on the site (SUBJECT_ORDER below)
   { id: "english-lit", label: "English Literature", group: "Subjects" },
@@ -40,10 +38,8 @@ const NAV_ICONS = {
   "study-log": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   vault: '<rect x="3.5" y="4.5" width="17" height="14.5" rx="2.5"/><circle cx="12" cy="11.75" r="3.4"/><path d="M12 8.35v1.2M12 13.95v1.2M8.6 11.75h1.2M14.2 11.75h1.2M7 19v1.5M17 19v1.5"/>',
-  plan: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h4M7.5 17h7"/>',
-  drill: '<path d="M4 7h7M7.5 3.5v7M14 5.5l6 6M20 5.5l-6 6M4 17h7M14 15.5h6M14 19h6"/>',
+  plan: '<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9h17M3.5 14.5h17M9.5 4v16"/>',
   practicals: '<path d="M9.5 3.5h5M10.5 3.5v6l-5.3 8.7a1.5 1.5 0 0 0 1.3 2.3h11a1.5 1.5 0 0 0 1.3-2.3l-5.3-8.7v-6"/><path d="M7.6 15h8.8M10 18h.01M14 17h.01"/>',
-  mixer: '<path d="M4 7h3l4 5-4 5H4M20 7h-3l-4 5 4 5h3"/><path d="M17 4l3 3-3 3M17 14l3 3-3 3"/>',
   games: '<path d="M3 8c3-2 6 2 9 0s6 2 9 0M3 13c3-2 6 2 9 0s6 2 9 0"/><path d="M12 17v4M10 19l2 2 2-2"/>',
   orbit: '<path d="M12 21v-6"/><circle cx="12" cy="9.5" r="5.5"/><circle cx="10" cy="9" r=".9"/><circle cx="14" cy="11" r=".9"/><path d="M8 21h8"/>',
   quests: '<path d="M6 21V4"/><path d="M6 4.5c4-2.5 7 2.5 12 0v8.5c-5 2.5-8-2.5-12 0"/>',
@@ -4642,7 +4638,7 @@ function genItem(key, d, seed, o) {
   return null;
 }
 const ratingOf = key => { const s = subOfKey(key); return s ? syl.ratings[s.key] || '' : ''; };
-/* For the Exam mixer and other tools outside this block */
+/* For the practice questions and other tools outside this block */
 (window.orbitGen = window.orbitGen || {})['ma'] = { keys: () => ALL_KEYS, make: (key, d, seed) => genItem(key, d, seed), subOf: key => subOfKey(key) };
 
 /* ---------- Question card ---------- */
@@ -5814,7 +5810,7 @@ function genItem(key, d, seed, o) {
   return null;
 }
 const ratingOf = key => { const s = subOfKey(key); return s ? syl.ratings[s.key] || '' : ''; };
-/* For the Exam mixer and other tools outside this block */
+/* For the practice questions and other tools outside this block */
 (window.orbitGen = window.orbitGen || {})['fm'] = { keys: () => ALL_KEYS, make: (key, d, seed) => genItem(key, d, seed), subOf: key => subOfKey(key) };
 
 /* ---------- Question card ---------- */
@@ -10313,8 +10309,8 @@ renderPapers();
   /* ---------- Places a step can send you ----------
      "seg:name" opens that tab of the subject you're reading about. */
   const PLACES = {
-    cards: "Flashcards due", vault: "Past papers", redo: "Questions to redo", mixer: "Exam mixer",
-    drill: "Equation drill", focus: "Focus timer", exams: "Exam dates", plan: "Revision plan", log: "Log a session",
+    cards: "Flashcards due", vault: "Past papers", redo: "Questions to redo",
+    focus: "Focus timer", exams: "Exam dates", plan: "Revision timetable", log: "Log a session",
     "seg:topics": "Notes", "seg:practice": "Practice questions", "seg:cards": "Flashcards", "seg:mistakes": "Mistakes",
     "seg:blurt": "Blurt", "seg:quotes": "Key quotations", "seg:essays": "Essay plans", "seg:maps": "Mind maps",
     "seg:mastery": "Mastery", "seg:lab": "Practicals lab", "seg:diagrams": "Label diagrams", "seg:eqsheet": "Equation sheet",
@@ -10330,7 +10326,7 @@ renderPapers();
       traps: ["Retelling the plot instead of analysing it.", "Only writing about the extract, or ignoring it. Macbeth and A Christmas Carol want both the extract and the whole text.", "Comparing poems one after the other instead of side by side.", "Throwing away the SPaG marks with rushed writing at the end."] },
     ma: { spec: "AQA GCSE 8300 · Higher tier · formulae sheet given",
       marks: ["Method marks: you can score most of a question with a wrong final answer if the working is clear.", "Accuracy marks: the right answer, in the form asked for (exact, 3 s.f., simplest form).", "Problem solving and reasoning: the later questions in each paper, worth practising on purpose."],
-      loop: [["Read the note for one topic, then do its practice questions with no notes.", "seg:practice"], ["Mastery: keep going until a topic is solid, not just once.", "seg:mastery"], ["Do a mixed set so you learn to spot which method a question needs.", "mixer"], ["Do a past paper section, mark it and redo what you dropped.", "vault"]],
+      loop: [["Read the note for one topic, then do its practice questions with no notes.", "seg:practice"], ["Mastery: keep going until a topic is solid, not just once.", "seg:mastery"], ["Redo every question you’ve dropped marks on, a few days later.", "redo"], ["Do a past paper section, mark it and redo what you dropped.", "vault"]],
       prompts: ["Hint mode: I’m stuck on this question. Give me only the next hint, not the answer. Wait for me after each hint.\n[paste question]", "Here is my working. Find the first line that’s wrong and tell me why, without fixing the rest:\n[paste working]", "Give me 5 grade 8–9 AQA Higher questions on [topic] with the marks shown. Hide the mark scheme until I send my answers."],
       traps: ["No working shown, so no method marks when the answer slips.", "Rounding too early in a long calculation.", "Not giving the answer in the form asked (exact value, units, 3 s.f.).", "Paper 1 is non-calculator: fractions, surds and written methods need to be quick."] },
     fm: { spec: "AQA Level 2 Certificate 8365 · two papers",
@@ -10350,7 +10346,7 @@ renderPapers();
       traps: ["Unbalanced equations or missing state symbols.", "Saying “particles” when the question needs atoms, ions or electrons.", "Bonding answers that forget to mention the forces or bonds being broken.", "No units or significant figures on calculations."] },
     phys: { spec: "AQA GCSE 8463 · Higher tier · equation sheet given",
       marks: ["Calculations (about a third of the marks): pick the equation, substitute, rearrange, give units.", "Explaining with physics ideas: forces, energy stores and transfers, fields.", "Required practicals: method, variables, errors and improvements.", "6-mark questions: a clear chain of reasoning."],
-      loop: [["Equation drill: pick the equation and rearrange it fast.", "drill"], ["Flashcards due today: definitions, units and key facts.", "cards"], ["Do calculation questions with full working and units.", "seg:practice"], ["One required practical in the Practicals lab.", "seg:lab"]],
+      loop: [["Equation sheet: practise picking the right equation and rearranging it.", "seg:eqsheet"], ["Flashcards due today: definitions, units and key facts.", "cards"], ["Do calculation questions with full working and units.", "seg:practice"], ["One required practical in the Practicals lab.", "seg:lab"]],
       prompts: ["Give me 5 AQA Higher calculation questions on [topic] that need rearranging. Hint mode only, and check my units.", "Mark my 6-mark answer with the AQA level descriptors and show me the full-mark version:\n[paste question and answer]", "Explain [idea] with a simple everyday example, then ask me 3 exam-style questions on it."],
       traps: ["Forgetting to convert units first (kJ to J, g to kg, minutes to seconds).", "Rearranging wrongly under pressure: write the equation down before you substitute.", "Missing units or significant figures on the final answer.", "Vague answers about energy: name the stores and how energy is transferred."] },
     geo: { spec: "AQA GCSE 8035 · three papers · Paper 3 has a pre-release booklet",
@@ -10503,7 +10499,7 @@ renderPapers();
     if (k === "focus") return openFocus();
     if (k === "vault") { location.hash = "#vault"; return; }
     if (k === "redo") { location.hash = "#vault/redo"; return; }
-    if (["mixer", "drill", "exams", "plan"].includes(k)) { location.hash = "#" + k; return; }
+    if (["exams", "plan"].includes(k)) { location.hash = "#" + k; return; }
     if (k === "log") { location.hash = "#study-log"; return; }
     if (k.startsWith("seg:")) {
       const d = def(subId || ui.sub);

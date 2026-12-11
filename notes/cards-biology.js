@@ -1,6 +1,6 @@
 /* Orbit: hand-written flashcards for Biology (AQA 8461), in exam wording.
    Each subtopic gets question → answer cards; applyExtraNotes() attaches them and buildCards() makes them
-   into flashcards (kind "qa"), which also feed quizzes and the Exam mixer. */
+   into flashcards (kind "qa"), which also feed quizzes. */
 (function () {
   const C = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
 

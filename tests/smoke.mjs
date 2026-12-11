@@ -386,14 +386,17 @@ await check("the dock opens, navigates, opens folders, can be rearranged, can st
   await page.evaluate(() => { location.hash = "#settings"; }); await page.waitForTimeout(400);
   await page.click('[data-pref="dockshow"][data-val="tap"]'); await page.waitForTimeout(500);
   if (await isOpen()) throw new Error("Switching back didn't tuck the dock away");
+  // The Revision timetable has its own icon, and there's no Revision folder
+  if (!(await page.locator('.o-dock-item[data-tab="plan"]').count())) throw new Error("The Revision timetable has no dock icon");
+  if (await page.locator('.o-dock-item[data-folder="Revision"]').count()) throw new Error("The Revision folder is still in the dock");
   // Settings → Dock → Dock icons: hide Quests and a page in a folder, then bring them back
-  await page.click('#o-hide-list [data-dockhide="quests"]'); await page.click('#o-hide-list [data-dockhide="mixer"]'); await page.waitForTimeout(200);
+  await page.click('#o-hide-list [data-dockhide="quests"]'); await page.click('#o-hide-list [data-dockhide="spanish"]'); await page.waitForTimeout(200);
   if (await page.locator('.o-dock-item[data-tab="quests"]').count()) throw new Error("Hiding Quests didn't take it out of the dock");
-  await page.evaluate(() => window.orbitDock.folder("Revision")); await page.waitForTimeout(500);
-  const rev = await page.$$eval(".o-folder-item", a => a.map(x => x.dataset.tab));
-  if (rev.includes("mixer") || rev.includes("practicals") || !rev.includes("plan")) throw new Error("The Revision folder shows " + rev.join(","));
+  await page.evaluate(() => window.orbitDock.folder("Subjects")); await page.waitForTimeout(500);
+  const subs = await page.$$eval(".o-folder-item", a => a.map(x => x.dataset.tab));
+  if (subs.includes("spanish") || !subs.includes("maths")) throw new Error("The Subjects folder shows " + subs.join(","));
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  await page.click('#o-hide-list [data-dockhide="quests"]'); await page.click('#o-hide-list [data-dockhide="mixer"]'); await page.waitForTimeout(200);
+  await page.click('#o-hide-list [data-dockhide="quests"]'); await page.click('#o-hide-list [data-dockhide="spanish"]'); await page.waitForTimeout(200);
   if (!(await page.locator('.o-dock-item[data-tab="quests"]').count())) throw new Error("Showing Quests again didn't put it back");
   if (await page.evaluate(() => JSON.parse(localStorage.getItem("orbit-dock-hidden") || "[]").length)) throw new Error("Hidden icons weren't cleared");
 });

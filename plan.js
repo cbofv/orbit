@@ -1,4 +1,4 @@
-/* Orbit: Revision plan.
+/* Orbit: Revision timetable.
    A timetable from today to your last exam. It is rebuilt from today every time it's opened,
    so a missed day just rolls forward, and it adapts as you rate topics and tick sessions off.
    - Time goes to each subject by how weak it is, how close its next exam is, and the priority
@@ -188,7 +188,7 @@
     const t0 = today0(), { days } = plan;
     const upcoming = EXAMS.filter(x => x.end > new Date());
     const first = upcoming[0];
-    if (!first) { root.innerHTML = `<div class="page-head"><h1 class="page-title">Revision plan</h1><p class="page-sub">Your exams are over. Well done.</p></div>`; return; }
+    if (!first) { root.innerHTML = `<div class="page-head"><h1 class="page-title">Revision timetable</h1><p class="page-sub">Your exams are over. Well done.</p></div>`; return; }
     // Setting up (or changing) your timetable takes over the page until it's done
     if (wiz !== null || !P.setUp) { root.innerHTML = wizardHTML(); return; }
     const all = days.flatMap(d => d.sessions), mins = all.reduce((a, s) => a + s.min, 0);
@@ -209,7 +209,7 @@
 
     root.innerHTML = `
       <div class="page-head rp-head">
-        <div><p class="eyebrow">Revision</p><h1 class="page-title">Revision plan</h1>
+        <div><h1 class="page-title">Revision timetable</h1>
         <p class="page-sub">Your timetable from today to your last exam: ${all.length} sessions, about ${Math.round(mins / 60)} hours. Do today’s sessions and tick them off. That’s all you need to do; the plan rearranges itself every day around what you’ve done and how you rate topics.</p></div>
         <div class="rp-head-acts">
           <button type="button" class="chip" data-edit>Change my timetable</button>
@@ -299,7 +299,7 @@
       body = `<h2>Do any subjects need more time?</h2><p class="wz-lede">You can leave these all on Normal: the plan already gives more time to subjects where you’ve rated topics as Struggled, and to exams that come sooner. Use this if you know a subject needs extra (or less) work, or to Pause one completely.</p>
         <div class="rp-pri">${subs.map(d => { const b = P.boost[d.subject] ?? 1; return `<div class="rp-pri-row" style="--c:${colour(d.view)}"><span>${icon(d.view)}${H(d.title)}</span><div class="rp-pri-opts" role="group" aria-label="${H(d.title)} priority">${BOOST.map(([v, l]) => `<button type="button" data-boost="${H(d.subject)}" data-bv="${v}" aria-pressed="${b === v}">${l}</button>`).join("")}</div></div>`; }).join("")}</div>`;
     }
-    return `<div class="page-head"><p class="eyebrow">Revision plan</p><h1 class="page-title">${P.setUp ? "Change your timetable" : "Set up your revision plan"}</h1></div>
+    return `<div class="page-head"><p class="eyebrow">Revision timetable</p><h1 class="page-title">${P.setUp ? "Change your timetable" : "Set up your revision timetable"}</h1></div>
       <section class="wz glass">${dots}<div class="wz-body">${body}</div>${nav}</section>`;
   }
 
@@ -334,11 +334,11 @@
         ev.push(["BEGIN:VEVENT", `UID:plan-${d.key}-${s.at}@orbit`, `DTSTAMP:${now}`,
           `DTSTART:${icsLocal(d.day, s.at)}`, `DTEND:${icsLocal(d.day, s.at + s.min)}`,
           `SUMMARY:${icsEsc(`${s.title}${s.kind === "paper" ? " past paper" : " revision"}`)}`,
-          `DESCRIPTION:${icsEsc(`${s.min} minutes of ${s.title}. Tick it off in Orbit's Revision plan.`)}`,
+          `DESCRIPTION:${icsEsc(`${s.min} minutes of ${s.title}. Tick it off in Orbit's Revision timetable.`)}`,
           "CATEGORIES:Revision", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(`${s.title} in 10 minutes`)}`, "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT"]);
       }));
     }
-    return { n: ev.length, text: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Orbit//Revision plan//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Orbit", ...ev.flat(), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n" };
+    return { n: ev.length, text: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Orbit//Revision timetable//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Orbit", ...ev.flat(), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n" };
   }
   function downloadICS(scope) {
     const { n, text } = icsText(scope);

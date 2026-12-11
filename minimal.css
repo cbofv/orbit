@@ -309,8 +309,6 @@
 #o :is(h1, h2) > .o-sicon { width: .9em; height: .9em; vertical-align: -.1em; }
 /* Subject chips: plain, the icon says which subject */
 #o :is(.vt-subj-head, .vt-pr-head, .vt-cont-sub, .vt-gcard-top > span, .vt-title) > .o-sicon { margin: 0; }
-#o #view-mixer .mx-set .chip[data-mxs] { border-color: var(--o-border); background: none; box-shadow: none; color: var(--ink-soft); }
-#o #view-mixer .mx-set .chip[data-mxs][aria-pressed="true"] { border-color: var(--ink); background: var(--o-hover); color: var(--ink); }
 
 /* Folders: drag to rearrange */
 #o .o-folder-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 12px; }
