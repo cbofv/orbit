@@ -12,7 +12,7 @@
   To embed in another site: the game mounts into <div id="krRoot"> inside <section id="krillion" class="active">.
   Keep the <script id="krDB"> block (the question bank). All CSS classes are prefixed kr- / krd- / ga- / btn.
 
-  In Orbit: Games opens this page in a frame (fun.js). fun.js copies the chosen theme onto this page
+  In Orbit: it's a game in the Games library, played in a frame between the top bar and the dock (fun.js). fun.js copies the chosen theme onto this page
   (the --o-* variables and data-kind below), and a finished dive is posted back so the site can keep your deepest dive.
   Opened on its own, it keeps its own dark look.
 -->
@@ -245,6 +245,60 @@ html[data-kind="terminal"] .kr-hero h2::after{content:"_";color:var(--accent);an
 @keyframes krBlink{50%{opacity:0}}
 html.reduce-motion .kr-hero h2::after{animation:none}
 @media(prefers-reduced-motion:reduce){html[data-kind="terminal"] .kr-hero h2::after{animation:none}}
+/* ── Orbit: the question and results screens in the site's style: wide, light grey, dark text.
+   The full-screen dive animation (.krd) keeps its ocean. ── */
+#krillion{max-width:1180px;padding:20px 24px 40px}
+.kr-sea{padding:26px 64px 26px 30px;min-height:max(460px,calc(100vh - 84px));border:0;border-radius:24px;color:#111;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.kr-sea::before{display:none}
+.kr-sea .ga-muted{color:#666}
+.kr-gauge{background:rgba(0,0,0,.1)}
+.kr-top{gap:6px;margin-bottom:20px}
+.kr-top .kr-chip{padding:5px 12px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.7);color:#111;font-size:.74rem;font-weight:500;letter-spacing:0}
+.kr-dots{gap:6px}
+.kr-dots i{width:8px;height:8px;background:rgba(0,0,0,.14)}
+.kr-dots i.cur{box-shadow:0 0 0 2px #111}
+.kr-meter{margin-left:6px;color:#111;font-weight:600;font-family:var(--display)}
+.kr-x{width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.7);color:#111}
+.kr-x:hover{background:#fff}
+.kr-q{margin:22px 0 24px;color:#0a0a0a;font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:600;letter-spacing:-.025em;line-height:1.2;text-shadow:none}
+.kr-time{height:3px;margin-bottom:18px;border-radius:3px;background:rgba(0,0,0,.1)}
+.kr-time i,.kr-time.low i{border-radius:3px}
+.kr-time i{background:#111}
+.kr-time.low i{background:#e5484d}
+.kr-form{gap:10px}
+.kr-form input{padding:14px 20px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:#fff;color:#111}
+.kr-form input::placeholder{color:#8a8a8a}
+.kr-form input:focus{border-color:#111;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+.kr-sea .btn-primary,.kr-sea .btn-primary:hover{padding:0 24px;min-height:46px;border:0;border-radius:999px;background:#111;background-image:none;color:#fff;font-size:.9rem;font-weight:600;box-shadow:none}
+.kr-sea .btn-primary:hover{transform:translateY(-1px);filter:none;background:#000}
+.kr-sea .btn-ghost{border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.7);color:#111}
+.kr-sea .btn-ghost:hover{background:#fff;border-color:rgba(0,0,0,.25);color:#000}
+.kr-msg{margin-top:12px;color:#555;font-size:.84rem}
+.kr-msg.bad{color:#c62828}
+.kr-msg .kr-no{background:rgba(0,0,0,.08);color:#111}
+.kr-foot{margin-top:16px}
+.kr-link,.kr-msg button{color:#111;opacity:.75;text-decoration:underline;text-decoration-color:rgba(0,0,0,.3);text-underline-offset:3px}
+.kr-link:hover,.kr-msg button:hover{opacity:1}
+.kr-reveal{padding:18px 20px;border-radius:18px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.7)}
+.kr-reveal .kr-at b{font-family:var(--display);font-weight:600}
+.kr-sub,.kr-tier .kr-sub{color:#444}
+.kr-tier .pts small,.kr-at .pts small{color:#777}
+.kr-big{color:#0a0a0a}
+.kr-zone{color:#333}
+.kr-a{background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.06);color:#222}
+.kr-a .p{color:#0a0a0a}
+.kr-a .g{color:#8a6d00}
+.kr-a .c{color:#666}
+.kr-ans-bar>span{color:#0a0a0a}
+.kr-all{border-top-color:rgba(0,0,0,.08)}
+.kr-all>summary{color:#111}
+.kr-chips .kr-chip{background:rgba(0,0,0,.06);color:#222}
+.kr-chips .kr-chip.me{background:#111;color:#fff}
+.kr-rep-btn{color:#666}.kr-rep-btn:hover{color:#111}
+.kr-rep{background:rgba(0,0,0,.04)}
+.kr-rep-kinds{color:#222}.kr-rep-kinds input{accent-color:#111}
+.kr-rep-text{border-color:rgba(0,0,0,.14);background:#fff;color:#111}
+@media(max-width:760px){#krillion{padding:12px 12px 32px}.kr-sea{padding:16px 44px 16px 16px;min-height:max(400px,calc(100vh - 60px))}.kr-q{margin:16px 0 18px}}
 </style>
 <script>/* In Orbit: take on the site's theme before anything draws */ try{ if(window.parent!==window&&window.parent.orbitThemeFrame) window.parent.orbitThemeFrame(document); }catch(e){}</script>
 </head>
@@ -267,9 +321,9 @@ function toast(msg,col){ const t=document.createElement('div'); t.className='toa
 var KR={db:null,extra:{},extraLoaded:false,view:'lobby',run:null,last:null,timer:0,offPlays:null,lbDate:'',plays:{},
   day:null,stats:null,statsLoaded:false,pack:null,archive:null,flags:null,busy:false};
 var KR_SECS=25, KR_N=7, KR_EPOCH='2026-11-13';
-var KR_TIERS=[{n:'Missed',p:0,e:'⬛',c:'#475569'},{n:'Plankton',p:10,e:'🫧',c:'#7dd3fc'},{n:'Too Clever',p:15,e:'🤓',c:'#c4b5fd'},
-  {n:'Schooler',p:30,e:'🐟',c:'#34d399'},{n:'Rare',p:60,e:'🐙',c:'#f472b6'},{n:'Deep Cut',p:85,e:'🦑',c:'#fb923c'},
-  {n:'One in a Krillion',p:100,e:'💎',c:'#fde047'}];
+var KR_TIERS=[{n:'Missed',p:0,e:'⬛',c:'#475569',d:'#334155'},{n:'Plankton',p:10,e:'🫧',c:'#7dd3fc',d:'#0369a1'},{n:'Too Clever',p:15,e:'🤓',c:'#c4b5fd',d:'#6d28d9'},
+  {n:'Schooler',p:30,e:'🐟',c:'#34d399',d:'#047857'},{n:'Rare',p:60,e:'🐙',c:'#f472b6',d:'#be185d'},{n:'Deep Cut',p:85,e:'🦑',c:'#fb923c',d:'#c2410c'},
+  {n:'One in a Krillion',p:100,e:'💎',c:'#fde047',d:'#a16207'}];
 var KR_ZONES=[[6000,'Hadal Zone','🌋','the trenches'],[4000,'Abyssal Zone','🕳️','the abyss'],[1000,'Midnight Zone','🌑','pitch black'],
   [200,'Twilight Zone','🌆','fading light'],[0,'Sunlight Zone','☀️','the shallows']];
 var KR_SPECIAL={'æ':'ae','ø':'o','ß':'ss','œ':'oe','ł':'l','đ':'d','ı':'i','þ':'th','ð':'d'}, KR_TOK={st:'saint',mt:'mount',ft:'fort'};
@@ -477,13 +531,9 @@ async function krGetDay(date){
 const krVisible=()=>{ const s=document.getElementById('krillion'); return !!(s&&s.classList.contains('active')); };
 const krZone=m=>KR_ZONES.find(z=>m>=z[0]);
 const krFmt=m=>Number(m||0).toLocaleString()+' m';
-function krSea(m){   // surface blue → trench black
-  const stops=[[0,[14,85,125]],[1000,[9,48,84]],[4000,[5,20,45]],[7000,[2,4,12]]];
-  let a=stops[0],b=stops[stops.length-1];
-  for(let i=0;i<stops.length-1;i++){ if(m>=stops[i][0]&&m<=stops[i+1][0]){ a=stops[i]; b=stops[i+1]; break; } }
-  const t=b[0]===a[0]?0:(m-a[0])/(b[0]-a[0]);
-  const c='rgb('+a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*t)).join(',')+')';
-  return 'color-mix(in srgb,'+c+' 80%,var(--accent))';   // tinted with the theme's accent
+function krSea(m){   // In Orbit: a light grey screen, a little darker the deeper you dive
+  const t=Math.max(0,Math.min(1,m/7000)), v=Math.round(232-t*36);
+  return 'rgb('+v+','+v+','+v+')';
 }
 const krRecent=()=>{ try{ return JSON.parse(localStorage.getItem('kr_recent')||'[]'); }catch(e){ return []; } };
 function krRemember(ids){ try{ localStorage.setItem('kr_recent',JSON.stringify(ids.concat(krRecent().filter(x=>ids.indexOf(x)<0)).slice(0,180))); }catch(e){} }
@@ -527,7 +577,7 @@ function krLobbyHTML(){
   </div>
   <div class="kr-card" id="krHow" style="display:none"><h3>📖 How it works</h3>
     <p class="ga-muted" style="margin:0 0 10px">Each prompt has loads of right answers. Type one before the ${KR_SECS} seconds run out. Common answers keep you near the surface; rare ones send you deep. Points × 10 = metres, so a perfect day reaches ${krFmt(KR_N*1000)}. Typos are forgiven, and a first name or surname is often enough.</p>
-    <div class="kr-tiers">${KR_TIERS.slice(1).map(t=>`<span>${t.e}</span><b style="color:${t.c}">${t.n}</b><span>${t.p} pts · ${t.p*10} m</span>`).join('')}</div>
+    <div class="kr-tiers">${KR_TIERS.slice(1).map(t=>`<span>${t.e}</span><b style="color:${t.d}">${t.n}</b><span>${t.p} pts · ${t.p*10} m</span>`).join('')}</div>
     <p class="ga-muted" style="margin:10px 0 0">🤓 <b>Too Clever</b> is the “obscure” answer everyone thinks only they know. 💎 <b>One in a Krillion</b> is one special answer per prompt.</p>
     <p class="ga-muted" style="margin:6px 0 0">${db.qs.length.toLocaleString()} prompts and ${db.qs.reduce((a,q)=>a+q.n,0).toLocaleString()} built-in answers.</p>
   </div>`;
@@ -589,7 +639,7 @@ function krPlayHTML(){
       <div class="kr-foot"><button class="kr-link" onclick="krSkip()">Skip this one</button><span class="ga-muted">Typos and first names are fine</span></div>`;
   } else {
     const a=r.ans[r.i]||{t:0,p:0}, t=KR_TIERS[a.t||0];
-    const head=a.t?`<div class="kr-at"><span class="e">${t.e}</span><div><b style="color:${t.c}">${t.n}</b><span class="kr-sub">“${esc(a.a)}”${a.fz?' (we counted “'+esc(a.inp)+'”)':''}</span></div><span class="pts">+${t.p}<br><small>+${t.p*10} m</small></span></div>`
+    const head=a.t?`<div class="kr-at"><span class="e">${t.e}</span><div><b style="color:${t.d}">${t.n}</b><span class="kr-sub">“${esc(a.a)}”${a.fz?' (we counted “'+esc(a.inp)+'”)':''}</span></div><span class="pts">+${t.p}<br><small>+${t.p*10} m</small></span></div>`
       :`<div class="kr-at"><span class="e">${a.skip?'⏭️':'⏰'}</span><div><b>${a.skip?'Skipped':'Time’s up'}</b><span class="kr-sub">No points this time.</span></div><span class="pts">+0</span></div>`;
     const ideas=a.t?'':`<div class="kr-sub">You could have said ${krExamples(q).map(x=>'<b>'+esc(x.name)+'</b> ('+KR_TIERS[x.tier].n+')').join(', ')}.</div>`;
     const last=r.i>=r.ids.length-1;

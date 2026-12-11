@@ -1083,3 +1083,55 @@ html:has(body[data-view="home"]), body[data-view="home"] { overflow: hidden; ove
   #o #view-home .greeting.greeting { font-size: clamp(2.2rem, 1.2rem + 6vw, 3rem); }
   #o #view-home .o-date.o-date { margin-top: 8px; }
 }
+
+/* ==========================================================================
+   STUDY LOG: numbers across the top, the form on the left, history on the right.
+   Hairlines and plain labels, like the Guide.
+   ========================================================================== */
+#o main > #view-study-log:not([hidden]) { animation: o-fade .35s ease backwards; }
+#o .sl-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 36px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#o .sl-stat { display: grid; gap: 2px; padding: 18px 0 16px; }
+#o .sl-stat + .sl-stat { padding-left: 24px; border-left: 1px solid var(--line); }
+#o .sl-stat b { font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; font-family: var(--body); }
+#o .sl-stat span { color: var(--ink-faint); font-size: .84rem; }
+#o .sl-grid { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 56px; align-items: start; }
+#o .sl-h, #o .sl-label { margin: 0 0 16px; color: var(--ink-faint); font: 600 .76rem var(--body); letter-spacing: .08em; text-transform: uppercase; }
+#o .sl-label { margin-top: 4px; margin-bottom: 10px; }
+#o .sl-form { display: grid; gap: 20px; position: sticky; top: calc(var(--o-head) + env(safe-area-inset-top, 0px) + 24px); }
+#o .sl-form > .sl-h { margin-bottom: -4px; }
+#o .sl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#o .sl-field { display: grid; gap: 8px; margin: 0; }
+#o .sl-field > span:first-child { color: var(--ink-soft); font-size: .84rem; font-weight: 500; letter-spacing: 0; text-transform: none; font-family: var(--body); }
+#o .sl-field .input { width: 100%; }
+#o .sl-field .chips { gap: 6px; }
+#o .sl-form .timer { margin-top: 8px; }
+#o .sl-form .note-toggle { justify-self: start; margin: -6px 0; color: var(--ink-soft); font-size: .86rem; }
+#o .sl-form .note-toggle:hover { color: var(--ink); }
+#o .sl-save { width: 100%; min-height: 46px; border-radius: 999px; font-weight: 600; }
+#o .sl-subs { display: flex; gap: 6px; margin: 0 0 22px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 2px; }
+#o .sl-subs::-webkit-scrollbar { display: none; }
+#o .sl-subs .stab { flex: none; padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-soft); font: 500 .84rem var(--body); box-shadow: none; animation: none; }
+#o .sl-subs .stab:hover { color: var(--ink); border-color: var(--o-border); background: none; }
+#o .sl-subs .stab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: none; }
+#o #view-study-log .topic-rows { margin: 0 0 32px; }
+#o #view-study-log .log-day { margin: 0 0 26px; }
+#o #view-study-log .log-day h3 { margin: 0 0 2px; color: var(--ink-faint); font: 600 .76rem var(--body); letter-spacing: .08em; text-transform: uppercase; }
+#o #view-study-log .entry { padding: 13px 0; border-top: 1px solid var(--line); }
+#o #view-study-log .log-day .entry:last-child { border-bottom: 1px solid var(--line); }
+#o #view-study-log .entry .dur { font-family: var(--body); font-weight: 500; color: var(--ink-soft); }
+#o .sl-empty { display: grid; gap: 4px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#o .sl-empty b { font-weight: 600; }
+#o .sl-empty span { color: var(--ink-soft); font-size: .92rem; }
+#o #view-study-log .sync-note { margin: 28px 0 0; text-align: left; }
+@media (max-width: 960px) {
+  #o .sl-grid { grid-template-columns: 1fr; gap: 44px; }
+  #o .sl-form { position: static; }
+}
+@media (max-width: 640px) {
+  #o .sl-stats { grid-template-columns: 1fr 1fr; }
+  #o .sl-stat:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  #o .sl-stat:nth-child(4) { border-top: 1px solid var(--line); }
+  #o .sl-stat b { font-size: 1.5rem; }
+}
+#o .sl-field[hidden] { display: none; }
+#o .sl-field .mins-input { width: 84px; }

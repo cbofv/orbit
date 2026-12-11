@@ -14,7 +14,7 @@ const TABS = [
   { id: "social", label: "Social" },
   { id: "settings", label: "Settings" },
   { id: "practicals", label: "Practicals lab", noDock: true }, // reached from each science's Practicals lab tab
-  { id: "games", label: "Krillion" },
+  { id: "games", label: "Games" },
   // Subjects, in the order used everywhere on the site (SUBJECT_ORDER below)
   { id: "english-lit", label: "English Literature", group: "Subjects" },
   { id: "maths", label: "Maths", group: "Subjects" },
@@ -40,7 +40,7 @@ const NAV_ICONS = {
   vault: '<rect x="3.5" y="4.5" width="17" height="14.5" rx="2.5"/><circle cx="12" cy="11.75" r="3.4"/><path d="M12 8.35v1.2M12 13.95v1.2M8.6 11.75h1.2M14.2 11.75h1.2M7 19v1.5M17 19v1.5"/>',
   plan: '<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9h17M3.5 14.5h17M9.5 4v16"/>',
   practicals: '<path d="M9.5 3.5h5M10.5 3.5v6l-5.3 8.7a1.5 1.5 0 0 0 1.3 2.3h11a1.5 1.5 0 0 0 1.3-2.3l-5.3-8.7v-6"/><path d="M7.6 15h8.8M10 18h.01M14 17h.01"/>',
-  games: '<path d="M3 8c3-2 6 2 9 0s6 2 9 0M3 13c3-2 6 2 9 0s6 2 9 0"/><path d="M12 17v4M10 19l2 2 2-2"/>',
+  games: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>',
   orbit: '<path d="M12 21v-6"/><circle cx="12" cy="9.5" r="5.5"/><circle cx="10" cy="9" r=".9"/><circle cx="14" cy="11" r=".9"/><path d="M8 21h8"/>',
   quests: '<path d="M6 21V4"/><path d="M6 4.5c4-2.5 7 2.5 12 0v8.5c-5 2.5-8-2.5-12 0"/>',
   guide: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
@@ -140,7 +140,7 @@ document.getElementById("greeting").textContent = h < 12 ? "Good morning" : h < 
    ============================================================ */
 const DATA = {
   subjects: ["English Literature", "Maths", "Further Maths", "Biology", "Chemistry",
-             "Physics", "Religious Studies", "Psychology", "Geography", "Spanish"],
+             "Physics", "Geography", "Psychology", "Religious Studies", "Spanish"],
   sessions: [],
   results: []
 };
@@ -333,7 +333,7 @@ let selectedMins = null, selectedRag = null, showCount = 30, lastDeleted = null;
 const subjTabs = $("subject-tabs");
 function renderSubjectTabs() {
   subjTabs.innerHTML = ["all", ...DATA.subjects].map(s =>
-    `<button type="button" class="stab" role="tab" data-s="${esc(s)}" aria-selected="${s === activeSubject}">${s === "all" ? "All subjects" : esc(s)}</button>`).join("");
+    `<button type="button" class="stab" role="tab" data-s="${esc(s)}" aria-selected="${s === activeSubject}">${s === "all" ? "All" : esc(s)}</button>`).join("");
 }
 subjTabs.addEventListener("click", e => {
   const b = e.target.closest(".stab"); if (!b) return;
@@ -486,7 +486,7 @@ function renderLog() {
     [total ? fmtTime(total) : "0h", "Total"],
     [list.length, "Sessions"],
     [list[0] ? relDay(list[0].date) : "–", "Last studied"]
-  ].map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("");
+  ].map(([v, k]) => `<div class="sl-stat"><b>${v}</b><span>${k}</span></div>`).join("");
 
   /* Topic breakdown for a single subject */
   const topicsEl = $("log-topics");
@@ -500,12 +500,12 @@ function renderLog() {
     });
     const rows = Object.entries(by).sort((a, b) => b[1].mins - a[1].mins).slice(0, 8);
     const max = Math.max(...rows.map(r => r[1].mins));
-    topicsEl.innerHTML = `<p class="block-label">Topics</p><div class="topic-rows">` + rows.map(([t, v]) =>
+    topicsEl.innerHTML = `<p class="sl-label">Topics</p><div class="topic-rows">` + rows.map(([t, v]) =>
       `<div class="subj"><span><i class="dot ${v.rag || "none"}" title="${v.rag ? RAG[v.rag] : "Not rated"}"></i>${esc(t)}</span><div class="track"><div class="fill" style="width:${(v.mins / max) * 100}%"></div></div><span>${fmtTime(v.mins)}</span></div>`).join("") + `</div>`;
   } else topicsEl.innerHTML = "";
 
   if (!list.length) {
-    listEl.innerHTML = activeSubject === "all" ? emptyState("No sessions yet", "Every session you log shows up here, with your time per topic.", ["Log your first session", { click: "#f-topic" }]) : emptyState(`No ${esc(activeSubject)} sessions yet`, "", ["Log one now", { click: "#f-topic" }]);
+    listEl.innerHTML = `<div class="sl-empty"><b>${activeSubject === "all" ? "No sessions yet" : `No ${esc(activeSubject)} sessions yet`}</b><span>Sessions you log show up here, with your time per topic.</span></div>`;
     return;
   }
   const shown = list.slice(0, showCount);
@@ -514,7 +514,7 @@ function renderLog() {
     const g = groups[groups.length - 1];
     if (g && g.date === s.date) g.items.push(s); else groups.push({ date: s.date, items: [s] });
   });
-  listEl.innerHTML = `<p class="block-label">Sessions</p>` + groups.map((g, gi) => `<div class="log-day" style="--i:${gi}"><h3>${dayHeading(g.date)}</h3>` + g.items.map(s => {
+  listEl.innerHTML = groups.map((g, gi) => `<div class="log-day" style="--i:${gi}"><h3>${dayHeading(g.date)}</h3>` + g.items.map(s => {
     const meta = [activeSubject === "all" ? esc(s.subject) : "", s.rag ? RAG[s.rag] : ""].filter(Boolean).join(" · ");
     return `<div class="entry"><i class="dot ${s.rag || "none"}"></i><div class="main"><div class="topic">${esc(s.topic || "General revision")}</div>${meta ? `<div class="meta">${meta}</div>` : ""}${s.note ? `<div class="note">${esc(s.note)}</div>` : ""}</div><span class="dur">${fmtTime(s.minutes)}</span><button type="button" class="del" data-id="${esc(s.id)}" aria-label="Delete session"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
   }).join("") + `</div>`).join("") +

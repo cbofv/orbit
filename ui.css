@@ -357,17 +357,6 @@
 }
 #o .st-x { font-family: var(--body); letter-spacing: 0; font-size: .8rem; color: var(--ink-faint); }
 
-/* ---------- Study log: form on the left, history on the right ------------ */
-@media (min-width: 1200px) {
-  #o #view-study-log:not([hidden]) { display: grid; grid-template-columns: minmax(380px, 460px) minmax(0, 1fr); column-gap: 32px; align-items: start; }
-  #o #view-study-log > * { grid-column: 1 / -1; min-width: 0; }
-  #o #view-study-log > .log-card { grid-column: 1; grid-row: 3 / span 6; position: sticky; top: calc(var(--o-head) + var(--o-safe-top) + 20px); }
-  #o #view-study-log > .log-card .field-row { grid-template-columns: 1fr 1fr; }
-  #o #view-study-log > :is(#log-summary, #log-topics, #log-list, #sync-note) { grid-column: 2; }
-  #o #view-study-log > #log-summary { margin-top: 0; }
-  #o #view-study-log > .o-foot { grid-row: 20; }
-}
-#o .log-card { padding: 20px 22px; }
 #o .mins-input { width: 84px; min-height: 32px; padding: 4px 10px; }
 #o .note-toggle { color: var(--ink-soft); font-weight: 500; font-size: .84rem; }
 
