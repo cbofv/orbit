@@ -252,7 +252,11 @@
 #o.o-spot-open .o-spot-scrim { opacity: 1; }
 #o.o-spot-open .o-spot-box { opacity: 1; transform: none; }
 /* Closed, the search box stays in the page (off screen) so it can take focus */
-#o:not(.o-spot-open) .o-spot { visibility: visible; }
+#o:not(.o-spot-open) .o-spot { visibility: visible; inset: auto 0 auto auto; width: 0; height: 0; padding: 0; }
+/* Closed, nothing see-through stays across the top of the screen (iPadOS
+   checks the top edge before deciding whether to blur it) */
+#o:not(.o-spot-open) .o-spot-scrim { display: none; }
+@starting-style { #o.o-spot-open .o-spot-scrim { opacity: 0; } }
 #o:not(.o-spot-open) .o-spot-box { position: fixed; left: -9999px; top: 0; }
 #o .o-spot .nav-search { margin: 0; padding: 0 16px; height: 56px; border: 0; border-bottom: 1px solid var(--o-border); border-radius: 0; background: none; box-shadow: none; }
 #o .o-spot .nav-search input { font-size: 1.05rem; }
