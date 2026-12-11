@@ -252,8 +252,11 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
   on a phone) to see its name and stage; click it (or tap again) to open the subject. Everything slows to a stop while
   you're pointing at a planet, and nothing moves by itself if motion is turned down. (`home-orbit.js`)
 - **One look: Obsidian.** Deep black with light grey text, a faint dot grid behind the page, and soft glows on highlights. It's the only theme, on every device; there's no colour setting.
-- **The dock:** pages live in a dock at the bottom of the screen, like an iPhone's. Click the thin line at the bottom
-  (or the round button, if you pick that in Settings) to bring it up; hover over an icon to see its name. Subjects and
+- **The dock:** pages live in a dock at the bottom of the screen, like an iPhone's. It stays on screen, and pages
+  leave exactly enough room under them so it never covers anything. In Settings → Dock you can tuck it away instead
+  (then click the thin line at the bottom, or the round button, to bring it up). **Dock names** chooses whether each
+  icon's name sits underneath it (the default on touch screens) or only pops up when you hover (the default with a mouse;
+  on a touch screen, while you press). Subjects and
   Revision are folders. Drag the dock's icons, or the pages inside a folder, to put them in your own order (on a phone
   or iPad, hold then drag; with a keyboard, Alt and the arrow keys).
   Esc, clicking away or picking a page puts it away. ⌘\ or Ctrl+\ opens it too.
