@@ -35,6 +35,22 @@
     };
   };
 
+  /* The Equation drill and Exam mixer were removed (December 2026): clear what they saved,
+     on this device and in your account. Runs once per device; deleting is queued, so it
+     still happens if you're offline, and does nothing if it's already gone. */
+  (async () => {
+    const DONE = "orbit-cleared-drill-mixer";
+    try { if (localStorage.getItem(DONE)) return; } catch (e) { return; }
+    try { ["orbit-eqdrill", "orbit-mixer", "orbit-drill-ui", "orbit-mixer-ui"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try {
+      if (!window.orbitStore) return;
+      const db = await window.orbitStore.use("db"), id = await (await window.orbitStore.use("user")).id();
+      if (!id) return;
+      await Promise.all(["eqdrill", "mixer"].map(n => db.doc(`data/users/${id}/${n}`).delete()));
+      localStorage.setItem(DONE, "1");
+    } catch (e) {}
+  })();
+
   /* A gentle reward hook for My Orbit (fun.js listens) */
   const grow = (kind, n) => document.dispatchEvent(new CustomEvent("orbit-grow", { detail: { kind, n: n || 1 } }));
 
