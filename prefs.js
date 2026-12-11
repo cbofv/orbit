@@ -21,16 +21,13 @@
   /* ---------- the extra settings ---------- */
   // Dock names: under the icons on touch screens (no hover there), on hover with a mouse
   const NAMES_DEFAULT = matchMedia("(hover: none)").matches ? "below" : "hover";
-  const DEFAULTS = { ui: "nova", novatheme: "aurora", novafx: "full", palette: "obsidian", dockopen: "line", dockshow: "always", docknames: NAMES_DEFAULT, bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { palette: "obsidian", dockopen: "line", dockshow: "always", docknames: NAMES_DEFAULT, bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
   const ATTRS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   // The dock now stays on screen by default: switch everyone over once (they can turn it back in Settings)
   try { const p = read(); if (!p.dockv) { p.dockshow = "always"; p.dockv = 2; localStorage.setItem(KEY, JSON.stringify(p)); } } catch (e) {}
 
-  // Nova's colour palettes (the colours themselves are in nova.css)
-  const NOVA_THEMES = { aurora: "Aurora", nebula: "Nebula", solar: "Solar flare", ocean: "Deep ocean", synth: "Synthwave", eclipse: "Eclipse" };
-  window.ORBIT_NOVA_THEMES = NOVA_THEMES;
   window.orbitApplyExtras = function (p) {
     p = p || read();
     p.palette = "obsidian"; // the only theme
@@ -43,13 +40,6 @@
       const v = p[k] || def;
       if (v === def) root.removeAttribute("data-" + k); else root.setAttribute("data-" + k, v);
     });
-    // Interface: Nova, or Original (no attribute at all, so the page is exactly as it was)
-    if (p.ui === "original") ["data-ui", "data-nvtheme", "data-nvfx"].forEach(a => root.removeAttribute(a));
-    else {
-      root.dataset.ui = "nova";
-      root.dataset.nvtheme = NOVA_THEMES[p.novatheme] ? p.novatheme : "aurora";
-      root.dataset.nvfx = p.novafx === "calm" ? "calm" : "full";
-    }
   };
   window.orbitApplyExtras();
 
@@ -90,14 +80,6 @@
     const gSize = byTitle("Text size"), gMotion = byTitle("Motion");
 
     const add = html => sheet.insertAdjacentHTML("beforeend", html);
-    add(group("Interface",
-      `<div class="pp-opener nv-pick">
-        <button type="button" class="pp-op" data-pref="ui" data-val="nova" aria-pressed="false"><span class="pp-op-pic nv-pic-nova" aria-hidden="true"><i></i><i></i><i></i></span><b>Nova</b><span>The new look: colour, motion and a Home dashboard</span></button>
-        <button type="button" class="pp-op" data-pref="ui" data-val="original" aria-pressed="false"><span class="pp-op-pic nv-pic-orig" aria-hidden="true"><i class="bar"></i></span><b>Original</b><span>Orbit exactly as it was before Nova</span></button>
-      </div>`,
-      "Switch whenever you like. Nothing you've saved changes, only how Orbit looks."));
-    add(`<div class="pref-group pp-x nv-only"><h3>Nova colours</h3><div class="nv-swatches">${Object.entries(NOVA_THEMES).map(([k, n]) => `<button type="button" class="nv-sw" data-pref="novatheme" data-val="${k}" data-t="${k}" aria-pressed="false"><i aria-hidden="true"></i>${n}</button>`).join("")}</div><p class="pref-hint">Each palette repaints the whole of Nova: the sky, cards, buttons, the dock and the solar system.</p></div>`);
-    add(group("Nova effects", chips("novafx", [["full", "Full"], ["calm", "Calm"]]), "Calm keeps the colours but turns off the cursor ring, sparks, light curtains, warp jumps and spinning edges.").replace('pp-x"', 'pp-x nv-only"'));
     add(group("Dock opener",
       `<div class="pp-opener">
         <button type="button" class="pp-op" data-pref="dockopen" data-val="line" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>Line</b><span>A thin line at the bottom of the screen</span></button>
@@ -129,7 +111,6 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
-      ["look", "Look", ["Interface", "Nova colours", "Nova effects"]],
       ["dock", "Dock", ["Show the dock", "Dock names", "Dock opener"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast", "Rating colours"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],

@@ -38,15 +38,10 @@
   const GOLDEN = 2.39996; // starting angles spread by the golden angle so planets never line up
   const D = 2.7;          // the camera's distance from the sun (the outer orbit is 1)
   const WHITE = [255, 255, 255];
-  // The Nova interface colours each planet with its subject's colour; Original keeps them white
-  const nova = () => document.documentElement.dataset.ui === "nova";
-  const hexRGB = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-  // A brighter version of the subject colour, so it glows on the dark sky
-  const tintOf = p => { if (!nova()) return WHITE; const c = hexRGB(p && p.colour); return c ? c.map(v => v + (255 - v) * .38) : WHITE; };
 
   let root = null, cv = null, ctx = null, list = null;
   let W = 0, H = 0, dpr = 1, F = 300, u = 1, cx = 0, cy = 0, narrow = false;
-  let ink = [230, 230, 230], font = "system-ui", novaSun = [255, 200, 130], novaOrbit = [196, 176, 255];
+  let ink = [230, 230, 230], font = "system-ui";
   let yaw = .6, pitch = .4, basePitch = .4, yawV = 0, pitchV = 0;
   let planets = [], run = false, raf = 0, last = 0, clock = 0, speed = 1, hover = -1, focus = -1, picked = -1, fetched = 0;
   let drag = null;
@@ -71,9 +66,6 @@
     probe.remove();
     if (m) ink = [+m[1], +m[2], +m[3]];
     font = getComputedStyle(document.body).fontFamily || "system-ui";
-    // Nova: the palette's sun and orbit colours
-    const rs = getComputedStyle(document.documentElement), trip = v => { const n = (v || "").trim().split(/\s+/).map(Number); return n.length === 3 && n.every(x => x >= 0) ? n : null; };
-    novaSun = trip(rs.getPropertyValue("--n-sun")) || novaSun; novaOrbit = trip(rs.getPropertyValue("--n-orbit")) || novaOrbit;
   }
 
   /* ---------- the planets' data, from the subjects' confidence ---------- */
@@ -154,19 +146,19 @@
     ctx.lineWidth = lit ? 1.2 : 1;
     for (let k = 0; k < N; k++) {
       const a = pts[k], b = pts[k + 1], near = Math.max(0, Math.min(1, (D + 1 - (a.depth + b.depth) / 2) / 2));
-      ctx.strokeStyle = rgba(nova() ? novaOrbit : WHITE, lit ? .3 + near * .25 : .045 + near * .11);
+      ctx.strokeStyle = rgba(WHITE, lit ? .3 + near * .25 : .045 + near * .11);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
   }
 
   function drawSun(t, calm) {
     const P = project(0, 0, 0), s = P.k * u, pulse = calm ? 1 : 1 + Math.sin(t * .9) * .05;
-    const R = 70 * s * pulse, SUN = nova() ? novaSun : WHITE;
+    const R = 70 * s * pulse;
     const g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, R);
-    g.addColorStop(0, rgba(SUN, .55));
-    g.addColorStop(.12, rgba(SUN, .22));
-    g.addColorStop(.4, rgba(SUN, .05));
-    g.addColorStop(1, rgba(SUN, 0));
+    g.addColorStop(0, rgba(WHITE, .55));
+    g.addColorStop(.12, rgba(WHITE, .22));
+    g.addColorStop(.4, rgba(WHITE, .05));
+    g.addColorStop(1, rgba(WHITE, 0));
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(P.x, P.y, R, 0, Math.PI * 2); ctx.fill();
     const core = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, 8 * s);
@@ -175,9 +167,9 @@
     ctx.beginPath(); ctx.arc(P.x, P.y, 8 * s, 0, Math.PI * 2); ctx.fill();
   }
 
-  function halo(P, r, a, c = WHITE) {
+  function halo(P, r, a) {
     const g = ctx.createRadialGradient(P.x, P.y, r * .5, P.x, P.y, r * 3.4);
-    g.addColorStop(0, rgba(c, a)); g.addColorStop(.35, rgba(c, a * .3)); g.addColorStop(1, rgba(c, 0));
+    g.addColorStop(0, rgba(WHITE, a)); g.addColorStop(.35, rgba(WHITE, a * .3)); g.addColorStop(1, rgba(WHITE, 0));
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(P.x, P.y, r * 3.4, 0, Math.PI * 2); ctx.fill();
   }
 
@@ -186,20 +178,20 @@
     const ry = Math.max(.08, Math.sin(pitch)), from = front ? 0 : Math.PI, to = front ? Math.PI : Math.PI * 2;
     [[2.3, .5, 1.4], [1.8, .28, 2.4]].forEach(([k, al, lw]) => {
       ctx.beginPath(); ctx.ellipse(P.x, P.y, r * k, r * k * ry, 0, from, to);
-      ctx.lineWidth = lw * u * P.k; ctx.strokeStyle = rgba(tintOf(p), al * p.glow); ctx.stroke();
+      ctx.lineWidth = lw * u * P.k; ctx.strokeStyle = rgba(WHITE, al * p.glow); ctx.stroke();
     });
   }
 
   function drawBody(p, i, t, calm) {
     const P = p.P, r = p.r * u * P.k;
     if (r <= .05) return;
-    const lit = isLit(i), C = tintOf(p);
+    const lit = isLit(i);
 
     // Still a star: a bright point with a soft halo and a twinkle
     if (p.score <= 0) {
       const tw = calm ? 1 : .7 + .3 * Math.sin(t * 2.2 + i * 1.7);
-      halo(P, r * 1.4, .45 * tw * (p.r / p.R || 0), C);
-      ctx.strokeStyle = rgba(C, .6 * tw); ctx.lineWidth = .8; ctx.lineCap = "round";
+      halo(P, r * 1.4, .45 * tw * (p.r / p.R || 0));
+      ctx.strokeStyle = rgba(WHITE, .6 * tw); ctx.lineWidth = .8; ctx.lineCap = "round";
       const L = r * (2.8 + tw * 1.4);
       ctx.beginPath(); ctx.moveTo(P.x - L, P.y); ctx.lineTo(P.x + L, P.y); ctx.moveTo(P.x, P.y - L); ctx.lineTo(P.x, P.y + L); ctx.stroke();
       ctx.fillStyle = rgba(WHITE, 1);
@@ -208,15 +200,15 @@
       return;
     }
 
-    halo(P, r, .32 * p.glow + (lit ? .12 : 0), C);
+    halo(P, r, .32 * p.glow + (lit ? .12 : 0));
     if (p.stage >= 5) ring(p, P, r, false);
     // A white sphere, brightest on the side facing the sun
     const S = project(0, 0, 0), dx = S.x - P.x, dy = S.y - P.y, d = Math.hypot(dx, dy) || 1;
     const lx = P.x + (dx / d) * r * .4, ly = P.y + (dy / d) * r * .4;
     const g = ctx.createRadialGradient(lx, ly, r * .05, P.x, P.y, r);
     g.addColorStop(0, rgba(WHITE, 1));
-    g.addColorStop(.6, rgba(C === WHITE ? [236, 236, 236] : C, 1));
-    g.addColorStop(1, rgba(C === WHITE ? [150, 150, 150] : C.map(v => v * .45), 1));
+    g.addColorStop(.6, rgba([236, 236, 236], 1));
+    g.addColorStop(1, rgba([150, 150, 150], 1));
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); ctx.fill();
     // Gas giants: faint bands
@@ -385,7 +377,7 @@
   }
   document.addEventListener("orbit-planets", () => { update(); refresh(); redraw(); });
   new MutationObserver(update).observe(view, { attributes: true, attributeFilter: ["hidden"] });
-  new MutationObserver(() => { if (run) { readTheme(); redraw(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette", "data-tone", "class", "data-ui", "data-nvtheme"] });
+  new MutationObserver(() => { if (run) { readTheme(); redraw(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette", "data-tone", "class"] });
   document.addEventListener("visibilitychange", update);
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", redraw);
   update();

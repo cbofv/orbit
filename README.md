@@ -140,20 +140,6 @@ with Apple Pencil, and mark question by question.
   question's mark scheme. Upload a `.reports.json` file on **Manage papers** to add them to papers already uploaded
   (format in [`vault/README.md`](vault/README.md#examiner-reports)).
 
-## Interface: Nova or Original
-Orbit opens in **Nova**, the new look: a night sky with drifting aurora light and shooting stars, glass cards that glow and tilt
-towards the pointer, the dock as a rail down the left on bigger screens, subject-coloured planets, and a Home dashboard round the
-solar system (a live exam countdown, today's study ring, streak and level, confidence per subject, quick actions and study tips).
-
-To go back to how Orbit looked before, press **Nova** in the top bar → **Switch to Original**, or choose **Settings → Look →
-Interface → Original**. Original is exactly the old interface: everything Nova adds is switched off and removed. Nothing you've
-saved changes either way. The choice is kept on each device, like the other look settings.
-
-Nova comes in six colour palettes: **Aurora** (teal and violet, the default), **Nebula**, **Solar flare**, **Deep ocean**,
-**Synthwave** (a neon sun over a moving grid) and **Eclipse** (black and gold). Pick one from the **Nova** button in the top bar
-or **Settings → Look → Nova colours**; the whole of Nova repaints, the planets included. **Nova effects → Calm** keeps the colours
-but turns off the cursor ring, sparks, light curtains, warp jumps and spinning edges.
-
 ## Install as an app
 Orbit can be installed on phones and computers. On desktop Chrome or Edge, click the **download icon** in the top bar (or **Install app** in the footer). On iPhone or iPad, tap **Share → Add to Home Screen**. It opens in its own window, and the main pages still load when you're offline.
 
