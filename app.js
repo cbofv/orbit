@@ -1756,7 +1756,7 @@ function renderSubjectDetail(def, animate) {
   const matches = subjSessions(def).filter(x => (x.topic || "").toLowerCase().includes(s.name.toLowerCase()))
     .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   def.el.detail.innerHTML = `<div class="sub-detail${animate && !reduceMotion ? " enter" : ""}">
-    <div class="sd-bar"><button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button>${window.notesFullButton ? window.notesFullButton() : ""}</div>
+    <div class="sd-bar"><button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button></div>
     <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
     <h1 class="page-title">${esc(s.name)}</h1>
     <div class="field"><span>How confident are you?</span>
@@ -1784,7 +1784,8 @@ function renderTopicNav(def) {
   const nav = def.el.tnav; if (!nav) return;
   if (!nav.firstChild) {
     nav.innerHTML = `<div class="tn-head">
-        <button type="button" class="tn-back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All <b>${esc(def.title)}</b> topics</span></button>
+        <div class="tn-top"><button type="button" class="tn-back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All <b>${esc(def.title)}</b> topics</span></button>
+        <button type="button" class="tn-toggle tn-hide" data-notesfull aria-label="Hide sidebar" title="Hide sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button></div>
         <label class="tn-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="Find a topic" aria-label="Find a topic" autocomplete="off" spellcheck="false"></label>
       </div><div class="tn-list"></div>`;
     nav.querySelector("input").addEventListener("input", e => { def.ui.tnq = e.target.value; renderTopicList(def); });

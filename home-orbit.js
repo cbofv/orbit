@@ -359,10 +359,8 @@
     const box = document.getElementById("solar");
     if (!box || box === root) return;
     root = box;
-    const touch = matchMedia("(hover: none)").matches;
     root.innerHTML = `<canvas class="solar-cv" aria-hidden="true"></canvas>
-      <ul class="solar-list" aria-label="Your subjects"></ul>
-      <p class="solar-cap">Each subject starts as a star and grows into a giant as your confidence rises. ${touch ? "Drag to turn it; tap a planet to see which it is." : "Drag to turn it."}</p>`;
+      <ul class="solar-list" aria-label="Your subjects"></ul>`;
     cv = root.querySelector("canvas"); ctx = cv.getContext("2d");
     list = root.querySelector(".solar-list");
     new ResizeObserver(() => { if (run) { size(); redraw(); } }).observe(root);

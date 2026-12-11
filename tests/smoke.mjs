@@ -332,7 +332,7 @@ await check("the dock opens, navigates, opens folders, can be rearranged, can st
   // The dock is on screen by default, and Home leaves room for it
   if (!(await isOpen())) throw new Error("The dock isn't on screen by default");
   await page.waitForTimeout(2000); // let Home's fade-in finish
-  const clear = await page.evaluate(() => document.querySelector(".o-dock").getBoundingClientRect().top - document.querySelector(".solar-cap").getBoundingClientRect().bottom);
+  const clear = await page.evaluate(() => document.querySelector(".o-dock").getBoundingClientRect().top - document.getElementById("solar").getBoundingClientRect().bottom);
   if (clear < 8) throw new Error("The dock covers the bottom of Home (" + clear + "px)");
   // Settings → Dock names: Underneath or On hover
   await page.evaluate(() => { location.hash = "#settings"; }); await page.waitForTimeout(400);
