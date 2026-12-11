@@ -1729,7 +1729,7 @@ function renderSubject(def) {
             ${ragBar(c)}<span class="topic-pct">${c.score}%</span>${chev}
           </button>
           <div class="drop-body" role="region" aria-label="${esc(t.name)} subtopics"><div class="drop-inner"><div class="drop-content"><div class="topic-acts"><button type="button" class="chip sm ss-btn" data-summary="${t.id}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>One-page summary</button>${videoBtn("topic", t)}</div><div class="sub-groups">
-            ${t.groups.map(([g], gi) => `<div class="sub-group dc-item" style="--i:${gi}">${def.noCards ? `<h4 class="plain">${g}</h4>` : `<h4><button type="button" class="group-deck" data-deck="group:${t.id}|${esc(g)}" title="Revise all of ${esc(g)}">${g}<span>${deckCount(`group:${t.id}|${g}`)} cards →</span></button></h4>`}${t.subs.filter(s => s.group === g).map(s => {
+            ${t.groups.map(([g], gi) => `<div class="sub-group dc-item" style="--i:${gi}">${def.noCards ? `<h4 class="plain">${g}</h4>` : `<h4><button type="button" class="group-deck" data-deck="group:${t.id}|${esc(g)}" title="Revise all of ${esc(g)}">${g}<span>${deckCount(`group:${t.id}|${g}`)} questions →</span></button></h4>`}${t.subs.filter(s => s.group === g).map(s => {
               const r = syl.ratings[s.key] || "";
               return `<div class="sub-row"><button type="button" class="rag-dot" data-key="${s.key}" data-r="${r}" aria-label="${esc(s.name)}: ${RAG_LABEL[r]}. Tap to change"><i></i></button><button type="button" class="sub-link" data-open="${s.key}"${def.ui.detailKey === s.key && isSplit(def) ? ' aria-current="true"' : ''}><span>${esc(s.name)}</span>${arrow}</button></div>`;
             }).join("")}</div>`).join("")}
@@ -6747,7 +6747,7 @@ function deckTitle(key) {
   const i = key.indexOf(':'), type = key.slice(0, i), rest = key.slice(i + 1);
   if (type === 'all') return ['Daily review', 'All subjects'];
   if (type === 'miss') return ['Mistakes', SUBJECTS.find(x => x.id === rest).title];
-  if (type === 'cards') return (window.orbitDeckTitles && window.orbitDeckTitles[key]) || ['Shared cards', `${rest.split(',').length} cards`];
+  if (type === 'cards') return (window.orbitDeckTitles && window.orbitDeckTitles[key]) || ["Shared questions", `${rest.split(",").length} questions`];
   if (type === 'subject') { const d = SUBJECTS.find(x => x.id === rest); return [d.title, 'Everything']; }
   if (type === 'paper') { const [d, p] = rest.split('/'); const def = SUBJECTS.find(x => x.id === d), pp = def.papers.find(x => x.id === p); return [pp.title, `${def.title} · ${pp.num}`]; }
   if (type === 'topic') { const t = topicById(rest); return [t.name, t.def.title]; }
