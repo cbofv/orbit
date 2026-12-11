@@ -660,6 +660,22 @@
    header itself fills the status-bar area instead, as one solid bar. */
 :root:not([data-device="phone"]) body::before { display: none; }
 :root:not([data-device="phone"]) #o .topbar { top: 0; background: #0b0b0b; }
+/* The check iPadOS uses (as reported by other sites that fixed this): 4px below
+   the middle of the top edge there must be a real, fixed element, at least 90%
+   of the screen wide, taller than 10px, with a solid background colour. A
+   header can fail it (sidebar open, a menu on top), so this band always passes.
+   It is in index.html so it's there from the first frame, and paints nothing:
+   background-clip: text has no text to clip to. */
+.ios-edge-band { display: none; }
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    .ios-edge-band {
+      display: block; position: fixed; inset: 0 0 auto; height: 12px;
+      background-color: #0b0b0b; -webkit-background-clip: text; background-clip: text;
+      z-index: 2147483647; pointer-events: none;
+    }
+  }
+}
 
 /* ---------- Notes: hidden sidebar (panel button on the topic sidebar) ---------- */
 #o .sd-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
