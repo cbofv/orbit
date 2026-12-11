@@ -1,4 +1,4 @@
-/* The Orchard: the dock.
+/* Orbit: the dock.
    Navigation lives in a dock at the bottom of the screen, like the one on an
    iPhone. It stays tucked away until you click the opener: a thin line (the
    default) or a small round button (Settings → Dock), unless Settings → Dock →
@@ -13,7 +13,7 @@
   "use strict";
   if (typeof TABS === "undefined" || !document.querySelector(".topbar")) return;
   const root = document.documentElement, body = document.body;
-  const esc = OrchardUtil.esc;
+  const esc = OrbitUtil.esc;
   const ICONS = typeof NAV_ICONS !== "undefined" ? NAV_ICONS : {};
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
   const reduce = () => root.classList.contains("reduce-motion");
@@ -21,10 +21,10 @@
   // Past papers and the Vault are one Vault page (two tabs), so one icon
   const MAIN = TABS.filter(t => !t.group && t.id !== "settings" && t.id !== "past-papers");
   // Each folder's order, as you arranged it (saved on this device)
-  const ORDER_KEY = "orchard-folder-order";
+  const ORDER_KEY = "orbit-folder-order";
   const readOrder = () => { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch (e) { return {}; } };
   // Icons you've hidden (Settings → Dock → Dock icons), on this device. Settings can't be hidden.
-  const HIDE_KEY = "orchard-dock-hidden";
+  const HIDE_KEY = "orbit-dock-hidden";
   let hidden = new Set();
   try { hidden = new Set(JSON.parse(localStorage.getItem(HIDE_KEY) || "[]")); } catch (e) {}
   const shown = id => id === "settings" || !hidden.has(id);
@@ -102,9 +102,9 @@
       opener.focus({ preventScroll: true });
     }
   }
-  window.orchardDock = { open: () => setDock(true, true), close: () => setDock(false), toggle: () => setDock(!isOpen(), true), folder: g => { setDock(true); setTimeout(() => showFolder(g), reduce() ? 0 : 200); } };
+  window.orbitDock = { open: () => setDock(true, true), close: () => setDock(false), toggle: () => setDock(!isOpen(), true), folder: g => { setDock(true); setTimeout(() => showFolder(g), reduce() ? 0 : 200); } };
   // "Choose a subject" buttons open the Subjects folder
-  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-o-subjects]")) { e.preventDefault(); window.orchardDock.folder("Subjects"); } });
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-o-subjects]")) { e.preventDefault(); window.orbitDock.folder("Subjects"); } });
   opener.addEventListener("click", e => setDock(!isOpen(), e.detail === 0));
   const follow = () => { if (always()) setDock(true); else if (isOpen()) setDock(false, false, true); };
   new MutationObserver(follow).observe(root, { attributes: true, attributeFilter: ["data-dockshow"] });
@@ -279,8 +279,8 @@
     return true;
   }
   if (!addHideGroup()) { document.addEventListener("DOMContentLoaded", () => { if (!addHideGroup()) new MutationObserver((m, ob) => { if (addHideGroup()) ob.disconnect(); }).observe(body, { childList: true, subtree: true }); }); }
-  window.orchardDock.hide = id => setHidden(id, true);
-  window.orchardDock.show = id => setHidden(id, false);
+  window.orbitDock.hide = id => setHidden(id, true);
+  window.orbitDock.show = id => setHidden(id, false);
 
   /* ---------- The old sidebar: never opens now ---------- */
   // Some scripts still ask for it (e.g. search on small screens); the dock answers instead.
@@ -314,7 +314,7 @@
   "use strict";
   const tools = document.querySelector(".topbar .dock");
   if (!tools || typeof store === "undefined") return;
-  const esc = OrchardUtil.esc;
+  const esc = OrbitUtil.esc;
   const I = {
     flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.5 2 2.5-1-3 0-6 1-8z"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -366,7 +366,7 @@
   pop.addEventListener("click", e => { if (e.target.closest("a")) open(false); });
   addEventListener("hashchange", () => open(false));
   addEventListener("resize", () => { if (!pop.hidden) open(true); });
-  document.addEventListener("orchard-data", draw);
+  document.addEventListener("orbit-data", draw);
   draw();
   // Roll over at midnight
   setInterval(draw, 60000);
@@ -437,5 +437,5 @@
   addEventListener("hashchange", later);
   setTimeout(later, 600);
   // The Vault redraws its tabs, then asks for them to be checked again
-  window.orchardFitTabs = () => current().forEach(r => reveal(r));
+  window.orbitFitTabs = () => current().forEach(r => reveal(r));
 })();

@@ -1,4 +1,4 @@
-/* The Orchard · Practicals lab: the apparatus kit.
+/* Orbit · Practicals lab: the apparatus kit.
    Every piece of lab equipment the practicals use, built from simple shapes.
    Sizes are in centimetres (1 unit = 1 cm) and the bench top is at y = 0.
    Each builder returns a THREE.Group; some add methods (setLevel, set, ...) for the

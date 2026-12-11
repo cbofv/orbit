@@ -1,4 +1,4 @@
-/* The Orchard · Practicals lab: the stage.
+/* Orbit · Practicals lab: the stage.
    Draws the 3D bench (Three.js), lets you look around, and runs each practical in one
    of four ways (the practical's `kind`):
      measure  change one thing (the independent variable), take repeat readings, table, mean, graph
@@ -20,7 +20,7 @@ const fmt = (x, dp) => x == null || Number.isNaN(x) ? "" : (typeof x === "number
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 window.LAB = { ALL };
 
-/* ---------- look: follow The Orchard's colours when it is open inside the site ---------- */
+/* ---------- look: follow Orbit's colours when it is open inside the site ---------- */
 (function theme() {
   const r = document.documentElement.style;
   try {
@@ -36,21 +36,21 @@ window.LAB = { ALL };
 })();
 
 /* ---------- done list (saved by the site when inside it, else on this device) ---------- */
-const DONE_KEY = "orchard-lab-done";
+const DONE_KEY = "orbit-lab-done";
 let done = {};
 try { done = JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); } catch (e) {}
-addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.orchardLab === "state") { done = Object.assign({}, e.data.done || {}); if (!cur) drawList(); } });
+addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.orbitLab === "state") { done = Object.assign({}, e.data.done || {}); if (!cur) drawList(); } });
 function clearDone(id) {
   if (!done[id]) return;
   delete done[id];
   try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch (e) {}
-  try { if (parent !== window) parent.postMessage({ orchardLab: "undone", id }, location.origin); } catch (e) {}
+  try { if (parent !== window) parent.postMessage({ orbitLab: "undone", id }, location.origin); } catch (e) {}
 }
 function markDone(id) {
   if (done[id]) return;
   done[id] = Date.now();
   try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch (e) {}
-  try { if (parent !== window) parent.postMessage({ orchardLab: "done", id }, location.origin); } catch (e) {}
+  try { if (parent !== window) parent.postMessage({ orbitLab: "done", id }, location.origin); } catch (e) {}
 }
 
 /* ================= 3D ================= */
@@ -692,4 +692,4 @@ function route() {
 }
 addEventListener("hashchange", route);
 route();
-try { if (parent !== window) parent.postMessage({ orchardLab: "ready" }, location.origin); } catch (e) {}
+try { if (parent !== window) parent.postMessage({ orbitLab: "ready" }, location.origin); } catch (e) {}

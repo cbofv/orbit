@@ -1,11 +1,11 @@
-/* The Orchard: Further Maths notes (AQA Level 2 Certificate in Further Mathematics 8365).
+/* Orbit: Further Maths notes (AQA Level 2 Certificate in Further Mathematics 8365).
    This file is the single source for the Further Maths notes: app.js starts with an empty MXN and
    applyExtraNotes() fills it from here (`maths: true`). Each subtopic has a summary (s), method
    steps, facts to know, worked examples, an exam-style question with mark-scheme ticks, common
    mistakes, diagrams (figs, drawn in notes/figs-maths.js) and a Grade 9 tip. The live model answers
    and the practice ladder are generated separately in app.js. */
 (function () {
-  const add = (topic, notes) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes, maths: true });
+  const add = (topic, notes) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes, maths: true });
   /* Content that overlaps GCSE Maths (index laws, sequences, trig graphs…) is in notes/maths.js. */
 
   add('fnum', {

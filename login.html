@@ -4,22 +4,28 @@
 <meta charset="UTF-8">
 <meta name="theme-color" content="#b7ad9b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Orchard · Sign in</title>
+<title>Orbit · Sign in</title>
 <link rel="icon" href="icon.svg?v=o2" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest?v=o2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=o2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Orchard">
+<meta name="apple-mobile-web-app-title" content="Orbit">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="fonts.css?v=f021233954">
+<link rel="stylesheet" href="fonts.css?v=c199887188">
 <script>
-/* One look: warm stone and black, light or dark to match the device */
+/* This site used to be called The Orchard: anything saved on this device under
+   the old "orchard-" names moves to the "orbit-" ones, so nothing is lost. */
+try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("orchard-") === 0) oldKeys.push(k); }
+  oldKeys.forEach(function (k) { var n = "orbit-" + k.slice(8); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); }); } catch (e) {}
+</script>
+<script>
+/* One look: Obsidian, deep black with light grey */
 (function () {
-  var p = {}; try { p = JSON.parse(localStorage.getItem("orchard-prefs") || "{}") || {}; } catch (e) {}
-  var d = document.documentElement, dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
-  if (p.palette === "navy" || p.palette === "obsidian") { dark = true; d.dataset.palette = p.palette; }
-  d.dataset.tone = dark ? "oak" : "paper";
+  var p = {}; try { p = JSON.parse(localStorage.getItem("orbit-prefs") || "{}") || {}; } catch (e) {}
+  var d = document.documentElement;
+  d.dataset.palette = "obsidian"; // one theme: Obsidian
+  d.dataset.tone = "oak";
   if (p.motion === "reduce" || (p.motion !== "full" && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) d.classList.add("reduce-motion");
 })();
 </script>
@@ -169,11 +175,11 @@ code { font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(-
 <body>
 <div class="sky" aria-hidden="true"><i class="orb a"></i><i class="orb b"></i></div>
 <main class="split">
-  <section class="pitch" aria-label="About The Orchard">
-    <a class="logo" href="welcome.html"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="var(--acc)"/><circle cx="256" cy="256" r="134" fill="none" stroke="var(--acc-ink)" stroke-width="48"/></svg><span>The Orchard</span></a>
+  <section class="pitch" aria-label="About Orbit">
+    <a class="logo" href="welcome.html"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="var(--acc)"/><circle cx="256" cy="256" r="134" fill="none" stroke="var(--acc-ink)" stroke-width="48"/></svg><span>Orbit</span></a>
     <div>
       <h2>Revise with a plan, <em>not a panic.</em></h2>
-      <p class="sub">The Orchard brings your GCSE timetable, topics, grades, past papers and study time into one calm place, so you always know what to do next.</p>
+      <p class="sub">Orbit brings your GCSE timetable, topics, grades, past papers and study time into one calm place, so you always know what to do next.</p>
       <ul class="feats">
         <li><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><div><b>Your real exam timetable</b><span>Every paper, with a live countdown and an exam-day checklist.</span></div></li>
         <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/><path d="M3 20h18"/></svg></span><div><b>See where you stand</b><span>Track grades, mocks and confidence for each topic in all ten subjects.</span></div></li>
@@ -185,7 +191,7 @@ code { font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(-
 
   <section class="auth">
    <div class="auth-inner">
-    <a class="logo" href="welcome.html"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="var(--acc)"/><circle cx="256" cy="256" r="134" fill="none" stroke="var(--acc-ink)" stroke-width="48"/></svg><span>The Orchard</span></a>
+    <a class="logo" href="welcome.html"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="var(--acc)"/><circle cx="256" cy="256" r="134" fill="none" stroke="var(--acc-ink)" stroke-width="48"/></svg><span>Orbit</span></a>
 
   <div class="card setup" id="setup" hidden>
     <h2>Almost there</h2>
@@ -242,7 +248,7 @@ code { font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(-
     </form>
   </div>
   <p class="note" id="note"></p>
-  <p class="legal">© <span id="yr"></span> The Orchard · <a href="welcome.html">About</a></p>
+  <p class="legal">© <span id="yr"></span> Orbit · <a href="welcome.html">About</a></p>
    </div>
   </section>
 </main>
@@ -250,7 +256,7 @@ code { font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(-
 <script src="supabase.js?v=59d39487c3"></script>
 <script>
 (function () {
-  var cfg = window.ORCHARD_CONFIG || {};
+  var cfg = window.ORBIT_CONFIG || {};
   var $ = function (id) { return document.getElementById(id); };
   var note = $("note");
   $("yr").textContent = new Date().getFullYear();
@@ -299,7 +305,7 @@ code { font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(-
     var n = 0;
     if (pw.length >= 8) n++; if (pw.length >= 12) n++;
     if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) n++; if (/\d/.test(pw)) n++; if (/[^A-Za-z0-9]/.test(pw)) n++;
-    if (/^(.)\1+$|password|qwerty|123456|orchard/i.test(pw)) n = 0;
+    if (/^(.)\1+$|password|qwerty|123456|orbit/i.test(pw)) n = 0;
     if (pw.length < 8) return [0, "Too short: use at least 8 characters"];
     return [Math.max(1, Math.min(4, n - 1)), ["Weak: easy to guess", "Weak: easy to guess", "OK", "Good", "Strong", "Very strong"][n]];
   }

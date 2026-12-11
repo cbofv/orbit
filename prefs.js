@@ -1,12 +1,11 @@
-/* The Orchard: extra settings (reading, motion, dock and behaviour).
+/* Orbit: extra settings (reading, motion, dock and behaviour).
    Loaded in <head> so choices apply before the page draws. Works with the app's
-   own settings: everything lives in the same "orchard-prefs" store, and the
+   own settings: everything lives in the same "orbit-prefs" store, and the
    Settings page's buttons use the same data-pref / data-val pattern.
-   Three colours: Warm stone (light or dark, following the device), Navy
-   (navy with white text) and Obsidian (deep black and light grey, with a few extras). There are no accent or layout settings. */
+   One theme: Obsidian (deep black and light grey). There are no colour, accent or layout settings. */
 (function () {
   "use strict";
-  const KEY = "orchard-prefs", root = document.documentElement;
+  const KEY = "orbit-prefs", root = document.documentElement;
 
   /* ---------- fonts: the default plus two made for easier reading ---------- */
   const FONTS = {
@@ -14,19 +13,20 @@
     lexend: { name: "Easy reading", desc: "Lexend, built for reading speed", d: "Lexend", q: "family=Lexend:wght@300;400;500;600;700" },
     atkinson: { name: "Hyperlegible", desc: "Atkinson, clear letter shapes", d: "Atkinson Hyperlegible", q: "family=Atkinson+Hyperlegible:wght@400;700" },
   };
-  window.ORCHARD_FONTS = FONTS;
+  window.ORBIT_FONTS = FONTS;
   /* Every font is declared in fonts.css (kept on this site); a font's file only
      downloads once the page uses it, so there's nothing to load here. */
   function loadFont() {}
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { palette: "obsidian", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
   const ATTRS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
 
-  window.orchardApplyExtras = function (p) {
+  window.orbitApplyExtras = function (p) {
     p = p || read();
+    p.palette = "obsidian"; // the only theme
     if (FONTS[p.font] && FONTS[p.font].q) { root.dataset.font = p.font; loadFont(p.font); } else root.removeAttribute("data-font");
     // One look: flat, still and simple
     p.fx3d = "off";
@@ -36,17 +36,17 @@
       if (v === def) root.removeAttribute("data-" + k); else root.setAttribute("data-" + k, v);
     });
   };
-  window.orchardApplyExtras();
+  window.orbitApplyExtras();
 
   // Start page: where the app opens when you go to the site with no page chosen
   try {
     const p = read(), start = p.start || "home";
     if (!location.hash && /\/(index\.html)?$/.test(location.pathname)) {
-      const want = start === "last" ? localStorage.getItem("orchard-last-page") : start;
+      const want = start === "last" ? localStorage.getItem("orbit-last-page") : start;
       if (want && want !== "home" && /^[a-z-]+$/.test(want)) history.replaceState(null, "", "#" + want);
     }
   } catch (e) {}
-  addEventListener("hashchange", () => { try { const h = (location.hash || "").slice(1); if (/^[a-z-]+$/.test(h)) localStorage.setItem("orchard-last-page", h); } catch (e) {} });
+  addEventListener("hashchange", () => { try { const h = (location.hash || "").slice(1); if (/^[a-z-]+$/.test(h)) localStorage.setItem("orbit-last-page", h); } catch (e) {} });
 
   // Keyboard shortcuts can be switched off (typing in boxes always works)
   addEventListener("keydown", e => {
@@ -75,12 +75,6 @@
     const gSize = byTitle("Text size"), gMotion = byTitle("Motion");
 
     const add = html => sheet.insertAdjacentHTML("beforeend", html);
-    add(group("Colour",
-      `<div class="pp-opener pp-palette">
-        <button type="button" class="pp-op" data-pref="palette" data-val="stone" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#b7ad9b;--b:#000"><i></i></span><b>Warm stone</b><span>Stone in light mode, black in dark mode</span></button>
-        <button type="button" class="pp-op" data-pref="palette" data-val="navy" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#192243;--b:#fff"><i></i></span><b>Navy</b><span>Navy with white text, all the time</span></button>
-        <button type="button" class="pp-op" data-pref="palette" data-val="obsidian" aria-pressed="false"><span class="pp-op-pic pp-sw" aria-hidden="true" style="--a:#000;--b:#d9d9d9"><i></i></span><b>Obsidian</b><span>Deep black and light grey, with a dot grid and glowing highlights</span></button>
-      </div>`));
     add(group("Dock opener",
       `<div class="pp-opener">
         <button type="button" class="pp-op" data-pref="dockopen" data-val="line" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>Line</b><span>A thin line at the bottom of the screen</span></button>
@@ -99,7 +93,7 @@
     add(group("Contrast", chips("contrast", [["standard", "Standard"], ["high", "High"]]), "Makes faint text and borders stronger."));
     add(group("Rating colours", `${chips("rag", [["classic", "Red, amber, green"], ["cb", "Colour-blind safe"], ["mono", "Shades of one colour"]])}<div class="pp-ragdemo"><span><i class="dot red"></i>Struggled</span><span><i class="dot amber"></i>Getting there</span><span><i class="dot green"></i>Confident</span></div>`, "Colour-blind safe uses orange, yellow and blue."));
     gMotion?.insertAdjacentHTML("afterend", group("Celebrations", chips("celebrate", [["on", "On"], ["off", "Off"]]), "Confetti when you finish quests or find a Golden Apple."));
-    add(group("Start page", chips("start", PAGES), "Where The Orchard opens when you visit the site."));
+    add(group("Start page", chips("start", PAGES), "Where Orbit opens when you visit the site."));
     add(group("Keyboard shortcuts", chips("keys", [["on", "On"], ["off", "Off"]]), "Single-key shortcuts like G then H, and / to search. Press ? to see them all."));
     add(group("Ratings from the Vault", `<div class="chips"><button type="button" class="chip" data-vault-rate="on" aria-pressed="true">On</button><button type="button" class="chip" data-vault-rate="off" aria-pressed="false">Off</button></div>`, "When you hand in a Vault paper, your topic ratings change to match your marks: 80% or more is Confident, 50% or more is Getting there, below that is Struggled."));
     add(`<div class="pref-group pp-x"><h3>Reset</h3><button type="button" class="chip" data-pp-reset>Reset all settings</button><p class="pref-hint">Puts every setting back to how it started. Your study data isn’t touched.</p></div>`);
@@ -107,7 +101,6 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
-      ["look", "Look", ["Colour"]],
       ["dock", "Dock", ["Show the dock", "Dock opener"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast", "Rating colours"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],

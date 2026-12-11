@@ -1,4 +1,4 @@
-/* The Orchard: lists subtopics with no notes, no Grade 9 insight or no extra sections (run: node tests/notes-gaps.mjs).
+/* Orbit: lists subtopics with no notes, no Grade 9 insight or no extra sections (run: node tests/notes-gaps.mjs).
    Shares its set-up with the smoke tests below. */
 /* (set-up copied from smoke.mjs)
 
@@ -117,7 +117,7 @@ async function check(name, fn) {
   catch (e) { failed++; console.log("  ✗ " + name + "\n    " + String(e.message || e).split("\n").join("\n    ")); }
 }
 const until = async (fn, what, ms = 8000) => { const end = Date.now() + ms; for (;;) { if (await fn()) return; if (Date.now() > end) throw new Error("Timed out waiting for " + what); await new Promise(r => setTimeout(r, 100)); } };
-const db = (fnBody, arg) => page.evaluate(async ([src, a]) => { const db = await window.orchardStore.use("db"); const uid = (await (await window.orchardStore.use("user")).id()); return new Function("db", "uid", "arg", `return (async () => { ${src} })()`)(db, uid, a); }, [fnBody, arg]);
+const db = (fnBody, arg) => page.evaluate(async ([src, a]) => { const db = await window.orbitStore.use("db"); const uid = (await (await window.orbitStore.use("user")).id()); return new Function("db", "uid", "arg", `return (async () => { ${src} })()`)(db, uid, a); }, [fnBody, arg]);
 
 
 await page.goto(SITE + "index.html");

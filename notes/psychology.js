@@ -1,11 +1,11 @@
-/* The Orchard: Psychology notes (AQA GCSE Psychology 8182).
+/* Orbit: Psychology notes (AQA GCSE Psychology 8182).
    This file is the single source for these notes: app.js starts each NOTES entry empty and applyExtraNotes()
    fills it from here. Each subtopic has a summary (s), key points (p), sections such as evaluation, an
    exam-style question with mark-scheme points, common mistakes, diagrams (figs, drawn in
    notes/figs-psychology.js) and a Grade 9 tip. The named studies and theories also have full write-ups in the
    Named Studies tab (psy-studies-data*.js). Hand-written flashcards are in notes/cards-psychology.js. */
 (function () {
-  const add = (topic, notes, groups) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes, groups });
+  const add = (topic, notes, groups) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes, groups });
 
   /* ============ Paper 1A: Memory ============ */
   add('pmem', {

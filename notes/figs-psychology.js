@@ -1,4 +1,4 @@
-/* The Orchard: diagrams and summary tables for the Psychology notes (AQA GCSE Psychology 8182).
+/* Orbit: diagrams and summary tables for the Psychology notes (AQA GCSE Psychology 8182).
    Each entry in window.NOTE_FIGS is an SVG drawing or an HTML table. A subtopic shows one with
    figs: [[where, key, caption]] in notes/psychology.js (see figHTML() in app.js).
    Drawings use currentColor and the colour classes in app.css (.nfig …), so they suit every theme.

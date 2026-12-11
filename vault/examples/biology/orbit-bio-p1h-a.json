@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "id": "orchard-bio-p1h-a",
+  "id": "orbit-bio-p1h-a",
   "official": false,
   "subject": "Biology",
   "qualification": "GCSE",
@@ -8,7 +8,7 @@
   "spec": "8461",
   "tier": "Higher",
   "year": 2026,
-  "series": "Orchard practice set A",
+  "series": "Orbit practice set A",
   "paper": "Paper 1",
   "paperNum": 1,
   "title": "Cells, organisation, infection and bioenergetics",
@@ -23,7 +23,7 @@
     "Answer all questions in the spaces provided.",
     "Show your working in calculations.",
     "You may use a calculator.",
-    "This is a shortened Orchard practice paper in the AQA Paper 1 style. It is not an official AQA paper."
+    "This is a shortened Orbit practice paper in the AQA Paper 1 style. It is not an official AQA paper."
   ],
   "questions": [
     {

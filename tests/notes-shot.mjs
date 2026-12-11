@@ -1,4 +1,4 @@
-/* The Orchard: screenshot one subtopic's notes.
+/* Orbit: screenshot one subtopic's notes.
    node tests/notes-shot.mjs <view> <topicId> "<subtopic>" <out.png>
    (set-up copied from smoke.mjs)
 
@@ -117,7 +117,7 @@ async function check(name, fn) {
   catch (e) { failed++; console.log("  ✗ " + name + "\n    " + String(e.message || e).split("\n").join("\n    ")); }
 }
 const until = async (fn, what, ms = 8000) => { const end = Date.now() + ms; for (;;) { if (await fn()) return; if (Date.now() > end) throw new Error("Timed out waiting for " + what); await new Promise(r => setTimeout(r, 100)); } };
-const db = (fnBody, arg) => page.evaluate(async ([src, a]) => { const db = await window.orchardStore.use("db"); const uid = (await (await window.orchardStore.use("user")).id()); return new Function("db", "uid", "arg", `return (async () => { ${src} })()`)(db, uid, a); }, [fnBody, arg]);
+const db = (fnBody, arg) => page.evaluate(async ([src, a]) => { const db = await window.orbitStore.use("db"); const uid = (await (await window.orbitStore.use("user")).id()); return new Function("db", "uid", "arg", `return (async () => { ${src} })()`)(db, uid, a); }, [fnBody, arg]);
 
 const [view, topicId, subName, out] = process.argv.slice(2);
 await page.goto(SITE + "index.html#" + view);

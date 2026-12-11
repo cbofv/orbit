@@ -1,4 +1,4 @@
-/* The Orchard: Spanish toolkit.
+/* Orbit: Spanish toolkit.
    Adds the Spanish tabs (Vocab, Tenses, Verbs, Structures, Connectives,
    Phrases, Speaking) on top of the normal subject page. Uses spanish-verbs.js
    for conjugation and spanish-data.js for content. Typed answers feed the same
@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (typeof NOTES === "undefined" || !window.SP_VERBS) return;
-  const H = OrchardUtil.esc;
+  const H = OrbitUtil.esc;
   const strip = h => String(h || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const rm = () => (typeof reduceMotion !== "undefined" && reduceMotion);
   const shuffleA = a => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
@@ -483,10 +483,10 @@
     phrases: [(el, def) => renderBank(el, def, "phr"), bankClick],
     speaking: [renderSpeaking, speakingClick]
   };
-  window.orchardPanes = window.orchardPanes || {};
-  window.orchardPanes.sp = {};
+  window.orbitPanes = window.orbitPanes || {};
+  window.orbitPanes.sp = {};
   Object.entries(PANES).forEach(([name, [render, click]]) => {
-    window.orchardPanes.sp[name] = (el, def) => {
+    window.orbitPanes.sp[name] = (el, def) => {
       el.classList.add("sp-pane");
       if (!el._spBound) {
         el._spBound = true;
@@ -501,5 +501,5 @@
     };
   });
   /* Let other code (and tests) reach the engine and checker */
-  window.orchardSpanish = { check, variants, vocabSubs, drillItems };
+  window.orbitSpanish = { check, variants, vocabSubs, drillItems };
 })();

@@ -1,11 +1,11 @@
-/* The Orchard — account bridge (Supabase).
-   The app saves through window.orchardStore.use("db") / use("user"). This file
+/* Orbit — account bridge (Supabase).
+   The app saves through window.orbitStore.use("db") / use("user"). This file
    provides those, backed by Supabase and the signed-in account, and adds
    an Account panel to Settings. */
 (function () {
   "use strict";
 
-  const cfg = window.ORCHARD_CONFIG || {};
+  const cfg = window.ORBIT_CONFIG || {};
   const toLogin = q => location.replace("login.html" + (q || ""));
   if (!window.supabase || !/^https:\/\//.test(cfg.supabaseUrl || "") || !cfg.supabaseKey || /PASTE_/.test(cfg.supabaseKey + cfg.supabaseUrl)) { toLogin(); return; }
 
@@ -31,7 +31,7 @@
   sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") toHome(); });
 
   /* For other parts of the app (the Social tab) that call Supabase directly */
-  window.orchardAuth = {
+  window.orbitAuth = {
     url: cfg.supabaseUrl.replace(/\/+$/, ""),
     key: cfg.supabaseKey,
     me: () => mePromise,
@@ -126,11 +126,32 @@
   const IDB = (() => {
     let dbp = null, ok = true;
     const open = () => dbp || (dbp = new Promise((res, rej) => {
-      const r = indexedDB.open("orchard-sync", 1);
+      const r = indexedDB.open("orbit-sync", 1);
       r.onupgradeneeded = () => { r.result.createObjectStore("ops"); r.result.createObjectStore("snaps"); };
-      r.onsuccess = () => res(r.result);
+      r.onsuccess = () => carryOver(r.result).then(res);
       r.onerror = () => rej(r.error);
     }));
+    /* This site used to be called The Orchard: changes still waiting in its old queue
+       ("orchard-sync") move into this one, then the old queue is deleted. */
+    const carryOver = db => new Promise(done => {
+      let old;
+      try { old = indexedDB.open("orchard-sync"); } catch (e) { return done(db); }
+      old.onupgradeneeded = () => old.transaction.abort(); // there was no old queue
+      old.onerror = old.onblocked = () => done(db);
+      old.onsuccess = () => {
+        const from = old.result, names = ["ops", "snaps"].filter(n => from.objectStoreNames.contains(n));
+        const finish = () => { from.close(); try { indexedDB.deleteDatabase("orchard-sync"); } catch (e) {} done(db); };
+        if (!names.length) return finish();
+        const rt = from.transaction(names, "readonly"), got = {};
+        names.forEach(n => { const st = rt.objectStore(n), ks = st.getAllKeys(), vs = st.getAll(); ks.onsuccess = () => (got[n] = got[n] || {}).k = ks.result; vs.onsuccess = () => (got[n] = got[n] || {}).v = vs.result; });
+        rt.oncomplete = () => {
+          const wt = db.transaction(names, "readwrite");
+          names.forEach(n => { const st = wt.objectStore(n), g = got[n] || {}; (g.k || []).forEach((k, i) => st.put(g.v[i], k)); });
+          wt.oncomplete = finish; wt.onerror = wt.onabort = () => { from.close(); done(db); };
+        };
+        rt.onerror = rt.onabort = () => { from.close(); done(db); };
+      };
+    });
     const tx = async (store, mode, fn) => {
       const db = await open();
       return new Promise((res, rej) => {
@@ -277,7 +298,7 @@
   function setStatus(sending) {
     const n = ops.size;
     const state = !n ? "saved" : !online ? "offline" : "saving";
-    window.dispatchEvent(new CustomEvent("orchard-sync", { detail: { waiting: n, online } }));
+    window.dispatchEvent(new CustomEvent("orbit-sync", { detail: { waiting: n, online } }));
     if (!document.body) return;
     if (!pill) {
       pill = document.createElement("div");
@@ -297,7 +318,7 @@
     };
     if (state === "offline" || !pill.hidden) show(); else pillTimer = setTimeout(() => { if (ops.size) show(); }, sending ? 900 : 1500);
   }
-  window.orchardSync = { state: () => ({ waiting: ops.size, online }), flush };
+  window.orbitSync = { state: () => ({ waiting: ops.size, online }), flush };
   addEventListener("beforeunload", e => { if (ops.size && !IDB.ok) { e.preventDefault(); e.returnValue = ""; } });
 
   /* ---------- live-ish document store ---------- */
@@ -404,8 +425,8 @@
   document.addEventListener("visibilitychange", refreshAll);
   addEventListener("focus", refreshAll);
 
-  window.orchardStore = window.orchardStore || {};
-  window.orchardStore.use = async function (name) {
+  window.orbitStore = window.orbitStore || {};
+  window.orbitStore.use = async function (name) {
     const me = await mePromise;
     uid = me.id;
     if (!queueReady) queueReady = loadQueue();
@@ -415,9 +436,9 @@
   };
 
   /* ---------- account panel ---------- */
-  const DATA_KEYS = ["orchard-sessions", "orchard-events", "orchard-grades", "orchard-papers", "orchard-ratings", "orchard-syl-extra", "orchard-goal", "orchard-targets", "orchard-timer", "orchard-last", "orchard-vault-attempts", "orchard-vault-prefs"];
-  const clearLocal = () => { try { DATA_KEYS.forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith("orchard-vault-ink:")).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
-  const escH = OrchardUtil.esc;
+  const DATA_KEYS = ["orbit-sessions", "orbit-events", "orbit-grades", "orbit-papers", "orbit-ratings", "orbit-syl-extra", "orbit-goal", "orbit-targets", "orbit-timer", "orbit-last", "orbit-vault-attempts", "orbit-vault-prefs"];
+  const clearLocal = () => { try { DATA_KEYS.forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith("orbit-vault-ink:")).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+  const escH = OrbitUtil.esc;
   const say = msg => (typeof window.toast === "function" ? window.toast(msg) : alert(msg));
 
   async function verifyPassword(email, password) {
@@ -436,15 +457,15 @@
   }
   async function exportData() {
     const rows = await allRows(null);
-    const blob = new Blob([JSON.stringify({ app: "the-orchard", version: 1, exportedAt: new Date().toISOString(), docs: rows.map(r => ({ path: r.path, data: r.data })) }, null, 1)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ app: "orbit", version: 1, exportedAt: new Date().toISOString(), docs: rows.map(r => ({ path: r.path, data: r.data })) }, null, 1)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `orchard-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `orbit-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
   async function importData(b) {
-    if (!b || b.app !== "the-orchard" || !Array.isArray(b.docs)) throw new Error("That file isn’t an Orchard backup.");
+    if (!b || !["orbit", "the-orchard"].includes(b.app) || !Array.isArray(b.docs)) throw new Error("That file isn’t an Orbit backup.");
     const rows = b.docs
       .filter(d => typeof d.path === "string" && /^[\w\-]+(\/[\w\-]+)*$/.test(d.path) && d.path.length <= 300 && d.data && typeof d.data === "object")
       .map(d => ({ user_id: uid, path: d.path, data: d.data, updated_at: new Date().toISOString() }));
@@ -456,11 +477,11 @@
 
   const longDate = iso => { try { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } };
   function syncText() {
-    const st = window.orchardSync ? window.orchardSync.state() : { waiting: 0, online: true };
+    const st = window.orbitSync ? window.orbitSync.state() : { waiting: 0, online: true };
     return st.waiting ? `${st.waiting} ${st.waiting === 1 ? "change" : "changes"} waiting to sync${st.online ? "…" : " (offline)"}` : "Everything is saved to your account";
   }
   function panelHTML(me) {
-    const initial = OrchardUtil.initials(me.name);
+    const initial = OrbitUtil.initials(me.name);
     const how = me.google && me.hasPassword ? "Google or email" : me.google ? "Google" : "email and password";
     return `
       <h3>Account</h3>
@@ -512,7 +533,7 @@
       </form>
 
       <form class="acct-form" data-form="import" hidden>
-        <label class="field"><span>Orchard backup file (.json)</span><input class="input" type="file" name="file" accept="application/json,.json" required></label>
+        <label class="field"><span>Orbit backup file (.json)</span><input class="input" type="file" name="file" accept="application/json,.json" required></label>
         <p class="pref-hint">Items in the backup replace the matching items in your account. Nothing else is removed.</p>
         <p class="acct-err" role="alert"></p>
         <div class="acct-row"><button class="primary" type="submit">Restore</button><button class="chip" type="button" data-cancel>Cancel</button></div>
@@ -536,10 +557,10 @@
     if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
     if (/\d/.test(pw)) score++;
     if (/[^A-Za-z0-9]/.test(pw)) score++;
-    if (/^(.)\1+$|password|qwerty|123456|orchard/i.test(pw)) score = 0;
+    if (/^(.)\1+$|password|qwerty|123456|orbit/i.test(pw)) score = 0;
     return pw.length < 8 ? "Too short: use at least 8 characters." : ["Weak: easy to guess.", "Weak: easy to guess.", "OK.", "Good.", "Strong.", "Very strong."][score];
   }
-  window.orchardStrength = strength;
+  window.orbitStrength = strength;
 
   function mountPanel(me) {
     const head = document.querySelector("#prefs .prefs-head");
@@ -572,18 +593,18 @@
       location.replace("welcome.html");
     });
     const syncEl = g.querySelector("#acct-sync");
-    addEventListener("orchard-sync", () => { if (syncEl.isConnected) syncEl.textContent = syncText(); });
+    addEventListener("orbit-sync", () => { if (syncEl.isConnected) syncEl.textContent = syncText(); });
     const pw = g.querySelector('[data-form="password"] [name="next"]'), pwHint = g.querySelector(".acct-strength");
     pw.addEventListener("input", () => { pwHint.textContent = strength(pw.value); });
     /* Your Social picture in the account card */
     const showPic = p => {
-      if (!p || !window.orchardSocial || !window.orchardSocial.avatar) return;
+      if (!p || !window.orbitSocial || !window.orbitSocial.avatar) return;
       const av = g.querySelector(".acct-avatar");
-      av.innerHTML = window.orchardSocial.avatar(p); av.classList.add("has-pic");
+      av.innerHTML = window.orbitSocial.avatar(p); av.classList.add("has-pic");
       if (p.display_name && p.display_name !== me.name) { me.name = p.display_name; g.querySelector("#acct-name").textContent = me.name; greet(me); }
     };
-    addEventListener("orchard-profile", e => showPic(e.detail));
-    if (window.orchardProfile) showPic(window.orchardProfile);
+    addEventListener("orbit-profile", e => showPic(e.detail));
+    if (window.orbitProfile) showPic(window.orbitProfile);
     g.querySelector("#acct-export").addEventListener("click", () => exportData().catch(e => say(e.message)));
 
     const handle = (name, fn) => {
@@ -601,14 +622,14 @@
       const { error } = await sb.auth.updateUser({ data: { name } });
       if (error) throw new Error(error.message);
       // One name everywhere: your Social profile uses it too
-      if (window.orchardProfile) {
+      if (window.orbitProfile) {
         const r = await sb.from("profiles").update({ display_name: name }).eq("id", me.id);
-        if (!r.error) window.dispatchEvent(new CustomEvent("orchard-profile", { detail: (window.orchardProfile = { ...window.orchardProfile, display_name: name }) }));
+        if (!r.error) window.dispatchEvent(new CustomEvent("orbit-profile", { detail: (window.orbitProfile = { ...window.orbitProfile, display_name: name }) }));
       }
       me.name = name;
       g.querySelector("#acct-name").textContent = me.name;
-      g.querySelector(".acct-avatar").textContent = OrchardUtil.initials(me.name); g.querySelector(".acct-avatar").classList.remove("has-pic");
-      document.querySelectorAll(".o-avatar").forEach(a => { a.textContent = OrchardUtil.initials(name); a.classList.remove("has-pic"); });
+      g.querySelector(".acct-avatar").textContent = OrbitUtil.initials(me.name); g.querySelector(".acct-avatar").classList.remove("has-pic");
+      document.querySelectorAll(".o-avatar").forEach(a => { a.textContent = OrbitUtil.initials(name); a.classList.remove("has-pic"); });
       greet(me); show(null); say("Display name updated.");
     });
     handle("email", async f => {
@@ -634,7 +655,7 @@
       const file = f.file.files[0];
       if (!file) throw new Error("Choose a backup file first.");
       let data;
-      try { data = JSON.parse(await file.text()); } catch (e) { throw new Error("That file isn’t an Orchard backup."); }
+      try { data = JSON.parse(await file.text()); } catch (e) { throw new Error("That file isn’t an Orbit backup."); }
       const n = await importData(data);
       say(`Restored ${n} item${n === 1 ? "" : "s"}. Reloading…`);
       setTimeout(() => location.reload(), 900);

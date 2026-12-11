@@ -1,4 +1,4 @@
--- The Orchard: the whole database setup, in one file.
+-- Orbit: the whole database setup, in one file.
 -- In Supabase, open SQL Editor -> New query, paste in everything here and click Run.
 -- It is safe to run again, and running it again is how you update: every part
 -- checks what already exists. Nothing in it deletes your students' work.

@@ -1,4 +1,4 @@
-/* The Orchard: Spanish verb engine.
+/* Orbit: Spanish verb engine.
    Conjugates every verb in SP_VERBS in every tense the GCSE needs, from rules
    plus a small table of irregular forms. Used by the Tenses drill and the
    Verbs tab. window.spConj(verb, tense) → six forms (yo … ellos). */

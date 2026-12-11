@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "id": "orchard-chem-p1h-a",
+ "id": "orbit-chem-p1h-a",
  "official": false,
  "subject": "Chemistry",
  "qualification": "GCSE",
@@ -8,7 +8,7 @@
  "spec": "8462",
  "tier": "Higher",
  "year": 2026,
- "series": "Orchard practice set A",
+ "series": "Orbit practice set A",
  "paper": "Paper 1",
  "paperNum": 1,
  "title": "Atomic structure, bonding, quantitative chemistry, chemical and energy changes",
@@ -31,7 +31,7 @@
   "Answer all questions in the spaces provided.",
   "Show your working in calculations.",
   "You may use a calculator.",
-  "This is an Orchard practice paper in the AQA Paper 1 style. It is not an official AQA paper."
+  "This is an Orbit practice paper in the AQA Paper 1 style. It is not an official AQA paper."
  ],
  "questions": [
   {

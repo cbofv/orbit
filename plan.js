@@ -1,4 +1,4 @@
-/* The Orchard: Revision plan.
+/* Orbit: Revision plan.
    A timetable from today to your last exam. It is rebuilt from today every time it's opened,
    so a missed day just rolls forward, and it adapts as you rate topics and tick sessions off.
    - Time goes to each subject by how weak it is, how close its next exam is, and the priority
@@ -15,14 +15,14 @@
   "use strict";
   const root = document.getElementById("view-plan");
   if (!root || typeof EXAMS === "undefined" || typeof SUBJECTS === "undefined") return;
-  const H = OrchardUtil.esc;
+  const H = OrbitUtil.esc;
   const DAY = 864e5;
   const dayStr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const atDay = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const today0 = () => atDay(dayStr(new Date()));
   const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const icon = view => (window.orchardSubjectIcon ? orchardSubjectIcon(view) : "<i></i>");
+  const icon = view => (window.orbitSubjectIcon ? orbitSubjectIcon(view) : "<i></i>");
   const colour = view => (typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[view]) || "var(--acc)";
   const longDay = d => d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const shortDay = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -35,13 +35,13 @@
   const DEFAULT = { hours: [1.5, 1.5, 1.5, 1.5, 1, 3, 3], start: ["17:00", "17:00", "17:00", "17:00", "17:00", "10:00", "10:00"], len: 45, off: [], done: {}, boost: {}, setUp: false };
   const fresh = () => JSON.parse(JSON.stringify(DEFAULT));
   let P = fresh(), doc = null, weekAt = 0, wiz = null, panel = null, explainOpen = false;
-  const LS = "orchard-revplan";
+  const LS = "orbit-revplan";
   const merge = d => { const x = { ...fresh(), ...d }; if (!Array.isArray(x.start) || x.start.length !== 7) x.start = fresh().start; x.boost = x.boost || {}; return x; };
   try { P = merge(JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
   (async () => {
     try {
-      if (!window.orchardStore) throw new Error("local");
-      const db = await window.orchardStore.use("db"), user = await window.orchardStore.use("user");
+      if (!window.orbitStore) throw new Error("local");
+      const db = await window.orbitStore.use("db"), user = await window.orbitStore.use("user");
       doc = db.doc(`data/users/${await user.id()}/revplan`);
       doc.onSnapshot(s => { if (s.exists) P = merge(s.data()); if (shown()) render(); }, () => {});
     } catch (e) {}
@@ -244,7 +244,7 @@
               ${d.sessions.length ? `<ul class="rp-wk">${d.sessions.map(s => `<li class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time><span class="rp-wk-ic">${icon(s.view)}</span><span class="rp-wk-t"><b>${H(s.title)}</b>${s.kind === "paper" ? "<span>Timed past paper</span>" : ""}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
             </div></li>`;
         }).join("")}</ol>
-        <div class="rp-week-foot"><button type="button" class="chip sm" data-addweek>Copy these days into The Orchard’s calendar</button></div>
+        <div class="rp-week-foot"><button type="button" class="chip sm" data-addweek>Copy these days into Orbit’s calendar</button></div>
       </section>
       <section class="rp-count-wrap"><p class="block-label">Next exam in each subject</p><div class="rp-count">${nextBy.map(x => { const d = Math.round((atDay(x.date) - t0) / DAY); const def = SUBJECTS.find(s => s.subject === x.subject) || {}; return `<span style="--c:${colour(def.view)}"><i class="rp-count-ic">${icon(def.view)}</i><span><b>${d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d + " days"}</b><em>${H(def.title || x.subject)}</em><small>${H(x.paper || "")} · ${H(shortDay(atDay(x.date)))}</small></span></span>`; }).join("")}</div></section>
       <details class="rp-explain glass"${explainOpen ? " open" : ""}><summary>How your plan is made</summary>
@@ -324,27 +324,27 @@
     const now = icsUTC(new Date()), ev = [];
     EXAMS.filter(x => x.end > new Date()).forEach(x => {
       const start = new Date(x.end - (x.mins || 90) * 60000);
-      ev.push(["BEGIN:VEVENT", `UID:exam-${String(x.code || x.subject).replace(/\W+/g, "")}-${x.date}-${String(x.paper || "").replace(/\W+/g, "")}@the-orchard`, `DTSTAMP:${now}`,
+      ev.push(["BEGIN:VEVENT", `UID:exam-${String(x.code || x.subject).replace(/\W+/g, "")}-${x.date}-${String(x.paper || "").replace(/\W+/g, "")}@orbit`, `DTSTAMP:${now}`,
         `DTSTART:${icsUTC(start)}`, `DTEND:${icsUTC(x.end)}`, `SUMMARY:${icsEsc(`Exam: ${x.subject} ${x.paper}`)}`,
         `DESCRIPTION:${icsEsc(`${x.title || ""}${x.code ? ` (${x.code})` : ""}. Good luck!`)}`, "CATEGORIES:Exam",
         "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(`${x.subject} ${x.paper} tomorrow`)}`, "TRIGGER:-PT15H", "END:VALARM", "END:VEVENT"]);
     });
     if (scope !== "exams" && plan) {
       plan.days.slice(0, scope === "week" ? 7 : 1e4).forEach(d => d.sessions.forEach(s => {
-        ev.push(["BEGIN:VEVENT", `UID:plan-${d.key}-${s.at}@the-orchard`, `DTSTAMP:${now}`,
+        ev.push(["BEGIN:VEVENT", `UID:plan-${d.key}-${s.at}@orbit`, `DTSTAMP:${now}`,
           `DTSTART:${icsLocal(d.day, s.at)}`, `DTEND:${icsLocal(d.day, s.at + s.min)}`,
           `SUMMARY:${icsEsc(`${s.title}${s.kind === "paper" ? " past paper" : " revision"}`)}`,
-          `DESCRIPTION:${icsEsc(`${s.min} minutes of ${s.title}. Tick it off in The Orchard's Revision plan.`)}`,
+          `DESCRIPTION:${icsEsc(`${s.min} minutes of ${s.title}. Tick it off in Orbit's Revision plan.`)}`,
           "CATEGORIES:Revision", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(`${s.title} in 10 minutes`)}`, "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT"]);
       }));
     }
-    return { n: ev.length, text: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Orchard//Revision plan//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:The Orchard", ...ev.flat(), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n" };
+    return { n: ev.length, text: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Orbit//Revision plan//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Orbit", ...ev.flat(), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n" };
   }
   function downloadICS(scope) {
     const { n, text } = icsText(scope);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
-    a.download = scope === "exams" ? "orchard-exams.ics" : "orchard-revision.ics";
+    a.download = scope === "exams" ? "orbit-exams.ics" : "orbit-revision.ics";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     say(`Calendar file ready with ${n} event${n === 1 ? "" : "s"}. Open it to add them.`);
@@ -379,7 +379,7 @@
       const id = b.dataset.tick, s = find(id);
       if (!P.done[id] && byLog(id, s)) { say("This one was ticked by your focus session."); return; }
       if (P.done[id]) delete P.done[id];
-      else { P.done[id] = Date.now(); document.dispatchEvent(new CustomEvent("orchard-grow", { detail: { kind: "plan" } })); }
+      else { P.done[id] = Date.now(); document.dispatchEvent(new CustomEvent("orbit-grow", { detail: { kind: "plan" } })); }
       const cut = dayStr(addDays(today0(), -30));
       Object.keys(P.done).forEach(k => { if (k.slice(0, 10) < cut) delete P.done[k]; });
       save(); render(); return;
@@ -413,8 +413,8 @@
   });
   root.addEventListener("toggle", e => { if (e.target.matches && e.target.matches(".rp-explain")) explainOpen = e.target.open; }, true);
   addEventListener("hashchange", () => { if (shown()) { weekAt = 0; render(); } });
-  document.addEventListener("orchard-data", () => { if (shown()) render(); });
+  document.addEventListener("orbit-data", () => { if (shown()) render(); });
   if (shown()) setTimeout(render, 0);
-  window.orchardPlanRefresh = () => { if (shown()) render(); };
-  window.orchardPlanICS = scope => icsText(scope || "all").text; // for tests
+  window.orbitPlanRefresh = () => { if (shown()) render(); };
+  window.orbitPlanICS = scope => icsText(scope || "all").text; // for tests
 })();

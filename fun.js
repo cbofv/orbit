@@ -1,12 +1,12 @@
-/* The Orchard: Krillion and focus sounds.
+/* Orbit: Krillion and focus sounds.
    - Krillion (#games): rare-answer trivia, games/krillion.html, opened full screen
      in a frame that takes on the site's look.
    - Focus sounds: rain, waves or brown noise in the focus timer, made in the browser */
 (function () {
   "use strict";
-  const H = OrchardUtil.esc;
+  const H = OrbitUtil.esc;
   const $ = id => document.getElementById(id);
-  const Doc = window.orchardDoc || ((n, d) => ({ data: JSON.parse(JSON.stringify(d)), save() {}, on() {} }));
+  const Doc = window.orbitDoc || ((n, d) => ({ data: JSON.parse(JSON.stringify(d)), save() {}, on() {} }));
   const best = Doc("games", { best: {}, played: 0 });
 
   /* ================= Krillion ================= */
@@ -83,7 +83,7 @@
     });
   }
   // The frame calls this from its <head>, so it never shows in the wrong colours first
-  window.orchardThemeFrame = themeFrame;
+  window.orbitThemeFrame = themeFrame;
   // A finished dive: keep the deepest
   addEventListener("message", e => {
     const d = e.data, fr = ov && ov.querySelector(".gm-frame");
@@ -121,12 +121,12 @@
     addEventListener("hashchange", () => { if (location.hash === "#games" && !open) root.innerHTML = hub(); if (location.hash !== "#games" && open) closeStage(); });
     if (location.hash === "#games") root.innerHTML = hub();
   }
-  window.orchardGames = { open: openStage, close: closeStage };
+  window.orbitGames = { open: openStage, close: closeStage };
 
   /* ================= Focus sounds ================= */
   const SOUNDS = [["off", "Off"], ["rain", "Rain"], ["waves", "Waves"], ["brown", "Brown noise"]];
   let snd = "off", vol = .5;
-  try { const o = JSON.parse(localStorage.getItem("orchard-sounds") || "{}"); snd = o.s || "off"; vol = o.v ?? .5; } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem("orbit-sounds") || "{}"); snd = o.s || "off"; vol = o.v ?? .5; } catch (e) {}
   let ctx = null, out = null, nodes = [], playing = null;
   function noise(kind) {
     const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -171,7 +171,7 @@
       <p class="pref-hint">Plays while you focus and goes quiet on breaks. Made on your device, so it works offline.</p>`; };
     drawSnd();
     const blocks = $("ft-blocks"); if (blocks) blocks.after(box); else ftSheet.querySelector(".sheet").appendChild(box);
-    const keep = () => { try { localStorage.setItem("orchard-sounds", JSON.stringify({ s: snd, v: vol })); } catch (e) {} };
+    const keep = () => { try { localStorage.setItem("orbit-sounds", JSON.stringify({ s: snd, v: vol })); } catch (e) {} };
     box.addEventListener("click", e => { const b = e.target.closest("[data-snd]"); if (!b) return; snd = b.dataset.snd; keep(); drawSnd(); sync(true); });
     box.addEventListener("input", e => { if (e.target.matches("[data-vol]")) { vol = +e.target.value; if (out) out.gain.value = vol * .6; keep(); } });
     const running = () => typeof ft !== "undefined" && ft.phase === "focus" && !ft.paused;

@@ -3,23 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Orchard · GCSE revision, sorted</title>
-<meta name="description" content="The Orchard brings your GCSE timetable, topics, grades, flashcards and friends into one calm place. Free to use.">
+<title>Orbit · GCSE revision, sorted</title>
+<meta name="description" content="Orbit brings your GCSE timetable, topics, grades, flashcards and friends into one calm place. Free to use.">
 <meta name="theme-color" content="#b7ad9b">
 <link rel="icon" href="icon.svg?v=o2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=o2">
 <link rel="manifest" href="manifest.webmanifest?v=o2">
 <script>
-/* One look: warm stone and black, light or dark to match the device */
-(function () {
-  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.dataset.theme = dark ? "stone-dark" : "stone";
-})();
+/* One look: always dark, to match the app's Obsidian theme */
+document.documentElement.dataset.theme = "stone-dark";
 </script>
 <link rel="stylesheet" href="fonts.css">
 <style>
 /* ============================================================
-   THE ORCHARD — Homepage (desktop-first)
+   ORBIT — Homepage (desktop-first)
    One look: warm stone (light) or stone-dark, following the device.
    ============================================================ */
 :root,[data-theme="olive"]{
@@ -234,7 +231,7 @@ h2 .dim{color:rgba(var(--ink-rgb),.32)}
 </head>
 <body>
 
-<div class="intro" id="intro" aria-hidden="true"><span><i>The Orchard</i></span><div class="bar"></div></div>
+<div class="intro" id="intro" aria-hidden="true"><span><i>Orbit</i></span><div class="bar"></div></div>
 <div class="prog" id="prog"></div>
 <div class="cur" id="cur"></div><div class="cur-ring" id="ring"></div>
 
@@ -248,7 +245,7 @@ h2 .dim{color:rgba(var(--ink-rgb),.32)}
 <nav aria-label="Main">
   <a href="#top" class="logo">
     <svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="var(--acc)"/><circle cx="256" cy="256" r="134" fill="none" stroke="var(--on-acc)" stroke-width="48"/></svg>
-    The Orchard</a>
+    Orbit</a>
   <div class="links">
     <a href="#calendar">Calendar</a><a href="#grades">Grades</a><a href="#quizzes">Quizzes</a><a href="#friends">Friends</a>
   </div>
@@ -264,8 +261,7 @@ h2 .dim{color:rgba(var(--ink-rgb),.32)}
     <canvas id="seeds" aria-hidden="true"></canvas>
     <div class="badge fade" style="animation-delay:1.3s">Your whole revision life, one hub <em>NEW</em></div>
     <h1>
-      <span class="mask"><span class="up" style="animation-delay:1.35s">The</span></span>
-      <span class="mask"><span class="up shine" style="animation-delay:1.5s">Orchard.</span></span>
+      <span class="mask"><span class="up shine" style="animation-delay:1.5s">Orbit.</span></span>
     </h1>
     <p class="lead mute fade" style="animation-delay:1.9s">
       The place to <span class="rot" id="rot"><span class="on">plan your week.</span><span>track every grade.</span><span>quiz your friends.</span><span>collect your greens.</span></span>
@@ -332,8 +328,8 @@ h2 .dim{color:rgba(var(--ink-rgb),.32)}
   </section>
 
   <footer>
-    <div class="huge" id="huge" aria-hidden="true">orchard</div>
-    <div class="foot"><span style="font-weight:600;color:var(--ink)">The Orchard</span><span>Calendar · Grades · Quizzes · Friends</span></div>
+    <div class="huge" id="huge" aria-hidden="true">orbit</div>
+    <div class="foot"><span style="font-weight:600;color:var(--ink)">Orbit</span><span>Calendar · Grades · Quizzes · Friends</span></div>
   </footer>
 </main>
 
@@ -388,8 +384,8 @@ h2 .dim{color:rgba(var(--ink-rgb),.32)}
   try { signedIn = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k) && localStorage.getItem(k)); } catch (e) {}
   if (signedIn) {
     $('#navIn').hidden = true;
-    const up = $('#navUp'); up.href = './'; up.textContent = 'Open The Orchard';
-    const cta = $('#ctaBtn'); cta.href = './'; cta.textContent = 'Open The Orchard';
+    const up = $('#navUp'); up.href = './'; up.textContent = 'Open Orbit';
+    const cta = $('#ctaBtn'); cta.href = './'; cta.textContent = 'Open Orbit';
   } else {
     $('#hubBtn').href = 'login.html';
   }

@@ -11,7 +11,7 @@ It checks every paper and rebuilds `vault/index.json`, the list the site reads. 
 **The Vault → Check papers** (`#vault/check`) on the site to confirm every topic tag matches
 a real subtopic. It suggests the right tag if one is misspelt.
 
-The `orchard-…` papers in `vault/examples/` are worked examples of every feature (not shown on the site). Copy one as a starting point.
+The `orbit-…` papers in `vault/examples/` are worked examples of every feature (not shown on the site). Copy one as a starting point.
 
 ## A paper
 
@@ -115,7 +115,7 @@ paper `"format": "speaking"`, `"questions": []`, `"prepMinutes": 15` and:
   sequence chart hands them out. They show as Test 1, Test 2 … buttons.
 - `guide` (optional): `{ "title": "…", "figures": [ … ] }`, shown folded at the end.
 
-`totalMarks` is the test's real total (it isn't added up from anything). `vault/examples/spanish/orchard-sp-p2h-a.json`
+`totalMarks` is the test's real total (it isn't added up from anything). `vault/examples/spanish/orbit-sp-p2h-a.json`
 is a worked example.
 
 ## Exam board papers (kept private)

@@ -1,4 +1,4 @@
-/* The Orchard · Practicals lab: AQA GCSE Biology (8461) required practicals 1–10. */
+/* Orbit · Practicals lab: AQA GCSE Biology (8461) required practicals 1–10. */
 import * as K from "./kit.js";
 const { THREE } = K;
 

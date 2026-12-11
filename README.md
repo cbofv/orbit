@@ -1,6 +1,6 @@
-# The Orchard
+# Orbit
 
-The Orchard study planner as a free website with accounts.
+Orbit study planner as a free website with accounts.
 
 - **GitHub Pages** hosts the site.
 - **Supabase** handles sign-in and stores each person's data: study sessions, exams,
@@ -30,12 +30,12 @@ person can only see and change their own data. **Never** paste the `service_role
 ### 3. Turn on GitHub Pages
 **Settings → Pages → Build and deployment**: Source **Deploy from a branch**, branch
 **main**, folder **/ (root)** → **Save**. After a minute the site is live at
-`https://<your-username>.github.io/the-orchard/`.
+`https://<your-username>.github.io/orbit/`.
 
 ### 4. Tell Supabase the site's address
 In Supabase, go to **Authentication → URL Configuration**:
-- **Site URL**: `https://<your-username>.github.io/the-orchard/login.html`
-- **Redirect URLs**: add `https://<your-username>.github.io/the-orchard/**`
+- **Site URL**: `https://<your-username>.github.io/orbit/login.html`
+- **Redirect URLs**: add `https://<your-username>.github.io/orbit/**`
 
 This makes the links in confirmation and password-reset emails take people back to your site.
 
@@ -114,7 +114,7 @@ Then reload the site. A **Badges** tab appears in Social.
 ### More in Social
 - **Study rooms**: open a room, and friends can see and join it. When you press Start, everyone gets the same countdown, and when it ends the time is logged to each person's Study log.
 - **Admin tab** (admins only): an overview of accounts and activity, **announcements** shown as a banner at the top of the site for everyone (with an end date), and badges.
-- **Notifications**: turn them on in Social → Profile. You get alerts for new messages, friend requests, badges and friends' study rooms while The Orchard is open in a tab or installed as an app. The tab title and icon also show a count.
+- **Notifications**: turn them on in Social → Profile. You get alerts for new messages, friend requests, badges and friends' study rooms while Orbit is open in a tab or installed as an app. The tab title and icon also show a count.
 
 ## Papers: the Vault and logged papers
 **Papers** (one icon in the dock) has two tabs: **The Vault**, for papers you answer on the site, and **Logged
@@ -141,7 +141,7 @@ with Apple Pencil, and mark question by question.
   (format in [`vault/README.md`](vault/README.md#examiner-reports)).
 
 ## Install as an app
-The Orchard can be installed on phones and computers. On desktop Chrome or Edge, click the **download icon** in the top bar (or **Install app** in the footer). On iPhone or iPad, tap **Share → Add to Home Screen**. It opens in its own window, and the main pages still load when you're offline.
+Orbit can be installed on phones and computers. On desktop Chrome or Edge, click the **download icon** in the top bar (or **Install app** in the footer). On iPhone or iPad, tap **Share → Add to Home Screen**. It opens in its own window, and the main pages still load when you're offline.
 
 ## Revision
 The **Revision** group in the menu holds the tools that work across all your subjects.
@@ -243,7 +243,15 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
 - **Weekly recap**: shown on Home from Monday to Wednesday (or from **Weekly recap** next to Insights). It covers time studied versus the week before, days studied, flashcards reviewed, where your time went, your rank among friends and what's coming up.
 
 ## Look and navigation
-- **One look:** warm stone and black, clean and minimal. Light mode is a warm stone page with cream cards and black; dark mode is black with cream text and warm stone highlights. It follows your device. There are no other themes.
+- **Home is a 3D solar system.** Each subject is a glowing white planet going round a central sun, in the usual
+  subject order (English Literature closest, Spanish furthest out). It's drawn in perspective: the view turns slowly
+  round the system, nearer planets look bigger, and distant stars shift as it turns. Drag to turn and tilt it.
+  A planet's form follows that subject's confidence score (from your red, amber and green ratings): **Star** at 0%,
+  then **Dwarf planet** (1–24%), **Rocky planet** (25–49%), **Ice giant** (50–74%), **Gas giant** (75–89%, with bands)
+  and **Ringed giant** (90%+). Planets grow smoothly and glow brighter as you improve. Hover over a planet (or tap it
+  on a phone) to see its name and stage; click it (or tap again) to open the subject. Everything slows to a stop while
+  you're pointing at a planet, and nothing moves by itself if motion is turned down. (`home-orbit.js`)
+- **One look: Obsidian.** Deep black with light grey text, a faint dot grid behind the page, and soft glows on highlights. It's the only theme, on every device; there's no colour setting.
 - **The dock:** pages live in a dock at the bottom of the screen, like an iPhone's. Click the thin line at the bottom
   (or the round button, if you pick that in Settings) to bring it up; hover over an icon to see its name. Subjects and
   Revision are folders. Drag the dock's icons, or the pages inside a folder, to put them in your own order (on a phone
@@ -257,7 +265,7 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
   with a fade at the edge that has more; the tab you're on is always scrolled into view. The Vault's and the Guide's tab
   rows work the same way. There are no drop-down menus. (`dock.js`)
 - **Search** (⌘K, Ctrl+K or /) opens in the middle of the screen.
-- **"The Orchard"** at the top left always takes you back to Home (on Home, back to the top).
+- **"Orbit"** at the top left always takes you back to Home (on Home, back to the top).
 
 ## Settings
 Settings (the gear icon) is split into Dock, Reading, Motion, General and Account:
@@ -268,7 +276,7 @@ Settings (the gear icon) is split into Dock, Reading, Motion, General and Accoun
 Settings are remembered on each device. The extra ones live in `prefs.js` and `prefs.css`.
 
 ## Phone mode
-On a phone, The Orchard switches to a layout made for it (`phone.js`, `phone.css`); iPads and computers keep the full layout.
+On a phone, Orbit switches to a layout made for it (`phone.js`, `phone.css`); iPads and computers keep the full layout.
 - The dock wraps into rows, with each page's name under its icon. The header tucks away as you scroll down and shows the page name.
 - A subject's tabs stick to the top of the screen as you scroll.
 - Sheets (settings, focus timer) can be swiped down to close, and typing never zooms the page.
@@ -300,7 +308,7 @@ that every Krillion answer is recognised, with one gem per prompt and a working 
 
 ## Deeper notes (notes/)
 Each subject's notes in `app.js` are extended by `notes/<subject>.js`, loaded just before `app.js`. A file pushes
-`{ topic, groups?, notes }` onto `window.ORCHARD_NOTES`; `app.js` appends the new points and sections to the existing
+`{ topic, groups?, notes }` onto `window.ORBIT_NOTES`; `app.js` appends the new points and sections to the existing
 notes (nothing is replaced, so ratings and flashcard progress are kept), adds any new subtopics listed in `groups`,
 and new labelled points become flashcards automatically. Maths and Further Maths use `maths: true` to add to their
 method notes. `notes-progress/` holds the spec checklist, progress log and sources. Check a change with
@@ -363,20 +371,21 @@ Flashcards for these eight subjects (`FULL_NOTES` in `app.js`) come from the not
 Literature ones paraphrase An Inspector Calls and the post-1900 poems in the same way.
 
 The Vault lists only real papers: official AQA papers are uploaded privately to Supabase (The Vault → Manage papers).
-The old Orchard practice papers now live in `vault/examples/<subject>/` as worked examples of the format. They aren't
+The old Orbit practice papers now live in `vault/examples/<subject>/` as worked examples of the format. They aren't
 shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 
 ## Files
 | File | What it is |
 |---|---|
 | `welcome.html` | The homepage visitors see before signing in |
-| `index.html` | The Orchard app's page layout |
-| `app.js`, `app.css` | The Orchard app's code and styles (all subjects, study log, calendar and so on) |
+| `index.html` | The Orbit app's page layout |
+| `app.js`, `app.css` | The Orbit app's code and styles (all subjects, study log, calendar and so on) |
 | `login.html` | Sign in, create account, reset password |
 | `account.js` | Connects the app's saving to Supabase (offline queue, merging between devices), and adds the Account panel |
 | `account.css` | Styles for the Account panel |
 | `config.js` | Your Supabase URL and key (**edit this**) |
 | `supabase/setup.sql` | The whole database setup. Run it once, and again after updates |
+| `home-orbit.js` | Home's 3D solar system: one planet per subject, growing with confidence |
 | `util.js` | Small helpers every script shares (such as making text safe to show) |
 | `supabase.js` | Supabase's browser library (v2.117.2), kept in the repo so the site has no outside dependencies |
 | `social.js`, `social.css` | The Social tab and The Neighbourhood |

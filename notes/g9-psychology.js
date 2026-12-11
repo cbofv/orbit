@@ -1,7 +1,7 @@
-/* The Orchard: Grade 9 insights for Psychology subtopics that did not have one (AQA 8182).
+/* Orbit: Grade 9 insights for Psychology subtopics that did not have one (AQA 8182).
    Added by applyExtraNotes(); an existing insight is never replaced. */
 (function () {
-  const G = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
+  const G = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { g9: v }])) });
 
   G('pper', {
     'Binocular depth cues': 'Binocular cues only work at close range, because at a distance the two retinal images are almost identical and the eyes hardly converge. That is why monocular cues matter for judging far distances — a neat link between the two sets of cues.',

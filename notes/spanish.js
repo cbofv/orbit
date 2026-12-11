@@ -1,4 +1,4 @@
-/* The Orchard: Spanish notes (AQA GCSE Spanish 8692, Higher tier, first exams 2026).
+/* Orbit: Spanish notes (AQA GCSE Spanish 8692, Higher tier, first exams 2026).
    This file is the single source for these notes: app.js starts each NOTES entry empty and applyExtraNotes()
    fills it from here. Vocabulary subtopics hold word pairs (<b>Spanish:</b> English), which become flashcards both
    ways; grammar and exam subtopics hold rules, labelled examples, an exam-style question in the 8692 format
@@ -6,7 +6,7 @@
    and a Grade 9 tip. Model answers pair the Spanish with “In English: …”. (HT) marks Higher-only grammar.
    The Spanish toolkit tabs (verbs, structures, speaking) are in spanish.js and spanish-data.js. */
 (function () {
-  const add = (topic, notes) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes });
+  const add = (topic, notes) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes });
 
   /* ============ Core language ============ */
   add('spcore', {

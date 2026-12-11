@@ -1,4 +1,4 @@
-/* The Orchard · Practicals lab: AQA GCSE Chemistry (8462) required practicals 1–8
+/* Orbit · Practicals lab: AQA GCSE Chemistry (8462) required practicals 1–8
    (rates of reaction is split into its two parts, 5a and 5b). */
 import * as K from "./kit.js";
 import { fitLine } from "./rp-physics.js";

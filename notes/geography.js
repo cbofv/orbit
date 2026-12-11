@@ -1,11 +1,11 @@
-/* The Orchard: Geography notes (AQA GCSE Geography 8035).
+/* Orbit: Geography notes (AQA GCSE Geography 8035).
    This file is the single source for these notes: app.js starts each NOTES entry empty and applyExtraNotes()
    fills it from here. Each subtopic has a summary (s), key points (p), sections such as case-study facts and
    evaluation, an exam-style question with mark-scheme points, common mistakes, diagrams (figs, drawn in
    notes/figs-geography.js) and a Grade 9 tip. Case-study subtopics not listed in GEO_DEF are added with the
    third argument of add() (groups). Hand-written flashcards are in notes/cards-geography.js. */
 (function () {
-  const add = (topic, notes, groups) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes, groups });
+  const add = (topic, notes, groups) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes, groups });
 
   /* ============ Paper 1A: The challenge of natural hazards ============ */
   add('ghaz', {

@@ -1,4 +1,4 @@
-/* The Orchard: diagrams and summary tables for the Biology notes (AQA GCSE Biology 8461).
+/* Orbit: diagrams and summary tables for the Biology notes (AQA GCSE Biology 8461).
    Each entry in window.NOTE_FIGS is an SVG drawing or an HTML table. A subtopic shows one with
    figs: [[where, key, caption]] in notes/biology.js (see figHTML() in app.js).
    Drawings use currentColor and the colour classes in app.css (.nfig …), so they suit every theme.

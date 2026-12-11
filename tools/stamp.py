@@ -55,7 +55,7 @@ used = set()
 for page in PAGES:
     used.update(re.findall(r'(?<![\w-])(?:src|href)="([\w./-]+\?v=[0-9a-f]+)"', new_pages[page]))
 shell = PLAIN + sorted(used)
-cache = "orchard-" + hashlib.sha256(" ".join(shell).encode()).hexdigest()[:8]
+cache = "orbit-" + hashlib.sha256(" ".join(shell).encode()).hexdigest()[:8]
 sw = ROOT / "sw.js"
 text = sw.read_text(encoding="utf-8")
 block = "/* stamp:start */\nconst CACHE = %s;\nconst SHELL = [\n%s\n];\n/* stamp:end */" % (

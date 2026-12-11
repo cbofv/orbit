@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "id": "orchard-fm-p1-a",
+ "id": "orbit-fm-p1-a",
  "official": false,
  "subject": "Further Maths",
  "qualification": "GCSE",
@@ -8,7 +8,7 @@
  "spec": "8365",
  "tier": null,
  "year": 2026,
- "series": "Orchard practice set A",
+ "series": "Orbit practice set A",
  "paper": "Paper 1",
  "paperNum": 1,
  "title": "Non-calculator",
@@ -31,7 +31,7 @@
   "Answer all questions in the spaces provided.",
   "Show your working in calculations.",
   "You may not use a calculator.",
-  "This is an Orchard practice paper in the AQA Paper 1 style. It is not an official AQA paper."
+  "This is an Orbit practice paper in the AQA Paper 1 style. It is not an official AQA paper."
  ],
  "questions": [
   {

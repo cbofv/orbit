@@ -1,4 +1,4 @@
-/* The Orchard: The Vault — past papers you answer on the site, marked question by question.
+/* Orbit: The Vault — past papers you answer on the site, marked question by question.
 
    Papers live in vault/papers/<subject>/<id>.json and are listed in vault/index.json
    (built by tools/vault_build.py; the format is in vault/README.md).
@@ -17,7 +17,7 @@
   if (!view) return;
 
   /* ---------- small helpers ---------- */
-  const H = OrchardUtil.esc;
+  const H = OrbitUtil.esc;
   const say = m => (typeof toast === "function" ? toast(m) : console.log(m));
   const CHEV = '<svg class="vt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   const ICON = {
@@ -58,7 +58,7 @@
     return TOPICS;
   }
   const subjectDef = name => (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).find(d => d.subject === name);
-  const subjectIcon = name => (window.orchardSubjectIcon ? orchardSubjectIcon(name) : "");
+  const subjectIcon = name => (window.orbitSubjectIcon ? orbitSubjectIcon(name) : "");
   const subjectColour = name => { const d = subjectDef(name); return (d && typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[d.view]) || "var(--ink-faint)"; };
   const subjectOrder = name => { const i = (typeof SUBJECTS !== "undefined" ? SUBJECTS : []).findIndex(d => d.subject === name); return i < 0 ? 99 : i; };
 
@@ -66,12 +66,12 @@
   const V = { index: null, indexErr: null, papers: new Map(), loading: new Map(), virtual: new Map() };
   /* The list of papers: the samples published with the site, plus exam board papers kept
      privately in Supabase (vault_papers), which only admins and their friends can read. */
-  const sbc = () => window.orchardAuth && window.orchardAuth.client;
+  const sbc = () => window.orbitAuth && window.orbitAuth.client;
   const sortKey = m => [m.subject, m.board, m.tier || "", String(9999 - (m.year || 0)), m.series, String(m.paperNum || 0).padStart(3, "0"), m.id].join("\u0001");
   async function loadPrivateList() {
     const sb = sbc();
-    if (!sb || !window.orchardAuth.me) return [];
-    await Promise.race([window.orchardAuth.me(), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
+    if (!sb || !window.orbitAuth.me) return [];
+    await Promise.race([window.orbitAuth.me(), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
     const { data, error } = await sb.from("vault_papers").select("id, summary");
     if (error) { V.privateErr = /does not exist|schema cache/i.test(error.message || "") ? "setup" : "error"; return []; }
     V.privateErr = null;
@@ -143,7 +143,7 @@
   /* ---------- saved progress ---------- */
   const S = { mode: "loading", attempts: {}, prefs: {}, col: null, prefsDoc: null, db: null, base: "" };
   let A = null; // the paper open for answering
-  const LS_ATT = "orchard-vault-attempts", LS_PREFS = "orchard-vault-prefs";
+  const LS_ATT = "orbit-vault-attempts", LS_PREFS = "orbit-vault-prefs";
   const readLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } };
   const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   function useLocal() {
@@ -157,8 +157,8 @@
   async function initStore() {
     const fallback = setTimeout(useLocal, 10000);
     try {
-      if (!window.orchardStore || typeof window.orchardStore.use !== "function") throw new Error("no runtime");
-      const db = await window.orchardStore.use("db"), user = db ? await window.orchardStore.use("user") : null;
+      if (!window.orbitStore || typeof window.orbitStore.use !== "function") throw new Error("no runtime");
+      const db = await window.orbitStore.use("db"), user = db ? await window.orbitStore.use("user") : null;
       const uid = user ? await user.id() : null;
       if (!db || !uid) throw new Error("no store");
       S.db = db; S.base = `data/users/${uid}/vault`;
@@ -194,11 +194,11 @@
   const inkPath = (id, part) => `${id}--${part}`;
   async function loadInk(id, part) {
     if (S.mode === "db" && S.db) { const snap = await S.db.doc(`${S.base}/ink/${inkPath(id, part)}`).get(); return snap.exists ? snap.data() : null; }
-    return readLS("orchard-vault-ink:" + inkPath(id, part), null);
+    return readLS("orbit-vault-ink:" + inkPath(id, part), null);
   }
   async function saveInk(id, part, data) {
     if (S.mode === "db" && S.db) await S.db.doc(`${S.base}/ink/${inkPath(id, part)}`).set(data);
-    else { try { localStorage.setItem("orchard-vault-ink:" + inkPath(id, part), JSON.stringify(data)); } catch (e) { throw new Error("This device is out of space for drawings."); } }
+    else { try { localStorage.setItem("orbit-vault-ink:" + inkPath(id, part), JSON.stringify(data)); } catch (e) { throw new Error("This device is out of space for drawings."); } }
   }
   /* Clearing progress: "going" (in progress), "done" (completed) or "all".
      Removes the attempts and their handwriting; results already added to Grades
@@ -212,14 +212,14 @@
     if (A && ids.includes(A.id)) { clearTimeout(SAVE.attempt); SAVE.ink.forEach(t => clearTimeout(t)); SAVE.ink.clear(); A.inks.forEach(x => x.destroy()); A = null; }
     let inks = [];
     if (S.mode === "db" && S.db) { try { inks = (await S.db.collection(`${S.base}/ink`).get()).docs.map(d => d.id); } catch (e) {} }
-    else { try { inks = Object.keys(localStorage).filter(k => k.startsWith("orchard-vault-ink:")).map(k => k.slice(18)); } catch (e) {} }
+    else { try { inks = Object.keys(localStorage).filter(k => k.startsWith("orbit-vault-ink:")).map(k => k.slice(18)); } catch (e) {} }
     await Promise.all(ids.map(async id => {
       if (unlog && S.attempts[id].logged && !S.attempts[id].logged.removed) await unlogResult(id);
       const mine = inks.filter(k => k.startsWith(id + "--"));
       if (S.mode === "db" && S.col) {
         await S.col.doc(id).delete();
         await Promise.all(mine.map(k => S.db.doc(`${S.base}/ink/${k}`).delete().catch(() => {})));
-      } else mine.forEach(k => { try { localStorage.removeItem("orchard-vault-ink:" + k); } catch (e) {} });
+      } else mine.forEach(k => { try { localStorage.removeItem("orbit-vault-ink:" + k); } catch (e) {} });
       delete S.attempts[id];
     }));
     if (S.mode !== "db") writeLS(LS_ATT, S.attempts);
@@ -254,7 +254,7 @@
   const statusPill = st => st.key === "view" ? `<span class="vt-status" data-s="view"><i aria-hidden="true"></i>${H(st.label)}</span>` : `<span class="vt-status" data-s="${st.key}"><i aria-hidden="true"></i>${st.key === "done" ? `Completed · <b>${H(st.label)}</b>` : H(st.key === "going" ? `In progress · ${st.label}` : st.label)}</span>`;
 
   /* ---------- browse state ---------- */
-  const UI_KEY = "orchard-vault-ui";
+  const UI_KEY = "orbit-vault-ui";
   const ui = Object.assign({ subject: "all", status: "all", year: "all", tier: "all", board: "all", q: "" }, readLS(UI_KEY, {}));
   const saveUI = () => writeLS(UI_KEY, { subject: ui.subject, status: ui.status, year: ui.year, tier: ui.tier, board: ui.board });
 
@@ -273,7 +273,7 @@
     const c = document.querySelector(".o-crumbs");
     if (!c) return;
     c.innerHTML = r.page === "home"
-      ? `<a class="o-home" href="#home">The Orchard</a><i aria-hidden="true"></i><b>The Vault</b>`
+      ? `<a class="o-home" href="#home">Orbit</a><i aria-hidden="true"></i><b>The Vault</b>`
       : `<a href="#vault">The Vault</a><i aria-hidden="true"></i><b>${H(extra || "")}</b>`;
   }
 
@@ -338,7 +338,7 @@
 
   /* ---------- the Vault home: one subject at a time, like a subject page ----------
      The subjects are tabs in the top bar, in the order you drag them into (saved on this device). */
-  const VORDER = "orchard-vault-order";
+  const VORDER = "orbit-vault-order";
   function vaultSubjects(all) {
     const saved = readLS(VORDER, []), pos = s => { const i = saved.indexOf(s); return i < 0 ? 100 + subjectOrder(s) : i; };
     return [...new Set(all.map(m => m.subject).concat(Object.values(makers()).map(x => x.subject)))].sort((a, b) => pos(a) - pos(b));
@@ -382,7 +382,7 @@
     checkAdmin().then(ok => { view.querySelectorAll(".vt-adm-link").forEach(l => { l.hidden = !ok; }); });
     crumbs(r);
     mountGen();
-    if (window.orchardFitTabs) window.orchardFitTabs();
+    if (window.orbitFitTabs) window.orbitFitTabs();
   }
 
   /* Dragging the subject tabs into your own order (mouse: press and move; touch: hold, then move) */
@@ -409,7 +409,7 @@
         const order = [...d.bar.querySelectorAll(":scope > [data-vsub]")].map(x => x.dataset.vsub);
         writeLS(VORDER, order);
         suppress = true; setTimeout(() => { suppress = false; }, 60);
-        if (window.orchardFitTabs) window.orchardFitTabs();
+        if (window.orbitFitTabs) window.orbitFitTabs();
       }
       d = null;
     };
@@ -661,10 +661,10 @@
     const pending = SAVE.attempt || SAVE.ink.size;
     const s = SAVE.failed ? "error" : pending ? "saving" : "saved";
     el.dataset.s = s;
-    const q = window.orchardSync && window.orchardSync.state();
+    const q = window.orbitSync && window.orbitSync.state();
     el.textContent = s === "error" ? "Not saved yet, retrying" : s === "saving" ? "Saving…" : S.mode !== "db" ? "Saved on this device" : q && q.waiting && !q.online ? "Saved on this device · syncs when you’re online" : "Saved";
   }
-  addEventListener("orchard-sync", () => setSaveState());
+  addEventListener("orbit-sync", () => setSaveState());
   function answerOf(pid) { const a = A.att.answers; return a[pid] || (a[pid] = {}); }
   function touched(pid) {
     const a = answerOf(pid);
@@ -1326,7 +1326,7 @@
      site's own question generators, so their text and mark schemes are trusted HTML
      (diagrams, fractions). Parts from anywhere else never are. */
   const isGenId = id => /^gen--(ma|fm)--/.test(id || "");
-  const makers = () => window.orchardPaperMaker || {};
+  const makers = () => window.orbitPaperMaker || {};
   const makerFor = sub => Object.entries(makers()).find(([, x]) => x.subject === sub);
   const GEN = new WeakSet();
   function buildGen(id) {
@@ -1886,5 +1886,5 @@
   initStore();
 
   /* For later stages and for testing */
-  window.orchardVault = { loadIndex, loadPaper, statusOf: id => meta(id) && statusOf(meta(id)), attempts: () => S.attempts, topics, flush: flushAll, open: () => A, mode: () => S.mode, test: { toNumber, ruleMark, applyReport, normLabel, redoHits } };
+  window.orbitVault = { loadIndex, loadPaper, statusOf: id => meta(id) && statusOf(meta(id)), attempts: () => S.attempts, topics, flush: flushAll, open: () => A, mode: () => S.mode, test: { toNumber, ruleMark, applyReport, normLabel, redoHits } };
 })();

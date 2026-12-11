@@ -1,4 +1,4 @@
-/* The Orchard: Spanish revision content (AQA GCSE 8692, Higher).
+/* Orbit: Spanish revision content (AQA GCSE 8692, Higher).
    Everything here feeds the Spanish tabs in spanish.js (verbs, structures, connectives, phrases, speaking). */
 (function () {
   "use strict";

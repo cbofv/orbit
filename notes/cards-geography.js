@@ -1,6 +1,6 @@
-/* The Orchard: hand-written flashcards for Geography (AQA 8035), including case-study facts. */
+/* Orbit: hand-written flashcards for Geography (AQA 8035), including case-study facts. */
 (function () {
-  const C = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
+  const C = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
 
   C('ghaz', {
     'What is a natural hazard?': [['Define a natural hazard.', 'A natural process that could cause death, injury or damage to property.'], ['Give three factors that increase hazard risk.', 'Population density, poverty, urbanisation, climate change, poor ability to cope (any three).']],

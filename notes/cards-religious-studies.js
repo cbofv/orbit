@@ -1,7 +1,7 @@
-/* The Orchard: hand-written flashcards for Religious Studies (AQA 8062: Christianity, Buddhism, Themes A, B, D and E).
+/* Orbit: hand-written flashcards for Religious Studies (AQA 8062: Christianity, Buddhism, Themes A, B, D and E).
    Each card is [question, answer]. They are added to the deck alongside the cards made from the notes. */
 (function () {
-  const C = (topic, subs) => (window.ORCHARD_NOTES = window.ORCHARD_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
+  const C = (topic, subs) => (window.ORBIT_NOTES = window.ORBIT_NOTES || []).push({ topic, notes: Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, { cards: v }])) });
 
   C('cbel', {
     'Omnipotence': [['What does omnipotent mean?', 'All-powerful: God can do anything that is logically possible.'], ['Give a biblical quotation showing God’s omnipotence.', '“With God all things are possible” (Matthew 19:26).'], ['How does creation show God’s omnipotence?', 'God created the universe out of nothing (ex nihilo) simply by speaking (“Let there be light”, Genesis 1).']],

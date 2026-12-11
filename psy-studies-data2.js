@@ -1,4 +1,4 @@
-/* The Orchard: Psychology named studies and theories, Paper 2 (Social context and behaviour).
+/* Orbit: Psychology named studies and theories, Paper 2 (Social context and behaviour).
    Read by psy-studies.js. Text may use <b> and <i> only. */
 window.PSY_NAMED = window.PSY_NAMED || [];
 window.PSY_NAMED.push(

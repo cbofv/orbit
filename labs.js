@@ -1,4 +1,4 @@
-/* The Orchard: Practicals lab (#practicals, in the Revision folder, and a
+/* Orbit: Practicals lab (#practicals, in the Revision folder, and a
    "Practicals lab" tab on Biology, Chemistry and Physics).
    The page lists every AQA required practical; choosing one opens the 3D lab
    (labs/practicals.html) full screen in a frame. The frame tells the site when a
@@ -6,10 +6,10 @@
    cleared (↺) to do the practical again from scratch. */
 (function () {
   "use strict";
-  const H = OrchardUtil.esc;
+  const H = OrbitUtil.esc;
   const root = document.getElementById("view-practicals");
   if (!root) return;
-  const Doc = window.orchardDoc || ((n, d) => ({ data: JSON.parse(JSON.stringify(d)), save() {}, on() {} }));
+  const Doc = window.orbitDoc || ((n, d) => ({ data: JSON.parse(JSON.stringify(d)), save() {}, on() {} }));
   const prog = Doc("practicals", { done: {} });
 
   // Same order and ids as labs/rp-*.js
@@ -42,8 +42,8 @@
       <div class="lab-sci">${cards(list)}${n ? `<p class="lab-note">Tap ↺ to clear a tick and do that practical again.</p>` : ""}</div>`;
     el.dataset.labPane = def.id;
   }
-  window.orchardPanes = window.orchardPanes || {};
-  Object.keys(SUBJ).forEach(id => { (window.orchardPanes[id] = window.orchardPanes[id] || {}).lab = pane; });
+  window.orbitPanes = window.orbitPanes || {};
+  Object.keys(SUBJ).forEach(id => { (window.orbitPanes[id] = window.orbitPanes[id] || {}).lab = pane; });
 
   function hub() {
     const done = prog.data.done || {}, n = ALL.filter(p => done[p[0]]).length;
@@ -63,7 +63,7 @@
   function clear(id) {
     const p = ALL.find(x => x[0] === id); if (!p || !(prog.data.done || {})[id]) return;
     const d = Object.assign({}, prog.data.done); delete d[id]; prog.data.done = d; prog.save();
-    try { const k = "orchard-lab-done", l = JSON.parse(localStorage.getItem(k) || "{}"); delete l[id]; localStorage.setItem(k, JSON.stringify(l)); } catch (e) {}
+    try { const k = "orbit-lab-done", l = JSON.parse(localStorage.getItem(k) || "{}"); delete l[id]; localStorage.setItem(k, JSON.stringify(l)); } catch (e) {}
     if (typeof toast === "function") toast(`${p[2]}: tick cleared`);
     draw();
   }
@@ -93,12 +93,12 @@
   addEventListener("message", e => {
     const d = e.data, fr = ov && ov.querySelector("iframe");
     if (e.origin !== location.origin || !d || !fr || e.source !== fr.contentWindow) return;
-    if (d.orchardLab === "ready") fr.contentWindow.postMessage({ orchardLab: "state", done: prog.data.done || {} }, location.origin);
-    if (d.orchardLab === "done" && ALL.some(p => p[0] === d.id) && !(prog.data.done || {})[d.id]) {
+    if (d.orbitLab === "ready") fr.contentWindow.postMessage({ orbitLab: "state", done: prog.data.done || {} }, location.origin);
+    if (d.orbitLab === "done" && ALL.some(p => p[0] === d.id) && !(prog.data.done || {})[d.id]) {
       prog.data.done = Object.assign({}, prog.data.done, { [d.id]: Date.now() }); prog.save();
       if (typeof toast === "function") toast("Practical done ✓");
     }
-    if (d.orchardLab === "undone") clear(d.id);
+    if (d.orbitLab === "undone") clear(d.id);
   });
   prog.on(draw);
   // Clicks on the Practicals lab page and on the science tabs
@@ -108,5 +108,5 @@
   }, true);
   addEventListener("hashchange", () => { if (location.hash.split("/")[0] !== "#practicals" && open) closeStage(); draw(); });
   draw();
-  window.orchardLab = { open: openStage, close: closeStage, clear };
+  window.orbitLab = { open: openStage, close: closeStage, clear };
 })();
