@@ -851,93 +851,125 @@
 #o #gx { max-width: 760px; }
 #o .gx-pane { animation: o-fade .3s ease backwards; }
 #o .gx-sec { margin: 0 0 40px; }
-#o .gx-sec h2 { margin: 0 0 4px; font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; }
-#o .gx-sub, #o .gx-hint { margin: 0 0 14px; color: var(--ink-soft); font-size: .92rem; }
-#o .gx-hint { margin-top: 12px; color: var(--ink-faint); }
-#o .gx-lede { margin: 0 0 18px; color: var(--ink-soft); font-size: 1rem; }
+#o .gx-sec h2 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; }
+#o .gx-sec h3 { margin: 0 0 12px; color: var(--ink-faint); font-size: .76rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+#o .gx-sub { margin: 0 0 14px; color: var(--ink-soft); font-size: .92rem; }
+#o .gx-lede { margin: 0 0 24px; color: var(--ink-soft); font-size: 1rem; line-height: 1.55; }
+#o .gx-note { margin: 18px 0 0; color: var(--ink-faint); font-size: .9rem; line-height: 1.55; }
 
-/* What do you need? */
-#o .gx-needs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-#o .gx-need { padding: 10px 16px; border: 0; border-radius: 999px; background: var(--o-hover); color: var(--ink); font: 500 .92rem var(--body); cursor: pointer; transition: background .15s; }
-#o .gx-need:hover { background: var(--o-active); }
-#o .gx-need[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-#o .gx-recipe { margin-top: 16px; padding: 18px 20px; border-radius: 16px; background: var(--o-raised); animation: o-fade .25s ease backwards; }
-
-/* Numbered steps: big numbers, no boxes */
-#o .gx-steps { list-style: none; margin: 0; padding: 0; counter-reset: gx; display: grid; gap: 10px; }
-#o .gx-steps > li { counter-increment: gx; display: grid; grid-template-columns: 28px 1fr; gap: 10px; line-height: 1.55; }
-#o .gx-steps > li::before { content: counter(gx); display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: .78rem; font-weight: 600; }
-
-#o .gx-rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: gr; }
-#o .gx-rules li { counter-increment: gr; display: grid; gap: 4px; }
+/* Three rules, and the tutor rules */
+#o .gx-rules { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: gr; }
+#o .gx-rules4 { grid-template-columns: repeat(2, 1fr); gap: 22px 32px; }
+#o .gx-rules li { counter-increment: gr; display: grid; align-content: start; gap: 4px; }
 #o .gx-rules li::before { content: "0" counter(gr); font-size: .8rem; font-weight: 600; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 #o .gx-rules b { font-size: 1.05rem; }
 #o .gx-rules span { color: var(--ink-soft); font-size: .92rem; line-height: 1.5; }
 
-#o .gx-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: gf; border-top: 1px solid var(--line); }
-#o .gx-flow li { counter-increment: gf; display: grid; gap: 3px; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); }
+/* One session: five steps in a row */
+#o .gx-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); counter-reset: gf; border-top: 1px solid var(--line); }
+#o .gx-flow li { counter-increment: gf; display: grid; align-content: start; gap: 3px; padding: 14px 14px 14px 0; border-bottom: 1px solid var(--line); }
 #o .gx-flow li::before { content: counter(gf); font-size: .78rem; font-weight: 600; color: var(--ink-faint); }
 #o .gx-flow b { font-size: .98rem; }
-#o .gx-flow span { color: var(--ink-soft); font-size: .88rem; line-height: 1.45; }
+#o .gx-flow span { color: var(--ink-soft); font-size: .86rem; line-height: 1.45; }
 
-#o .gx-skip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 24px; }
-#o .gx-skip li { display: grid; gap: 2px; padding-left: 22px; position: relative; }
-#o .gx-skip li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 11px; height: 2px; background: var(--ink-faint); transform: rotate(45deg); box-shadow: 0 0 0 0 transparent; }
-#o .gx-skip li::after { content: ""; position: absolute; left: 2px; top: .62em; width: 11px; height: 2px; background: var(--ink-faint); transform: rotate(-45deg); }
-#o .gx-skip span { color: var(--ink-soft); font-size: .88rem; }
+/* Stuck? */
+#o .gx-stuck { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+#o .gx-stuck li { display: grid; grid-template-columns: 220px 1fr auto; align-items: center; gap: 4px 18px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+#o .gx-stuck b { font-weight: 600; font-size: .96rem; }
+#o .gx-stuck span { color: var(--ink-soft); font-size: .92rem; line-height: 1.45; }
 
-/* Buttons into the app */
-#o .gx-goes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-#o .gx-go { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px 0 16px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: 500 .88rem var(--body); cursor: pointer; }
-#o .gx-go svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Buttons */
+#o .gx-goes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+#o .gx-go { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px 0 16px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: 500 .88rem var(--body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: opacity .15s; }
+#o .gx-go:hover { opacity: .88; }
 #o .gx-goes .gx-go + .gx-go { background: var(--o-hover); color: var(--ink); }
-#o .gx-next { margin: 8px 0 24px; }
-#o .gx-next .gx-go { background: var(--o-hover); color: var(--ink); }
-#o .gx-pick { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--o-hover); animation: o-fade .2s ease backwards; }
-#o .gx-pick p { margin: 0 0 8px; font-weight: 600; font-size: .88rem; }
-#o .gx-pick div { display: flex; flex-wrap: wrap; gap: 6px; }
-#o .gx-pick button { padding: 6px 12px; border: 0; border-radius: 999px; background: var(--o-raised); color: var(--ink); font: 500 .84rem var(--body); cursor: pointer; }
+#o :is(.gx-go, .gx-link) svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#o .gx-link { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 6px 8px 6px 12px; border: 0; border-radius: 999px; background: var(--o-hover); color: var(--ink); font: 500 .82rem var(--body); white-space: nowrap; cursor: pointer; transition: background .15s; }
+#o .gx-link:hover { background: var(--o-active); }
+#o .gx-link svg { width: 13px; height: 13px; }
 
-/* Methods and subjects: hairline rows that open */
-#o .gx-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; }
-#o .gx-filter button { padding: 6px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: 500 .85rem var(--body); cursor: pointer; }
-#o .gx-filter button[aria-pressed="true"] { background: var(--o-hover); color: var(--ink); }
-#o .gx-list { border-top: 1px solid var(--line); margin-bottom: 28px; }
-#o .gx-row { border-bottom: 1px solid var(--line); }
-#o .gx-row-h { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 4px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-#o .gx-row-t { display: grid; gap: 2px; flex: 1; min-width: 0; }
-#o .gx-row-t b { font-size: 1rem; font-weight: 600; }
-#o .gx-row-t small { color: var(--ink-soft); font-size: .88rem; }
-#o .gx-tag { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--o-hover); color: var(--ink-soft); font-size: .74rem; font-weight: 500; }
-#o .gx-chev { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--ink-faint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
-#o .gx-row.open .gx-chev { transform: rotate(180deg); }
-#o .gx-row-b { padding: 0 4px 20px; animation: o-fade .2s ease backwards; }
-#o .gx-why { margin: 0 0 14px; color: var(--ink-soft); line-height: 1.55; }
-#o .gx-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; color: var(--ink-faint); font-size: .84rem; }
+/* Subjects: a row of subject pills */
+#o .gx-subs { display: flex; gap: 6px; margin: 0 0 28px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 2px; }
+#o .gx-subs::-webkit-scrollbar { display: none; }
+#o .gx-subs button { flex: none; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-soft); font: 500 .86rem var(--body); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+#o .gx-subs button:hover { color: var(--ink); border-color: var(--o-border); }
+#o .gx-subs button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+#o .gx-subject { animation: o-fade .25s ease backwards; }
+#o .gx-sh { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 0 22px; }
+#o .gx-sh h2 { margin: 0; font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; }
+#o .gx-sh p { margin: 4px 0 0; color: var(--ink-faint); font-size: .88rem; }
 
-/* Times and countdown */
+/* Exams for the subject */
+#o .gx-exams { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 28px; margin: 0 0 36px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#o .gx-count { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+#o .gx-count b { color: var(--ink); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 2px; }
+#o .gx-exams ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; }
+#o .gx-exams li { display: grid; gap: 1px; }
+#o .gx-exams li b { font-size: .88rem; font-weight: 600; }
+#o .gx-exams li span { color: var(--ink-faint); font-size: .8rem; font-variant-numeric: tabular-nums; }
+#o .gx-exams li.done { opacity: .45; text-decoration: line-through; }
+
+/* What earns marks, and traps */
+#o :is(.gx-marks, .gx-traps) { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+#o :is(.gx-marks, .gx-traps) li { position: relative; padding-left: 20px; color: var(--ink-soft); line-height: 1.55; }
+#o .gx-marks li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+#o .gx-traps li::before { content: ""; position: absolute; left: 1px; top: .72em; width: 10px; height: 1.5px; background: var(--ink-faint); }
+
+/* Numbered steps */
+#o .gx-steps { list-style: none; margin: 0; padding: 0; counter-reset: gx; display: grid; gap: 12px; }
+#o .gx-steps > li { counter-increment: gx; display: grid; grid-template-columns: 28px 1fr auto; align-items: start; gap: 10px; line-height: 1.55; }
+#o .gx-steps > li::before { content: counter(gx); display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: .78rem; font-weight: 600; }
+#o .gx-steps > li > .gx-link { margin-top: -2px; }
+
+/* Tutor */
+#o .gx-tutor { padding: 22px 22px 8px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.02); }
+#o .gx-th { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
+#o .gx-th h3 { margin: 0 0 4px; color: var(--ink); font-size: 1.05rem; letter-spacing: -.01em; text-transform: none; }
+#o .gx-th p { margin: 0; color: var(--ink-soft); font-size: .9rem; line-height: 1.5; }
+#o .gx-prompts { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid var(--line); }
+#o .gx-prompt { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+#o .gx-tutor .gx-prompt:last-child { border-bottom: 0; }
+#o .gx-prompt b { grid-column: 1; font-size: .95rem; font-weight: 600; }
+#o .gx-prompt p { grid-column: 1; margin: 0; color: var(--ink-soft); font-size: .9rem; line-height: 1.55; white-space: pre-line; }
+#o .gx-copy { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-soft); font: 500 .8rem var(--body); cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+#o .gx-copy:hover { color: var(--ink); border-color: var(--o-border); }
+#o .gx-copy.done { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+#o .gx-copy svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Tutors: one link per subject */
+#o .gx-tutors { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+#o .gx-tutors a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 14px 16px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); font-weight: 500; font-size: .94rem; text-decoration: none; transition: background .15s, border-color .15s; }
+#o .gx-tutors a:hover { background: var(--o-hover); border-color: var(--o-border); }
+#o .gx-tutors svg { width: 15px; height: 15px; fill: none; stroke: var(--ink-faint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Exam day */
 #o .gx-time { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 #o .gx-time li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); line-height: 1.5; }
-#o .gx-time b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#o .gx-time b { font-weight: 600; }
 #o .gx-time span { color: var(--ink-soft); }
-
 #o .gx-cmd { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 24px; }
 #o .gx-cmd div { display: grid; gap: 2px; }
 #o .gx-cmd dt { font-weight: 600; }
 #o .gx-cmd dd { margin: 0; color: var(--ink-soft); font-size: .9rem; }
-
-#o .gx-well { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-#o .gx-well li { display: grid; gap: 3px; }
-#o .gx-well b { font-size: 1.02rem; }
-#o .gx-well em { font-style: normal; color: var(--ink-faint); font-size: .82rem; font-weight: 500; }
-#o .gx-well span { color: var(--ink-soft); line-height: 1.5; font-size: .92rem; }
-#o .gx-help { margin: 0 0 24px; padding: 14px 16px; border-radius: 14px; background: var(--o-hover); font-size: .9rem; line-height: 1.5; }
+#o .gx-help { margin: 16px 0 24px; padding: 14px 16px; border-radius: 14px; background: var(--o-hover); font-size: .9rem; line-height: 1.5; }
 #o .gx-help a { color: inherit; text-decoration: underline; }
 
-@media (max-width: 640px) {
-  #o .gx-rules, #o .gx-skip, #o .gx-cmd, #o .gx-well { grid-template-columns: 1fr; gap: 14px; }
+@media (max-width: 760px) {
   #o .gx-flow { grid-template-columns: 1fr 1fr; }
+  #o .gx-stuck li { grid-template-columns: 1fr auto; }
+  #o .gx-stuck span { grid-column: 1; }
+  #o .gx-stuck li > :is(.gx-link) { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (max-width: 640px) {
+  #o .gx-rules, #o .gx-rules4, #o .gx-cmd { grid-template-columns: 1fr; gap: 14px; }
   #o .gx-time li { grid-template-columns: 1fr; gap: 2px; }
+  #o .gx-sh h2 { font-size: 1.4rem; }
+  #o .gx-tutor { padding: 18px 16px 4px; }
+  #o .gx-th { flex-direction: column; }
+  #o .gx-steps > li { grid-template-columns: 28px 1fr; }
+  #o .gx-steps > li > .gx-link { grid-column: 2; justify-self: start; }
+  #o .gx-copy span { display: none; }
+  #o .gx-copy { padding: 8px; }
 }
 
 /* ---------- Tab rows scroll sideways when they don't fit (dock.js), site-wide ---------- */

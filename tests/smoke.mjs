@@ -599,17 +599,17 @@ await check("Maths practice questions: type or write, and a mark scheme", async 
   if (!/Mark scheme/i.test(sol)) throw new Error("Shows: " + sol);
 });
 
-await check("the Guide: tabs, the 'what do you need?' picker and buttons into the app", async () => {
+await check("the Guide: tabs, a page per subject, tutor prompts and buttons into the app", async () => {
   await page.evaluate(() => { location.hash = "#guide"; });
-  await page.evaluate(() => document.querySelector('#gd-seg [data-gdtab="start"]').click());
-  await page.locator('#view-guide [data-need="exam"]').click();
-  const steps = await page.locator("#view-guide .gx-recipe li").count();
-  if (steps !== 3) throw new Error("Recipe has " + steps + " steps");
-  await page.evaluate(() => document.querySelector('#gd-seg [data-gdtab="methods"]').click());
-  if (await page.locator("#view-guide .gx-row").count() !== 12) throw new Error("Not 12 methods");
-  await page.locator('#view-guide [data-row="m2"]').click();
-  await page.locator('#view-guide .gx-row.open [data-go="blurt"]').click();
-  await page.locator('#view-guide .gx-pick [data-pick="chemistry"]').click();
+  await page.evaluate(() => document.querySelector('#gd-seg [data-gdtab="tutors"]').click());
+  if (await page.locator("#view-guide .gx-tutors a").count() !== 10) throw new Error("Not 10 tutors");
+  await page.evaluate(() => document.querySelector('#gd-seg [data-gdtab="subjects"]').click());
+  if (await page.locator("#view-guide .gx-subs [data-sub]").count() !== 10) throw new Error("Not 10 subjects");
+  await page.locator('#view-guide .gx-subs [data-sub="chem"]').click();
+  await page.waitForFunction(() => document.querySelector('#view-guide .gx-subject[data-subject="chem"]'), null, { timeout: 5000 });
+  if (await page.locator("#view-guide .gx-exams li").count() !== 2) throw new Error("Chemistry should list 2 papers");
+  if (await page.locator("#view-guide .gx-prompt").count() !== 3) throw new Error("Chemistry should have 3 tutor prompts");
+  await page.locator('#view-guide [data-go="seg:blurt"]').click();
   await page.waitForFunction(() => location.hash === "#chemistry" && document.querySelector('#view-chemistry .seg [data-seg="blurt"]').getAttribute("aria-selected") === "true", null, { timeout: 5000 });
 });
 
