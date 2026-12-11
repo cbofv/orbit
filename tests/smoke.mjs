@@ -25,7 +25,7 @@
     14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
     15. Practicals lab: every practical opens; a run fills the table and graph and is saved as done;
         the Physics tab shows it and ↺ clears the tick.
-    16. Nova: the new interface switches on, every tab opens, and Switch to Original takes it all away again.
+    16. Nova: the new interface switches on, its colour palettes apply, every tab opens, and Switch to Original takes it all away again.
    The checks run in the Original interface, as they test its layout. */
 import { createRequire } from "node:module";
 import http from "node:http";
@@ -152,6 +152,16 @@ await check("Nova: switches on, every tab opens, and Original comes back exactly
   await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(400);
   const parts = await page.evaluate(() => ["nv-sky", "nv-switch", "nv-hud", "nv-ticker"].filter(c => !document.querySelector("." + c)));
   if (parts.length) throw new Error("Missing: " + parts.join(", "));
+  // Every colour palette applies from the Nova menu, and the choice is saved
+  await page.click(".nv-switch");
+  for (const t of ["synth", "eclipse", "aurora"]) {
+    await page.click(`.nv-menu [data-t="${t}"]`);
+    await page.waitForFunction(t => document.documentElement.dataset.nvtheme === t, t, { timeout: 3000 }).catch(() => {});
+    const got = await page.evaluate(() => [document.documentElement.dataset.nvtheme, JSON.parse(localStorage.getItem("orbit-prefs")).novatheme]);
+    if (got[0] !== t || got[1] !== t) throw new Error(`Palette ${t} didn't apply: ` + got);
+  }
+  await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+  if (await page.evaluate(() => !document.querySelector(".nv-menu").hidden)) throw new Error("Escape didn't close the Nova menu");
   const tabs = await page.$$eval("#nav a[data-tab]", as => as.map(a => a.dataset.tab));
   for (const id of tabs) {
     await page.evaluate(id => { location.hash = "#" + id; }, id);
@@ -159,9 +169,11 @@ await check("Nova: switches on, every tab opens, and Original comes back exactly
     await page.waitForTimeout(100);
   }
   // The top bar's Nova button goes back to Original, and every Nova part goes with it
-  await page.click(".nv-switch"); await page.click(".nv-go-orig"); await page.waitForTimeout(900);
-  const left = await page.evaluate(() => ({ ui: document.documentElement.dataset.ui || "", nv: [...document.querySelectorAll("[class*='nv-']")].filter(e => !e.closest(".nv-pick")).length, saved: JSON.parse(localStorage.getItem("orbit-prefs")).ui }));
-  if (left.ui || left.nv || left.saved !== "original") throw new Error("Original didn't come back cleanly: " + JSON.stringify(left));
+  await page.click(".nv-switch"); await page.click(".nv-go-orig");
+  await page.waitForFunction(() => !document.documentElement.classList.contains("nv-wiping"), null, { timeout: 4000 }).catch(() => {});
+  await page.waitForTimeout(900);
+  const left = await page.evaluate(() => ({ ui: document.documentElement.dataset.ui || "", th: document.documentElement.dataset.nvtheme || "", nv: [...document.querySelectorAll("[class*='nv-']")].filter(e => !e.closest(".nv-pick, .nv-only")).map(e => e.className.baseVal ?? e.className), saved: JSON.parse(localStorage.getItem("orbit-prefs")).ui }));
+  if (left.ui || left.th || left.nv.length || left.saved !== "original") throw new Error("Original didn't come back cleanly: " + JSON.stringify(left));
   await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(200);
 });
 

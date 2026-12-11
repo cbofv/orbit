@@ -46,7 +46,7 @@
 
   let root = null, cv = null, ctx = null, list = null;
   let W = 0, H = 0, dpr = 1, F = 300, u = 1, cx = 0, cy = 0, narrow = false;
-  let ink = [230, 230, 230], font = "system-ui";
+  let ink = [230, 230, 230], font = "system-ui", novaSun = [255, 200, 130], novaOrbit = [196, 176, 255];
   let yaw = .6, pitch = .4, basePitch = .4, yawV = 0, pitchV = 0;
   let planets = [], run = false, raf = 0, last = 0, clock = 0, speed = 1, hover = -1, focus = -1, picked = -1, fetched = 0;
   let drag = null;
@@ -71,6 +71,9 @@
     probe.remove();
     if (m) ink = [+m[1], +m[2], +m[3]];
     font = getComputedStyle(document.body).fontFamily || "system-ui";
+    // Nova: the palette's sun and orbit colours
+    const rs = getComputedStyle(document.documentElement), trip = v => { const n = (v || "").trim().split(/\s+/).map(Number); return n.length === 3 && n.every(x => x >= 0) ? n : null; };
+    novaSun = trip(rs.getPropertyValue("--n-sun")) || novaSun; novaOrbit = trip(rs.getPropertyValue("--n-orbit")) || novaOrbit;
   }
 
   /* ---------- the planets' data, from the subjects' confidence ---------- */
@@ -151,14 +154,14 @@
     ctx.lineWidth = lit ? 1.2 : 1;
     for (let k = 0; k < N; k++) {
       const a = pts[k], b = pts[k + 1], near = Math.max(0, Math.min(1, (D + 1 - (a.depth + b.depth) / 2) / 2));
-      ctx.strokeStyle = rgba(nova() ? [196, 176, 255] : WHITE, lit ? .3 + near * .25 : .045 + near * .11);
+      ctx.strokeStyle = rgba(nova() ? novaOrbit : WHITE, lit ? .3 + near * .25 : .045 + near * .11);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
   }
 
   function drawSun(t, calm) {
     const P = project(0, 0, 0), s = P.k * u, pulse = calm ? 1 : 1 + Math.sin(t * .9) * .05;
-    const R = 70 * s * pulse, SUN = nova() ? [255, 200, 130] : WHITE;
+    const R = 70 * s * pulse, SUN = nova() ? novaSun : WHITE;
     const g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, R);
     g.addColorStop(0, rgba(SUN, .55));
     g.addColorStop(.12, rgba(SUN, .22));
@@ -382,7 +385,7 @@
   }
   document.addEventListener("orbit-planets", () => { update(); refresh(); redraw(); });
   new MutationObserver(update).observe(view, { attributes: true, attributeFilter: ["hidden"] });
-  new MutationObserver(() => { if (run) { readTheme(); redraw(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette", "data-tone", "class", "data-ui"] });
+  new MutationObserver(() => { if (run) { readTheme(); redraw(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette", "data-tone", "class", "data-ui", "data-nvtheme"] });
   document.addEventListener("visibilitychange", update);
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", redraw);
   update();
