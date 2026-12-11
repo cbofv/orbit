@@ -149,6 +149,11 @@ To go back to how Orbit looked before, press **Nova** in the top bar → **Switc
 Interface → Original**. Original is exactly the old interface: everything Nova adds is switched off and removed. Nothing you've
 saved changes either way. The choice is kept on each device, like the other look settings.
 
+Nova comes in six colour palettes: **Aurora** (teal and violet, the default), **Nebula**, **Solar flare**, **Deep ocean**,
+**Synthwave** (a neon sun over a moving grid) and **Eclipse** (black and gold). Pick one from the **Nova** button in the top bar
+or **Settings → Look → Nova colours**; the whole of Nova repaints, the planets included. **Nova effects → Calm** keeps the colours
+but turns off the cursor ring, sparks, light curtains, warp jumps and spinning edges.
+
 ## Install as an app
 Orbit can be installed on phones and computers. On desktop Chrome or Edge, click the **download icon** in the top bar (or **Install app** in the footer). On iPhone or iPad, tap **Share → Add to Home Screen**. It opens in its own window, and the main pages still load when you're offline.
 

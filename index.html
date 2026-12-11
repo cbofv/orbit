@@ -29,7 +29,11 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
   if (p.dockopen === "button") d.dataset.dockopen = "button";
   d.classList.add("side-hidden");
   // Interface: Nova (the new look, the default) or Original (Orbit exactly as it was)
-  if (p.ui !== "original") d.dataset.ui = "nova";
+  if (p.ui !== "original") {
+    d.dataset.ui = "nova";
+    d.dataset.nvtheme = /^(aurora|nebula|solar|ocean|synth|eclipse)$/.test(p.novatheme) ? p.novatheme : "aurora";
+    d.dataset.nvfx = p.novafx === "calm" ? "calm" : "full";
+  }
 })();
 </script>
 <link rel="icon" href="icon.svg?v=o2" type="image/svg+xml">
@@ -62,8 +66,8 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <link rel="stylesheet" href="minimal.css?v=2b24a53f53">
 <link rel="stylesheet" href="practice.css?v=5cbe55869c">
 <link rel="stylesheet" href="notes.css?v=550e9ca4e8">
-<link rel="stylesheet" href="nova.css?v=e5b6c4905d">
-<script src="prefs.js?v=5ba41bc8f7"></script>
+<link rel="stylesheet" href="nova.css?v=bb0ea620ca">
+<script src="prefs.js?v=3f0f82662e"></script>
 <script src="phone.js?v=d0b9d5e490"></script>
 </head>
 <body id="o">
@@ -575,7 +579,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="social.js?v=c24a0c1da9" defer></script>
 <script src="plan.js?v=c86027b323" defer></script>
 <script src="ui.js?v=622b0c31de" defer></script>
-<script src="home-orbit.js?v=03c7f9271b" defer></script>
+<script src="home-orbit.js?v=d9d032eb33" defer></script>
 <script src="revision-data.js?v=cb36d088e4" defer></script>
 <script src="revision.js?v=cb3fcc7714" defer></script>
 <script src="psy-studies-data.js?v=6bb9c5a3e7" defer></script>
@@ -588,6 +592,6 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="vault.js?v=b9f70e2eb0" defer></script>
 <script src="practice.js?v=f89e3b5f74" defer></script>
 <script src="dock.js?v=03b21047c9" defer></script>
-<script src="nova.js?v=8506dd03b7" defer></script>
+<script src="nova.js?v=47ed951253" defer></script>
 </body>
 </html>
