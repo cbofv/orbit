@@ -10288,247 +10288,246 @@ $("view-past-papers").addEventListener("click", e => {
 renderPapers();
 
 /* ============================================================
-   THE GUIDE: how to revise, in plain words.
-   Six tabs in the top bar. "Start here" has a picker: say what you need and
-   get a short recipe with buttons straight into the right tool. Every method
-   links to where you can do it in Orbit.
+   THE GUIDE: how to revise, short and to the point.
+   Four tabs in the top bar: Start, Subjects, Tutors, Exam day.
+   Subjects has one page per subject: its exams, what earns marks, a weekly
+   loop with buttons straight into the right tab, prompts for that subject's
+   Personalised Tutor and the usual traps.
    ============================================================ */
 (function guide() {
   const view = document.getElementById("view-guide"), host = document.getElementById("gx");
   if (!view || !host) return;
   const esc = OrbitUtil.esc;
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-  const CHEV = '<svg class="gx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>';
 
-  /* Places in the app a tip can send you. "subject" means: whichever subject you pick. */
-  const GO = {
-    cards: ["Flashcards due today", () => startStudy("all:", "cards", "due")],
-    focus: ["Start the focus timer", () => openFocus()],
-    blurt: ["Blurt a topic", "pick:blurt"],
-    mistakes: ["Your mistakes list", "pick:mistakes"],
-    vault: ["Past papers in the Vault", "#vault"],
-    redo: ["Questions to redo", "#vault/redo"],
-    logged: ["Log a paper's marks", "#past-papers"],
-    log: ["Log a session", "#study-log"],
-    plan: ["Make a revision plan", "#plan"],
-    calendar: ["Calendar", "#calendar"],
-    exams: ["Your exam dates", "#exams"],
-    mixer: ["Exam mixer", "#mixer"],
-    maps: ["Mind maps", "pick:maps"],
-    mathsPractice: ["Maths practice", "maths:practice"],
-    mathsPapers: ["Maths practice papers", "#vault"],
-    quotes: ["Key quotations", "english-lit:quotes"],
-    elEssays: ["Essay plans", "english-lit:essays"],
-    practicals: ["Required practicals", "pick:practicals"],
-    sixMark: ["6-mark questions", "pick:essays"],
-    vocab: ["Spanish vocab", "spanish:vocab"],
-    speaking: ["Speaking practice", "spanish:speaking"],
-    studies: ["Psychology named studies", "psychology:studies"],
-    teachings: ["RS key teachings", "religious-studies:quotes"],
-    long: ["Long-answer plans", "pick:essays"],
+  /* ---------- Personalised Tutors ----------
+     One Claude chatbot per subject. Paste each tutor's link between the quotes
+     (open the tutor in Claude and copy the address bar). Until a link is added,
+     the button opens your list of projects in Claude. */
+  const TUTORS = {
+    el: "", ma: "", fm: "", bio: "", chem: "", phys: "", geo: "", psy: "", rs: "", sp: "",
   };
-  const go = k => GO[k] ? `<button type="button" class="gx-go" data-go="${k}">${esc(GO[k][0])}${ARROW}</button>` : "";
+  const tutorUrl = id => TUTORS[id] || "https://claude.ai/projects";
 
-  /* ---------- Start here: what do you need? ---------- */
-  const NEEDS = [
-    { id: "new", label: "Learn a new topic", steps: [
-      "Make sure it makes sense first. Read your class notes or the topic notes here, and ask “why?” about anything odd.",
-      "Close the notes and blurt: write everything you can remember.",
-      "Check, fill the gaps in a different colour, and turn the gaps into flashcards."], go: ["blurt", "cards"] },
-    { id: "remember", label: "Remember facts", steps: [
-      "Use flashcards. Say the answer before you flip.",
-      "Do the ones due today, every day. A little and often beats a lot at once.",
-      "Anything you get wrong comes back sooner. That's the point."], go: ["cards"] },
-    { id: "exam", label: "Get better at exam questions", steps: [
-      "Do past-paper questions on topics you've revised, without notes.",
-      "Mark strictly with the mark scheme. Note the exact words that get marks.",
-      "Redo every question you dropped marks on a few days later."], go: ["vault", "redo"] },
-    { id: "short", label: "I’ve only got 15 minutes", steps: [
-      "Flashcards due today (5 minutes).",
-      "Blurt one small subtopic (5 minutes).",
-      "Check it and rate it red, amber or green (5 minutes)."], go: ["cards", "blurt"] },
-    { id: "focus", label: "I can’t focus", steps: [
-      "Put your phone in another room. Not face down: gone.",
-      "Pick one small task and set a 25-minute timer.",
-      "Take a 5-minute break that isn't your phone, then go again."], go: ["focus"] },
-    { id: "where", label: "I don’t know where to start", steps: [
-      "Put your exam dates in, so you can see what's coming first.",
-      "Rate the topics in each subject red, amber or green.",
-      "Start with reds in the subject whose exam is soonest."], go: ["exams", "plan"] },
-  ];
-  const RULES = [
-    ["Test yourself", "Pull it out of your head. Reading it again feels good but doesn't stick."],
-    ["Space it out", "Come back after a gap: a day, then 3 days, a week, 3 weeks."],
-    ["Do exam questions", "Answer real questions and mark them like an examiner."],
-  ];
-  const TOPIC = [
-    ["Understand it", "If it doesn't make sense, fix that first."],
-    ["Blurt it", "Close everything and write all you know."],
-    ["Fill the gaps", "Check your notes and add what you missed."],
-    ["Make flashcards", "One question per card, short answers."],
-    ["Do questions", "Past-paper questions, no notes, then mark them."],
-    ["Come back later", "After 1, 3, 7 and 21 days. Reds come back sooner."],
-  ];
-  const SKIP = [["Rereading", "Feels familiar, but recognising isn’t remembering."], ["Highlighting", "Fine the first time. Not revision on its own."], ["Copying notes out", "Hours of work that barely tests your memory."], ["Cramming", "Gone in days. GCSEs need it to last."]];
+  /* ---------- Places a step can send you ----------
+     "seg:name" opens that tab of the subject you're reading about. */
+  const PLACES = {
+    cards: "Flashcards due", vault: "Past papers", redo: "Questions to redo", mixer: "Exam mixer",
+    drill: "Equation drill", focus: "Focus timer", exams: "Exam dates", plan: "Revision plan", log: "Log a session",
+    "seg:topics": "Notes", "seg:practice": "Practice questions", "seg:cards": "Flashcards", "seg:mistakes": "Mistakes",
+    "seg:blurt": "Blurt", "seg:quotes": "Key quotations", "seg:essays": "Essay plans", "seg:maps": "Mind maps",
+    "seg:mastery": "Mastery", "seg:lab": "Practicals lab", "seg:diagrams": "Label diagrams", "seg:eqsheet": "Equation sheet",
+    "seg:studies": "Named studies", "seg:vocab": "Vocab", "seg:speaking": "Speaking", "seg:tenses": "Tenses",
+  };
 
-  /* ---------- Methods ---------- */
-  const METHODS = [
-    { cat: "remember", top: true, title: "Active recall", what: "Test yourself instead of rereading.", why: "Every time you pull something out of memory, it gets easier to pull out again. That's exactly what an exam asks you to do.",
-      steps: ["Read a section once, then close it.", "Ask yourself questions about it.", "Say or write the answer before you check.", "Go back to anything you got wrong."], time: "10–20 min", best: "Every subject", go: ["blurt", "cards"] },
-    { cat: "remember", top: true, title: "Spaced repetition", what: "Review at growing gaps, not all at once.", why: "Each review catches the memory just as it starts to fade, and makes it last longer.",
-      steps: ["Learn a topic today.", "Test yourself on it after 1 day, then 3, 7 and 21.", "Got it wrong? Shorten the gap.", "The flashcards here do the timing for you."], time: "A little every day", best: "Facts, definitions, quotes, vocab", go: ["cards"] },
-    { cat: "remember", title: "Blurting", what: "Write everything you know on a blank page, then check.", why: "The quickest way to find out what you really know. The gaps become your revision.",
-      steps: ["Pick one subtopic.", "Notes away. Write for 5–10 minutes.", "Check and add what you missed in another colour.", "Blurt it again in a few days."], time: "15 min", best: "Topics with lots of content", go: ["blurt"] },
-    { cat: "remember", title: "Flashcards", what: "Short questions on one side, answers on the other.", why: "They make you recall, and with spacing they're one of the best ways to learn facts.",
-      steps: ["One question per card. Keep answers short.", "Answer before you flip. No peeking.", "Right: you'll see it less. Wrong: it comes back soon.", "Do your due cards daily."], time: "10 min a day", best: "Key words, formulas, quotes, vocab", go: ["cards"] },
-    { cat: "exam", top: true, title: "Past papers", what: "Real exam questions, marked with the real mark scheme.", why: "They turn what you know into marks, and the mark scheme shows exactly what examiners want.",
-      steps: ["Start with questions on topics you've just revised.", "No notes. Time yourself if you can.", "Mark strictly. No benefit of the doubt.", "Read the examiner's comments.", "Redo the questions you lost marks on."], time: "30–90 min", best: "Every subject", go: ["vault", "redo"] },
-    { cat: "exam", title: "Mixing topics", what: "Do a mix of topics instead of ten of the same in a row.", why: "It feels harder, but it trains you to spot which method a question needs, which is what real papers test.",
-      steps: ["Pick three or four topics you've learnt.", "Do a mixed set of questions.", "Before each one, name the topic or method.", "Practice papers do this for you."], time: "Any session", best: "Maths and science calculations", go: ["mixer", "mathsPapers"] },
-    { cat: "understand", title: "Ask “why?”", what: "For each fact, ask why it's true, and answer it.", why: "Linking facts together makes them easier to remember and to use in longer answers.",
-      steps: ["Take a fact.", "Ask “why?” or “how?”.", "Answer in your own words without looking.", "Check, then ask one more “why?”."], time: "Add to any session", best: "Science, RS, psychology, geography" },
-    { cat: "understand", title: "Teach it", what: "Explain it simply, as if to someone who doesn't know it.", why: "Where you get stuck or reach for big words is where your understanding is weak.",
-      steps: ["Pick a concept.", "Explain it out loud in plain words. A friend or an empty chair works.", "Notice where you got stuck.", "Look that bit up, then explain it again."], time: "10 min", best: "Processes, theories, arguments" },
-    { cat: "understand", title: "Draw it", what: "Turn it into a diagram, then draw it from memory.", why: "Words plus pictures give your memory two ways in. Drawing from memory adds recall on top.",
-      steps: ["Turn a process into a simple diagram.", "Cover it and redraw it from memory.", "Label it and check.", "Keep it simple. It's not art."], time: "10–15 min", best: "Biology, geography, physics", go: ["maps"] },
-    { cat: "understand", title: "Worked examples", what: "Study a worked answer, then try one yourself.", why: "Seeing every step first is the fastest way to learn a method that doesn't make sense yet.",
-      steps: ["Read a worked example and say why each line follows.", "Cover it and do the same question.", "Try one with different numbers.", "Move on to mixed questions."], time: "15 min", best: "Maths and calculations", go: ["mathsPractice"] },
-    { cat: "focus", title: "25-minute blocks", what: "Short, focused blocks with breaks in between.", why: "Starting is easier when it's only 25 minutes, and breaks stop you drifting.",
-      steps: ["Pick one task.", "Phone in another room.", "25 minutes on, 5 minutes off.", "After four blocks, take a longer break."], time: "25 + 5 min", best: "Getting started", go: ["focus"] },
-    { cat: "focus", title: "Red, amber, green", what: "Rate every topic so you spend time where it counts.", why: "Most people revise what they already know because it feels nice. Ratings stop that.",
-      steps: ["After testing yourself, rate the topic.", "Start each session with reds.", "Ambers get regular reviews. Greens get the odd check.", "Your ratings show on every subject page."], time: "2 min", best: "Planning", go: ["log"] },
-  ];
-  const CATS = [["all", "All"], ["remember", "Remembering"], ["understand", "Understanding"], ["exam", "Exam practice"], ["focus", "Focus"]];
+  /* ---------- The subjects (AQA, in the site's order) ---------- */
+  const SUBJ = {
+    el: { spec: "AQA GCSE 8702 · closed book",
+      marks: ["AO1: a clear argument that answers the question, backed by well-chosen quotes.", "AO2: how the writer’s language, form and structure create meaning. This is where top grades come from.", "AO3: context that explains why the writer wrote it, woven in, not bolted on.", "AO4: 4 marks each for spelling, punctuation and grammar on Macbeth and An Inspector Calls."],
+      loop: [["Learn 3–5 short, flexible quotes per character and theme. Test them, don’t reread them.", "seg:quotes"], ["Blurt a character or theme: every quote, method and bit of context you know.", "seg:blurt"], ["Plan two essays in 5 minutes each. Write one in full, timed.", "seg:essays"], ["Do one Power and Conflict comparison or one unseen poem.", "seg:practice"]],
+      prompts: ["Mark this Macbeth paragraph against AQA AO1, AO2 and AO3. Give me a level, then the one change that would push it up a band:\n[paste paragraph]", "Give me an unseen poem and an AQA 27.1 question. Don’t help until I’ve written my answer, then mark it out of 24.", "Quiz me on An Inspector Calls. Give me a theme or character, I give you a quote and the method it uses. Ten rounds, then tell me what to revise."],
+      traps: ["Retelling the plot instead of analysing it.", "Only writing about the extract, or ignoring it. Macbeth and A Christmas Carol want both the extract and the whole text.", "Comparing poems one after the other instead of side by side.", "Throwing away the SPaG marks with rushed writing at the end."] },
+    ma: { spec: "AQA GCSE 8300 · Higher tier · formulae sheet given",
+      marks: ["Method marks: you can score most of a question with a wrong final answer if the working is clear.", "Accuracy marks: the right answer, in the form asked for (exact, 3 s.f., simplest form).", "Problem solving and reasoning: the later questions in each paper, worth practising on purpose."],
+      loop: [["Read the note for one topic, then do its practice questions with no notes.", "seg:practice"], ["Mastery: keep going until a topic is solid, not just once.", "seg:mastery"], ["Do a mixed set so you learn to spot which method a question needs.", "mixer"], ["Do a past paper section, mark it and redo what you dropped.", "vault"]],
+      prompts: ["Hint mode: I’m stuck on this question. Give me only the next hint, not the answer. Wait for me after each hint.\n[paste question]", "Here is my working. Find the first line that’s wrong and tell me why, without fixing the rest:\n[paste working]", "Give me 5 grade 8–9 AQA Higher questions on [topic] with the marks shown. Hide the mark scheme until I send my answers."],
+      traps: ["No working shown, so no method marks when the answer slips.", "Rounding too early in a long calculation.", "Not giving the answer in the form asked (exact value, units, 3 s.f.).", "Paper 1 is non-calculator: fractions, surds and written methods need to be quick."] },
+    fm: { spec: "AQA Level 2 Certificate 8365 · two papers",
+      marks: ["Method marks for clear, logical working, just like GCSE Maths.", "Exact answers: surds, fractions and π, unless the question says otherwise.", "Proofs and “show that” questions: every step written down, ending on what you were asked to show."],
+      loop: [["Read a topic’s note, then do its practice questions with no notes.", "seg:practice"], ["Mastery on matrices, calculus and trig identities until they’re automatic.", "seg:mastery"], ["Blurt the key results: differentiation rules, matrix transformations, trig identities.", "seg:blurt"], ["Do a past paper section and mark it strictly.", "vault"]],
+      prompts: ["Hint mode: give me the next step only for this AQA Further Maths question. Don’t solve it.\n[paste question]", "Check my “show that” answer. Is every step justified? Point out any step an examiner wouldn’t accept.\n[paste working]", "Give me 4 mixed AQA Level 2 Further Maths questions: matrices, calculus, coordinate geometry and a proof. Mark scheme after I answer."],
+      traps: ["Giving decimals when an exact answer was wanted.", "Skipping steps in a “show that” question.", "Forgetting to find the y-coordinate of a stationary point, or to say whether it’s a maximum or minimum.", "Mixing up the order when multiplying matrices."] },
+    bio: { spec: "AQA GCSE 8461 · Higher tier · two papers",
+      marks: ["Knowledge and precise key words: examiners mark the exact term, not something close.", "Applying it to new examples, data and graphs you haven’t seen before.", "Required practicals: method, variables and improvements come up every year.", "6-mark questions: a logical sequence of points, not a list of facts."],
+      loop: [["Flashcards due today, every day.", "cards"], ["Blurt one subtopic, then label its diagrams from memory.", "seg:diagrams"], ["One 6-marker, marked against the mark scheme.", "seg:essays"], ["One required practical in the Practicals lab.", "seg:lab"]],
+      prompts: ["Mark my 6-mark answer using the AQA level descriptors. Tell me which marking points I hit and which I missed:\n[paste question and answer]", "Quiz me on [topic] like an AQA Higher paper: one question at a time, a mix of recall, data and application. Keep score.", "Explain [process] in a different way to my notes, then ask me 3 questions to check I’ve got it."],
+      traps: ["Loose words: energy is released or transferred, never “made”.", "Describing a graph without quoting numbers from it.", "In 6-markers, steps in the wrong order.", "Forgetting units, or the magnification and percentage-change calculations."] },
+    chem: { spec: "AQA GCSE 8462 · Higher tier · two papers",
+      marks: ["Precise language: atoms, ions, molecules and electrons are not interchangeable.", "Calculations (about a fifth of the marks): moles, concentrations, yields and bond energies, with working.", "Required practicals: method, variables, hazards and how to improve accuracy.", "6-mark questions: explaining why, step by step."],
+      loop: [["Flashcards due today: formulae, tests, definitions.", "cards"], ["Blurt a topic, then fix the gaps in a different colour.", "seg:blurt"], ["Do calculation questions until the method is automatic.", "seg:practice"], ["One required practical in the Practicals lab.", "seg:lab"]],
+      prompts: ["Give me 5 AQA Higher moles calculations, one at a time. Hint mode if I get stuck, and check my working each time.", "Mark this answer like an AQA examiner and tell me exactly which words would have earned the missing marks:\n[paste question and answer]", "Test me on chemical tests and observations: you give the ion or gas, I give the test and the result."],
+      traps: ["Unbalanced equations or missing state symbols.", "Saying “particles” when the question needs atoms, ions or electrons.", "Bonding answers that forget to mention the forces or bonds being broken.", "No units or significant figures on calculations."] },
+    phys: { spec: "AQA GCSE 8463 · Higher tier · equation sheet given",
+      marks: ["Calculations (about a third of the marks): pick the equation, substitute, rearrange, give units.", "Explaining with physics ideas: forces, energy stores and transfers, fields.", "Required practicals: method, variables, errors and improvements.", "6-mark questions: a clear chain of reasoning."],
+      loop: [["Equation drill: pick the equation and rearrange it fast.", "drill"], ["Flashcards due today: definitions, units and key facts.", "cards"], ["Do calculation questions with full working and units.", "seg:practice"], ["One required practical in the Practicals lab.", "seg:lab"]],
+      prompts: ["Give me 5 AQA Higher calculation questions on [topic] that need rearranging. Hint mode only, and check my units.", "Mark my 6-mark answer with the AQA level descriptors and show me the full-mark version:\n[paste question and answer]", "Explain [idea] with a simple everyday example, then ask me 3 exam-style questions on it."],
+      traps: ["Forgetting to convert units first (kJ to J, g to kg, minutes to seconds).", "Rearranging wrongly under pressure: write the equation down before you substitute.", "Missing units or significant figures on the final answer.", "Vague answers about energy: name the stores and how energy is transferred."] },
+    geo: { spec: "AQA GCSE 8035 · three papers · Paper 3 has a pre-release booklet",
+      marks: ["Knowledge and understanding of places, processes and named case studies.", "Applying it: explaining and judging, especially in the 9-mark questions.", "Skills: maps, graphs, numbers and the pre-release booklet for Paper 3.", "SPaG marks on one 9-marker in each paper."],
+      loop: [["Flashcards for key terms and case study facts: places, numbers, dates.", "cards"], ["Blurt a case study, then check it.", "seg:blurt"], ["Label a diagram from memory: coasts, rivers, hazards.", "seg:diagrams"], ["Plan or write one 9-mark answer.", "seg:essays"]],
+      prompts: ["Mark my 9-mark answer with the AQA levels. Tell me if my judgement is clear and if I used enough case study detail:\n[paste question and answer]", "Quiz me on my case studies: you name one, I give 5 specific facts (places, numbers, dates). Tell me what I missed.", "Here is the Paper 3 pre-release booklet summary. Ask me the kinds of questions AQA could set on it:\n[paste summary]"],
+      traps: ["Case studies with no specific facts or numbers.", "“Evaluate” and “to what extent” answers with no final judgement.", "Skipping the skills questions you can practise: grid references, graphs, percentages.", "Not knowing the pre-release booklet well before Paper 3."] },
+    psy: { spec: "AQA GCSE 8182 · two papers",
+      marks: ["AO1: describing theories, studies and key terms accurately.", "AO2: applying them to the scenario in the question. Use the names and details given.", "AO3: evaluating: strengths, weaknesses and what the research shows.", "Research methods and maths skills come up in both papers."],
+      loop: [["Named studies: aim, method, results and conclusion for each.", "seg:studies"], ["Flashcards due today: key terms and studies.", "cards"], ["Blurt a topic, then check it.", "seg:blurt"], ["Plan or write one long answer with evaluation.", "seg:essays"]],
+      prompts: ["Mark my long answer using the AQA AO1, AO2 and AO3 split. Tell me which part lost the most marks:\n[paste question and answer]", "Give me a scenario question like AQA’s (a named person and a situation) on [topic]. Mark my answer for how well I applied it.", "Quiz me on research methods: give me a short study and ask about variables, sampling, ethics and data."],
+      traps: ["Describing a study with no evaluation in a long answer.", "Ignoring the scenario: if the question names someone, use them.", "Mixing up the details of similar studies.", "Losing easy marks on research methods and maths."] },
+    rs: { spec: "AQA GCSE Specification A 8062 · Christianity, Buddhism and Themes A, B, D, E",
+      marks: ["Knowledge of beliefs, teachings and practices, with sources for the 5-markers.", "Two contrasting views (within a religion or with non-religious views) for the 4-markers.", "12-markers: arguments for and against, evaluated, and a justified conclusion.", "SPaG marks on some 12-markers."],
+      loop: [["Key teachings: one source of wisdom or authority for every belief.", "seg:quotes"], ["Flashcards due today.", "cards"], ["Blurt a belief or a theme, then check it.", "seg:blurt"], ["Plan two 12-markers, write one in full, timed.", "seg:essays"]],
+      prompts: ["Mark my 12-mark answer with the AQA levels. Did I evaluate, or just list arguments? Is my conclusion justified?\n[paste question and answer]", "Give me an AQA 5-mark question on [topic]. After I answer, check I explained two beliefs and used a relevant source.", "Test me on sources: you give the belief, I give a Bible or Buddhist teaching that supports it."],
+      traps: ["5-markers with no source of wisdom or authority.", "4-markers where the two views aren’t actually different.", "12-markers that list both sides with no evaluation or conclusion.", "Mixing up Christian and Buddhist terms."] },
+    sp: { spec: "AQA GCSE 8692 · Higher tier · four skills, 25% each",
+      marks: ["Listening, including a dictation.", "Speaking: a role-play, reading aloud with a conversation, and a photo card with a conversation.", "Reading, including a translation into English.", "Writing, including a translation into Spanish and longer answers using a range of tenses."],
+      loop: [["Vocab every day, both ways round.", "seg:vocab"], ["Tenses and verbs: present, past and future until they’re automatic.", "seg:tenses"], ["Speaking answers out loud. Record yourself.", "seg:speaking"], ["One translation or writing task, then learn every word you missed.", "seg:practice"]],
+      prompts: ["Let’s do an AQA Higher Spanish role-play on [theme]. You play the other person, in Spanish. Correct my mistakes after, not during.", "Mark my 150-word answer like an AQA examiner. List my errors, then give me three phrases that would lift it:\n[paste answer]", "Give me 10 English sentences to translate into Spanish on [theme], using past, present and future. Check each one."],
+      traps: ["Learning vocab one way round only.", "Sticking to the present tense: Higher marks need a range.", "Translations that drop words or change the meaning.", "Leaving speaking practice until the last week."] },
+  };
+  const ORDER = ["el", "ma", "fm", "bio", "chem", "phys", "geo", "psy", "rs", "sp"];
+  const def = id => SUBJECTS.find(d => d.id === id);
 
-  /* ---------- Subjects ---------- */
-  const SUBJ = [
-    { title: "Maths and Further Maths", line: "Maths is learnt by doing questions, not reading.", steps: ["Flashcards for formulas you must know.", "Worked example, then a similar question on your own.", "Mixed questions so you learn to pick the method.", "Keep a list of mistakes and what fixes each one."], go: ["mathsPractice", "mathsPapers"] },
-    { title: "Biology, Chemistry and Physics", line: "Facts, processes, calculations and required practicals.", steps: ["Flashcards for definitions and equations.", "Draw processes from memory.", "Practise 6-mark questions against the mark scheme.", "Blurt each required practical: method, variables, risks."], go: ["practicals", "sixMark"] },
-    { title: "English Literature", line: "Marks come from analysis, not knowing the plot.", steps: ["Learn a few short, flexible quotes for each character and theme.", "For each quote, ask why the writer chose it and link it to context.", "Plan lots of essays in 5 minutes. Write some in full, timed.", "Mark them against the mark scheme."], go: ["quotes", "elEssays"] },
-    { title: "Spanish", line: "Vocab is where flashcards really shine.", steps: ["Vocab every day, both ways round.", "Learn phrases and tenses you can reuse anywhere.", "Answer speaking questions out loud, and record yourself.", "After listening and reading papers, learn every word you missed."], go: ["vocab", "speaking"] },
-    { title: "Psychology", line: "Studies, key terms and long answers.", steps: ["Flashcards for key terms and each study's aim, method, results and conclusion.", "Blurt a study, then check it.", "Plan long answers: point, evidence, evaluation.", "Learn how the mark scheme rewards each question type."], go: ["studies", "long"] },
-    { title: "Religious Studies", line: "Beliefs, teachings and arguments.", steps: ["Learn key teachings with a source for each.", "Ask “why?” to link teachings to what people believe and do.", "For 12-markers, plan both sides and a conclusion.", "Write some timed answers and mark them."], go: ["teachings", "long"] },
-    { title: "Geography", line: "Content, case studies and skills.", steps: ["Flashcards for key terms and case study facts (places, numbers, dates).", "Draw diagrams from memory: rivers, coasts, weather.", "Practise long answers with case study detail.", "Don't forget the skills: graphs, maps and calculations."], go: ["long", "blurt"] },
+  /* ---------- Start ---------- */
+  const RULES = [["Test yourself", "Pull it out of your head. Rereading feels good but doesn’t stick."], ["Space it out", "Come back after a day, then 3 days, a week, 3 weeks."], ["Do exam questions", "Answer real questions and mark them like an examiner."]];
+  const LOOP = [["Pick", "A red or amber topic, soonest exam first."], ["Blurt", "Notes closed. Write everything you know."], ["Check", "Fill the gaps in a different colour."], ["Questions", "Exam questions, no notes. Mark strictly."], ["Rate and log", "Red, amber or green. Mistakes become flashcards."]];
+  const STUCK = [
+    ["Don’t know what to revise", "Start with your reds in the subject whose exam is soonest.", "exams"],
+    ["Don’t understand a topic", "Read the note, then ask your tutor to explain it a different way.", "tutors"],
+    ["Stuck on a question", "Ask your tutor for a hint, not the answer.", "tutors"],
+    ["Only 15 minutes", "Flashcards due today, then blurt one small subtopic.", "cards"],
+    ["Can’t focus", "Phone in another room. One task, 25 minutes.", "focus"],
   ];
+  const SKIP = "Rereading, highlighting, copying notes out and cramming feel like work but barely stick.";
 
-  /* ---------- Planning ---------- */
-  const DAY = [["10 min", "Flashcards due today."], ["25 min", "One focused block: blurt a topic or do exam questions."], ["5 min", "Break. Move, drink water, no scrolling."], ["25 min", "A second block on a different subject."], ["5 min", "Mark it, rate it and log it."]];
-  const WEEK = ["Pick the topics for the week: reds first, then anything due for a review.", "Mix subjects across the week, rather than one subject a day.", "Do at least one timed paper or long section.", "Look back at your ratings and grades: where are the gaps?"];
-  const COUNTDOWN = [
-    ["More than 3 months", "Learn and understand every topic. Flashcards every day. Exam questions on each topic as you finish it."],
-    ["1 to 3 months", "Past papers each week. Redo what you lose marks on. Keep flashcards going."],
-    ["The last month", "Full timed papers. Focus on reds and the questions you keep dropping marks on."],
-    ["The last week", "Light papers and flashcards. Nothing brand new. Sleep properly."],
+  /* ---------- Tutors ---------- */
+  const T_RULES = [
+    ["Answer first, then ask", "Write your own answer before you ask for a model one."],
+    ["Hints, not answers", "Say “hint mode: next step only”. You learn more by getting there yourself."],
+    ["Give it the mark scheme", "Paste the question, your answer and the mark scheme for an honest mark."],
+    ["Check what it says", "It can be wrong. If it disagrees with the notes or the mark scheme, trust those."],
+  ];
+  const T_USES = [
+    ["Mark my answer", "Mark this against the AQA mark scheme. Give me the mark, what I missed and one change to go up a band:\n[paste question, answer and mark scheme]"],
+    ["Explain it differently", "I don’t get [topic]. Explain it a different way to my notes, with an example, then check I’ve understood with 3 questions."],
+    ["Quiz me", "Quiz me on [topic], one question at a time, AQA style. Keep score and tell me what to revise at the end."],
+    ["Turn mistakes into flashcards", "Here are my mistakes from [paper]. Make 1–3 flashcards for each that test exactly what I got wrong:\n[paste mistakes]"],
   ];
 
   /* ---------- Exam day ---------- */
-  const BEFORE = [["The night before", "A quick look at key flashcards, pack your bag, normal bedtime."], ["The morning", "Breakfast and water. Glance at a few formulas or quotes, not a whole topic."]];
-  const DURING = ["Read the question twice. Underline the command word.", "Look at the marks: that's roughly how many points to make.", "Plan long answers for a minute before writing.", "Stuck? Move on and come back. Write something for every question.", "Leave a few minutes to check units, working and what was asked."];
-  const COMMAND = [["State / Give", "Just the fact. No explanation needed."], ["Describe", "Say what happens or what it's like."], ["Explain", "Say why or how. Use “because” and “so”."], ["Compare", "Similarities and differences, side by side."], ["Evaluate", "Pros and cons, then a judgement."], ["Calculate", "Show your working and give units."]];
-
-  /* ---------- Wellbeing ---------- */
-  const WELL = [
-    ["Sleep", "8–10 hours", "Sleep is when your brain stores what you learnt. Keep a regular bedtime and put screens away an hour before."],
-    ["Your phone", "Out of the room", "Even face down on the desk it pulls your attention. Check it in breaks only."],
-    ["Breaks", "Every 25–50 min", "Move, get some air or a drink. Scrolling isn't a break."],
-    ["Stress", "Keep it in proportion", "A bit of pressure helps. A plan you can see and small daily goals keep it manageable."],
-  ];
+  const BEFORE = [["The night before", "Pack your bag, a quick look at key flashcards, normal bedtime."], ["The morning", "Breakfast and water. Glance at a few formulas or quotes, not a whole topic."]];
+  const DURING = ["Read the question twice. Underline the command word.", "The marks tell you roughly how many points to make.", "Plan long answers for a minute before you write.", "Stuck? Move on and come back. Write something for every question.", "Leave a few minutes to check units, working and what was asked."];
+  const COMMAND = [["State / Give", "Just the fact."], ["Describe", "Say what happens or what it’s like."], ["Explain", "Say why or how: “because”, “so”."], ["Compare", "Similarities and differences, side by side."], ["Evaluate", "Both sides, then a judgement."], ["Calculate", "Working, answer, units."]];
 
   /* ---------- drawing ---------- */
-  const ui = { tab: "start", need: null, cat: "all", open: new Set() };
-  try { ui.tab = localStorage.getItem("orbit-guide-tab") || "start"; } catch (e) {}
-  const goes = list => (list && list.length) ? `<div class="gx-goes">${list.map(go).join("")}</div>` : "";
-  const next = (id, label) => `<div class="gx-next"><button type="button" class="gx-go" data-tab="${id}">Next: ${label}${ARROW}</button></div>`;
+  const ui = { tab: "start", sub: "el" };
+  try {
+    ui.tab = localStorage.getItem("orbit-guide-tab") || "start";
+    ui.sub = localStorage.getItem("orbit-guide-sub") || "el";
+  } catch (e) {}
+  if (!SUBJ[ui.sub]) ui.sub = "el";
+  const btn = (attrs, label, cls = "gx-go") => `<button type="button" class="${cls}" ${attrs}>${esc(label)}${ARROW}</button>`;
+  const place = (k, sub) => PLACES[k] ? btn(`data-go="${k}"${sub ? ` data-sub="${sub}"` : ""}`, PLACES[k], "gx-link") : "";
+  const tutorBtn = (id, label) => `<a class="gx-go" href="${esc(tutorUrl(id))}" target="_blank" rel="noopener">${esc(label)}${ARROW}</a>`;
+  const prompt = (text, title) => `<li class="gx-prompt">${title ? `<b>${esc(title)}</b>` : ""}<p>${esc(text)}</p><button type="button" class="gx-copy" data-copy="${esc(text)}" aria-label="Copy prompt">${COPY}<span>Copy</span></button></li>`;
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const len = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? " " + (m % 60) + "m" : ""}` : `${m}m`;
 
-  const PANES = {
-    start: () => {
-      const n = NEEDS.find(x => x.id === ui.need);
-      return `<section class="gx-sec"><h2>What do you need?</h2>
-        <div class="gx-needs" role="group" aria-label="What do you need?">${NEEDS.map(x => `<button type="button" class="gx-need" data-need="${x.id}" aria-pressed="${x.id === ui.need}">${esc(x.label)}</button>`).join("")}</div>
-        ${n ? `<div class="gx-recipe" aria-live="polite"><ol class="gx-steps">${n.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${goes(n.go)}</div>` : `<p class="gx-hint">Pick one and you'll get three steps to follow.</p>`}
-      </section>
-      <section class="gx-sec"><h2>The three rules</h2><p class="gx-sub">Everything in this guide comes back to these.</p>
-        <ol class="gx-rules">${RULES.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
-      <section class="gx-sec"><h2>Revising one topic</h2><p class="gx-sub">Six steps that work for any subject.</p>
-        <ol class="gx-flow">${TOPIC.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
-      <section class="gx-sec"><h2>Skip these</h2><p class="gx-sub">They feel like work, but they're some of the least useful ways to spend your time.</p>
-        <ul class="gx-skip">${SKIP.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ul></section>
-      ${next("methods", "Methods")}`;
-    },
-    methods: () => `<p class="gx-lede">Twelve ways to revise, the best first. Tap one to see how.</p>
-      <div class="gx-filter" role="group" aria-label="Show">${CATS.map(([v, l]) => `<button type="button" data-cat="${v}" aria-pressed="${ui.cat === v}">${l}</button>`).join("")}</div>
-      <div class="gx-list">${METHODS.map((m, i) => (ui.cat === "all" || ui.cat === m.cat) ? row("m" + i, m.title, m.what, m.top ? "Best evidence" : "", `
-        <p class="gx-why">${esc(m.why)}</p>
-        <ol class="gx-steps">${m.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
-        <p class="gx-meta"><span>${esc(m.time)}</span><span>Best for ${esc(m.best.toLowerCase())}</span></p>${goes(m.go)}`) : "").join("")}</div>
-      ${next("subjects", "Subjects")}`,
-    subjects: () => `<p class="gx-lede">The same rules, tuned for each subject.</p>
-      <div class="gx-list">${SUBJ.map((x, i) => row("s" + i, x.title, x.line, "", `<ol class="gx-steps">${x.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${goes(x.go)}`)).join("")}</div>
-      ${next("plan", "Planning")}`,
-    plan: () => `<section class="gx-sec"><h2>A school night</h2><p class="gx-sub">About an hour. Add more blocks at weekends and in holidays.</p>
-        <ol class="gx-time">${DAY.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
-      <section class="gx-sec"><h2>Each week</h2><ol class="gx-steps">${WEEK.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${goes(["plan", "calendar"])}</section>
-      <section class="gx-sec"><h2>Counting down</h2><ol class="gx-time gx-count">${COUNTDOWN.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol>${goes(["exams"])}</section>
-      ${next("exam", "Exam day")}`,
-    exam: () => `<section class="gx-sec"><h2>Before</h2><ol class="gx-time">${BEFORE.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
-      <section class="gx-sec"><h2>In the exam</h2><ol class="gx-steps">${DURING.map(s => `<li>${esc(s)}</li>`).join("")}</ol></section>
-      <section class="gx-sec"><h2>Command words</h2><p class="gx-sub">The first word of a question tells you what to do.</p>
-        <dl class="gx-cmd">${COMMAND.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>
-      ${next("wellbeing", "Wellbeing")}`,
-    wellbeing: () => `<p class="gx-lede">Your brain stores what you learn while you rest. Look after it.</p>
-      <ul class="gx-well">${WELL.map(([t, tag, d]) => `<li><b>${esc(t)}</b><em>${esc(tag)}</em><span>${esc(d)}</span></li>`).join("")}</ul>
-      <p class="gx-help">If stress or low mood keeps getting worse, talk to a parent, a teacher or your GP. You can also contact <a href="https://www.childline.org.uk" target="_blank" rel="noopener">Childline</a> on 0800 1111, any time.</p>
-      <div class="gx-next"><button type="button" class="gx-go" data-tab="start">Back to the start${ARROW}</button></div>`,
-  };
-  function row(k, title, line, tag, body) {
-    const open = ui.open.has(k);
-    return `<div class="gx-row${open ? " open" : ""}">
-      <button type="button" class="gx-row-h" data-row="${k}" aria-expanded="${open}"><span class="gx-row-t"><b>${esc(title)}</b><small>${esc(line)}</small></span>${tag ? `<span class="gx-tag">${esc(tag)}</span>` : ""}${CHEV}</button>
-      ${open ? `<div class="gx-row-b">${body}</div>` : ""}
+  function exams(d) {
+    const list = (typeof EXAMS !== "undefined" ? EXAMS : []).filter(x => x.subject === d.subject);
+    if (!list.length) return "";
+    const now = Date.now(), next = list.find(x => x.end.getTime() > now);
+    const days = next ? Math.ceil((parseDay(next.date) - new Date().setHours(0, 0, 0, 0)) / 864e5) : 0;
+    return `<div class="gx-exams">
+      <p class="gx-count">${next ? (days > 0 ? `<b>${days}</b> day${days === 1 ? "" : "s"} to ${esc(next.paper)}` : `<b>${esc(next.paper)}</b> is today`) : "All done"}</p>
+      <ul>${list.map(x => { const t = x.start; return `<li class="${x.end.getTime() < now ? "done" : ""}"><b>${esc(x.paper)}</b><span>${DAYS[t.getDay()]} ${t.getDate()} ${EX_MONTHS[t.getMonth()]} · ${x.s === "am" ? "morning" : "afternoon"} · ${len(x.mins)}</span></li>`; }).join("")}</ul>
     </div>`;
   }
+
+  const PANES = {
+    start: () => `
+      <section class="gx-sec"><h2>Three rules</h2>
+        <ol class="gx-rules">${RULES.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
+      <section class="gx-sec"><h2>One session</h2><p class="gx-sub">The same loop works for every subject. 30 to 60 minutes.</p>
+        <ol class="gx-flow">${LOOP.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol>
+        <div class="gx-goes">${btn('data-go="cards"', "Flashcards due")}${btn('data-tab="subjects"', "Your subjects")}</div></section>
+      <section class="gx-sec"><h2>Stuck?</h2>
+        <ul class="gx-stuck">${STUCK.map(([t, d, k]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span>${k === "tutors" ? btn('data-tab="tutors"', "Tutors", "gx-link") : place(k)}</li>`).join("")}</ul>
+        <p class="gx-note">${esc(SKIP)}</p></section>`,
+
+    subjects: () => {
+      const s = SUBJ[ui.sub], d = def(ui.sub);
+      if (!d) return "";
+      return `<div class="gx-subs" role="tablist" aria-label="Subject">${ORDER.filter(def).map(id => `<button type="button" role="tab" data-sub="${id}" aria-selected="${id === ui.sub}">${esc(def(id).title)}</button>`).join("")}</div>
+        <article class="gx-subject" data-subject="${ui.sub}">
+          <header class="gx-sh"><div><h2>${esc(d.title)}</h2><p>${esc(s.spec)}</p></div>${btn(`data-open="${d.view}"`, "Open " + d.title, "gx-link")}</header>
+          ${exams(d)}
+          <section class="gx-sec"><h3>What earns marks</h3><ul class="gx-marks">${s.marks.map(m => `<li>${esc(m)}</li>`).join("")}</ul></section>
+          <section class="gx-sec"><h3>Each week</h3><ol class="gx-steps">${s.loop.map(([t, k]) => `<li><span>${esc(t)}</span>${place(k, ui.sub)}</li>`).join("")}</ol></section>
+          <section class="gx-sec gx-tutor"><div class="gx-th"><div><h3>${esc(d.title)} Tutor</h3><p>Your Personalised Tutor for this subject. Copy a prompt, then open the tutor and paste it.</p></div>${tutorBtn(ui.sub, "Open tutor")}</div>
+            <ul class="gx-prompts">${s.prompts.map(p => prompt(p)).join("")}</ul></section>
+          <section class="gx-sec"><h3>Watch out for</h3><ul class="gx-traps">${s.traps.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>
+        </article>`;
+    },
+
+    tutors: () => `
+      <p class="gx-lede">A Claude chatbot for each subject, set up for your AQA course. Use them to explain, quiz and mark, not to do the work for you.</p>
+      <section class="gx-sec"><div class="gx-tutors">${ORDER.filter(def).map(id => `<a href="${esc(tutorUrl(id))}" target="_blank" rel="noopener"><span>${esc(def(id).title)}</span>${ARROW}</a>`).join("")}</div></section>
+      <section class="gx-sec"><h2>Use them well</h2>
+        <ol class="gx-rules gx-rules4">${T_RULES.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
+      <section class="gx-sec"><h2>Prompts that work</h2><p class="gx-sub">These work in any tutor. Each subject page has prompts made for that subject.</p>
+        <ul class="gx-prompts">${T_USES.map(([t, p]) => prompt(p, t)).join("")}</ul></section>`,
+
+    exam: () => `
+      <section class="gx-sec"><h2>Before</h2><ol class="gx-time">${BEFORE.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
+      <section class="gx-sec"><h2>In the exam</h2><ol class="gx-steps">${DURING.map(s => `<li><span>${esc(s)}</span></li>`).join("")}</ol></section>
+      <section class="gx-sec"><h2>Command words</h2><p class="gx-sub">The first word tells you what to do.</p>
+        <dl class="gx-cmd">${COMMAND.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>
+      <section class="gx-sec"><h2>Look after yourself</h2>
+        <p class="gx-note">Sleep is when your brain stores what you learnt, so keep a normal bedtime. Phone out of the room while you revise. Breaks are for moving, not scrolling.</p>
+        <p class="gx-help">If stress or low mood keeps getting worse, talk to a parent, a teacher or your GP. You can also contact <a href="https://www.childline.org.uk" target="_blank" rel="noopener">Childline</a> on 0800 1111, any time.</p></section>`,
+  };
+
   const seg = document.getElementById("gd-seg");
   function render() {
     if (!PANES[ui.tab]) ui.tab = "start";
     seg.querySelectorAll("[data-gdtab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.gdtab === ui.tab)));
     host.innerHTML = `<div class="gx-pane">${PANES[ui.tab]()}</div>`;
   }
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   function setTab(id, top) {
-    ui.tab = id; try { localStorage.setItem("orbit-guide-tab", id); } catch (e) {}
+    ui.tab = id; save("orbit-guide-tab", id);
     render();
     if (top) scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   }
-  // Pick a subject for tools every subject has (blurt, mistakes, mind maps…)
-  function pickSubject(seg) {
-    const subs = SUBJECTS.filter(d => d.el && d.el.root.querySelector(`.seg [data-seg="${seg}"]`));
-    const box = document.createElement("div");
-    box.className = "gx-pick";
-    box.innerHTML = `<p>Which subject?</p><div>${subs.map(d => `<button type="button" data-pick="${d.view}" data-seg="${seg}">${esc(d.title)}</button>`).join("")}</div>`;
-    host.querySelectorAll(".gx-pick").forEach(x => x.remove());
-    return box;
-  }
   function openSubject(viewId, segName) {
-    const def = SUBJECTS.find(d => d.view === viewId);
+    const d = SUBJECTS.find(x => x.view === viewId);
     location.hash = "#" + viewId;
     route();
-    if (def && segName) setSeg(def, segName);
+    if (d && segName) setSeg(d, segName);
+  }
+  function go(k, subId) {
+    if (k === "cards") {
+      const d = subId && def(subId);
+      return startStudy(d ? "subject:" + d.id : "all:", "cards", "due");
+    }
+    if (k === "focus") return openFocus();
+    if (k === "vault") { location.hash = "#vault"; return; }
+    if (k === "redo") { location.hash = "#vault/redo"; return; }
+    if (["mixer", "drill", "exams", "plan"].includes(k)) { location.hash = "#" + k; return; }
+    if (k === "log") { location.hash = "#study-log"; return; }
+    if (k.startsWith("seg:")) {
+      const d = def(subId || ui.sub);
+      if (d) openSubject(d.view, k.slice(4));
+    }
+  }
+  async function copy(b) {
+    const text = b.dataset.copy;
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (x) {} t.remove();
+    }
+    b.classList.add("done"); b.querySelector("span").textContent = "Copied";
+    setTimeout(() => { b.classList.remove("done"); const s = b.querySelector("span"); if (s) s.textContent = "Copy"; }, 1600);
   }
   view.addEventListener("click", e => {
     const t = e.target.closest("[data-gdtab]"); if (t) { setTab(t.dataset.gdtab); return; }
     const nt = e.target.closest("[data-tab]"); if (nt) { setTab(nt.dataset.tab, true); return; }
-    const n = e.target.closest("[data-need]"); if (n) { ui.need = ui.need === n.dataset.need ? null : n.dataset.need; render(); return; }
-    const c = e.target.closest("[data-cat]"); if (c) { ui.cat = c.dataset.cat; render(); return; }
-    const r = e.target.closest("[data-row]"); if (r) { const k = r.dataset.row; ui.open.has(k) ? ui.open.delete(k) : ui.open.add(k); render(); return; }
-    const p = e.target.closest("[data-pick]"); if (p) { openSubject(p.dataset.pick, p.dataset.seg); return; }
-    const g = e.target.closest("[data-go]");
-    if (g) {
-      const a = GO[g.dataset.go][1];
-      if (typeof a === "function") return a();
-      if (a.startsWith("#")) { location.hash = a; return; }
-      const [where, segName] = a.split(":");
-      if (where === "pick") { const box = pickSubject(segName); g.closest(".gx-goes").after(box); return; }
-      openSubject(where, segName);
-    }
+    const c = e.target.closest("[data-copy]"); if (c) { copy(c); return; }
+    const o = e.target.closest("[data-open]"); if (o) { openSubject(o.dataset.open); return; }
+    const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go, g.dataset.sub); return; }
+    const s = e.target.closest(".gx-subs [data-sub]");
+    if (s) { ui.sub = s.dataset.sub; save("orbit-guide-sub", ui.sub); render(); host.querySelector(`.gx-subs [data-sub="${ui.sub}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" }); }
   });
   render();
 })();

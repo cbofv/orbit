@@ -221,6 +221,15 @@ Without WebGL the 3D bench is hidden but everything else still works.
   and a model answer. Cards you know and your 9-mark drafts are saved to your account. The content is in
   `psy-studies-data.js` (Paper 1) and `psy-studies-data2.js` (Paper 2).
 
+## The Guide
+- **The Guide** (in the dock) has four tabs. **Start**: three rules, one session loop and quick fixes for when you're
+  stuck. **Subjects**: a page for each subject with its exam dates (from the Exams timetable), what earns marks, a
+  weekly loop with buttons into the right tab, prompts for that subject's Personalised Tutor (with Copy buttons) and
+  common traps. **Tutors**: a link to each Personalised Tutor (Claude chatbots, one per subject), how to use them
+  well and prompts that work in any of them. **Exam day**: before, during, command words and looking after yourself.
+- Tutor links live in `TUTORS` at the top of the Guide code in `app.js`. A subject with no link yet opens Claude's
+  projects list.
+
 ## Krillion
 - **Krillion** (in the dock) is rare-answer trivia: name the answer nobody else would. It opens full screen
   (`games/krillion.html` in a frame that takes on the site's look) and remembers your deepest dive. There are 391
