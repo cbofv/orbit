@@ -2024,6 +2024,9 @@
       p: [
         'Sequence: event → physical arousal → the brain interprets the arousal → emotion.',
         'Example: we see a bear, we tremble, and then we feel afraid because we are trembling.',
+        '<b>James-Lange theory:</b> emotion is the result of physiological arousal; the brain labels the body’s changes as an emotion.',
+        '<b>Role of the sympathetic nervous system:</b> the event triggers the sympathetic nervous system (via the hypothalamus), causing changes such as faster heart rate and sweating.',
+        '<b>Key prediction:</b> if there is no physical change, there is no emotion.',
       ],
       more: [
         ['Evaluation', [
@@ -2443,6 +2446,9 @@
       p: [
         'Depression is linked to low levels of the neurotransmitter serotonin, which helps regulate mood.',
         'Genes may make some people more vulnerable.',
+        '<b>Serotonin:</b> a neurotransmitter that carries messages across synapses and helps regulate mood, sleep and appetite.',
+        '<b>SSRIs:</b> antidepressants (e.g. fluoxetine) that block the reuptake of serotonin, so more stays in the synapse.',
+        '<b>Nature explanation:</b> depression is explained by biological factors (brain chemistry, genes) rather than experience.',
       ],
       more: [
         ['Evaluation', [
@@ -2469,6 +2475,9 @@
       p: [
         '<b>Negative schemas:</b> negative beliefs about yourself, the world and the future, often formed in childhood.',
         '<b>Attributional style:</b> how we explain events; depressed people tend to blame themselves, expect bad things to last and to affect everything.',
+        '<b>Negative triad (Beck):</b> negative views of the self, the world and the future.',
+        '<b>Internal, stable, global attributions:</b> blaming yourself (internal), expecting it to last (stable) and to affect everything (global).',
+        '<b>Nurture explanation:</b> depression is explained by learned ways of thinking rather than biology.',
       ],
       more: [
         ['Evaluation', [
@@ -2614,6 +2623,9 @@
       p: [
         'Twin and family studies show addiction runs in families.',
         'Genes raise the risk; environment then triggers it.',
+        '<b>Kaij (1960):</b> 174 Swedish male twin pairs, at least one of each an alcohol abuser; concordance was 54% for identical (MZ) twins and 28% for non-identical (DZ) twins.',
+        '<b>Concordance rate:</b> the percentage of twin pairs who both have the characteristic.',
+        '<b>Vulnerability:</b> genes raise the risk of addiction but do not make it certain, so environmental factors must also play a part.',
       ],
       more: [
         ['Evaluation', [

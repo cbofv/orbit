@@ -326,6 +326,8 @@ Two more kinds of file sit beside them:
 - `notes/cards-<subject>.js`: hand-written question cards, `[[question, answer], …]` per subtopic (kind "qa" in the
   deck). Sections added by notes/*.js only make cards from labelled points, so these carry the questions.
 - `notes/g9-<subject>.js`: a Grade 9 insight for every subtopic that lacked one (an existing insight is never replaced).
+- `notes/exam-biology.js` and `notes/exam-chemistry.js`: an exam-style question (with ✓ mark-scheme lines) and common
+  mistakes for each Biology and Chemistry subtopic that lacked them (appended, nothing replaced).
 
 `node tests/notes-gaps.mjs` lists any subtopic with no notes, no Grade 9 insight or no extra sections.
 

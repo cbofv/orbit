@@ -219,3 +219,7 @@ Goals: better flashcards, exam-style questions, accuracy and Grade 9 polish.
   stress rules, the photo card and writing plans). Exam details checked against AQA's 8692 specification; the old
   claims that Listening and Reading questions are partly in Spanish are gone. Fixes: la lengua is not "English";
   "viajamos por tren" replaced. About 440 new flashcards; existing card progress is kept where the card text is unchanged.
+- 11 December 2026: site-wide gap audit. Biology and Chemistry (written first) lacked the "Exam-style question" and
+  "Common mistakes" sections the later subjects have. Added `notes/exam-biology.js` (~95 subtopics) and
+  `notes/exam-chemistry.js` (~60 subtopics), loaded after each subject's notes and merged by `applyExtraNotes()`.
+  Psychology: extra labelled key facts for James-Lange, serotonin, negative schemas and genetics of addiction (Kaij).
