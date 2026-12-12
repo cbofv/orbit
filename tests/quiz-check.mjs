@@ -4,8 +4,10 @@
      - have one right answer and three different wrong ones, with no "all/none of the above";
      - not give itself away by length: the right answer is never far longer or shorter than the rest.
    It also reports, per subject, how often the right answer is the longest option (it should be
-   near 1 in 4) and lists subtopics with fewer than MIN questions when given the subtopic list:
-     node tests/quiz-check.mjs [subs.json]   (subs.json: from tests/_dump.mjs) */
+   near 1 in 4). Given a subtopic list it also lists subtopics with fewer than MIN questions and
+   questions whose subtopic doesn't exist:
+     node tests/quiz-check.mjs [subs.json]   (subs.json: [{id, noCards, topics: [{id, subs: [{name}]}]}])
+   The smoke tests make the same coverage check in the browser, so the list is optional. */
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -57,5 +59,5 @@ if (subsFile) {
 }
 if (process.env.LONG && stand.length) console.log(`\n${stand.length} where the right answer is clearly the longest:\n  ` + stand.join("\n  "));
 if (warn.length) console.log(`\n${warn.length} warnings:\n  ` + warn.slice(0, 60).join("\n  "));
-if (problems.length) { console.log(`\n${problems.length} problems:\n  ` + problems.slice(0, 80).join("\n  ")); process.exit(1); }
+if (problems.length) { console.log(`\n${problems.length} problems:\n  ` + problems.join("\n  ")); process.exit(1); }
 console.log("\nAll questions pass.");

@@ -6713,7 +6713,7 @@ function makeQuestion(card) {
   if (new Set(options.map(qNorm)).size !== 4) return null;
   let ask = card.front, panel = '', quote = false;
   const m = ask.match(/^([^“"]+?[?:])\s+([“"][\s\S]+)$/);
-  if (m) { ask = m[1].replace(/:$/, '?'); panel = m[2]; quote = true; }
+  if (m) { ask = /^(Complete|Balance)\b/i.test(m[1]) ? m[1] : m[1].replace(/:$/, '?'); panel = m[2]; quote = true; }
   const q = { card, options, correct: options.indexOf(card.back), ask, why: card.why };
   if (panel) { q.panel = panel; q.quote = quote; }
   if (card.defId === 'sp') {
