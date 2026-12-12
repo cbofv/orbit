@@ -2,7 +2,8 @@
    Loaded in <head> so choices apply before the page draws. Works with the app's
    own settings: everything lives in the same "orbit-prefs" store, and the
    Settings page's buttons use the same data-pref / data-val pattern.
-   One theme: Obsidian (deep black and light grey). There are no colour, accent or layout settings. */
+   Two looks (Appearance): Glass, the default (glass.css, glass.js), and Original,
+   the look from before, kept exactly as it was. */
 (function () {
   "use strict";
   const KEY = "orbit-prefs", root = document.documentElement;
@@ -21,7 +22,7 @@
   /* ---------- the extra settings ---------- */
   // Dock names: under the icons on touch screens (no hover there), on hover with a mouse
   const NAMES_DEFAULT = matchMedia("(hover: none)").matches ? "below" : "hover";
-  const DEFAULTS = { palette: "obsidian", dockopen: "line", dockshow: "always", docknames: NAMES_DEFAULT, bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { ui: "glass", palette: "obsidian", dockopen: "line", dockshow: "always", docknames: NAMES_DEFAULT, bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
   const ATTRS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
@@ -30,7 +31,8 @@
 
   window.orbitApplyExtras = function (p) {
     p = p || read();
-    p.palette = "obsidian"; // the only theme
+    p.palette = "obsidian"; // Original's colours (Glass paints over them)
+    root.dataset.ui = p.ui === "original" ? "original" : "glass";
     if (FONTS[p.font] && FONTS[p.font].q) { root.dataset.font = p.font; loadFont(p.font); } else root.removeAttribute("data-font");
     // One look: flat, still and simple
     p.fx3d = "off";
@@ -40,6 +42,12 @@
       const v = p[k] || def;
       if (v === def) root.removeAttribute("data-" + k); else root.setAttribute("data-" + k, v);
     });
+    // Glass is light and has its own colours (glass.css), so none of Original's dark ones apply
+    if (root.dataset.ui === "glass") {
+      root.dataset.palette = "glass"; root.dataset.tone = "paper";
+      // Ratings in greys unless colour-blind safe was chosen
+      if ((p.rag || "classic") === "classic") root.setAttribute("data-rag", "mono");
+    }
   };
   window.orbitApplyExtras();
 
@@ -80,6 +88,12 @@
     const gSize = byTitle("Text size"), gMotion = byTitle("Motion");
 
     const add = html => sheet.insertAdjacentHTML("beforeend", html);
+    add(group("Look",
+      `<div class="pp-opener pp-looks">
+        <button type="button" class="pp-op" data-pref="ui" data-val="glass" aria-pressed="false"><span class="pp-op-pic pp-look-glass" aria-hidden="true"><i></i></span><b>Glass</b><span>New: frosted graphite, menus at the sides, Home in three pages you swipe between</span></button>
+        <button type="button" class="pp-op" data-pref="ui" data-val="original" aria-pressed="false"><span class="pp-op-pic pp-look-orig" aria-hidden="true"><i class="bar"></i></span><b>Original</b><span>Orbit as it was before, with the dock at the bottom</span></button>
+      </div>`,
+      "Switching reloads the page. Your work and settings stay the same."));
     add(group("Dock opener",
       `<div class="pp-opener">
         <button type="button" class="pp-op" data-pref="dockopen" data-val="line" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>Line</b><span>A thin line at the bottom of the screen</span></button>
@@ -111,6 +125,7 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
+      ["look", "Appearance", ["Look"]],
       ["dock", "Dock", ["Show the dock", "Dock names", "Dock opener"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast", "Rating colours"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],
