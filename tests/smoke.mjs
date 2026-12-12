@@ -30,8 +30,8 @@
         and lists them at the end.
     17. Glass (the default look): the side rail, the group tabs, the three Home pages with their dots, the
         Subjects panel and every place open without a script error, on a computer and on a phone; a subject
-        shows its title alone, Learn / Practise / Review each show only their own tabs, Focus next opens a
-        subtopic with its switcher bar, and the top right is empty; search opens from the round button; and the
+        shows its title alone, the tools rail on the right switches its tools, Focus next opens a
+        subtopic whose tools take over the rail, the top right is empty, and Settings → Sidebar changes the rail; search opens from the round button; and the
         Look setting switches to Original.
    Checks 1 to 16 run in the Original look, which they were written for. */
 import { createRequire } from "node:module";
@@ -772,7 +772,7 @@ async function glassTour(pg) {
     await until(() => pg.evaluate(i => document.querySelector(`.gl-dots [data-page="${i}"]`).getAttribute("aria-selected") === "true" && !document.querySelectorAll(".gl-page")[i].inert, i), "Home page " + (i + 1));
   }
   // Every place on the rail, and every tab inside it
-  const places = await pg.$$eval(".gl-rail a[data-place]", as => as.map(a => a.dataset.place));
+  const places = await pg.$$eval(".gl-rail a[data-place]:not([hidden])", as => as.map(a => a.dataset.place));
   if (places.length < 4) throw new Error("Only " + places.length + " places on the rail");
   for (const id of places) {
     await pg.click(`.gl-rail a[data-place="${id}"]`);
@@ -795,18 +795,20 @@ async function glassTour(pg) {
   if (!head.title || head.extra) throw new Error("The subject heading should show the title alone");
   // Nothing sits in the top right but a running timer
   if (await pg.evaluate(() => [...document.querySelectorAll(".topbar > .dock > :not(#ft-pill)")].some(e => e.offsetParent))) throw new Error("The top-right capsule still shows");
-  // Learn / Practise / Review: each shows only its own tabs, and Practise opens Practice questions
-  for (const mode of ["review", "practise", "learn"]) {
-    await pg.click(`.gl-modes [data-gl-mode="${mode}"]`);
-    await until(() => pg.evaluate(([v, m]) => { const seg = document.querySelector(`#view-${v} .seg`); const shown = [...seg.querySelectorAll("[data-seg]")].filter(b => b.offsetParent); return seg.dataset.glMode === m && shown.length > 0 && shown.every(b => b.dataset.glMode === m); }, [first, mode]), "the " + mode + " mode");
-    if (mode === "practise" && !await pg.evaluate(v => document.querySelector(`#view-${v} .seg [data-seg="practice"]`).classList.contains("on") || document.querySelector(`#view-${v} .seg [data-seg="practice"]`).getAttribute("aria-selected") === "true", first)) throw new Error("Practise should open Practice questions");
+  // The tools rail on the right (a round button that opens it on a phone) switches the subject's tools; no tabs along the top
+  if (await pg.evaluate(v => !!document.querySelector(`#view-${v} .s-main > .seg`)?.offsetParent, first)) throw new Error("The subject's top tabs still show");
+  for (const tool of ["practice", "topics"]) {
+    if (await pg.isVisible(".gl-tfab")) await pg.click(".gl-tfab");
+    await pg.click(`.gl-trail [data-tool="${tool}"]`);
+    await until(() => pg.evaluate(([v, t]) => document.querySelector(`#view-${v} .seg [data-seg="${t}"]`).getAttribute("aria-selected") === "true" && document.querySelector(`.gl-trail [data-tool="${t}"]`).hasAttribute("aria-current"), [first, tool]), "the " + tool + " tool");
   }
   if (await pg.$(`#view-${first} .gl-sfocus:not([hidden]) button`)) {
     await pg.click(`#view-${first} .gl-sfocus button`);
     await until(() => pg.evaluate(v => { const d = document.querySelector(`#view-${v} .s-detail`); return d && !d.hidden && d.textContent.trim().length > 0; }, first), "Focus next to open a subtopic");
-    // A subtopic has one switcher bar: Notes, Flashcards, Quiz and the rest
-    const sw = await pg.$$eval(`#view-${first} .gl-sdsw button`, bs => bs.map(b => b.textContent.trim()));
-    if (sw[0] !== "Notes" || sw.length < 3) throw new Error("The subtopic switcher shows: " + sw.join(", "));
+    // With a subtopic open, the right-hand rail holds its tools: Notes, Flashcards, Quiz and the rest
+    await until(() => pg.evaluate(() => document.querySelector(".gl-trail [data-sd]")?.getAttribute("aria-label") === "Notes"), "the subtopic's tools on the rail");
+    const sw = await pg.$$eval(".gl-trail [data-sd]", bs => bs.map(b => b.getAttribute("aria-label")));
+    if (sw.length < 3 || !sw.includes("Flashcards")) throw new Error("The subtopic tools show: " + sw.join(", "));
   }
   // Search is a round button above the rail on a computer
   if ((pg.viewportSize() || {}).width >= 900) {
@@ -824,6 +826,15 @@ await check("Glass: the rail, group tabs, Home pages, Subjects panel and every p
   if (dup.length) throw new Error("Duplicate ids: " + dup.join(", "));
   await pg.evaluate(() => { location.hash = "#settings"; });
   await pg.waitForSelector('[data-pref="ui"][data-val="original"]', { timeout: 5000 });
+  // Settings → Sidebar: take Social off, move Plan down, add the Guide, then put it back
+  await pg.click('#pp-sec-rail [data-rc="social"] .gl-rc-sw');
+  await pg.click('#pp-sec-rail [data-rc="plan"] [data-rc-move="1"]');
+  await pg.click('#pp-sec-rail [data-rc="guide"] .gl-rc-sw');
+  const railNow = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
+  if (railNow !== "home,subjects,plan,exams,progress,guide") throw new Error("The sidebar after changes: " + railNow);
+  await pg.click("#pp-sec-rail [data-rc-reset]");
+  const railBack = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
+  if (railBack !== "home,plan,subjects,exams,progress,social") throw new Error("The sidebar after reset: " + railBack);
   await Promise.all([pg.waitForEvent("load"), pg.click('[data-pref="ui"][data-val="original"]')]);
   await pg.waitForFunction(() => document.documentElement.dataset.ui === "original" && !document.querySelector(".gl-rail"), null, { timeout: 10000 });
   await ctx.close();
