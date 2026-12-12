@@ -759,4 +759,19 @@
       ['How should points be plotted?', 'Small, accurate crosses', 'Large dots', 'Bars', 'Joined dot to dot', 'Then line of best fit.']
     ]
   });
+  Q('fpart', {
+    'Increasing the pressure of a gas': [
+      ['(HT) Why does pumping air into a tyre raise the air’s temperature?', 'Work done on the gas increases its internal energy', 'Friction in the valve heats the rubber', 'The air is compressed so it loses energy', 'The pump cools the air as it enters', 'Faster particles.']
+    ]
+  });
+  Q('fwave', {
+    'Radio waves and circuits': [
+      ['(HT) Which part of a radio system produces radio waves?', 'Oscillating current in a transmitter aerial', 'A vibrating loudspeaker cone', 'A heated filament', 'A magnet spinning in a coil', 'Electrons oscillate.']
+    ]
+  });
+  Q('fmag', {
+    'Microphones': [
+      ['(HT) Which effect does a microphone use?', 'The generator effect', 'The motor effect', 'The heating effect', 'The photoelectric effect', 'Induced p.d.']
+    ]
+  });
 })();

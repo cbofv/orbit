@@ -639,4 +639,126 @@
       ['Why should you never leave a 12-marker blank?', 'Together they are worth half the marks', 'It loses SPaG marks only', 'It voids the paper', 'They are the easiest', 'Big marks.']
     ]
   });
+  Q('cpra', {
+    'The Church in the local community': [
+      ['Which teaching underlies church community work?', '“Love your neighbour”', '“Be fruitful and multiply”', '“An eye for an eye”', '“Honour the Sabbath”', 'Agape.']
+    ],
+    'Mission and evangelism': [
+      ['What is a missionary?', 'Someone sent to spread the faith', 'A priest who leads Mass', 'A Christian who lives as a hermit', 'A pilgrim visiting Lourdes', 'Locally or abroad.']
+    ],
+    'Church growth': [
+      ['Which churches have driven much recent growth?', 'Pentecostal and charismatic churches', 'Orthodox monasteries', 'Quaker meeting houses', 'Cathedrals', 'Also migration.']
+    ],
+    'Persecution': [
+      ['How does the Church respond to persecution?', 'Prayer, practical help and campaigning', 'Ignoring it completely', 'Taking up arms', 'Leaving the faith', 'Open Doors.']
+    ]
+  });
+  Q('bbel', {
+    'Dukkha': [
+      ['What is the suffering of existence?', 'Life is never fully satisfying', 'Physical pain from injury', 'Happiness fading', 'Fear of death', 'Deepest kind.']
+    ],
+    'Samudaya': [
+      ['What is tanha?', 'Craving', 'Impermanence', 'Compassion', 'Wisdom', 'Thirst.']
+    ],
+    'Nirodha': [
+      ['What is parinibbana?', 'Final nibbana at death', 'Rebirth as a god', 'The first sermon', 'A meditation posture', 'Buddha’s death.']
+    ],
+    'The Five Aggregates (Skandhas)': [
+      ['Which aggregate is the physical body?', 'Form', 'Sensation', 'Perception', 'Consciousness', 'Rupa.']
+    ],
+    'Theravada: the arhat': [
+      ['What does “Theravada” mean?', '“The way of the elders”', '“The great vehicle”', '“The diamond path”', '“The pure land”', 'Oldest school.']
+    ],
+    'Sunyata and Buddha-nature': [
+      ['Which tradition teaches sunyata?', 'Mahayana', 'Theravada only', 'Neither', 'Christianity', 'Perfection of Wisdom.']
+    ],
+    'Pure Land Buddhism': [
+      ['What is the Pure Land called?', 'Sukhavati', 'Sarnath', 'Lumbini', 'Samsara', 'Western Paradise.']
+    ],
+    'Key teachings': [
+      ['Which story shows the Buddha refusing to answer pointless questions?', 'The Poisoned Arrow', 'Kisa Gotami', 'Angulimala', 'The Four Sights', 'Focus on suffering.']
+    ]
+  });
+  Q('bpra', {
+    'Visualisation': [
+      ['In which tradition is visualisation most common?', 'Tibetan Buddhism', 'Theravada Buddhism', 'Zen Buddhism', 'Pure Land only', 'Deity yoga.']
+    ],
+    'Death and mourning rituals': [
+      ['Why do Buddhist funerals stress impermanence?', 'Death shows anicca', 'To frighten mourners', 'To earn money', 'Because the soul is eternal', 'Everything changes.']
+    ],
+    'Wesak and Parinirvana Day': [
+      ['How do Buddhists often celebrate Wesak?', 'Lanterns, decorated temples and giving', 'Fasting in silence for a month', 'Exchanging Christmas-style gifts', 'Pilgrimage to Mecca', 'Light.']
+    ],
+    'Key teachings': [
+      ['Which source teaches six qualities for Bodhisattvas?', 'The six perfections', 'The Five Precepts', 'The Four Noble Truths', 'The Three Marks', 'Paramitas.']
+    ]
+  });
+  Q('thA', {
+    'Key teachings': [
+      ['Which verse calls for husbands and wives to submit to one another?', 'Ephesians 5:21', 'Mark 10:9', 'Genesis 1:28', 'Galatians 3:28', 'Roles.']
+    ]
+  });
+  Q('thB', {
+    'Key teachings': [
+      ['Which verse gives humans dominion?', 'Genesis 1:28', 'Genesis 2:15', 'Psalm 24:1', 'Proverbs 12:10', '“Rule over”.']
+    ]
+  });
+  Q('thD', {
+    'Violence and violent protest': [
+      ['Why do some Christians argue violence can be justified?', 'To defend the innocent or fight injustice', 'Because Jesus commanded it', 'Because the Bible forbids peace', 'To gain wealth', 'Last resort.']
+    ],
+    'Terrorism': [
+      ['Which commandment does terrorism break?', '“Thou shalt not kill”', '“Thou shalt not steal”', '“Honour thy father”', '“Keep the Sabbath holy”', 'Murder.']
+    ],
+    'Religion as a cause of war': [
+      ['What do many argue most wars are really about?', 'Politics, land and power', 'Theology alone', 'Sport', 'Music', 'Religion as label.']
+    ],
+    'Holy war': [
+      ['Why do most Christians today reject holy war?', 'Jesus taught peace', 'The Crusades succeeded', 'The Bible commands it', 'It is too expensive', 'Love enemies.']
+    ],
+    'Helping victims of war': [
+      ['Which Christian charity is evangelical?', 'Tearfund', 'CAFOD', 'Christian Aid', 'The Red Cross', 'Relief and development.']
+    ],
+    'Key teachings': [
+      ['Where is this from? “Love your enemies and pray for those who persecute you.”', 'Matthew 5:44', 'Matthew 5:9', 'Romans 12:19', 'Matthew 26:52', 'Sermon on the Mount.']
+    ]
+  });
+  Q('thE', {
+    'Good and evil intentions and actions': [
+      ['Why do Christians believe humans can choose good or evil?', 'God gave them free will', 'Kamma forces them', 'They are born perfect', 'The law decides', 'Genesis.']
+    ],
+    'Reasons for crime': [
+      ['How do Christians respond to crime caused by poverty?', 'Condemn the crime but show compassion', 'Ignore it completely', 'Call for the death penalty', 'Blame God', 'Help the poor.']
+    ],
+    'Prison, corporal punishment and community service': [
+      ['Why do most Christians oppose corporal punishment?', 'It harms the person and fails to reform', 'It is too lenient', 'It is too cheap', 'It is used in UK schools', 'Dignity.']
+    ],
+    'Forgiveness': [
+      ['Which prayer includes forgiveness?', 'The Lord’s Prayer', 'The Hail Mary', 'The Nicene Creed', 'The Metta Sutta', '“As we forgive…”']
+    ],
+    'Key teachings': [
+      ['Where is this from? “Whoever sheds human blood, by humans shall their blood be shed.”', 'Genesis 9:6', 'Exodus 21:24', 'Ezekiel 33:11', 'John 8:7', 'Death penalty.']
+    ]
+  });
+  Q('rsx', {
+    '1-mark questions': [
+      ['Why learn key terms precisely?', 'Multiple-choice options can be very similar', 'They earn bonus SPaG marks', 'They are needed for the conclusion', 'Examiners ask you to define all of them', 'Accuracy.']
+    ],
+    '4-mark questions': [
+      ['How many ways or beliefs do 4-mark questions ask for?', 'Two', 'One', 'Three', 'Four', 'Developed.']
+    ],
+    '6-mark questions': [
+      ['How many marks for naming a relevant source?', '1', '2', '3', '0', 'Then 1 for applying it.']
+    ],
+    'Using sources of authority': [
+      ['Which is a source of authority for Catholics?', 'The Pope', 'The Dalai Lama', 'The Dhammapada', 'The Sangha', 'Magisterium.']
+    ],
+    'Using Buddhist views in themes': [
+      ['How can Buddhism give a “different view” to Christianity?', 'Contrast, e.g. rebirth v. resurrection', 'Repeat the Christian view', 'Ignore religion', 'Use only Buddhist key terms', 'Comparison.'],
+      ['Which Buddhist idea fits environmental questions?', 'Dependent arising', 'Original sin', 'Atonement', 'The Trinity', 'Interconnection.']
+    ],
+    'Timing': [
+      ['What share of all the marks do the 12-mark answers make up?', 'About half', 'About a quarter', 'All of them', 'About a tenth', 'Prioritise.']
+    ]
+  });
 })();

@@ -1046,4 +1046,12 @@
       ['What is a hypothesis?', 'A testable idea that explains an observation', 'A summary of results', 'A list of variables', 'A conclusion from a graph', 'Then you test it.']
     ]
   });
+  Q('beco', {
+    'Biodiversity': [
+      ['Which human activity reduces biodiversity?', 'Deforestation', 'Breeding programmes', 'Setting up nature reserves', 'Replanting hedgerows', 'Habitat loss.']
+    ],
+    'Sustainable fisheries': [
+      ['Why could some fish species disappear from an area?', 'Overfishing faster than they can breed', 'Quotas set too low by the government', 'Nets with too large a mesh size', 'Fish farms releasing young fish', 'Stocks decline.']
+    ]
+  });
 })();

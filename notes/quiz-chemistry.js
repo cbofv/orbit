@@ -812,4 +812,60 @@
       ['(HT) What does an ionic equation leave out?', 'Spectator ions', 'All ions', 'Water', 'Electrons', 'Only ions that change.']
     ]
   });
+  Q('crate', {
+    'Reversible reactions': [
+      ['Which symbol shows a reversible reaction?', '⇌', '→', '⇒', '↔', 'Two half-arrows.'],
+      ['What happens when ammonium chloride is heated?', 'It breaks down into ammonia and hydrogen chloride', 'It melts into a colourless liquid', 'It reacts with oxygen to form nitrogen', 'It turns from white to blue', 'Cooling reverses it.'],
+      ['What colour is anhydrous copper sulfate?', 'White', 'Blue', 'Green', 'Colourless', 'Add water: turns blue.'],
+      ['If the forward reaction is exothermic, what is the reverse?', 'Endothermic, transferring the same energy', 'Exothermic, transferring more energy', 'Endothermic, transferring less energy', 'Neither; no energy is transferred', 'Same amount.'],
+      ['How can the direction of a reversible reaction be changed?', 'By changing the conditions', 'By adding a catalyst', 'By stirring faster', 'It cannot be changed', 'E.g. heating or cooling.']
+    ],
+    'Equilibrium': [
+      ['When is equilibrium reached?', 'When forward and reverse reactions occur at the same rate', 'When the reactants have all been used up', 'When the forward reaction stops completely', 'When the products have all been removed', 'Closed system.'],
+      ['Why is equilibrium described as dynamic?', 'Both reactions are still happening', 'The amounts keep changing', 'The reaction has stopped', 'It happens very quickly', 'Constant amounts.'],
+      ['What is needed for equilibrium to be reached?', 'A closed system', 'A catalyst', 'A high temperature', 'An open beaker', 'Nothing escapes.'],
+      ['(HT) What does Le Chatelier’s Principle say?', 'A system at equilibrium counteracts a change in conditions', 'A catalyst shifts the position of equilibrium', 'Equilibrium can only be reached at high pressure', 'The forward reaction is always faster', 'Opposes change.']
+    ],
+    'Changing concentration': [
+      ['(HT) What happens if a reactant’s concentration is increased?', 'More products form', 'More reactants form', 'Nothing changes', 'The reaction stops', 'Shifts right.'],
+      ['(HT) What happens if a product is removed?', 'More reactants react to replace it', 'More product breaks down', 'The reaction stops', 'Equilibrium is never reached again', 'Shifts right.'],
+      ['(HT) What happens if a product’s concentration is increased?', 'More reactants form', 'More products form', 'The temperature rises', 'Nothing changes', 'Shifts left.'],
+      ['(HT) Why does the position shift?', 'The system counteracts the change', 'The catalyst is used up', 'The pressure always falls', 'The products evaporate', 'Le Chatelier.']
+    ],
+    'Changing temperature': [
+      ['(HT) If temperature is increased, which way does equilibrium shift?', 'The endothermic direction', 'The exothermic direction', 'Towards fewer gas molecules', 'It does not shift', 'Absorbs energy.'],
+      ['(HT) If the forward reaction is exothermic, what does raising temperature do?', 'Decreases the amount of product', 'Increases the amount of product', 'Has no effect on the yield', 'Stops the reaction', 'Shifts left.'],
+      ['(HT) What does ΔH = −92 kJ/mol tell you about the forward reaction?', 'It is exothermic', 'It is endothermic', 'It is reversible', 'It needs a catalyst', 'Negative.'],
+      ['(HT) If temperature is decreased, which way does equilibrium shift?', 'The exothermic direction', 'The endothermic direction', 'Towards more gas molecules', 'It does not shift', 'Releases energy.']
+    ],
+    'Changing pressure': [
+      ['(HT) Increasing pressure shifts equilibrium towards…', 'the side with fewer gas molecules', 'the side with more gas molecules', 'the endothermic side', 'the exothermic side', 'Count gases.'],
+      ['(HT) In N₂ + 3H₂ ⇌ 2NH₃, what does higher pressure do?', 'Gives more ammonia', 'Gives less ammonia', 'Has no effect', 'Stops the reaction', '4 molecules → 2.'],
+      ['(HT) When does pressure have no effect on equilibrium?', 'When both sides have equal numbers of gas molecules', 'When the reaction is exothermic', 'When a catalyst is used', 'When the temperature is high', 'Equal moles.'],
+      ['(HT) Which molecules do you count when judging pressure?', 'Only gases, using the big numbers', 'All substances, including solids', 'Only the products', 'Only the reactants', 'Balanced equation.']
+    ]
+  });
+  Q('cbond', {
+    'Giant covalent structures': [
+      ['How many covalent bonds does each carbon atom form in diamond?', '4', '3', '2', '6', 'Rigid, very hard.']
+    ]
+  });
+  Q('cquant', {
+    'Balancing using moles': [
+      ['(HT) 0.2 mol A reacts with 0.4 mol B to make 0.2 mol C. What is the balanced equation?', 'A + 2B → C', '2A + B → C', 'A + B → 2C', '2A + 4B → 2C', 'Divide by smallest.']
+    ]
+  });
+  Q('canal', {
+    'Formulations': [
+      ['Why does each part of a formulation have a set amount?', 'So the product has the properties it needs', 'So the mixture can be separated easily', 'So it becomes a pure substance', 'So it has a single sharp melting point', 'E.g. medicines.']
+    ]
+  });
+  Q('catmo', {
+    'How oxygen increased': [
+      ['What is the word equation for photosynthesis?', 'Carbon dioxide + water → glucose + oxygen', 'Glucose + oxygen → carbon dioxide + water', 'Methane + oxygen → carbon dioxide + water', 'Carbon + oxygen → carbon dioxide', 'Also reduced CO₂.']
+    ],
+    'Climate change': [
+      ['How can climate change increase flooding?', 'Ice melts and sea levels rise', 'The ozone layer gets thicker', 'Less water evaporates', 'Rivers flow more slowly', 'Coastal erosion too.']
+    ]
+  });
 })();

@@ -683,4 +683,70 @@
       ['About how long should a 9-mark answer take?', '13–14 minutes', '5 minutes', '30 minutes', '2 minutes', 'Including planning.']
     ]
   });
+  Q('ghaz', {
+    'Effects of climate change': [
+      ['How might climate change affect UK weather?', 'More frequent heatwaves and heavy rainfall', 'Colder winters with more snow every year', 'Fewer storms and steadier temperatures', 'A permanent end to summer droughts', 'Extremes.']
+    ]
+  });
+  Q('gliv', {
+    'Value and threats': [
+      ['Why are cold environments valuable for wildlife?', 'They are fragile habitats for specially adapted species', 'They have the highest biodiversity on Earth', 'They contain most of the world’s rainforest', 'Animals there need no adaptations', 'E.g. polar bears.']
+    ],
+    'Managing cold environments': [
+      ['How can governments protect cold environments?', 'Laws limiting development and protecting wildlife', 'Encouraging mass tourism to the area', 'Selling land to mining companies', 'Building new cities on permafrost', 'Regulation.']
+    ]
+  });
+  Q('gurb', {
+    'UK population and cities': [
+      ['Which is the UK’s largest city?', 'London', 'Birmingham', 'Manchester', 'Glasgow', 'Capital.']
+    ],
+    'Sustainable urban living': [
+      ['How does good public transport make cities sustainable?', 'Fewer cars, so less congestion and pollution', 'More cars can use the roads at once', 'It encourages people to move to rural areas', 'It means cities need no green space', 'Lower emissions.']
+    ]
+  });
+  Q('geco', {
+    'Causes of uneven development': [
+      ['How can frequent natural hazards slow development?', 'Money goes on rebuilding instead of investment', 'They increase tourism to the area', 'They make the land more fertile', 'They encourage foreign investment', 'Setbacks.']
+    ],
+    'Consequences of uneven development': [
+      ['Which is an economic consequence of uneven development?', 'Large gaps in income between countries', 'Equal access to clean water', 'Similar life expectancy everywhere', 'Equal levels of education', 'Disparities.'],
+      ['Why do people migrate from poorer countries?', 'To seek better jobs and quality of life', 'Because richer countries pay them to leave', 'Because the climate is always better', 'To avoid paying taxes at home', 'Push and pull.']
+    ],
+    'Regional differences and transport': [
+      ['Why have ports such as Liverpool been improved?', 'To handle larger ships and boost trade', 'To reduce the number of ships arriving', 'To turn them into housing estates', 'To stop imports from Europe', 'Deep-water berths.']
+    ],
+    'Industry and the environment': [
+      ['Which is a way modern industry reduces pollution?', 'Stricter environmental laws and cleaner technology', 'Moving all factories into city centres', 'Burning more coal for energy', 'Dumping waste in rivers', 'Sustainability.']
+    ]
+  });
+  Q('gres', {
+    'Global resources': [
+      ['Which is an example of global inequality in resources?', 'Richer countries use far more energy per person', 'Every country has equal access to water', 'Poorer countries consume the most food', 'Energy use is the same everywhere', 'Uneven.']
+    ],
+    'Water in the UK': [
+      ['Why is water quality managed in the UK?', 'Pollution from farms and sewage harms rivers', 'Rainwater is naturally unsafe to drink', 'There is too much water everywhere', 'Rivers in the UK never flood', 'Regulations.']
+    ],
+    'Global food security': [
+      ['Which physical factor can reduce food supply?', 'Drought', 'A growing tourism industry', 'Rising incomes', 'Better irrigation', 'Climate.']
+    ],
+    'Rice-fish farming': [
+      ['Why is rice-fish farming sustainable?', 'It needs fewer chemical fertilisers and pesticides', 'It uses huge amounts of fresh water', 'It relies on large machinery', 'It clears rainforest for new fields', 'Natural pest control.']
+    ]
+  });
+  Q('gissue', {
+    'Using the resource booklet': [
+      ['When is the resource booklet released?', 'About 12 weeks before the exam', 'On the morning of the exam', 'At the start of Year 10', 'After the exam is marked', 'Study it in advance.']
+    ]
+  });
+  Q('gfield', {
+    'Enquiry questions and risk': [
+      ['Why must a fieldwork location be suitable?', 'It must let you collect data that answers the question', 'It must be as far from school as possible', 'It must be somewhere you have never been', 'It must have no risks at all', 'Justify the site.']
+    ],
+    'Presenting and analysing data': [
+      ['Which method shows data linked to places on a map?', 'Proportional symbols', 'A pie chart only', 'A line graph', 'A table of raw data', 'Spatial.']
+    ],
+    'Conclusions and evaluation': [
+      ['How could you improve the reliability of fieldwork?', 'Collect more data at more sites', 'Use only one measurement', 'Change the method each time', 'Ignore anomalies', 'Repeat.']
+    ]
+  });
 })();

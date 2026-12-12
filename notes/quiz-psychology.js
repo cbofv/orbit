@@ -625,4 +625,151 @@
       ['How long per section?', 'About 25 minutes', 'About 10 minutes', 'About 45 minutes', 'About 5 minutes', 'Four sections.']
     ]
   });
+  Q('pper', {
+    'Sensation versus perception': [
+      ['Which is an example of sensation rather than perception?', 'Light hitting the retina', 'Recognising a friend’s face', 'Judging how far away a car is', 'Seeing a shape as a word', 'Raw input.']
+    ],
+    'Binocular depth cues': [
+      ['Why are binocular cues so called?', 'They need both eyes', 'They work with one eye', 'They are found in pictures', 'They only work far away', 'Two eyes.']
+    ],
+    'Perceptual set: culture': [
+      ['What illusion did Segall et al. use?', 'The Müller-Lyer illusion', 'The Ponzo illusion', 'The Ames room', 'The Necker cube', 'Carpentered world.']
+    ],
+    'Perceptual set: motivation and emotion': [
+      ['What did Gilchrist and Nesberg find about hungry participants?', 'They rated food pictures as brighter', 'They ignored pictures of food', 'They saw everything as darker', 'They could not recall any pictures', 'Motivation.']
+    ],
+    'Perceptual set: expectation': [
+      ['In Bruner and Minturn’s study, what was the ambiguous figure?', 'A shape seen as “B” or “13”', 'A duck that looks like a rabbit', 'A vase that looks like two faces', 'A cube that flips direction', 'Context.']
+    ]
+  });
+  Q('pdev', {
+    'Nature and nurture': [
+      ['Which is an example of a nurture influence?', 'Parenting style', 'Genes', 'Hormones', 'Brain structure', 'Environment.']
+    ],
+    'Hughes (1975)': [
+      ['Which theorist did Hughes challenge?', 'Piaget', 'Dweck', 'Willingham', 'Bandura', 'Egocentrism.']
+    ],
+    'Dweck’s mindset theory': [
+      ['What is a growth mindset?', 'Believing ability can improve with effort', 'Believing talent is fixed at birth', 'Avoiding challenges to protect pride', 'Believing intelligence never changes', 'Effort.']
+    ]
+  });
+  Q('prm', {
+    'Case studies': [
+      ['Which famous case study is used in psychology?', 'HM, who lost the ability to form new memories', 'Milgram’s obedience study', 'Asch’s line study', 'Bandura’s Bobo doll study', 'Memory.']
+    ],
+    'Types of data': [
+      ['What is primary data?', 'Data collected by the researcher for this study', 'Data taken from government records', 'Data from another researcher’s study', 'Data found in newspapers', 'First-hand.']
+    ]
+  });
+  Q('psoc', {
+    'Adorno’s authoritarian personality': [
+      ['What does the F in F-scale stand for?', 'Fascism', 'Fear', 'Family', 'Freedom', 'Prejudice.']
+    ],
+    'Factors affecting collective behaviour': [
+      ['What is deindividuation?', 'Losing your sense of identity in a crowd', 'Taking full responsibility in a group', 'Refusing to follow orders', 'Working harder in a team', 'Anonymity.']
+    ]
+  });
+  Q('plang', {
+    'Piaget: thought comes before language': [
+      ['What does Piaget’s theory suggest language depends on?', 'Cognitive development', 'Social class', 'Vocabulary taught at school', 'Imitating parents only', 'Stages.']
+    ],
+    'Language and our view of the world': [
+      ['What is the Sapir-Whorf hypothesis?', 'Language shapes how we think', 'Thought comes before language', 'Language is innate', 'Animals use language', 'Linguistic relativity.']
+    ],
+    'Von Frisch’s bee study': [
+      ['What does the angle of the waggle dance show?', 'Direction of food relative to the sun', 'How much food there is', 'The type of flower', 'The hive’s location', 'Orientation.']
+    ],
+    'Functions of animal communication': [
+      ['Which is a food-related function?', 'Bees dancing to show where nectar is', 'Birds singing to attract mates', 'Dogs scent-marking territory', 'Monkeys giving alarm calls', 'Food.']
+    ],
+    'Properties of human communication': [
+      ['Which property do animals usually lack?', 'Displacement', 'Signals', 'Sounds', 'Responses', 'Here and now.']
+    ],
+    'Eye contact': [
+      ['How does eye contact signal attraction?', 'More mutual gaze and widened pupils', 'Looking away and narrowed pupils', 'Staring at the floor', 'Blinking rapidly', 'Interest.']
+    ],
+    'Body language': [
+      ['What does a closed posture signal?', 'Defensiveness or rejection', 'Warmth and openness', 'Attraction', 'Confidence', 'Crossed arms.']
+    ],
+    'Personal space': [
+      ['What is personal space?', 'The area around us we feel is our own', 'Our bedroom at home', 'A seat we sit on', 'The distance we can see', 'Invisible bubble.']
+    ],
+    'Darwin’s evolutionary theory': [
+      ['Why did Darwin argue expressions are universal?', 'They evolved as useful signals', 'They are taught in schools', 'They are copied from parents only', 'They are random', 'Adaptive.']
+    ],
+    'Is non-verbal behaviour innate or learned?': [
+      ['Why do studies of newborns support innateness?', 'Babies show expressions before learning them', 'Babies copy every adult expression', 'Babies show no expressions', 'Babies learn gestures from TV', 'No time to learn.']
+    ],
+    'Yuki (2007)': [
+      ['Where did American participants focus?', 'The mouth', 'The eyes', 'The eyebrows', 'The nose', 'Culture.']
+    ]
+  });
+  Q('pbrain', {
+    'The James-Lange theory of emotion': [
+      ['What is a weakness of the James-Lange theory?', 'Similar arousal occurs in different emotions', 'It ignores physical arousal', 'It has never been tested', 'It explains all emotions perfectly', 'Cannon-Bard.']
+    ],
+    'Hebb’s theory of learning': [
+      ['How does Hebb explain why practice helps learning?', 'Repeated firing strengthens connections', 'Neurons are destroyed', 'The brain grows new lobes', 'Memories move to the spine', 'Plasticity.']
+    ],
+    'Penfield’s study of the interpretive cortex': [
+      ['How did Penfield stimulate the brain?', 'With a mild electric current', 'With magnetic waves', 'With drugs', 'With sound', 'Patients awake.']
+    ]
+  });
+  Q('pprob', {
+    'Incidence over time': [
+      ['Why can comparing rates over time be difficult?', 'Diagnosis and reporting have changed', 'Mental health problems did not exist before', 'Records are always perfectly accurate', 'Only one country keeps records', 'Methods differ.']
+    ],
+    'Effects on individuals and society': [
+      ['How can mental health problems affect relationships?', 'They can put strain on family and friends', 'They always improve relationships', 'They have no effect on others', 'They only affect work', 'Social.'],
+      ['Which is a cost to society?', 'Lost working days', 'Lower NHS spending', 'More people in work', 'Fewer benefit claims', 'Economy.']
+    ],
+    'Changing social attitudes': [
+      ['Which campaign aimed to reduce mental health stigma in England?', 'Time to Change', 'Change4Life', 'Movember', 'Stoptober', 'Ended 2021.'],
+      ['Why might stigma stop people seeking help?', 'They fear being judged', 'Treatment is unavailable', 'Doctors refuse to help', 'There are no symptoms', 'Barrier.']
+    ],
+    'Biological explanation: serotonin': [
+      ['Which drugs increase serotonin levels?', 'SSRIs', 'Antabuse', 'Antibiotics', 'Painkillers', 'Antidepressants.']
+    ],
+    'Psychological explanation: negative schemas and attribution': [
+      ['What is an internal attribution?', 'Blaming yourself for events', 'Blaming the situation', 'Blaming luck', 'Blaming other people', 'Depression.']
+    ],
+    'Cognitive behavioural therapy': [
+      ['What is a weakness of CBT?', 'It needs motivation and hard work', 'It changes brain chemistry', 'It has dangerous side effects', 'It ignores thoughts', 'Commitment.']
+    ],
+    'Characteristics of addiction': [
+      ['What is dependence?', 'Needing a substance to function normally', 'Using a substance once', 'Disliking a substance', 'Avoiding all substances', 'Physical or psychological.']
+    ],
+    'Biological explanation: genetics': [
+      ['What would show addiction is partly genetic?', 'Higher concordance in MZ than DZ twins', 'Equal concordance in MZ and DZ twins', 'No concordance in any twins', 'Higher concordance in DZ twins', 'Shared genes.']
+    ],
+    'Psychological explanation: peer influence': [
+      ['What is vicarious reinforcement?', 'Seeing others rewarded for a behaviour', 'Being punished for a behaviour', 'Being rewarded yourself', 'Ignoring a behaviour', 'Social learning.']
+    ],
+    'Aversion therapy': [
+      ['In aversion therapy, what is the substance paired with?', 'An unpleasant response such as sickness', 'A reward such as money', 'A relaxing activity', 'A favourite food', 'New association.']
+    ],
+    'Self-management programmes': [
+      ['How do twelve-step programmes support people?', 'Group meetings and a sponsor', 'Prescribing medicine', 'Electric shocks', 'Hospital stays', 'Peer support.']
+    ]
+  });
+  Q('psx', {
+    'Multiple-choice and short-answer questions': [
+      ['What does “state” require?', 'A brief fact with no explanation', 'A detailed evaluation', 'A full essay', 'A diagram', 'Short.']
+    ],
+    'Extended writing': [
+      ['What does a top-band extended answer show?', 'Accurate knowledge and effective evaluation', 'Lots of facts with no link to the question', 'Detailed description with no evaluation', 'Personal opinions without evidence', 'Balance.']
+    ],
+    'Describing and evaluating studies': [
+      ['What does ecological validity mean?', 'Whether findings apply to real life', 'Whether the study can be repeated', 'Whether the sample is large', 'Whether ethics were followed', 'Real-world.']
+    ],
+    'Maths and data questions': [
+      ['What is 12 out of 48 as a percentage?', '25%', '12%', '40%', '4%', '12 ÷ 48 × 100.']
+    ],
+    'Command words': [
+      ['What does “explain” mean?', 'Say why or how, with reasons', 'Name one thing', 'List points', 'Draw a graph', 'Reasons.']
+    ],
+    'Timing': [
+      ['How long is each Psychology paper?', '1 hour 45 minutes', '1 hour', '2 hours 30 minutes', '45 minutes', 'Two papers.']
+    ]
+  });
 })();
