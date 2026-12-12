@@ -50,7 +50,17 @@
     install: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/>',
     learn: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
     practise: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/>',
-    review: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l2.5 2"/>'
+    review: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l2.5 2"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+    tests: '<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m8.5 9 1.5 1.5L13 7.5M8.5 15l1.5 1.5 3-3M15 9.5h.01M15 15.5h.01"/>',
+    quests: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    notes: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 15h7"/>',
+    quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5M12 16.8h.01"/>',
+    teach: '<path d="M4.5 5h15v10.5H10L5.5 19.5v-4h-1z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
+    sheet: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4.5"/>',
+    blurt: '<path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5z"/><path d="m13.5 7 3.5 3.5"/>',
+    up: '<path d="m6 15 6-6 6 6"/>',
+    down: '<path d="m6 9 6 6 6-6"/>'
   };
   const subjectViews = () => (typeof SUBJECTS !== "undefined" ? SUBJECTS.map(d => d.view) : []);
 
@@ -66,9 +76,43 @@
       tabs: [["grades", "Grades"], ["quests", "Quests"]] },
     { id: "social", label: "Social", href: "#social", views: ["social"] }
   ];
+  /* Shortcuts you can add to the sidebar in Settings: one page each */
+  const EXTRAS = [
+    { id: "guide", label: "Guide", href: "#guide", views: ["guide"], icon: "guide", note: "How to revise, and tutor prompts" },
+    { id: "games", label: "Games", href: "#games", views: ["games"], icon: "games", note: "Revision games" },
+    { id: "calendar", label: "Calendar", href: "#calendar", views: ["calendar"], icon: "calendar", note: "Straight to the calendar" },
+    { id: "studylog", label: "Study log", href: "#study-log", views: ["study-log"], icon: "log", note: "Log and see your sessions" },
+    { id: "tests", label: "Tests", href: "#tests", views: ["tests"], icon: "tests", note: "Speaking and other tests" },
+    { id: "vault", label: "Past papers", href: "#vault", views: ["vault", "past-papers"], icon: "papers", note: "The Vault" },
+    { id: "quests", label: "Quests", href: "#quests", views: ["quests"], icon: "quests", note: "Goals and rewards" },
+    { id: "focus", label: "Focus timer", action: "focus", views: [], icon: "focus", note: "Start a timed study session" },
+    { id: "due", label: "Flashcards due", action: "cards", views: [], icon: "cards", note: "Review the cards due today" }
+  ];
+  const NOTE = { home: "Today and your solar system", plan: "Timetable, Calendar, Study log", subjects: "Every subject, the Guide and Games", exams: "Exam dates, Tests, Past papers", progress: "Grades and Quests", social: "Friends and leagues" };
+  const ALL = PLACES.concat(EXTRAS);
+  const RAIL_MAX = 6;
+  const RAIL_KEY = "orbit-glass-rail";
+  const RAIL_DEFAULT = () => ({ order: ALL.map(p => p.id), on: PLACES.map(p => p.id), names: "off" });
+  function readRail() {
+    const d = RAIL_DEFAULT();
+    let c;
+    try { c = JSON.parse(localStorage.getItem(RAIL_KEY) || "null"); } catch (e) { c = null; }
+    if (!c || !Array.isArray(c.order) || !Array.isArray(c.on)) return d;
+    const known = new Set(d.order);
+    const order = c.order.filter(id => known.has(id));
+    d.order.forEach(id => { if (!order.includes(id)) order.push(id); });
+    return { order, on: c.on.filter(id => known.has(id)).slice(0, RAIL_MAX), names: c.names === "on" ? "on" : "off" };
+  }
+  let railCfg = readRail();
+  const saveRail = () => { try { localStorage.setItem(RAIL_KEY, JSON.stringify(railCfg)); } catch (e) {} };
   const viewsOf = p => (typeof p.views === "function" ? p.views() : p.views);
   const here = () => body.dataset.view || "home";
   const placeOf = v => PLACES.find(p => viewsOf(p).includes(v));
+  // The sidebar item to light up: a shortcut for this exact page first, then the place it belongs to
+  const railItemOf = v => {
+    const on = railCfg.on;
+    return EXTRAS.find(p => on.includes(p.id) && viewsOf(p).includes(v)) || PLACES.find(p => on.includes(p.id) && viewsOf(p).includes(v));
+  };
 
   /* ---------- Background: slow liquid greys behind the glass ---------- */
   const bg = document.createElement("div");
@@ -83,10 +127,25 @@
   /* ---------- Left rail ---------- */
   const rail = document.createElement("nav");
   rail.className = "gl-rail"; rail.setAttribute("aria-label", "Main");
-  rail.innerHTML = PLACES.map(p => p.panel
-    ? `<button type="button" class="gl-ri" data-place="${p.id}" aria-haspopup="true" aria-expanded="false" aria-controls="gl-subjects">${ic(ICON[p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></button>`
-    : `<a class="gl-ri" href="${p.href}" data-place="${p.id}">${ic(ICON[p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></a>`).join("") +
+  rail.innerHTML = ALL.map(p => p.action
+    ? `<button type="button" class="gl-ri" data-place="${p.id}" data-g-act="${p.action}" aria-label="${p.label}">${ic(ICON[p.icon])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></button>`
+    : p.panel
+    ? `<button type="button" class="gl-ri" data-place="${p.id}" aria-haspopup="true" aria-expanded="false" aria-controls="gl-subjects">${ic(ICON[p.icon || p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></button>`
+    : `<a class="gl-ri" href="${p.href}" data-place="${p.id}">${ic(ICON[p.icon || p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></a>`).join("") +
     `<i class="gl-rsep" aria-hidden="true"></i><button type="button" class="gl-ri" data-g-install hidden aria-label="Install Orbit as an app">${ic(ICON.install)}<span class="gl-tip">Install app</span><span class="gl-rl">Install</span></button><button type="button" class="gl-ri" data-g-settings aria-label="Settings">${ic(ICON.settings)}<span class="gl-tip">Settings</span><span class="gl-rl">Settings</span></button>`;
+  // Your choice of items, in your order (Settings → Sidebar)
+  function drawRail() {
+    const sep = rail.querySelector(".gl-rsep");
+    railCfg.order.forEach(id => { const el = rail.querySelector(`:scope > [data-place="${id}"]`); if (el) { rail.insertBefore(el, sep); el.hidden = !railCfg.on.includes(id); } });
+    root.classList.toggle("gl-rail-names", railCfg.names === "on");
+  }
+  drawRail();
+  rail.addEventListener("click", e => {
+    const b = e.target.closest("[data-g-act]");
+    if (!b) return;
+    if (b.dataset.gAct === "focus") { if (typeof openFocus === "function") openFocus(); }
+    else if (b.dataset.gAct === "cards") { if (typeof startStudy === "function") startStudy("all:", "cards", "due"); }
+  });
   // The rail and, above it, a round search button share one column on the left
   const side = document.createElement("div");
   side.className = "gl-side";
@@ -158,10 +217,10 @@
 
   /* ---------- Following the page ---------- */
   function sync() {
-    const v = here(), place = placeOf(v);
+    const v = here(), place = placeOf(v), item = railItemOf(v);
     root.dataset.gview = v;
     rail.querySelectorAll("[data-place]").forEach(a => {
-      const on = place && a.dataset.place === place.id;
+      const on = item && a.dataset.place === item.id;
       if (a.tagName === "A") on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
       else a.classList.toggle("on", !!on);
     });
@@ -386,85 +445,204 @@
   }
 
   /* ==========================================================
-     SUBJECT MODES: Learn, Practise and Review on a rail on the right (a
-     three-way switch above the bottom bar on a phone). The tabs at the top
-     show only the current mode's tools, so a subject's 8 to 13 tabs become
-     a choice of three, then a few.
+     SUBJECT TOOLS: a rail on the right, the twin of the one on the left,
+     shown only on a subject's page. It holds the subject's tabs (Topics,
+     Practice questions, Flashcards…) in place of the old row at the top,
+     and, while a subtopic is open, that subtopic's tools instead: Notes,
+     Flashcards, Quiz, Teach back, Sheet, Blurt. On a phone it is one round
+     button that opens the list.
      ========================================================== */
-  const MODE_OF = {
-    topics: "learn", quotes: "learn", studies: "learn", eqsheet: "learn", maps: "learn",
-    vocab: "learn", tenses: "learn", verbs: "learn", structures: "learn", connectives: "learn", phrases: "learn",
-    practice: "practise", cards: "practise", blurt: "practise", diagrams: "practise", practicals: "practise", lab: "practise", speaking: "practise",
-    mistakes: "review", essays: "review", mastery: "review"
+  const T = {
+    maps: '<circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="m6.6 7.3 3.3 3M17.4 7.3l-3.3 3M6.6 16.7l3.3-3M17.4 16.7l-3.3-3"/>',
+    mistakes: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+    mastery: '<circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/>',
+    essays: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 10h7M9 13.5h7M9 17h4"/>',
+    quotes: '<path d="M10 7H6.5A1.5 1.5 0 0 0 5 8.5V12h5V7zM10 12c0 3-1.5 5-4 5.5M19 7h-3.5A1.5 1.5 0 0 0 14 8.5V12h5V7zM19 12c0 3-1.5 5-4 5.5"/>',
+    studies: '<rect x="4" y="3" width="13" height="17" rx="2"/><circle cx="15.5" cy="15.5" r="3.5"/><path d="m18 18 3 3M7.5 8h6M7.5 11.5h3"/>',
+    eqsheet: '<path d="M17 5H7l5 7-5 7h10"/>',
+    vocab: '<path d="m3.5 18 4.5-12 4.5 12M5.2 13.5h5.6"/><path d="M15 12.5a2.5 2.5 0 0 1 5 0V18M20 15.5h-2.7a2.3 2.3 0 0 0 0 4.5c1.4 0 2.7-1 2.7-2.6"/>',
+    tenses: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    verbs: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+    structures: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="7" rx="1.5"/>',
+    connectives: '<path d="M9.5 14.5 14.5 9.5M10.5 6.5l1.8-1.8a4 4 0 0 1 5.7 5.7l-1.8 1.8M13.5 17.5l-1.8 1.8a4 4 0 0 1-5.7-5.7l1.8-1.8"/>',
+    phrases: '<path d="M4.5 5h15v10.5H10L5.5 19.5v-4h-1z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
+    diagrams: '<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.5"/>',
+    practicals: '<path d="M9.5 3h5M10.5 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L13.5 9V3"/><path d="M7.5 15h9"/>',
+    lab: '<path d="M8 3h8M9 3v5.5L4.5 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.8-3L15 8.5V3"/><circle cx="10" cy="16" r="1"/><circle cx="14" cy="14" r=".8"/>',
+    speaking: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'
   };
-  const MODES = [["learn", "Learn"], ["practise", "Practise"], ["review", "Review"]];
-  const modeOf = id => MODE_OF[id] || "practise";
-  const lastIn = {}; // the tool last used in each mode, per subject
-  const modes = document.createElement("nav");
-  modes.className = "gl-modes"; modes.hidden = true; modes.setAttribute("aria-label", "Ways to revise");
-  body.appendChild(modes);
+  /* Names and icons for a subtopic's tools, shown on the right-hand rail */
+  const SHORT = { "Flashcards": "Flashcards", "Quiz": "Quiz", "Teach it back": "Teach back", "Revision sheet": "Sheet", "Blurt it": "Blurt", "Show notes": "Blurt" };
+  const PHONE_SHORT = { "Flashcards": "Cards", "Teach it back": "Teach" };
+  const SD_ICON = { "Flashcards": ICON.cards, "Quiz": ICON.quiz, "Teach it back": ICON.teach, "Revision sheet": ICON.sheet, "Blurt it": ICON.blurt, "Show notes": ICON.blurt };
+  const toolIcon = id => T[id] || ({ topics: ICON.learn, practice: ICON.practise, cards: ICON.cards, blurt: ICON.blurt })[id] || ICON.notes;
+  const tools = document.createElement("nav");
+  tools.className = "gl-tools"; tools.hidden = true; tools.setAttribute("aria-label", "Subject tools");
+  tools.innerHTML = '<div class="gl-trail"></div>';
+  const trail = tools.firstChild;
+  // Phone: one round button showing the current tool, which opens the list
+  const tfab = document.createElement("button");
+  tfab.type = "button"; tfab.className = "gl-tfab"; tfab.hidden = true;
+  tfab.setAttribute("aria-haspopup", "true"); tfab.setAttribute("aria-expanded", "false");
+  body.append(tools, tfab);
   const curDef = () => (typeof SUBJECTS !== "undefined" ? SUBJECTS.find(d => d.view === here()) : null);
   const segOf = def => def && def.el && def.el.root.querySelector(".s-main > .seg");
-  function drawModes() {
-    const def = curDef(), seg = segOf(def);
-    if (!def || !seg) { modes.hidden = true; return; }
-    const btns = [...seg.querySelectorAll("[data-seg]")];
-    btns.forEach(b => { b.dataset.glMode = modeOf(b.dataset.seg); });
-    const on = btns.find(b => b.getAttribute("aria-selected") === "true") || btns[0];
-    const mode = modeOf(on.dataset.seg);
-    (lastIn[def.view] = lastIn[def.view] || {})[mode] = on.dataset.seg;
-    seg.dataset.glMode = mode;
-    const has = new Set(btns.map(b => b.dataset.glMode));
-    modes.innerHTML = MODES.filter(([m]) => has.has(m)).map(([m, label]) =>
-      `<button type="button" data-gl-mode="${m}" aria-pressed="${m === mode}">${ic(ICON[m])}<span>${label}</span></button>`).join("");
-    modes.hidden = false;
-    requestAnimationFrame(() => { if (typeof positionSeg === "function") positionSeg(def); });
+  const phoneMq = matchMedia("(max-width: 899px)");
+  function setToolsOpen(open) {
+    tools.classList.toggle("open", open);
+    tfab.setAttribute("aria-expanded", String(open));
   }
-  modes.addEventListener("click", e => {
-    const b = e.target.closest("[data-gl-mode]"), def = curDef(), seg = segOf(def);
+  const btnHTML = (attrs, icon, label, on, short) => `<button type="button" class="gl-ri" ${attrs}${on ? ' aria-current="true"' : ""} aria-label="${esc(label)}">${ic(icon)}<span class="gl-tip">${esc(label)}</span><span class="gl-rl"${short ? ` data-s="${esc(short)}"` : ""}>${esc(label)}</span></button>`;
+  // An open subtopic: its own tools (Notes, Flashcards, Quiz, Teach back, Sheet, Blurt)
+  const openSub = def => (def && def.el.detail && !def.el.detail.hidden && def.el.detail.querySelector(".sub-detail")) || null;
+  const subTiles = box => [...box.querySelectorAll(".res-grid .res-tile")];
+  const blurting = tiles => tiles.some(t => t.hasAttribute("data-blurtdetail") && t.getAttribute("aria-pressed") === "true");
+  function drawTools() {
+    const def = curDef(), seg = segOf(def);
+    if (!def || !seg) { tools.hidden = tfab.hidden = true; setToolsOpen(false); return; }
+    const box = openSub(def), tiles = box ? subTiles(box) : [];
+    let cur;
+    if (box && tiles.length) {
+      const blurt = blurting(tiles);
+      tools.setAttribute("aria-label", "Revise this subtopic");
+      trail.innerHTML = btnHTML('data-sd="notes"', ICON.notes, "Notes", !blurt) + tiles.map((t, i) => {
+        const title = ((t.querySelector("b") || {}).textContent || "").trim();
+        const label = SHORT[title] || title, on = t.hasAttribute("data-blurtdetail") && blurt;
+        return btnHTML(`data-sd="${i}"`, SD_ICON[title] || ICON.notes, label, on, PHONE_SHORT[title]);
+      }).join("");
+      cur = blurt ? ["Blurt", ICON.blurt] : ["Notes", ICON.notes];
+    } else {
+      // The subject's own tabs, nothing more
+      const btns = [...seg.querySelectorAll("[data-seg]")];
+      const on = btns.find(b => b.getAttribute("aria-selected") === "true") || btns[0];
+      tools.setAttribute("aria-label", def.title + " tools");
+      trail.innerHTML = btns.map(b => btnHTML(`data-tool="${esc(b.dataset.seg)}"`, toolIcon(b.dataset.seg), b.textContent.trim(), b === on)).join("");
+      cur = [on.textContent.trim(), toolIcon(on.dataset.seg)];
+    }
+    tfab.innerHTML = `${ic(cur[1])}<span>${esc(cur[0])}</span>`;
+    tfab.setAttribute("aria-label", "Tools: " + cur[0]);
+    tools.hidden = false; tfab.hidden = false;
+  }
+  trail.addEventListener("click", e => {
+    const def = curDef(), seg = segOf(def), sd = e.target.closest("[data-sd]");
+    if (sd) {
+      const box = openSub(def);
+      if (!box) return;
+      const tiles = subTiles(box);
+      setToolsOpen(false);
+      if (sd.dataset.sd === "notes") {
+        if (blurting(tiles)) box.querySelector(".res-grid [data-blurtdetail]")?.click();
+        const notes = def.el.detail.querySelector(".notes");
+        if (notes) scrollTo({ top: Math.max(0, notes.getBoundingClientRect().top + scrollY - 120), behavior: reduce() ? "auto" : "smooth" });
+      } else tiles[+sd.dataset.sd]?.click();
+      requestAnimationFrame(drawTools);
+      return;
+    }
+    const b = e.target.closest("[data-tool]");
     if (!b || !seg) return;
-    const m = b.dataset.glMode, remembered = (lastIn[def.view] || {})[m];
-    const target = (remembered && seg.querySelector(`[data-seg="${remembered}"]`)) || seg.querySelector(`[data-seg][data-gl-mode="${m}"]`);
-    if (target) target.click();
-    drawModes();
+    seg.querySelector(`[data-seg="${b.dataset.tool}"]`)?.click();
+    setToolsOpen(false);
+    drawTools();
     scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" });
   });
-  document.addEventListener("click", e => { if (e.target.closest(".subject-view .seg [data-seg]")) requestAnimationFrame(drawModes); });
-  addEventListener("hashchange", () => requestAnimationFrame(drawModes));
-  if (typeof setSeg === "function") { const was = setSeg; setSeg = function () { const out = was.apply(this, arguments); requestAnimationFrame(drawModes); return out; }; }
-  drawModes();
-
-  /* ==========================================================
-     SUBTOPIC SWITCHER: inside an open subtopic, one bar that stays at the
-     top while you scroll: Notes, Flashcards, Quiz, Blurt, Teach back and
-     Sheet, all for that subtopic. It drives the page's own tools.
-     ========================================================== */
-  const SHORT = { "Flashcards": "Flashcards", "Quiz": "Quiz", "Teach it back": "Teach back", "Revision sheet": "Sheet", "Blurt it": "Blurt", "Show notes": "Blurt" };
-  function subSwitcher(def) {
-    const box = def && def.el && def.el.detail && def.el.detail.querySelector(".sub-detail");
-    if (!box) return;
-    const tiles = [...box.querySelectorAll(".res-grid .res-tile")];
-    if (!tiles.length) return;
-    box.querySelector(":scope > .gl-sdsw")?.remove();
-    const bar = document.createElement("div");
-    bar.className = "gl-sdsw"; bar.setAttribute("role", "toolbar"); bar.setAttribute("aria-label", "Revise this subtopic");
-    const blurting = tiles.some(t => t.hasAttribute("data-blurtdetail") && t.getAttribute("aria-pressed") === "true");
-    const attrs = t => [...t.attributes].filter(a => a.name.startsWith("data-") || a.name === "aria-pressed").map(a => `${a.name}="${esc(a.value)}"`).join(" ");
-    bar.innerHTML = `<button type="button" class="gl-sd-notes" aria-pressed="${!blurting}">Notes</button>` + tiles.map(t => {
-      const title = (t.querySelector("b") || {}).textContent || "";
-      return `<button type="button" ${attrs(t)}>${esc(SHORT[title] || title)}</button>`;
-    }).join("");
-    const title = box.querySelector(":scope > .page-title");
-    (title || box.firstChild).after(bar);
-    bar.querySelector(".gl-sd-notes").addEventListener("click", () => {
-      if (blurting) box.querySelector(".res-grid [data-blurtdetail]")?.click();
-      const notes = def.el.detail.querySelector(".notes");
-      if (notes) scrollTo({ top: Math.max(0, notes.getBoundingClientRect().top + scrollY - 140), behavior: reduce() ? "auto" : "smooth" });
-    });
+  tfab.addEventListener("click", () => setToolsOpen(!tools.classList.contains("open")));
+  document.addEventListener("pointerdown", e => { if (tools.classList.contains("open") && !tools.contains(e.target) && !tfab.contains(e.target)) setToolsOpen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && tools.classList.contains("open")) { setToolsOpen(false); tfab.focus(); } });
+  phoneMq.addEventListener?.("change", () => setToolsOpen(false));
+  document.addEventListener("click", e => { if (e.target.closest(".subject-view")) requestAnimationFrame(drawTools); });
+  // Opening or closing a subtopic swaps what the rail holds
+  if (typeof SUBJECTS !== "undefined") {
+    const watch = new MutationObserver(() => requestAnimationFrame(drawTools));
+    SUBJECTS.forEach(d => { if (d.el && d.el.detail) watch.observe(d.el.detail, { attributes: true, attributeFilter: ["hidden"] }); });
   }
+  addEventListener("hashchange", () => requestAnimationFrame(drawTools));
+  if (typeof setSeg === "function") { const was = setSeg; setSeg = function () { const out = was.apply(this, arguments); requestAnimationFrame(drawTools); return out; }; }
+  drawTools();
+
   if (typeof renderSubjectDetail === "function" && typeof SUBJECTS !== "undefined") {
     const was = renderSubjectDetail;
-    renderSubjectDetail = function (def) { const out = was.apply(this, arguments); try { subSwitcher(def); } catch (e) { console.error(e); } return out; };
+    renderSubjectDetail = function () { const out = was.apply(this, arguments); requestAnimationFrame(drawTools); return out; };
+  }
+
+  /* ==========================================================
+     SETTINGS → SIDEBAR: choose what's on the left rail, its order, and
+     whether names show under the icons. Saved on this device.
+     ========================================================== */
+  function railRowsHTML() {
+    const shown = railCfg.on.length;
+    const row = (id, i, list) => {
+      const p = ALL.find(x => x.id === id), on = railCfg.on.includes(id);
+      return `<li class="gl-rc-row${on ? " on" : ""}" data-rc="${id}">
+        <span class="gl-rc-ic" aria-hidden="true">${ic(ICON[p.icon || p.id])}</span>
+        <span class="gl-rc-t"><b>${esc(p.label)}</b><small>${esc(p.note || NOTE[p.id] || "")}</small></span>
+        ${on ? `<button type="button" class="gl-rc-mv" data-rc-move="-1" aria-label="Move ${esc(p.label)} up"${i === 0 ? " disabled" : ""}>${ic(ICON.up)}</button><button type="button" class="gl-rc-mv" data-rc-move="1" aria-label="Move ${esc(p.label)} down"${i === list.length - 1 ? " disabled" : ""}>${ic(ICON.down)}</button>` : ""}
+        <button type="button" class="gl-rc-sw" role="switch" aria-checked="${on}" aria-label="Show ${esc(p.label)} on the sidebar"${!on && shown >= RAIL_MAX ? " disabled" : ""}><i></i></button>
+      </li>`;
+    };
+    const onList = railCfg.order.filter(id => railCfg.on.includes(id));
+    const offList = railCfg.order.filter(id => !railCfg.on.includes(id));
+    return `<p class="gl-rc-h">On the sidebar <span>${shown} of ${RAIL_MAX}</span></p><ol class="gl-rc-list">${onList.map(row).join("") || '<li class="gl-rc-empty">Nothing yet: switch something on below.</li>'}</ol>` +
+      `<p class="gl-rc-h">More to add</p><ul class="gl-rc-list">${offList.map(row).join("")}</ul>`;
+  }
+  function railSettings() {
+    const look = document.getElementById("pp-sec-look");
+    if (!look) return false;
+    if (document.getElementById("pp-sec-rail")) return true;
+    const sec = document.createElement("section");
+    sec.className = "pp-section"; sec.id = "pp-sec-rail";
+    sec.innerHTML = `<h2 class="pp-sec" tabindex="-1">Sidebar</h2><div class="pp-grid">
+      <div class="pref-group pp-x pp-wide gl-rc"><h3>What's on it</h3><div class="gl-rc-box"></div>
+        <p class="pref-hint">Up to ${RAIL_MAX}, so it still fits along the bottom of a phone. Settings always stays at the end, and anything you take off can still be found with search.</p></div>
+      <div class="pref-group pp-x"><h3>Names</h3><div class="chips">
+        <button type="button" class="chip" data-rc-names="off">Icons only</button><button type="button" class="chip" data-rc-names="on">Icons and names</button></div>
+        <p class="pref-hint">Icons only shows a name when you point at one.</p>
+        <button type="button" class="chip gl-rc-reset" data-rc-reset>Put the sidebar back how it was</button></div></div>`;
+    look.after(sec);
+    const box = sec.querySelector(".gl-rc-box");
+    const paint = () => {
+      box.innerHTML = railRowsHTML();
+      sec.querySelectorAll("[data-rc-names]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.rcNames === railCfg.names)));
+    };
+    const commit = focusSel => {
+      saveRail(); drawRail(); sync(); paint();
+      if (focusSel) box.querySelector(focusSel)?.focus();
+    };
+    sec.addEventListener("click", e => {
+      const row = e.target.closest("[data-rc]"), id = row && row.dataset.rc;
+      if (e.target.closest(".gl-rc-sw") && id) {
+        if (railCfg.on.includes(id)) railCfg.on = railCfg.on.filter(x => x !== id);
+        else if (railCfg.on.length < RAIL_MAX) {
+          // A newly added item goes to the end of the sidebar
+          const onList = railCfg.order.filter(x => railCfg.on.includes(x));
+          railCfg.on.push(id);
+          railCfg.order = onList.concat(id, railCfg.order.filter(x => !railCfg.on.includes(x)));
+        }
+        commit(`[data-rc="${id}"] .gl-rc-sw`);
+      } else if (e.target.closest("[data-rc-move]") && id) {
+        const dir = +e.target.closest("[data-rc-move]").dataset.rcMove;
+        const onList = railCfg.order.filter(x => railCfg.on.includes(x));
+        const j = onList.indexOf(id), k = j + dir;
+        if (k < 0 || k >= onList.length) return;
+        [onList[j], onList[k]] = [onList[k], onList[j]];
+        railCfg.order = onList.concat(railCfg.order.filter(x => !railCfg.on.includes(x)));
+        const sel = `[data-rc="${id}"] [data-rc-move="${dir}"]`;
+        commit(box.querySelector(sel) ? sel : `[data-rc="${id}"] [data-rc-move="${-dir}"]`);
+        if (box.querySelector(sel)?.disabled) box.querySelector(`[data-rc="${id}"] [data-rc-move="${-dir}"]`)?.focus();
+      } else if (e.target.closest("[data-rc-names]")) {
+        railCfg.names = e.target.closest("[data-rc-names]").dataset.rcNames;
+        commit();
+      } else if (e.target.closest("[data-rc-reset]")) {
+        railCfg = RAIL_DEFAULT();
+        commit();
+        if (typeof toast === "function") toast("Sidebar put back how it was.");
+      }
+    });
+    paint();
+    return true;
+  }
+  if (!railSettings()) {
+    const ob = new MutationObserver(() => { if (railSettings()) ob.disconnect(); });
+    ob.observe(body, { childList: true, subtree: true });
   }
 
   /* ---------- A light that follows the pointer across glass ---------- */
