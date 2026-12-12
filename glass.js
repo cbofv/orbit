@@ -339,6 +339,78 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) drawHome(); });
   setInterval(() => { if (!document.hidden) drawHome(); }, 30000);
 
+  /* ==========================================================
+     SUBJECT PAGES: a night-sky hero with the subject's planet, its exams
+     and its topic mix, a Focus next strip, and the topics as tiles
+     ========================================================== */
+  const STAGE_NAMES = ["Star", "Dwarf planet", "Rocky planet", "Ice giant", "Gas giant", "Ringed giant"];
+  const stageAt = sc => sc >= 90 ? 5 : sc >= 75 ? 4 : sc >= 50 ? 3 : sc >= 25 ? 2 : sc >= 1 ? 1 : 0;
+  const SUB_RANK = { red: 3, amber: 2, "": 1, green: 0 };
+  const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  function subjectHero(def) {
+    const host = def && def.el && def.el.topics;
+    if (!host || typeof ragCounts !== "function") return;
+    let hero = host.querySelector(":scope > .gl-shero"), strip = host.querySelector(":scope > .gl-sfocus");
+    if (!hero) {
+      hero = document.createElement("section"); hero.className = "gl-shero";
+      strip = document.createElement("div"); strip.className = "gl-sfocus";
+      host.prepend(hero, strip);
+    }
+    const now = new Date(), c = ragCounts(def.subs), st = stageAt(c.score);
+    const ex = (typeof EXAMS !== "undefined" ? EXAMS : []).filter(x => x.subject === def.subject && x.end > now);
+    const next = ex[0];
+    const days = next ? Math.max(0, Math.ceil((next.start - now) / 864e5)) : null;
+    const weekAgo = new Date(now); weekAgo.setDate(now.getDate() - 6);
+    const sess = (typeof store !== "undefined" ? store.sessions : []).filter(x => x.subject === def.subject);
+    const week = sess.filter(x => x.date >= isoD(weekAgo)).reduce((a, x) => a + (+x.minutes || 0), 0);
+    const last = sess.map(x => x.date).sort().pop();
+    const focus = def.subs.map((x, i) => ({ x, r: syl.ratings[x.key] || "", i }))
+      .filter(f => f.r !== "green").sort((a, b) => SUB_RANK[b.r] - SUB_RANK[a.r] || a.i - b.i).slice(0, 6);
+    const none = c.total - c.rated, pct = n => c.total ? (n / c.total) * 100 : 0;
+    const mix = [["g", c.green], ["a", c.amber], ["r", c.red], ["n", none]].map(([k, n]) => n ? `<i class="gl-mix-${k}" style="width:${pct(n)}%"></i>` : "").join("");
+    const eyebrow = (def.el.root.querySelector(".o-shead .eyebrow") || {}).textContent || "";
+    const fmtD = d => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    hero.setAttribute("aria-label", `${def.title} overview`);
+    hero.innerHTML = `
+      <div class="gl-sh-sky" aria-hidden="true"><i class="gl-sh-orbit"></i><i class="gl-sh-planet gl-st${st}"></i></div>
+      <div class="gl-sh-main">
+        <p class="gl-sh-eye">${esc(eyebrow)}</p>
+        <h2 class="gl-sh-title">${esc(def.title)}</h2>
+        <p class="gl-sh-stage"><b>${c.score}%</b> confident <span>·</span> ${STAGE_NAMES[st]}</p>
+        <div class="gl-sh-acts">
+          ${focus.length ? `<button type="button" class="gl-sh-go" data-open="${esc(focus[0].x.key)}"><span>Revise</span><em>${esc(focus[0].x.name)}</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>` : ""}
+          ${def.noCards ? "" : `<button type="button" class="gl-sh-btn" data-gl-seg="cards">${ic(ICON.cards)}Flashcards</button>`}
+          <button type="button" class="gl-sh-btn" data-o-act="log">${ic(ICON.log)}Log a session</button>
+        </div>
+      </div>
+      <div class="gl-sh-stats">
+        <div class="gl-sh-stat"><span class="gl-sh-k">Next exam</span>${next ? `<b>${days}<small>days</small></b><span class="gl-sh-s">${esc(next.paper)} · ${fmtD(next.start)}</span>` : `<b>–</b><span class="gl-sh-s">None scheduled</span>`}</div>
+        <div class="gl-sh-stat gl-sh-wide"><span class="gl-sh-k">Subtopics</span><span class="gl-sh-mix" role="img" aria-label="${c.green} confident, ${c.amber} getting there, ${c.red} struggled, ${none} not rated">${mix}</span>
+          <span class="gl-sh-legend"><span><i class="gl-mix-g"></i>${c.green} confident</span><span><i class="gl-mix-a"></i>${c.amber} getting there</span><span><i class="gl-mix-r"></i>${c.red} struggled</span><span><i class="gl-mix-n"></i>${none} not rated</span></span></div>
+        <div class="gl-sh-stat"><span class="gl-sh-k">This week</span><b>${week ? esc(fmtTime(week)) : "0m"}</b><span class="gl-sh-s">${last ? "Last " + esc(new Date(last + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })) : "Not studied yet"}</span></div>
+        ${ex.length > 1 ? `<div class="gl-sh-stat"><span class="gl-sh-k">Papers</span><span class="gl-sh-papers">${ex.slice(0, 4).map(x => `<span>${esc(x.paper)}<em>${Math.max(0, Math.ceil((x.start - now) / 864e5))}d</em></span>`).join("")}</span></div>` : ""}
+      </div>`;
+    strip.hidden = !focus.length;
+    strip.innerHTML = focus.length ? `<span class="gl-sf-k">Focus next</span><div class="gl-sf-row">${focus.map(f => `<button type="button" data-open="${esc(f.x.key)}"><i class="gl-mix-${f.r === "red" ? "r" : f.r === "amber" ? "a" : "n"}"></i><b>${esc(f.x.name)}</b><span>${esc(f.x.topic.name)}</span></button>`).join("")}</div>` : "";
+  }
+  if (typeof renderSubject === "function" && typeof SUBJECTS !== "undefined") {
+    const before = renderSubject;
+    renderSubject = function (def) {
+      const out = before.apply(this, arguments);
+      if (def && !def.stale) { try { subjectHero(def); } catch (e) { console.error(e); } }
+      return out;
+    };
+    SUBJECTS.forEach(def => { if (!def.stale) try { subjectHero(def); } catch (e) {} });
+    addEventListener("hashchange", () => { const def = SUBJECTS.find(d => "#" + d.view === location.hash); if (def && !def.stale) subjectHero(def); });
+    document.addEventListener("click", e => {
+      const b = e.target.closest("[data-gl-seg]");
+      if (!b) return;
+      const view = b.closest(".subject-view");
+      view && view.querySelector(`.seg [data-seg="${b.dataset.glSeg}"]`)?.click();
+      scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" });
+    });
+  }
+
   /* ---------- A light that follows the pointer across glass ---------- */
   let lit = null, litRaf = 0, px = 0, py = 0;
   document.addEventListener("pointermove", e => {
