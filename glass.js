@@ -340,8 +340,8 @@
   setInterval(() => { if (!document.hidden) drawHome(); }, 30000);
 
   /* ==========================================================
-     SUBJECT PAGES: a night-sky hero with the subject's planet, its exams
-     and its topic mix, a Focus next strip, and the topics as tiles
+     SUBJECT PAGES: a clean header with what to revise, the exams and the
+     topic mix, a Focus next strip; topics stay dropdowns
      ========================================================== */
   const STAGE_NAMES = ["Star", "Dwarf planet", "Rocky planet", "Ice giant", "Gas giant", "Ringed giant"];
   const stageAt = sc => sc >= 90 ? 5 : sc >= 75 ? 4 : sc >= 50 ? 3 : sc >= 25 ? 2 : sc >= 1 ? 1 : 0;
@@ -372,7 +372,6 @@
     const fmtD = d => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
     hero.setAttribute("aria-label", `${def.title} overview`);
     hero.innerHTML = `
-      <div class="gl-sh-sky" aria-hidden="true"><i class="gl-sh-orbit"></i><i class="gl-sh-planet gl-st${st}"></i></div>
       <div class="gl-sh-main">
         <p class="gl-sh-eye">${esc(eyebrow)}</p>
         <h2 class="gl-sh-title">${esc(def.title)}</h2>
