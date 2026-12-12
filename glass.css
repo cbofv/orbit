@@ -92,7 +92,12 @@
 [data-ui="glass"] #o .cal-grid { background: var(--g-glass); box-shadow: var(--g-shine), var(--g-drop); border-radius: 24px; overflow: hidden; }
 
 /* Panels that float over the page */
-[data-ui="glass"] #o :is(.sheet, .o-spot-box, .o-widget-pop, .o-folder, .toast, .nav-results, .qx-sheet, [role="menu"]) {
+[data-ui="glass"] #o :is(.sheet,
+.o-spot-box,
+.toast,
+.nav-results,
+.qx-sheet,
+[role="menu"]) {
   background-color: var(--g-solid) !important; border: 1px solid var(--g-edge) !important; color: var(--ink);
   backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur);
   box-shadow: var(--g-shine), 0 40px 100px -30px rgba(20,20,30,.35) !important;
@@ -132,7 +137,17 @@
 [data-ui="glass"] #o :is(h2, h3) { letter-spacing: -.025em; }
 [data-ui="glass"] #o .eyebrow { color: var(--ink-faint); letter-spacing: .01em; }
 /* Descriptions of what things do are left out */
-[data-ui="glass"] #o :is(.page-sub, .pref-hint, .vt-note, .sync-note, .pp-tips, .tc-note, .tst-blurb, .study-hint, .o-folder-hint, .radar-note, .qx-hero-hint, .pp-op > span:not(.pp-op-pic)) { display: none !important; }
+[data-ui="glass"] #o :is(.page-sub,
+.pref-hint,
+.vt-note,
+.sync-note,
+.pp-tips,
+.tc-note,
+.tst-blurb,
+.study-hint,
+.radar-note,
+.qx-hero-hint,
+.pp-op > span:not(.pp-op-pic)) { display: none !important; }
 
 /* ---------- Top corners ---------- */
 [data-ui="glass"] #o .topbar, [data-ui="glass"].side-hidden #o .topbar { background: transparent; border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
@@ -155,8 +170,7 @@
 }
 [data-ui="glass"] #o .topbar > .dock .icon-btn { width: 34px; height: 34px; color: var(--ink-soft); }
 [data-ui="glass"] #o .topbar > .dock .icon-btn:hover { background: rgba(0,0,0,.05); color: var(--ink); }
-[data-ui="glass"] #o .o-widget { background: transparent; color: var(--ink); margin-right: 2px; }
-[data-ui="glass"] #o .o-widget:hover { background: rgba(0,0,0,.05); }
+
 [data-ui="glass"] #o .o-search { width: 34px; min-width: 0; padding: 0; justify-content: center; background: transparent; color: var(--ink-soft); }
 [data-ui="glass"] #o .o-search span { display: none; }
 [data-ui="glass"] #o .ft-pill { background: #0b0b0c; color: #fff; }
@@ -165,7 +179,7 @@
 }
 
 /* The old bottom dock is replaced by the rail and the quick-tools dock */
-[data-ui="glass"] #o .o-dock-wrap { display: none !important; }
+
 .gl-rail, .gl-dockwrap, .gl-tabs, .gl-pop { display: none; }
 
 /* ---------- Left rail ---------- */
@@ -250,8 +264,8 @@
   [data-ui="glass"] #o main, [data-ui="glass"].side-hidden #o main { padding-left: calc(var(--g-rail) + 28px); padding-right: 40px; padding-bottom: 140px; }
 }
 /* Messages drop in at the top, clear of the dock */
-[data-ui="glass"] #o .toast, [data-ui="glass"] #o.o-dock-open .toast { top: auto; left: auto; right: 24px; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px) !important; transform: none; max-width: min(360px, calc(100vw - 48px)); }
-@media (max-width: 899px) { [data-ui="glass"] #o .toast, [data-ui="glass"] #o.o-dock-open .toast { left: 12px; right: 12px; max-width: none; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px) !important; } }
+[data-ui="glass"] #o .toast { top: auto; left: auto; right: 24px; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px) !important; transform: none; max-width: min(360px, calc(100vw - 48px)); }
+@media (max-width: 899px) { [data-ui="glass"] #o .toast { left: 12px; right: 12px; max-width: none; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px) !important; } }
 
 /* ==========================================================================
    HOME: three pages, one screen each
@@ -397,7 +411,7 @@
 #o .pp-look-glass i { position: absolute; left: 8px; top: 12px; bottom: 12px; width: 10px; border-radius: 5px; background: rgba(255,255,255,.9); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
 #o .pp-look-glass::after { content: ""; position: absolute; left: 32%; right: 12%; top: 22%; bottom: 22%; border-radius: 10px; background: #0b0b0c; }
 #o .pp-look-orig { background: #000 !important; }
-[data-ui="glass"] #o #pp-sec-dock, [data-ui="glass"] #o .pp-tabs [data-sec="dock"] { display: none; }
+[data-ui="glass"] #o .pp-tabs [data-sec="dock"] { display: none; }
 [data-ui="glass"] #o .toast button { color: var(--ink); font-weight: 600; }
 [data-ui="glass"] #o .toast:not(.show) { transform: translateY(12px); }
 
@@ -499,9 +513,9 @@
 [data-ui="glass"] #o .subject-view .rag-dot { flex: none; width: 36px; height: 36px; margin: 0; }
 [data-ui="glass"] #o .subject-view .rag-dot i { width: 15px; height: 15px; box-sizing: border-box; border: 1.5px dashed #b4b4ba; background: none; box-shadow: none; transition: background .25s, border-color .25s, transform .25s var(--g-ease); }
 [data-ui="glass"] #o .subject-view .rag-dot:hover i { border-color: #0b0b0c; transform: scale(1.12); }
-[data-ui="glass"] #o .subject-view .rag-dot[data-r="red"] i { border: 1.5px solid #0b0b0c; background: radial-gradient(circle, #0b0b0c 0 2.4px, transparent 3px); box-shadow: none; }
-[data-ui="glass"] #o .subject-view .rag-dot[data-r="amber"] i { border: 1.5px solid #0b0b0c; background: conic-gradient(#0b0b0c 0 50%, transparent 0); box-shadow: none; }
-[data-ui="glass"] #o .subject-view .rag-dot[data-r="green"] i { border: 1.5px solid #0b0b0c; background: #0b0b0c; box-shadow: 0 0 0 3px rgba(0, 0, 0, .07); }
+[data-ui="glass"] #o .subject-view .rag-dot[data-r="red"] i { border: 0; background: var(--rag-r, #ff5f57); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rag-r, #ff5f57) 18%, transparent); }
+[data-ui="glass"] #o .subject-view .rag-dot[data-r="amber"] i { border: 0; background: var(--rag-a, #febc2e); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rag-a, #febc2e) 20%, transparent); }
+[data-ui="glass"] #o .subject-view .rag-dot[data-r="green"] i { border: 0; background: var(--rag-g, #28c840); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rag-g, #28c840) 18%, transparent); }
 [data-ui="glass"] #o .subject-view .s-topics .sub-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 11px 4px 11px 2px; border-radius: 12px; color: var(--ink); font-size: .94rem; font-weight: 500; }
 [data-ui="glass"] #o .subject-view .s-topics .sub-link > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-ui="glass"] #o .subject-view .s-topics .sub-link::after { order: 2; flex: none; color: var(--ink-faint); font-size: .74rem; font-weight: 500; }

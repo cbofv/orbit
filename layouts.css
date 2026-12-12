@@ -35,7 +35,6 @@
   #o #prefs.prefs-page .pp-section:first-of-type > .pp-sec { margin-top: 0; }
 }
 
-
 /* ==========================================================================
    SUBJECT NOTES: when a subtopic is open on a wider screen, every topic sits
    in a sidebar beside the notes (app.js renderTopicNav)

@@ -24,10 +24,7 @@
 (function () {
   "use strict";
   const root = document.documentElement, body = document.body;
-  const startUi = root.dataset.ui || "glass";
-  new MutationObserver(() => { if ((root.dataset.ui || "glass") !== startUi) location.reload(); })
-    .observe(root, { attributes: true, attributeFilter: ["data-ui"] });
-  if (startUi !== "glass" || typeof TABS === "undefined" || !document.getElementById("view-home")) return;
+  if (typeof TABS === "undefined" || !document.getElementById("view-home")) return;
 
   const esc = OrbitUtil.esc;
   const reduce = () => root.classList.contains("reduce-motion");
@@ -353,9 +350,11 @@
     if (typeof openFocus === "function") setTimeout(openFocus, 60);
   }
   let cardStats = null, cardAt = 0;
+  // The cards are built after the first screen shows (app.js, cardsSoon): fill the count in then
+  document.addEventListener("orbit:cards", () => { cardStats = null; if (here() === "home") drawHome(); });
   function cardsDue() {
     if (typeof STUDY_READY === "undefined" || !STUDY_READY) return null;
-    if (!cardStats || Date.now() - cardAt > 30000) { try { cardStats = srsStats(buildCards()); cardAt = Date.now(); } catch (e) { return null; } }
+    if (!cardStats || Date.now() - cardAt > 30000) { try { const cc = cardsSoon(); if (!cc) return null; cardStats = srsStats(cc); cardAt = Date.now(); } catch (e) { return null; } }
     return cardStats;
   }
   const minsToday = () => store.sessions.filter(s => s.date === today()).reduce((a, s) => a + s.minutes, 0);

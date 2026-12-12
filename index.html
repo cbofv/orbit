@@ -19,17 +19,13 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
   try { p = JSON.parse(localStorage.getItem("orbit-prefs") || "{}") || {}; } catch (e) {}
   var d = document.documentElement, sizes = { s: "93.75%", m: "100%", l: "112.5%", xl: "125%" };
   // One theme: Obsidian, deep black with light grey
-  d.dataset.palette = "obsidian";
   d.dataset.theme = "tinted";
-  d.dataset.tone = "oak";
   d.dataset.style = "basic";
-  // Look: Glass (the default) or Original (Settings → Appearance)
-  d.dataset.ui = p.ui === "original" ? "original" : "glass";
-  if (d.dataset.ui === "glass") { d.dataset.palette = "glass"; d.dataset.tone = "paper"; }
+  // One look: Glass (glass.css, glass.js)
+  d.dataset.ui = "glass"; d.dataset.palette = "glass"; d.dataset.tone = "paper";
   d.style.fontSize = sizes[p.size] || "100%";
   var sys = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (p.motion === "reduce" || (p.motion !== "full" && sys)) d.classList.add("reduce-motion");
-  if (p.dockopen === "button") d.dataset.dockopen = "button";
   d.classList.add("side-hidden");
 })();
 </script>
@@ -46,9 +42,9 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="config.js" defer></script>
 <script src="supabase.js?v=59d39487c3" defer></script>
 <script src="account.js?v=eac1bded7f" defer></script>
-<link rel="stylesheet" href="app.css?v=68c751d4e9">
-<link rel="stylesheet" href="ui.css?v=6fac51f1ad">
-<link rel="stylesheet" href="prefs.css?v=d9ec9abf6e">
+<link rel="stylesheet" href="app.css?v=cda8183476">
+<link rel="stylesheet" href="ui.css?v=eff776df1d">
+<link rel="stylesheet" href="prefs.css?v=0cc2f942e4">
 <link rel="stylesheet" href="vault.css?v=d5eb802830">
 <link rel="stylesheet" href="psy-studies.css?v=27dcbd8ea0">
 <link rel="stylesheet" href="quotes.css?v=042b8513ce">
@@ -59,13 +55,13 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <link rel="stylesheet" href="plan.css?v=af4981b052">
 <link rel="stylesheet" href="revision.css?v=617b926ecb">
 <link rel="stylesheet" href="fun.css?v=88d80007f4">
-<link rel="stylesheet" href="phone.css?v=0f6ef13872">
-<link rel="stylesheet" href="layouts.css?v=8143198b35">
-<link rel="stylesheet" href="minimal.css?v=2b34990e57">
+<link rel="stylesheet" href="phone.css?v=db75d7ee12">
+<link rel="stylesheet" href="layouts.css?v=64e18092a9">
+<link rel="stylesheet" href="minimal.css?v=b0e402797f">
 <link rel="stylesheet" href="practice.css?v=5cbe55869c">
 <link rel="stylesheet" href="notes.css?v=550e9ca4e8">
-<link rel="stylesheet" href="glass.css?v=e1d115cc64">
-<script src="prefs.js?v=c0e4860350"></script>
+<link rel="stylesheet" href="glass.css?v=fe2b908379">
+<script src="prefs.js?v=2ac82ae54c"></script>
 <script src="phone.js?v=d0b9d5e490"></script>
 </head>
 <body id="o">
@@ -537,7 +533,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="notes/g9-geography.js?v=2a523895b2" defer></script>
 <script src="notes/g9-psychology.js?v=fac00ecfed" defer></script>
 <script src="notes/videos-science.js?v=022e8f7950" defer></script>
-<script src="app.js?v=864130d88c" defer></script>
+<script src="app.js?v=c37db49f7f" defer></script>
 <script src="spanish-verbs.js?v=e1cfb091c1" defer></script>
 <script src="spanish-data.js?v=29e02a1a8d" defer></script>
 <script src="spanish.js?v=c768bf1c5e" defer></script>
@@ -578,7 +574,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="social.js?v=c24a0c1da9" defer></script>
 <script src="plan.js?v=c86027b323" defer></script>
 <script src="ui.js?v=622b0c31de" defer></script>
-<script src="home-orbit.js?v=43ec804ce4" defer></script>
+<script src="home-orbit.js?v=8b6d94f269" defer></script>
 <script src="revision-data.js?v=cb36d088e4" defer></script>
 <script src="revision.js?v=cb3fcc7714" defer></script>
 <script src="psy-studies-data.js?v=6bb9c5a3e7" defer></script>
@@ -591,7 +587,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="vault.js?v=b9f70e2eb0" defer></script>
 <script src="practice.js?v=f89e3b5f74" defer></script>
 <script src="tests.js?v=1cf003baf7" defer></script>
-<script src="dock.js?v=03b21047c9" defer></script>
-<script src="glass.js?v=e28373625d" defer></script>
+<script src="nav.js?v=068554f4ef" defer></script>
+<script src="glass.js?v=6e065f762b" defer></script>
 </body>
 </html>

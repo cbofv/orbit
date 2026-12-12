@@ -17,23 +17,20 @@
      8. Saving still works on a database that hasn't been updated yet.
      9. Psychology Named Studies open and save.
     10. The Vault: questions to redo, grades over time, automatic ratings and examiner reports.
-    11. The dock: on screen by default without covering Home, the Dock names setting, opens and closes, goes to a page, opens a folder, and both the dock and a
-        folder can be rearranged by dragging (and the order is remembered).
-    12. The top-bar widget, the Papers tabs and the subject tabs scrolling sideways (no More menu).
-    13. Flashcard questions: four different options, the right one marked, asked as a real question with no gaps,
+    11. The Papers tabs.
+    12. Flashcard questions: four different options, the right one marked, asked as a real question with no gaps,
         no sentence-completion or Grade 9 cards, and number answers all written the same way. Review brings a miss
         back later in the session; a quiz runs to its results.
-    14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
-    15. Practicals lab: every practical opens; a run fills the table and graph and is saved as done;
+    13. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
+    14. Practicals lab: every practical opens; a run fills the table and graph and is saved as done;
         the Physics tab shows it and ↺ clears the tick.
-    16. Tests: the speaking test opens from the Tests page and the Spanish Speaking tab, saves typed answers
+    15. Tests: the speaking test opens from the Tests page and the Spanish Speaking tab, saves typed answers
         and lists them at the end.
-    17. Glass (the default look): the side rail, the group tabs, the three Home pages with their dots, the
+    16. Glass, the one look: the side rail, the group tabs, the three Home pages with their dots, the
         Subjects panel and every place open without a script error, on a computer and on a phone; a subject
         shows its title alone, the tools rail on the right switches its tools, Focus next opens a
-        subtopic whose tools take over the rail, the top right is empty, and Settings → Sidebar changes the rail; search opens from the round button; and the
-        Look setting switches to Original.
-   Checks 1 to 16 run in the Original look, which they were written for. */
+        subtopic whose tools take over the rail, the top right is empty, and Settings → Sidebar changes the rail; search opens from the round button;
+        a game plays clear of the sidebar; and anyone who had picked the old Original look gets Glass. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -116,11 +113,9 @@ async function fakeSupabase(route) {
 const session = () => ({ access_token: "test-token", refresh_token: "test-refresh", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24, user: USER });
 
 /* ---------- running the checks ---------- */
-const ORIGINAL = () => { try { const p = JSON.parse(localStorage.getItem("orbit-prefs") || "{}"); if (!p.ui) { p.ui = "original"; localStorage.setItem("orbit-prefs", JSON.stringify(p)); } } catch (e) {} };
 const browser = await chromium.launch();
 const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } });
 await context.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
-await context.addInitScript(ORIGINAL);
 await context.route(SB + "/**", fakeSupabase);
 await context.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 await context.routeWebSocket(/supabase\.co/, ws => ws.close());
@@ -232,9 +227,9 @@ await check("the Vault: questions to redo, grades over time and automatic rating
   // The Vault shows one subject at a time: pick Maths in the top bar
   await page.evaluate(() => { const b = document.querySelector('#view-vault [data-vsub="Maths"]'); if (b) b.click(); });
   await page.locator(".vt-redo").waitFor({ timeout: 10000 });
-  const redo = await page.locator(".vt-redo").innerText();
+  const redo = await page.locator(".vt-redo").textContent();
   if (!/2 questions/.test(redo)) throw new Error("Redo says: " + redo);
-  const card = await page.locator(".vt-gcard").first().innerText();
+  const card = await page.locator(".vt-gcard").first().textContent();
   if (!/Maths/.test(card) || !/Predicted/.test(card)) throw new Error("Grades card says: " + card);
   // Redo the two questions: get question 1 right this time and hand in
   await page.evaluate(() => { location.hash = "#vault/redo"; });
@@ -287,7 +282,7 @@ await check("Label diagrams: a diagram's labels hide behind numbers, typed answe
     L.right("outer core", ["Outer core", "liquid iron and nickel"]), L.right("acrosome", ["Acrosome (enzymes)"]), !L.right("nucleus", ["Cell membrane"]), !L.right("", ["Lens"])]; });
   if (fair.some(x => !x)) throw new Error("Marking got these wrong: " + JSON.stringify(fair));
   await page.evaluate(() => { location.hash = "#biology"; });
-  await page.click('#view-biology [data-seg="diagrams"]');
+  await page.click('.gl-trail [data-tool="diagrams"]');
   await page.locator('#view-biology [data-lq-open="animal-cell"]').click();
   const inputs = page.locator("#view-biology .lq-list input");
   await inputs.first().waitFor({ timeout: 5000 });
@@ -307,7 +302,7 @@ await check("Label diagrams: a diagram's labels hide behind numbers, typed answe
 
 await check("Psychology Named Studies: a study opens, a card flips and a 9-mark draft saves", async () => {
   await page.evaluate(() => { location.hash = "#psychology"; });
-  await page.click('#view-psychology [data-seg="studies"]');
+  await page.click('.gl-trail [data-tool="studies"]');
   await page.locator('[data-ns-open="asch"]').click();
   await page.locator(".ns-aprc").waitFor({ timeout: 5000 });
   await page.locator(".ns-fc").click();
@@ -336,110 +331,11 @@ await check("saving still works before the database is updated", async () => {
   oldDatabase = false;
 });
 
-await check("the dock opens, navigates, opens folders, can be rearranged, can stay on screen and icons can be hidden", async () => {
-  await page.evaluate(() => { location.hash = "#home"; localStorage.removeItem("orbit-folder-order"); });
-  await page.waitForTimeout(300);
-  const isOpen = () => page.evaluate(() => document.querySelector(".o-dock-wrap").classList.contains("open"));
-  // The dock is on screen by default, and Home leaves room for it
-  if (!(await isOpen())) throw new Error("The dock isn't on screen by default");
-  await page.waitForTimeout(2000); // let Home's fade-in finish
-  const clear = await page.evaluate(() => document.querySelector(".o-dock").getBoundingClientRect().top - document.getElementById("solar").getBoundingClientRect().bottom);
-  if (clear < 8) throw new Error("The dock covers the bottom of Home (" + clear + "px)");
-  // Settings → Dock names: Underneath or On hover
-  await page.evaluate(() => { location.hash = "#settings"; }); await page.waitForTimeout(400);
-  await page.click('[data-pref="docknames"][data-val="below"]'); await page.waitForTimeout(200);
-  if (await page.evaluate(() => document.documentElement.dataset.docknames) !== "below") throw new Error("Underneath didn't apply");
-  await page.click('[data-pref="docknames"][data-val="hover"]'); await page.waitForTimeout(200);
-  if (await page.evaluate(() => document.documentElement.dataset.docknames) !== "hover") throw new Error("On hover didn't apply");
-  // The rest of this check is for the dock that tucks away
-  await page.click('[data-pref="dockshow"][data-val="tap"]'); await page.waitForTimeout(500);
-  await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(400);
-  await page.click(".o-dock-open"); await page.waitForTimeout(500);
-  if (!(await isOpen())) throw new Error("The dock didn't open");
-  await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-  if (await isOpen()) throw new Error("Esc didn't close the dock");
-  await page.click(".o-dock-open"); await page.waitForTimeout(500);
-  await page.click('.o-dock-item[data-tab="calendar"]'); await page.waitForTimeout(300);
-  if ((await page.evaluate(() => location.hash)) !== "#calendar" || await isOpen()) throw new Error("Picking Calendar didn't go there and close the dock");
-  // Drag one dock icon past another
-  await page.click(".o-dock-open"); await page.waitForTimeout(500);
-  const order = () => page.$$eval(".o-dock > .o-dock-item", a => a.map(x => x.dataset.tab || "folder:" + x.dataset.folder));
-  const before = await order();
-  const a = await (await page.$('.o-dock-item[data-tab="exams"]')).boundingBox(), b = await (await page.$('.o-dock-item[data-tab="grades"]')).boundingBox();
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
-  await page.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2, { steps: 3 });
-  await page.mouse.move(b.x + b.width - 6, b.y + b.height / 2, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(300);
-  const after = await order();
-  if (after.indexOf("exams") <= after.indexOf("grades")) throw new Error("Dragging didn't move Exams after Grades: " + after.join(","));
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("orbit-folder-order") || "{}")._dock || []);
-  if (saved.indexOf("exams") <= saved.indexOf("grades")) throw new Error("The new dock order wasn't saved");
-  // A folder opens and its pages can be rearranged
-  await page.click('[data-folder="Subjects"]'); await page.waitForTimeout(400);
-  const fOrder = () => page.$$eval(".o-folder-item", a => a.map(x => x.dataset.tab));
-  const f0 = await fOrder();
-  if (f0.length < 8) throw new Error("The Subjects folder shows " + f0.length + " pages");
-  const p = await (await page.$(`.o-folder-item[data-tab="${f0[f0.length - 1]}"]`)).boundingBox(), q = await (await page.$(`.o-folder-item[data-tab="${f0[0]}"]`)).boundingBox();
-  await page.mouse.move(p.x + p.width / 2, p.y + 20); await page.mouse.down();
-  await page.mouse.move(p.x + p.width / 2 + 10, p.y + 25, { steps: 3 });
-  await page.mouse.move(q.x + 8, q.y + 20, { steps: 15 }); await page.mouse.up(); await page.waitForTimeout(300);
-  const f1 = await fOrder();
-  if (f1.indexOf(f0[f0.length - 1]) >= f0.length - 1) throw new Error("Dragging inside the folder didn't move anything");
-  if ((await page.evaluate(() => location.hash)) !== "#calendar") throw new Error("Dragging opened a page");
-  await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-  await page.evaluate(() => localStorage.removeItem("orbit-folder-order"));
-  // Settings → Dock → Show the dock: Always keeps it on screen
-  await page.evaluate(() => { location.hash = "#settings"; }); await page.waitForTimeout(400);
-  await page.click('[data-pref="dockshow"][data-val="always"]'); await page.waitForTimeout(500);
-  if (!(await isOpen())) throw new Error("Always didn't show the dock");
-  await page.keyboard.press("Escape"); await page.mouse.click(600, 200); await page.waitForTimeout(300);
-  await page.evaluate(() => { location.hash = "#calendar"; }); await page.waitForTimeout(400);
-  if (!(await isOpen())) throw new Error("With Always on, the dock went away");
-  await page.evaluate(() => { location.hash = "#settings"; }); await page.waitForTimeout(400);
-  await page.click('[data-pref="dockshow"][data-val="tap"]'); await page.waitForTimeout(500);
-  if (await isOpen()) throw new Error("Switching back didn't tuck the dock away");
-  // The Revision timetable has its own icon, and there's no Revision folder
-  if (!(await page.locator('.o-dock-item[data-tab="plan"]').count())) throw new Error("The Revision timetable has no dock icon");
-  if (await page.locator('.o-dock-item[data-folder="Revision"]').count()) throw new Error("The Revision folder is still in the dock");
-  // Settings → Dock → Dock icons: hide Quests and a page in a folder, then bring them back
-  await page.click('#o-hide-list [data-dockhide="quests"]'); await page.click('#o-hide-list [data-dockhide="spanish"]'); await page.waitForTimeout(200);
-  if (await page.locator('.o-dock-item[data-tab="quests"]').count()) throw new Error("Hiding Quests didn't take it out of the dock");
-  await page.evaluate(() => window.orbitDock.folder("Subjects")); await page.waitForTimeout(500);
-  const subs = await page.$$eval(".o-folder-item", a => a.map(x => x.dataset.tab));
-  if (subs.includes("spanish") || !subs.includes("maths")) throw new Error("The Subjects folder shows " + subs.join(","));
-  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  await page.click('#o-hide-list [data-dockhide="quests"]'); await page.click('#o-hide-list [data-dockhide="spanish"]'); await page.waitForTimeout(200);
-  if (!(await page.locator('.o-dock-item[data-tab="quests"]').count())) throw new Error("Showing Quests again didn't put it back");
-  if (await page.evaluate(() => JSON.parse(localStorage.getItem("orbit-dock-hidden") || "[]").length)) throw new Error("Hidden icons weren't cleared");
-});
-
-await check("the top-bar widget, the Papers tabs and the scrolling subject tabs work", async () => {
-  await page.evaluate(() => { location.hash = "#home"; }); await page.waitForTimeout(400);
-  await page.click(".o-widget"); await page.waitForTimeout(300);
-  const pop = await page.evaluate(() => { const p = document.querySelector(".o-widget-pop"); return p && !p.hidden ? p.innerText : ""; });
-  if (!/streak/i.test(pop) || !/Log a session/.test(pop)) throw new Error("The widget's panel didn't open: " + pop.slice(0, 80));
-  await page.keyboard.press("Escape");
+await check("the Papers tabs work", async () => {
   await page.evaluate(() => { location.hash = "#vault"; }); await page.waitForTimeout(800);
   await page.click('#view-vault .o-ptabs a[href="#past-papers"]'); await page.waitForTimeout(400);
   const pp = await page.evaluate(() => !document.getElementById("view-past-papers").hidden && document.querySelector("#view-past-papers .o-ptabs [aria-selected=true]").textContent);
   if (pp !== "Logged papers") throw new Error("The Logged papers tab didn't open");
-  // At 1100px, English Literature's tabs don't all fit in the top bar: the row scrolls sideways (no More menu)
-  await page.setViewportSize({ width: 1100, height: 900 });
-  await page.evaluate(() => { location.hash = "#english-lit"; }); await page.waitForTimeout(900);
-  const row = await page.$eval("#view-english-lit .seg", s => ({ over: s.scrollWidth > s.clientWidth + 1, more: !!s.querySelector(".o-seg-more, .o-seg-off"), fade: s.classList.contains("seg-fade-r") }));
-  if (!row.over) throw new Error("English Literature's tabs should overflow the top bar at 1100px");
-  if (row.more) throw new Error("The tabs still use a More menu");
-  if (!row.fade) throw new Error("The tab row doesn't fade at the edge with more tabs");
-  const box = await page.$eval("#view-english-lit .seg", s => { const r = s.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  await page.mouse.move(box.x, box.y); await page.mouse.wheel(0, 600); await page.waitForTimeout(300);
-  const scrolled = await page.$eval("#view-english-lit .seg", s => s.scrollLeft);
-  if (!(scrolled > 0)) throw new Error("The mouse wheel didn't scroll the tab row");
-  const last = await page.$eval("#view-english-lit .seg > [data-seg]:last-of-type", b => b.dataset.seg);
-  await page.click(`#view-english-lit .seg > [data-seg="${last}"]`); await page.waitForTimeout(500);
-  const shownPane = await page.evaluate(id => !document.querySelector(`#view-english-lit [data-pane="${id}"]`).hidden, last);
-  if (!shownPane) throw new Error("Clicking the last tab after scrolling didn't open it");
-  const inView = await page.$eval("#view-english-lit .seg", s => { const b = s.querySelector('[aria-selected="true"]').getBoundingClientRect(), r = s.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1; });
-  if (!inView) throw new Error("The selected tab isn't scrolled into view");
-  await page.setViewportSize({ width: 1280, height: 900 });
 });
 
 await check("practice questions: every subtopic has some, a topic quiz runs, and quiz history can be uncounted, re-marked and deleted", async () => {
@@ -449,7 +345,7 @@ await check("practice questions: every subtopic has some, a topic quiz runs, and
   const bad = await page.evaluate(() => { const out = []; SUBJECTS.forEach(d => d.subs.forEach(s => window.orbitPractice.fullBank(s, 1).forEach(q => { if (!(q.m >= 1) || !q.q || !q.ms.length) out.push(s.key + " " + q.kind); }))); return out; });
   if (bad.length) throw new Error("Questions without marks or a mark scheme: " + bad.slice(0, 5).join(", "));
   await page.evaluate(() => { location.hash = "#biology"; }); await page.waitForTimeout(700);
-  await page.click('#view-biology .seg [data-seg="practice"]'); await page.waitForTimeout(400);
+  await page.click('.gl-trail [data-tool="practice"]'); await page.waitForTimeout(400);
   await page.click("#view-biology [data-pq-tquiz]"); await page.waitForTimeout(300);
   await page.fill("#view-biology [data-pq-ans]", "My answer");
   await page.click("#view-biology [data-pq-show]"); await page.waitForTimeout(200);
@@ -482,7 +378,7 @@ await check("practice questions: every subtopic has some, a topic quiz runs, and
   if ((await page.$$("#view-biology .pq-hrow")).length !== 1) throw new Error("Undo didn't bring the quiz back");
   await page.click("#view-biology [data-pq-home]");
   // Leaving the tab hides it: another tab's page shows instead
-  await page.click('#view-biology .seg [data-seg="cards"]'); await page.waitForTimeout(300);
+  await page.click('.gl-trail [data-tool="cards"]'); await page.waitForTimeout(300);
   const left = await page.evaluate(() => getComputedStyle(document.querySelector('#view-biology [data-pane="practice"]')).display);
   if (left !== "none") throw new Error("The Practice questions page stays on screen after choosing another tab");
 });
@@ -623,7 +519,7 @@ await check("Tests: the speaking test opens from its Practice button, a typed an
   await page.keyboard.press("Escape");
   await page.locator('#view-tests [data-tst-review]').waitFor({ timeout: 3000 });
   await page.evaluate(() => { location.hash = "#spanish"; });
-  await page.locator('#view-spanish .seg [data-seg="speaking"]').click();
+  await page.locator('.gl-trail [data-tool="speaking"]').click();
   await page.locator('#view-spanish [data-tst-practice="sp-speaking-dec-2026"]').click();
   await page.locator("#tst .tst-input").waitFor({ timeout: 5000 });
   await page.keyboard.press("Escape");
@@ -658,7 +554,7 @@ await check("Practicals lab: every practical opens, a run is saved as done, and 
   await page.locator('#view-practicals .lab-card.done [data-lab="p-spring"]').waitFor({ timeout: 5000 });
   // the Practicals lab tab on Physics shows the tick, and ↺ clears it
   await page.evaluate(() => { location.hash = "#physics"; });
-  await page.click('#view-physics .seg [data-seg="lab"]');
+  await page.click('.gl-trail [data-tool="lab"]');
   await page.locator('#view-physics .lab-card.done [data-lab="p-spring"]').waitFor({ timeout: 5000 });
   await page.click('#view-physics [data-labclear="p-spring"]');
   await until(async () => !(await db(`const s = await db.doc("data/users/" + uid + "/practicals").get(); return s.exists && s.data().done;`) || {})["p-spring"], "the tick to be cleared", 10000);
@@ -734,14 +630,13 @@ await check("old Equation drill and Exam mixer data is cleared from this device 
 await check("on a phone, every tab opens without a script error", async () => {
   const phone = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
   await phone.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
-  await phone.addInitScript(ORIGINAL);
   await phone.route(SB + "/**", fakeSupabase);
   await phone.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await phone.routeWebSocket(/supabase\.co/, ws => ws.close());
   const pg = await phone.newPage();
   pg.on("pageerror", e => errors.push(String(e && e.stack || e)));
   await pg.goto(SITE + "index.html");
-  await pg.waitForFunction(() => document.documentElement.dataset.device === "phone" && document.querySelector(".o-dock-wrap"), null, { timeout: 15000 });
+  await pg.waitForFunction(() => document.documentElement.dataset.device === "phone" && document.querySelector(".gl-rail"), null, { timeout: 15000 });
   const tabs = await pg.$$eval("#nav a[data-tab]", as => as.map(a => a.dataset.tab));
   for (const id of tabs) {
     await pg.evaluate(id => { location.hash = "#" + id; }, id);
@@ -751,8 +646,9 @@ await check("on a phone, every tab opens without a script error", async () => {
   await phone.close();
 });
 
-async function glassContext(opts) {
+async function glassContext(opts, prefs) {
   const ctx = await browser.newContext({ serviceWorkers: "block", ...opts });
+  if (prefs) await ctx.addInitScript(p => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("orbit-prefs", p); } }, JSON.stringify(prefs));
   await ctx.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
   await ctx.route(SB + "/**", fakeSupabase);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -824,15 +720,15 @@ async function glassTour(pg) {
     await pg.keyboard.press("Escape");
   }
 }
-await check("Glass: the rail, group tabs, Home pages, Subjects panel and every place open, and the Look setting switches to Original", async () => {
+await check("Glass: the rail, group tabs, Home pages, Subjects panel and every place open, and Settings → Sidebar changes the rail", async () => {
   const { ctx, pg } = await glassContext({ viewport: { width: 1280, height: 900 } });
   await glassTour(pg);
-  if (await pg.evaluate(() => document.querySelector(".o-dock-wrap") && getComputedStyle(document.querySelector(".o-dock-wrap")).display !== "none")) throw new Error("The Original dock shows in Glass");
   // No element id is used twice (Glass adds its own)
   const dup = await pg.evaluate(() => { const seen = new Set(), d = []; document.querySelectorAll("[id]").forEach(e => { if (seen.has(e.id)) d.push(e.id); seen.add(e.id); }); return d; });
   if (dup.length) throw new Error("Duplicate ids: " + dup.join(", "));
   await pg.evaluate(() => { location.hash = "#settings"; });
-  await pg.waitForSelector('[data-pref="ui"][data-val="original"]', { timeout: 5000 });
+  await pg.waitForSelector("#pp-sec-rail", { timeout: 5000 });
+  if (await pg.$('[data-pref="ui"]')) throw new Error("Settings still offers the old Look choice");
   // Settings → Sidebar: take Social off, move Plan down, add the Guide, then put it back
   await pg.click('#pp-sec-rail [data-rc="social"] .gl-rc-sw');
   await pg.click('#pp-sec-rail [data-rc="plan"] [data-rc-move="1"]');
@@ -846,8 +742,15 @@ await check("Glass: the rail, group tabs, Home pages, Subjects panel and every p
   await pg.click("#pp-sec-rail [data-rc-reset]");
   const railBack = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
   if (railBack !== "home,plan,subjects,exams,progress,social") throw new Error("The sidebar after reset: " + railBack);
-  await Promise.all([pg.waitForEvent("load"), pg.click('[data-pref="ui"][data-val="original"]')]);
-  await pg.waitForFunction(() => document.documentElement.dataset.ui === "original" && !document.querySelector(".gl-rail"), null, { timeout: 10000 });
+  await ctx.close();
+});
+await check("someone who had chosen the old Original look gets Glass, and the old settings are tidied away", async () => {
+  const { ctx, pg } = await glassContext({ viewport: { width: 1280, height: 900 } }, { ui: "original", dockshow: "tap", docknames: "below", dockv: 2, size: "l" });
+  await pg.waitForSelector(".gl-rail", { timeout: 10000 });
+  const st = await pg.evaluate(() => ({ ui: document.documentElement.dataset.ui, saved: JSON.parse(localStorage.getItem("orbit-prefs") || "{}") }));
+  if (st.ui !== "glass") throw new Error("The page opened as " + st.ui);
+  if (["ui", "dockshow", "docknames", "dockv"].some(k => k in st.saved)) throw new Error("Old settings are still saved: " + JSON.stringify(st.saved));
+  if (st.saved.size !== "l") throw new Error("Other settings were lost: " + JSON.stringify(st.saved));
   await ctx.close();
 });
 await check("Glass on a phone: the bottom bar, Home pages and every place open", async () => {

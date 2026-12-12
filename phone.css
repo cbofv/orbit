@@ -83,34 +83,10 @@
 
 /* ---------- Tab bar ---------- */
 
-
-
-
-
-
-
-
-
-
-
 /* ---------- Subjects sheet ---------- */
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* ---------- Sideways: a slim rail on the left instead of a bottom bar ---------- */
 :root[data-device="phone"][data-orient="landscape"] #o { --o-head: 44px; --o-rail: 76px; }
-
-
 
 :root[data-device="phone"][data-orient="landscape"] #o .topbar { left: calc(var(--o-rail) + var(--o-safe-l)); padding-left: 20px; padding-top: 0; height: var(--o-head); }
 :root[data-device="phone"][data-orient="landscape"] #o main {
@@ -122,8 +98,6 @@
 :root[data-device="phone"][data-orient="landscape"] #o .sheet-wrap > .sheet {
   width: min(620px, 100% - var(--o-rail) - var(--o-safe-l)); margin-left: calc(var(--o-rail) + var(--o-safe-l)); max-height: 92dvh;
 }
-
-
 
 @media (prefers-reduced-motion: reduce) {
   #o .topbar, #o .o-ptitle > span { transition: none !important; }

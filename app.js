@@ -6608,6 +6608,19 @@ function keepCard(c) {
   }
   return false;
 }
+/* Building every card takes most of a second on a phone, so the first screen
+   never waits for it: cardsSoon() hands back the cards once they're built and
+   otherwise builds them when the browser is idle, then fires 'orbit:cards' so
+   the counts can fill in. Anything that needs the cards now calls buildCards(). */
+let CARD_IDLE = 0;
+function cardsSoon() {
+  if (CARD_CACHE) return CARD_CACHE;
+  if (!CARD_IDLE) {
+    const run = () => { CARD_IDLE = 0; buildCards(); document.dispatchEvent(new Event('orbit:cards')); };
+    CARD_IDLE = window.requestIdleCallback ? requestIdleCallback(run, { timeout: 2500 }) : setTimeout(run, 300);
+  }
+  return null;
+}
 function buildCards() {
   if (CARD_CACHE) return CARD_CACHE;
   const cards = [], seen = new Set();
@@ -7350,10 +7363,9 @@ function applyPrefs() {
   reduceMotion = rm;
   if (rm) document.querySelectorAll(".section").forEach(s => s.classList.add("in"));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = PALETTE_META[prefs.palette] || THEME_META[prefs.theme] || "#000000";
+  if (meta) meta.content = "#f2f2f4"; // Glass: the light grey behind the page
   prefsEl.querySelectorAll("[data-pref]").forEach(b => b.setAttribute("aria-pressed", String(prefs[b.dataset.pref] === b.dataset.val)));
   requestAnimationFrame(() => SUBJECTS.forEach(positionSeg));
-  if (window.__hudReady) syncFx3d();
 }
 function savePrefs() {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); localStorage.removeItem("orbit-theme"); } catch (e) {}
@@ -8255,121 +8267,12 @@ function renderHeroNext() {
   a.innerHTML = `<i></i><span>${d <= 0 ? 'Exam today' : `<b>${d}</b> day${d === 1 ? '' : 's'} to your first exam`}</span><span class="hn-sub">${esc(x.subject)} ${esc(x.paper)}</span>`;
 }
 
-/* ---------- 3D: particle globe ---------- */
-const fx = { on: false, raf: 0, cv: null, ctx: null, pts: [], rings: [], rot: 0, tx: 0, ty: 0, px: 0, py: 0, col: [[255, 255, 255], [255, 255, 255]], vis: true };
-(function buildGlobe() {
-  const hero = document.querySelector('.hero'); if (!hero) return;
-  hero.insertAdjacentHTML('afterbegin', '<canvas class="globe" id="globe" aria-hidden="true"></canvas>');
-  fx.cv = $('globe'); fx.ctx = fx.cv.getContext('2d');
-  const N = 560, g = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = g * i;
-    fx.pts.push([Math.cos(t) * r, y, Math.sin(t) * r]);
-  }
-  [[1.32, .45, 0], [1.55, -.9, 1.1]].forEach(([rad, tilt, spin]) => {
-    const ring = [];
-    for (let i = 0; i < 120; i++) { const a = i / 120 * Math.PI * 2; ring.push([Math.cos(a) * rad, 0, Math.sin(a) * rad]); }
-    fx.rings.push({ ring, tilt, spin, rad });
-  });
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { fx.vis = es[0].isIntersecting; fx3dLoop(); }).observe(fx.cv);
-  addEventListener('pointermove', e => { fx.tx = (e.clientX / innerWidth - .5); fx.ty = (e.clientY / innerHeight - .5); }, { passive: true });
-  addEventListener('resize', () => { sizeGlobe(); if (!fx.raf) drawGlobe(); });
-})();
-function readFxColours() {
-  const cs = getComputedStyle(document.documentElement);
-  const parse = v => {
-    v = v.trim(); let m;
-    if ((m = v.match(/^#([0-9a-f]{6})$/i))) return [0, 2, 4].map(k => parseInt(m[1].slice(k, k + 2), 16));
-    if ((m = v.match(/^#([0-9a-f]{3})$/i))) return [0, 1, 2].map(k => parseInt(m[1][k] + m[1][k], 16));
-    if ((m = v.match(/rgba?\(([^)]+)\)/))) return m[1].split(',').slice(0, 3).map(Number);
-    return [255, 255, 255];
-  };
-  fx.col = [parse(cs.getPropertyValue('--acc')), parse(cs.getPropertyValue('--acc2'))];
-  fx.light = document.documentElement.dataset.theme === 'daylight';
-}
-function sizeGlobe() {
-  if (!fx.cv) return;
-  const r = fx.cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-  fx.cv.width = Math.max(1, Math.round(r.width * dpr)); fx.cv.height = Math.max(1, Math.round(r.height * dpr));
-  fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.w = r.width; fx.h = r.height;
-}
-function drawGlobe() {
-  const c = fx.ctx; if (!c || !fx.w) return;
-  const W = fx.w, H = fx.h, R = Math.min(W, H) * .3, cx = W / 2, cy = H / 2, F = 3.2;
-  c.clearRect(0, 0, W, H);
-  fx.px += (fx.tx - fx.px) * .05; fx.py += (fx.ty - fx.py) * .05;
-  const ay = fx.rot + fx.px * .9, ax = .38 + fx.py * .5;
-  const sy = Math.sin(ay), cyy = Math.cos(ay), sx = Math.sin(ax), cxx = Math.cos(ax);
-  const [a1, a2] = fx.col, mix = (t, k) => Math.round(a1[k] + (a2[k] - a1[k]) * t);
-  const proj = (x, y, z) => {
-    const x1 = x * cyy + z * sy, z1 = -x * sy + z * cyy;
-    const y1 = y * cxx - z1 * sx, z2 = y * sx + z1 * cxx;
-    const p = F / (F + z2);
-    return [cx + x1 * R * p, cy + y1 * R * p, z2, p];
-  };
-  const halo = c.createRadialGradient(cx, cy, R * .2, cx, cy, R * 1.6);
-  halo.addColorStop(0, `rgba(${mix(.3, 0)},${mix(.3, 1)},${mix(.3, 2)},${fx.light ? .1 : .16})`); halo.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = halo; c.fillRect(0, 0, W, H);
-  const alphaK = fx.light ? .75 : 1;
-  for (const [x, y, z] of fx.pts) {
-    const [X, Y, Z, p] = proj(x, y, z), front = (1 - Z) / 2;
-    c.fillStyle = `rgba(${mix((y + 1) / 2, 0)},${mix((y + 1) / 2, 1)},${mix((y + 1) / 2, 2)},${((.12 + front * .78) * alphaK).toFixed(3)})`;
-    const s = (.6 + front * 1.5) * p; c.fillRect(X - s / 2, Y - s / 2, s, s);
-  }
-  fx.rings.forEach((rg, k) => {
-    const st = Math.sin(rg.tilt), ct = Math.cos(rg.tilt), spin = rg.spin + fx.rot * (k ? -1.4 : 1.8);
-    c.beginPath();
-    rg.ring.forEach(([x, , z], i) => { const y = -z * st, z1 = z * ct; const [X, Y] = proj(x, y, z1); i ? c.lineTo(X, Y) : c.moveTo(X, Y); });
-    c.closePath(); c.strokeStyle = `rgba(${mix(k, 0)},${mix(k, 1)},${mix(k, 2)},${fx.light ? .3 : .22})`; c.lineWidth = .8; c.stroke();
-    const a = spin, x = Math.cos(a) * rg.rad, z = Math.sin(a) * rg.rad;
-    const [X, Y, Z, p] = proj(x, -z * st, z * ct);
-    c.shadowColor = `rgb(${mix(k, 0)},${mix(k, 1)},${mix(k, 2)})`; c.shadowBlur = 12;
-    c.fillStyle = `rgba(${mix(k, 0)},${mix(k, 1)},${mix(k, 2)},${Z < 0 ? .95 : .45})`;
-    c.beginPath(); c.arc(X, Y, 2.6 * p, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0;
-  });
-}
-function fx3dLoop() {
-  const run = fx.on && !reduceMotion && fx.vis && !document.hidden && document.body.dataset.view === 'home';
-  if (run && !fx.raf) {
-    const step = () => { fx.rot += .0032; drawGlobe(); fx.raf = requestAnimationFrame(step); };
-    fx.raf = requestAnimationFrame(step);
-  } else if (!run && fx.raf) { cancelAnimationFrame(fx.raf); fx.raf = 0; }
-}
-function syncFx3d() {
-  fx.on = prefs.fx3d === 'on';
-  document.documentElement.classList.toggle('fx3d', fx.on);
-  if (!fx.cv) return;
-  fx.cv.hidden = !fx.on;
-  readFxColours();
-  if (fx.on) { sizeGlobe(); drawGlobe(); }
-  fx3dLoop();
-}
-document.addEventListener('visibilitychange', fx3dLoop);
 addEventListener('hashchange', () => setTimeout(() => {
-  fx3dLoop(); renderHeroNext();
+  renderHeroNext();
   if (document.body.dataset.view === 'home') renderRadar();
 }, 0));
 
-/* ---------- 3D: pointer tilt ---------- */
-let tiltEl = null;
-function tiltReset(el) { if (el) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); el.classList.remove('tilting'); } }
-addEventListener('pointermove', e => {
-  if (!fx.on || reduceMotion || e.pointerType === 'touch') { if (tiltEl) { tiltReset(tiltEl); tiltEl = null; } return; }
-  const el = e.target.closest && e.target.closest('.tilt3d');
-  if (el !== tiltEl) { tiltReset(tiltEl); tiltEl = el; }
-  if (!el) return;
-  const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-  const k = Math.min(1, 320 / Math.max(r.width, 160)) * 7;
-  el.classList.add('tilting');
-  el.style.setProperty('--rx', ((.5 - y) * k).toFixed(2) + 'deg');
-  el.style.setProperty('--ry', ((x - .5) * k).toFixed(2) + 'deg');
-  el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
-  el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-}, { passive: true });
-document.addEventListener('pointerleave', () => { tiltReset(tiltEl); tiltEl = null; });
-
 window.__hudReady = true;
-syncFx3d();
 renderStats(); renderWeekChart(); renderHomeAvg(); renderHeroNext();
 
 /* ============================================================
@@ -9406,7 +9309,7 @@ function renderToday() {
       <div class="tc-quick">
         ${ls ? `<button type="button" class="tc-q" data-go="${esc(ls.key)}"><small>Carry on</small><b>${esc(ls.name)}</b><span>${esc(ls.topic.def.title)}</span></button>` : ""}
         <button type="button" class="tc-q" data-daily="1"><small>Maths</small><b>Daily five</b><span>Five mixed questions</span></button>
-        <button type="button" class="tc-q" data-review="1"><small>Flashcards</small><b>${(() => { const st = STUDY_READY ? srsStats(buildCards()) : null; return st ? `${Math.min(st.due + Math.min(st.fresh, NEW_PER_SESSION), st.total)} ready` : "Review"; })()}</b><span>Spaced review, all subjects</span></button>
+        <button type="button" class="tc-q" data-review="1"><small>Flashcards</small><b>${(() => { const cc = STUDY_READY && cardsSoon(), st = cc ? srsStats(cc) : null; return st ? `${Math.min(st.due + Math.min(st.fresh, NEW_PER_SESSION), st.total)} ready` : "Review"; })()}</b><span>Spaced review, all subjects</span></button>
         <button type="button" class="tc-q" data-focus="1"><small>Focus</small><b>Start a timer</b><span>Logs itself when done</span></button>
       </div>
     </div>`;
