@@ -4,6 +4,7 @@ const TABS = [
   { id: "home",     label: "Home" },
   { id: "calendar", label: "Calendar" },
   { id: "exams", label: "Exams" },
+  { id: "tests", label: "Tests" },
   { id: "plan", label: "Revision timetable" },
   { id: "grades",   label: "Grades" },
   { id: "past-papers", label: "The Vault" },
@@ -32,6 +33,7 @@ const nav = document.getElementById("nav");
 const NAV_ICONS = {
   home: '<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  tests: '<path d="M9 4.5H7.5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2H15"/><rect x="9" y="3" width="6" height="3" rx="1"/><path d="m9 13.5 2 2 4-4.5"/>',
   exams: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9.5 4V2.8h5V4M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
   grades: '<path d="M5 20v-7M12 20V5M19 20v-10"/><path d="M3 20h18"/>',
   "past-papers": '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="m9.5 14.5 2 2 4-4.5"/>',

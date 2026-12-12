@@ -1,0 +1,83 @@
+/* Orbit: Tests page and typed-answer practice (tests.js).
+   The practice screen is a .study overlay, so it shares study.css with the flashcards. */
+#o .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Tests page ---------- */
+#o .tst-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); align-items: start; }
+#o .tst-card { display: grid; gap: 10px; padding: 22px 24px; border-radius: var(--o-r-lg, 18px); background: var(--o-surface, var(--glass)); border: 1px solid var(--o-border, var(--line)); animation: tst-up .4s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tst-up { from { opacity: 0; transform: translateY(8px); } }
+#o .tst-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+#o .tst-subj { display: inline-flex; align-items: center; gap: 6px; font: 600 .7rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+#o .tst-subj .o-sicon svg { width: 16px; height: 16px; }
+#o .tst-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--o-border, var(--line)); font-size: .76rem; color: var(--ink-soft); }
+#o .tst-tag svg, #o .tst-acts svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#o .tst-acts .primary svg { fill: currentColor; stroke: none; }
+#o .tst-card h2 { margin: 2px 0 0; font: 600 1.35rem/1.25 var(--display); letter-spacing: -.02em; }
+#o .tst-blurb { margin: 0; line-height: 1.5; color: var(--ink-soft); }
+#o .tst-meta { margin: 0; font-size: .84rem; color: var(--ink-faint); }
+#o .tst-meta span { color: var(--ink-soft); }
+#o .tst-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+#o .tst-acts .primary { display: inline-flex; align-items: center; gap: 8px; }
+#o .tst-qs { margin-top: 4px; border-top: 1px solid var(--o-border, var(--line)); padding-top: 10px; }
+#o .tst-qs summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-soft); }
+#o .tst-qs summary::-webkit-details-marker { display: none; }
+#o .tst-qs summary:hover { color: var(--ink); }
+#o .tst-chev { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+#o .tst-qs[open] .tst-chev { transform: rotate(180deg); }
+#o .tst-qs ol { margin: 12px 0 0; padding-left: 1.4em; display: grid; gap: 10px; }
+#o .tst-qs li { line-height: 1.45; }
+#o .tst-qs li small { display: block; font-size: .8rem; color: var(--ink-faint); }
+#o .tst-qs .say { width: 22px; height: 22px; margin-left: 4px; }
+
+/* ---------- Practice screen ---------- */
+#o .tst-q .qz-ask { margin-bottom: 6px; }
+#o .tst-tf { color: var(--acc); font-weight: 600; }
+#o .tst-en { margin: 0 0 4px; color: var(--ink-soft); font-size: .95rem; }
+#o .tst-en[hidden] { display: none; }
+#o .tst-en-btn { margin: 0 0 16px; padding: 4px 0; border: 0; background: none; color: var(--ink-faint); font: 500 .82rem var(--body); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--st-line-2); cursor: pointer; }
+#o .tst-en-btn:hover { color: var(--ink); }
+#o .tst-field { display: block; }
+#o .tst-input { display: block; width: 100%; min-height: 150px; resize: vertical; padding: 14px 16px; border: 1px solid var(--st-line-2); border-radius: 16px; background: var(--st-card); color: var(--ink); font: 450 1.05rem/1.6 var(--body); transition: border-color .15s, box-shadow .15s; }
+#o .tst-input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent); }
+#o .tst-input[readonly] { opacity: .75; }
+#o .tst-input.nudge { animation: opt-nudge .35s; border-color: var(--st-bad); }
+#o .tst-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+#o .tst-keys { display: flex; flex-wrap: wrap; gap: 4px; }
+#o .tst-keys button { min-width: 32px; height: 32px; padding: 0 6px; border: 1px solid var(--st-line); border-radius: 9px; background: var(--st-soft); color: var(--ink); font: 500 .95rem var(--body); cursor: pointer; }
+#o .tst-keys button:hover { border-color: var(--st-line-2); }
+#o .tst-keys button:active { transform: scale(.94); }
+#o .tst-wc { flex: none; font: 600 .8rem var(--display); font-variant-numeric: tabular-nums; color: var(--ink-faint); }
+#o .tst-prev { margin-top: 12px; font-size: .88rem; color: var(--ink-soft); }
+#o .tst-prev summary { cursor: pointer; color: var(--ink-faint); }
+#o .tst-prev p { margin: 8px 0 0; padding: 10px 14px; border-left: 3px solid var(--st-line-2); background: var(--st-soft); border-radius: 4px 10px 10px 4px; line-height: 1.5; white-space: pre-wrap; }
+#o .tst-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 16px; }
+#o .tst-foot .chip { justify-self: start; }
+#o .tst-foot .primary { justify-self: end; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 14px; }
+#o .tst-foot .primary svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#o .tst-fb .fb-text p span { color: var(--ink); }
+#o .tst-q.saved .tst-foot, #o .tst-q.saved .tst-keys { visibility: hidden; }
+
+/* Results: everything you wrote */
+#o .tst-sum { width: min(100%, 680px); }
+#o .tst-answers { display: grid; gap: 8px; margin-bottom: 22px; text-align: left; }
+#o .tst-ans { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--st-line); border-left: 3px solid var(--acc); border-radius: 4px 12px 12px 4px; background: var(--st-card); }
+#o .tst-ans.empty { border-left-color: var(--st-line-2); opacity: .7; }
+#o .tst-ans p { margin: 0; font: 450 .95rem/1.55 var(--body); color: var(--ink); white-space: pre-wrap; }
+#o .tst-ans.empty p { color: var(--ink-faint); font-style: italic; }
+
+/* The Speaking tab's shortcut to the test */
+#o .sp-test-link { border-radius: var(--o-r-lg, 18px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 14px 18px; }
+#o .sp-test-link b { display: block; font: 600 1rem var(--display); }
+#o .sp-test-link span { font-size: .85rem; color: var(--ink-soft); }
+
+.reduce-motion #o .tst-card, .reduce-motion #o .tst-input.nudge { animation: none !important; }
+
+@media (max-width: 600px) {
+  #o .tst-card { padding: 18px; }
+  #o .tst-input { min-height: 130px; font-size: 1rem; }
+  #o .tst-keys { gap: 3px; }
+  #o .tst-keys button { min-width: 28px; height: 30px; padding: 0 4px; font-size: .88rem; }
+  #o .tst-foot { grid-template-columns: auto 1fr; }
+  #o .tst-foot .qz-skip { justify-self: end; }
+  #o .tst-foot .primary { grid-column: 1 / -1; width: 100%; justify-content: center; }
+}

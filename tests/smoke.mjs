@@ -25,7 +25,9 @@
         back later in the session; a quiz runs to its results.
     14. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
     15. Practicals lab: every practical opens; a run fills the table and graph and is saved as done;
-        the Physics tab shows it and ↺ clears the tick. */
+        the Physics tab shows it and ↺ clears the tick.
+    16. Tests: the speaking test opens from the Tests page and the Spanish Speaking tab, saves typed answers
+        and lists them at the end. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -588,6 +590,35 @@ await check("Study log: log a session and it shows in the history", async () => 
   const subs = await page.$$eval("#subject-tabs .stab", b => b.map(x => x.dataset.s));
   if (subs.indexOf("Geography") > subs.indexOf("Psychology") || subs.indexOf("Psychology") > subs.indexOf("Religious Studies")) throw new Error("Subjects out of order: " + subs.join(", "));
   await page.locator('#log-list .entry:has-text("Smoke test topic") .del').click({ force: true });
+});
+
+await check("Tests: the speaking test opens from its Practice button, a typed answer saves and the answers show at the end", async () => {
+  await page.evaluate(() => { localStorage.removeItem("orbit-tests-v1"); location.hash = "#tests"; });
+  const card = page.locator('#view-tests .tst-card[data-test="sp-speaking-dec-2026"]');
+  await card.waitFor({ timeout: 5000 });
+  if (!(await card.textContent()).includes("December 2026 Speaking Test")) throw new Error("test card has no title");
+  await card.locator("[data-tst-practice]").first().click();
+  await page.locator("#tst .tst-input").waitFor({ timeout: 5000 });
+  const n = await page.evaluate(() => window.orbitTests.TESTS[0].qs.length);
+  await page.locator("#tst [data-tact=save]").click();
+  if (await page.locator("#tst [data-r=fb]").isVisible()) throw new Error("an empty answer was saved");
+  await page.locator("#tst .tst-input").fill("Vivo en un pueblo pequeño ");
+  await page.locator('#tst [data-key="á"]').click();
+  await page.locator("#tst [data-tact=save]").click();
+  await page.locator("#tst .tst-fb .fb-next").waitFor({ timeout: 3000 });
+  await page.locator("#tst .tst-fb .fb-next").click();
+  if (!(await page.locator("#tst .qz-ctx").textContent()).includes(`Question 2 of ${n}`)) throw new Error("Continue didn't move on");
+  for (let i = 1; i < n; i++) await page.locator("#tst [data-tact=skip]").click();
+  await page.locator("#tst .tst-sum").waitFor({ timeout: 3000 });
+  const sum = await page.locator("#tst .tst-sum").textContent();
+  if (!sum.includes("Vivo en un pueblo pequeño á") || !sum.includes(`1/${n}`)) throw new Error("the summary doesn't show the answer");
+  await page.keyboard.press("Escape");
+  await page.locator('#view-tests [data-tst-review]').waitFor({ timeout: 3000 });
+  await page.evaluate(() => { location.hash = "#spanish"; });
+  await page.locator('#view-spanish .seg [data-seg="speaking"]').click();
+  await page.locator('#view-spanish [data-tst-practice="sp-speaking-dec-2026"]').click();
+  await page.locator("#tst .tst-input").waitFor({ timeout: 5000 });
+  await page.keyboard.press("Escape");
 });
 
 await check("Practicals lab: every practical opens, a run is saved as done, and a science tab can clear the tick", async () => {

@@ -443,6 +443,7 @@
     const pool = Q.filter(x => st.th === "all" || x.th === st.th);
     const cur = st.cur != null ? Q[st.cur] : null;
     el.innerHTML = `<div class="sp-head glass"><div><p class="tc-k">Speaking</p><h2>Conversation practice with model answers</h2><p>For every answer aim for: an opinion and a reason, three time frames (past, present and future), and one complex structure. Speak out loud, ideally for 45 to 60 seconds.</p></div></div>
+      ${window.orbitTests ? `<div class="sp-test-link glass"><div><b>December 2026 Speaking Test</b><span>Type an answer to each of the test questions, one at a time.</span></div><div class="tst-acts"><button type="button" class="primary sm" data-tst-practice="sp-speaking-dec-2026">Practice</button><a class="chip sm" href="#tests">All tests</a></div></div>` : ""}
       <div class="sp-toolbar"><div class="sp-chips">${themes.map(t => `<button type="button" class="chip sm" data-spkth="${t}" aria-pressed="${st.th === t}">${t === "all" ? "All themes" : H(t)}</button>`).join("")}</div></div>
       <section class="sp-speak glass" id="sp-speak">
         ${cur ? `<div class="sp-speak-top"><span class="tc-k">${H(cur.th)} · ${H(cur.tp)}</span><span class="sp-timer" data-r="timer">${ICO.timer}<b>0:00</b></span></div>
