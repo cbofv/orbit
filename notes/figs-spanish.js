@@ -474,6 +474,92 @@
     T(210, 206, 'En la foto hay… · Se puede ver… · Parece que… · Están + gerund', 'middle', 'sm') +
     T(210, 224, 'Describe who, where, what they are doing, and what you think', 'middle', 'sm'));
 
+  /* ---------- Photo card cheat sheet (Paper 2, Part 3) ---------- */
+  F['s-photo-plan'] = FV('The 90-second plan: “Háblame de las fotos”', [
+    ['1 · Overview (5 s): Las dos fotos muestran…\n(what links them: the theme)', 'fb'],
+    ['2 · Photo 1 (about 35 s): who → where → what they’re doing\n→ clothes, weather, mood', 'fg'],
+    ['3 · Photo 2 (about 35 s): the same order, starting\nEn la segunda foto, en cambio,…', 'fg'],
+    ['4 · Go further (about 15 s): before, next, feelings\n(puede que…, acaban de…, van a…)', 'fy'],
+    ['5 · Finish (about 10 s): compare the photos and give your\nopinion with a reason (prefiero…, me gustaría… porque…)', 'fp']]);
+
+  F['s-photo-people'] = TB(['Who', 'Spanish', 'Watch'], [
+    ['One person', 'un hombre · una mujer · un chico · una chica · un niño · una niña · un bebé', 'Chico/chica for teenagers; niño/niña for children'],
+    ['Several people', 'una familia · una pareja · un grupo de amigos · unos jóvenes · unos adolescentes · unos estudiantes', 'Un grupo… está (singular verb); unos jóvenes… están'],
+    ['Family', 'los padres · los abuelos · los hermanos · los primos · el hijo · la hija', 'Guess the relationship: creo que son hermanos'],
+    ['Jobs and roles', 'un camarero · un profesor · un médico · un turista · un voluntario · un jugador · un cantante', 'Add -a for a woman: una camarera, una médica'],
+    ['How many', 'hay dos personas · hay mucha gente · hay unas cinco personas', 'La gente takes a singular verb: la gente está'],
+    ['Age', 'es joven · es mayor · es de mediana edad · tiene unos treinta años', 'Tener for age: tiene unos 15 años (about 15)']]);
+
+  F['s-photo-looks'] = TB(['Verb', 'Use it for', 'Examples'], [
+    ['<b>es</b> / <b>son</b>', 'build and character (what someone is like)', 'es alto · es bajo · es delgado · es de estatura mediana · parece simpático'],
+    ['<b>tiene</b> / <b>tienen</b>', 'hair, eyes, beard, age', 'tiene el pelo largo / corto / rizado / liso · rubio / moreno / castaño / pelirrojo · tiene los ojos azules / marrones / verdes · tiene barba · tiene bigote'],
+    ['<b>lleva</b> / <b>llevan</b>', 'things worn: clothes, glasses, jewellery', 'lleva gafas · lleva gafas de sol · lleva un sombrero · lleva pendientes'],
+    ['<b>está</b> / <b>están</b>', 'mood, position or action right now', 'está sentado · está de pie · está contento · está hablando']]);
+
+  F['s-photo-actions'] = TB(['Make it', 'Rule', 'Examples'], [
+    ['-ar verbs', 'stem + <b>-ando</b>', 'hablar → hablando · jugar → jugando · bailar → bailando · nadar → nadando · cocinar → cocinando'],
+    ['-er / -ir verbs', 'stem + <b>-iendo</b>', 'comer → comiendo · beber → bebiendo · escribir → escribiendo · salir → saliendo'],
+    ['Spelling change', 'vowel before -iendo becomes <b>-yendo</b>', 'leer → leyendo · oír → oyendo · traer → trayendo · ir → yendo'],
+    ['Stem change (-ir)', 'e → i, o → u', 'dormir → durmiendo · pedir → pidiendo · decir → diciendo · sonreír → sonriendo'],
+    ['Reflexive', 'pronoun before <i>estar</i>, or stuck on the end', 'se están divirtiendo = están divirtiéndose · se están riendo · se está duchando']]);
+
+  F['s-photo-verbs'] = TB(['Theme', 'They are… (están…)'], [
+    ['Free time', 'jugando al fútbol · montando en bici · nadando · viendo una película · escuchando música · sacando fotos · leyendo · haciendo deporte'],
+    ['Food and family', 'comiendo · cenando · bebiendo · cocinando · preparando la comida · charlando · celebrando un cumpleaños · abriendo regalos'],
+    ['School and work', 'estudiando · escribiendo · trabajando · escuchando al profesor · haciendo un examen · usando el ordenador'],
+    ['Festivals', 'bailando · cantando · desfilando · llevando disfraces · tirando tomates · viendo los fuegos artificiales'],
+    ['Travel and town', 'esperando el tren · haciendo turismo · comprando recuerdos · paseando · visitando un monumento · cruzando la calle'],
+    ['Technology', 'mirando el móvil · enviando un mensaje · jugando a videojuegos · grabando un vídeo · chateando'],
+    ['Environment', 'recogiendo basura · reciclando · plantando árboles · yendo en bici · ahorrando energía']]);
+
+  F['s-photo-places'] = TB(['Where', 'Spanish'], [
+    ['Outdoors', 'en la playa · en el campo · en la montaña · en un parque · en un bosque · en un jardín · al aire libre'],
+    ['In town', 'en la ciudad · en la calle · en una plaza · en un mercado · en una tienda · en un centro comercial · en un estadio'],
+    ['Inside', 'en casa · en la cocina · en el salón · en un restaurante · en un aula · en un gimnasio · en una oficina'],
+    ['Events', 'en una fiesta · en una boda · en un concierto · en un festival · en un partido · en un desfile'],
+    ['Travel', 'en una estación · en el aeropuerto · en un hotel · en un camping · en un tren · en un barco'],
+    ['Position', 'delante de · detrás de · al lado de · entre · cerca de · lejos de · encima de · debajo de · alrededor de'],
+    ['Say it', 'Están en… · La foto se sacó en… · Parece que están en… · Al fondo se ve… · En primer plano hay…']]);
+
+  F['s-photo-moods'] = TB(['Feeling', 'Spanish', 'Clue to mention'], [
+    ['Happy', 'contento/a · feliz · alegre · se lo están pasando bien', 'porque están sonriendo / riéndose'],
+    ['Relaxed', 'relajado/a · tranquilo/a', 'porque están tumbados al sol'],
+    ['Excited', 'emocionado/a · entusiasmado/a', 'porque están gritando / saltando'],
+    ['Tired', 'cansado/a · agotado/a', 'porque acaban de correr'],
+    ['Worried or stressed', 'preocupado/a · estresado/a · nervioso/a', 'porque tienen un examen'],
+    ['Sad or bored', 'triste · aburrido/a · decepcionado/a', 'porque han perdido el partido'],
+    ['Angry', 'enfadado/a · de mal humor', 'porque están discutiendo'],
+    ['Feeling (tener)', 'tienen calor · tienen frío · tienen hambre · tienen sed · tienen miedo', '<i>tener</i>, not <i>estar</i>, for hot, cold, hungry']]);
+
+  F['s-photo-clothes'] = TB(['Kind', 'Spanish (lleva / llevan…)'], [
+    ['Tops', 'una camiseta · una camisa · un jersey · una sudadera · una chaqueta · un abrigo'],
+    ['Bottoms', 'unos vaqueros · unos pantalones · unos pantalones cortos · una falda'],
+    ['Whole outfit', 'un vestido · un traje · un uniforme · un bañador · un disfraz · ropa de deporte'],
+    ['Feet', 'unas zapatillas de deporte · unos zapatos · unas botas · unas sandalias · unas chanclas'],
+    ['Extras', 'un sombrero · una gorra · un gorro · una bufanda · unos guantes · una corbata · gafas de sol'],
+    ['Colours and patterns', 'rojo · azul · verde · negro · blanco · amarillo · gris · rosa · naranja · de rayas · de cuadros · de manga corta'],
+    ['Grammar', 'colour after the noun and agreeing: una camiseta roja, unos zapatos negros · rosa and naranja never change']]);
+
+  F['s-photo-weather'] = TB(['Clue', 'Spanish'], [
+    ['Season', 'Parece que es verano / invierno / primavera / otoño · Debe de ser verano'],
+    ['Hace…', 'hace sol · hace calor · hace frío · hace viento · hace buen tiempo · hace mal tiempo'],
+    ['Está…', 'está nublado · está despejado · está lloviendo · está nevando'],
+    ['Hay…', 'hay niebla · hay tormenta · hay nieve · hay hojas en el suelo'],
+    ['Time of day', 'por la mañana · al mediodía · por la tarde · por la noche · al atardecer'],
+    ['Back it up', 'porque llevan abrigos y bufandas · porque hay nieve · porque llevan bañadores · porque los árboles no tienen hojas'],
+    ['Past (top marks)', 'Hacía mucho calor ese día · Estaba lloviendo cuando sacaron la foto']]);
+
+  F['s-photo-higher'] = TB(['Do this', 'Spanish', 'Example'], [
+    ['Guess', 'creo que · me imagino que · diría que · seguramente · a lo mejor · quizás', 'A lo mejor están de vacaciones'],
+    ['Guess with the subjunctive', 'puede que / es posible que + subjunctive', 'Puede que sean hermanos · Es posible que estén celebrando algo'],
+    ['Must be (probability)', 'deber de + infinitive · future for a guess', 'Deben de estar cansados · Tendrán unos quince años'],
+    ['Just before the photo', 'acabar de + infinitive', 'Acaban de llegar a la playa'],
+    ['Before the photo', 'preterite, imperfect or pluperfect', 'Antes, habían preparado la comida · Hacía calor ese día'],
+    ['Next', 'ir a + infinitive · future', 'Después van a comer · Luego irán a la playa'],
+    ['Compare', 'mientras que · en cambio · las dos fotos muestran · la primera foto es más… que la segunda', 'En la primera hace sol, mientras que en la segunda está lloviendo'],
+    ['Your opinion', 'me gustaría + infinitive · si estuviera allí + conditional', 'Si estuviera allí, me divertiría mucho']]);
+
+
   F['s-developed'] = FV('How to build a developed answer (speaking and writing)', [
     ['Answer the question directly (present)', 'fb'],
     ['Opinion + reason: me encanta porque…', 'fg'],
