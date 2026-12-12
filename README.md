@@ -191,27 +191,18 @@ Without WebGL the 3D bench is hidden but everything else still works.
   mark): change a mark you gave yourself, switch a quiz to **Not counted** (it stays in the history but leaves best scores,
   topic scores and Redo dropped marks), or delete it (with undo) or a subject's whole history. Up to 120 quizzes are kept;
   everything syncs to your account (`practice.js`, `practice.css`).
-- **Flashcards** are quick multiple-choice questions, one at a time, for things to learn word for word: key terms and
-  what they mean, Spanish words and phrases both ways, and English Literature quotations (who says it and where, which
-  poem, what it shows). There's no card to flip. Each question is written as a real question: "What is meant by
-  osmosis?", "Which best describes the cornea?" (when the answer says what something is or does), "Which key term is
-  this?" under a definition, "How do you say … in Spanish?", "What does the command word Evaluate ask you to do?".
-  Pick an answer (or **I don't know**) and a bar slides up saying whether you were right, with the answer, and
-  **Continue**. The Flashcards tab keeps the same order as before: **Start review** for what's due, or tick topics,
-  sections or single subtopics and **Review** or **Quiz** just those.
+- **Flashcards** are short multiple-choice questions, one at a time, written by hand for every subtopic of every
+  subject except Maths and Further Maths (which have their own practice ladder). Each one tests a single key term,
+  fact, date, name, quotation, method or exam rule from that subtopic, so working through a subtopic's cards covers
+  all of it. There's no card to flip. Pick an answer (or **I don't know**) and a bar slides up saying whether you
+  were right, with the answer, a one-line reason and **Continue**. The Flashcards tab keeps the same order as before:
+  **Start review** for what's due, or tick topics, sections or single subtopics and **Review** or **Quiz** just those.
   - **Review** asks what's due, then up to 15 new ones. A question you miss comes back a few questions later until
     you get it. Right answers come back after 1, 3, 7, 14, then 30 days.
   - **Quiz** is a scored set of 10, 20, 40 or all, with your misses listed at the end and **Retry my misses**.
-  - Only cards that read as a real definition are kept, so they also make sensible wrong answers: lists ("Sewage,
-    fertiliser or toxic chemicals"), case-study facts with names in them, uses, causes and properties ("Thermistor
-    uses"), practical variables, half-sentences and one-word headings are left out (`goodDef` in `app.js`). Exam
-    questions, summaries, Grade 9 insights and common mistakes are practised in the Practice questions tab instead.
-- **Wrong answers** are other cards of the same kind from the same topic where possible (another definition from the
-  topic, another Spanish verb, another speaker in the same play), and nothing gives the answer away: options are all
-  written the same way, the right one is never much longer or shorter, Spanish options are all one language and the
-  same kind of word, two answers that mean the same thing (or the same term under another name) are never both
-  offered, and if a word of the term is in the right answer, a wrong answer with that word is preferred. There are no
-  gaps (`____`) anywhere. (`makeQuestion` in `app.js`; the screen is `study.css`.)
+  - **Answers: Think first** (in the session options) hides the four answers until you've said yours in your head,
+    then shows them. Recalling first and checking second is what makes it stick.
+  - How the questions are written, and why, is in "How the flashcards are written" below.
 - **Teach it back** (on each topic): explain it in your own words (typed or spoken), then tick off the points from the notes you
   covered and rate the topic.
 - **Revision sheet** (on each topic): that part, or the whole topic, laid out to print or save as a PDF.
@@ -320,21 +311,21 @@ The tests ([`tests/smoke.mjs`](tests/smoke.mjs)) open the site in a real browser
 Supabase that lives in memory, and check that every tab opens without an error on a computer and a phone,
 that saving works online, offline and across two devices, and that the Vault's self-marking works. They
 also check the dock (opening, folders and rearranging by dragging), the top-bar widget, the Papers tabs, the
-subject tabs' More menu, that flashcard questions are fair (four different options, the right one marked, a real question with no gaps), and
+subject tabs' More menu, that flashcard questions are fair (four different options, the right one marked, a real question with no gaps and a reason), and
 that every Krillion answer is recognised, with one gem per prompt and a working Report button.
 
 ## Deeper notes (notes/)
 Each subject's notes in `app.js` are extended by `notes/<subject>.js`, loaded just before `app.js`. A file pushes
 `{ topic, groups?, notes }` onto `window.ORBIT_NOTES`; `app.js` appends the new points and sections to the existing
 notes (nothing is replaced, so ratings and flashcard progress are kept), adds any new subtopics listed in `groups`,
-and new labelled points become flashcards automatically. Maths and Further Maths use `maths: true` to add to their
+and the flashcards for each subtopic come from `notes/quiz-<subject>.js` (below). Maths and Further Maths use `maths: true` to add to their
 method notes. `notes-progress/` holds the spec checklist, progress log and sources. Check a change with
 `node tests/notes-check.mjs` (every note must belong to a real subtopic) and see a page with
 `node tests/notes-shot.mjs <view> <topicId> "<subtopic>" out.png`.
 
 Two more kinds of file sit beside them:
-- `notes/cards-<subject>.js`: hand-written question cards, `[[question, answer], …]` per subtopic (kind "qa" in the
-  deck). Sections added by notes/*.js only make cards from labelled points, so these carry the questions.
+- `notes/quiz-<subject>.js`: the flashcards, hand-written multiple-choice questions for every subtopic (see "How the
+  flashcards are written"). Check them with `node tests/quiz-check.mjs`.
 - `notes/g9-<subject>.js`: a Grade 9 insight for every subtopic that lacked one (an existing insight is never replaced).
 - `notes/exam-biology.js` and `notes/exam-chemistry.js`: an exam-style question (with ✓ mark-scheme lines) and common
   mistakes for each Biology and Chemistry subtopic that lacked them (appended, nothing replaced).
@@ -342,7 +333,7 @@ Two more kinds of file sit beside them:
 `node tests/notes-gaps.mjs` lists any subtopic with no notes, no Grade 9 insight or no extra sections.
 
 Biology, Chemistry and Physics are the exceptions: `notes/biology.js`, `notes/chemistry.js` and `notes/physics.js` are the whole of their notes
-(their `NOTES` objects in `app.js` are empty). Each subtopic has `s`, `p` (labelled key facts, which become flashcards), `more` (explanation sections,
+(their `NOTES` objects in `app.js` are empty). Each subtopic has `s`, `p` (labelled key facts), `more` (explanation sections,
 worked examples, exam-style questions with mark-scheme answers, common mistakes), `g9`, and `figs`: diagrams from
 `notes/figs-biology.js`, `notes/figs-chemistry.js` and `notes/figs-physics.js` (one shared `window.NOTE_FIGS`, inline SVG and tables), each placed as `[where, key, caption]` where
 `where` is `'top'`, `''` (after the key facts) or the heading of a `more` section.
@@ -379,15 +370,37 @@ Buddhism, Themes A, B, D and E and exam technique (`NOTES.cbel` to `NOTES.rsx` i
 
 Spanish works the same way: `notes/spanish.js` is the whole of the notes, vocabulary included (`NOTES.spcore` to
 `NOTES.spw` in `app.js` are empty, and spanish.js no longer merges extra vocabulary at run time). Vocabulary is written
-`<b>Spanish:</b> English`, so it makes flashcards both ways; examples in the grammar topics are written the same way.
+`<b>Spanish:</b> English`; examples in the grammar topics are written the same way.
 Model answers pair the Spanish with an "In English: …" line. Exam-style questions follow the AQA 8692 Higher papers
 (translations, role-play prompts, 90- and 150-word plans); figures are in `notes/figs-spanish.js`. The Spanish toolkit
 tabs still read `spanish-data.js` and `spanish-verbs.js`.
 
-Flashcards for these eight subjects (`FULL_NOTES` in `app.js`) come from the notes: labelled key facts and short
-"Term: meaning" points that read as a definition become key-term cards, and so do hand-written "Define …" and
-"What is …?" cards. Labels that are steps, views, tips or notes on a poem or character are left out. The hand-written cards in `notes/cards-<subject>.js` must agree with the notes, and the English
-Literature ones paraphrase An Inspector Calls and the post-1900 poems in the same way.
+### How the flashcards are written
+Each subject's flashcards are in `notes/quiz-<subject>.js` (Biology, Chemistry, Physics, Geography, Psychology,
+Religious Studies, English Literature and Spanish: about 4,100 questions). A file calls
+`Q(topicId, { 'Subtopic name': [[question, right answer, wrong, wrong, wrong, reason], …] })` for each topic; the
+subtopic names must match the notes exactly, and every subtopic has at least four questions. Higher-tier only content
+starts "(HT) ". A quotation goes after the question in curly quotes (`Who says? “…”`) and shows in its own panel.
+Spanish questions that ask for Spanish ("How do you say … in Spanish?") get a speaker button on each answer.
+
+They follow what research shows makes multiple-choice practice work:
+- **Retrieval practice.** Answering a question from memory strengthens it far more than re-reading (Roediger and
+  Karpicke, 2006). Cards are spaced over days and mixed across subtopics, which also helps long-term recall.
+- **One fact per question.** Short questions that test one thing are easier to learn and to review (the "minimum
+  information principle"). Each subtopic's set covers its key terms, facts, names, dates, quotations and exam rules.
+- **Wrong answers that make sense.** Every wrong answer is a believable mistake of the same kind as the right one: a
+  different organelle, a neighbouring date, the other side of the debate, a Spanish word from the same topic. When
+  the wrong answers are plausible, students have to recall why the right one is right and why the others aren't,
+  which helps them remember both (Little and Bjork, 2012). Item-writing rules (Haladyna, Downing and Rodriguez, 2002)
+  are followed: options are the same length and style, there's no "all of the above" or "none of the above", no
+  trick wording and no clue in the question.
+- **A reason after every answer.** Feedback that explains the answer fixes mistakes and stops a wrong guess from being
+  learned (Butler and Roediger, 2008; Butler, Godbole and Marsh, 2013).
+- **Think first.** Saying the answer in your head before seeing the options turns recognition into recall.
+
+`node tests/quiz-check.mjs` checks every file: the format, four different options, a real question,
+no gaps, no repeated question and no right answer that gives itself away by length. The smoke tests check that
+every subtopic has at least four questions and every question belongs to a real subtopic.
 
 The Vault lists only real papers: official AQA papers are uploaded privately to Supabase (The Vault → Manage papers).
 The old Orbit practice papers now live in `vault/examples/<subject>/` as worked examples of the format. They aren't

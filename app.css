@@ -1036,6 +1036,7 @@ body.studying { overflow: hidden; }
 .mode-ico.q i:nth-child(3) { top: 28px; transform: none; opacity: .55; }
 .mode-card:hover .mode-ico.q i:nth-child(1) { background: #5fe3a1; border-color: #5fe3a1; box-shadow: 0 0 14px rgba(95,227,161,.7); }
 .sheet .field { margin-bottom: 14px; }
+.sheet-note { margin: -6px 0 14px; font-size: .8rem; line-height: 1.45; color: var(--ink-faint); }
 
 /* Study overlay */
 .study { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; overflow: hidden; background: radial-gradient(ellipse at 50% 28%, #0d0d12 0%, #000 72%); padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(env(safe-area-inset-bottom, 0px) + 14px); }

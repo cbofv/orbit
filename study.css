@@ -139,3 +139,9 @@
   #o .fb-next { grid-column: 1 / -1; justify-content: center; width: 100%; }
   #o .study .result .stats { gap: 6px; }
 }
+
+/* Why the answer is right (every hand-written question has one) */
+#o .fb-text .fb-why { margin-top: 6px; font-size: .88rem; color: var(--ink-soft); max-width: 60ch; }
+/* Think first: the answers stay hidden until you've recalled yours */
+#o .qz-reveal { display: block; margin: 18px 0 6px; height: 50px; padding: 0 26px; border-radius: 14px; font-size: .98rem; }
+#o .opts[hidden] { display: none; }

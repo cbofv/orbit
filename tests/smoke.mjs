@@ -400,10 +400,9 @@ await check("practice questions: every subtopic has some, a topic quiz runs, and
 });
 
 await page.evaluate(() => window.orbitNotes.all());
-await check("quiz questions are fair: four different options, the right one marked, a real question and no gaps", async () => {
+await check("quiz questions are fair: four different options, the right one marked, a real question, no gaps, and at least four for every subtopic", async () => {
   const bad = await page.evaluate(() => {
     const all = buildCards(), out = [];
-    if (all.some(c => c.kind === "g9" && quizOK(c))) out.push("a Grade 9 card is quizzed");
     let made = 0, tried = 0;
     all.filter(quizOK).forEach((c, i) => {
       if (i % 3) return; // a third of them is plenty
@@ -412,16 +411,20 @@ await check("quiz questions are fair: four different options, the right one mark
       made++;
       if (q.options.length !== 4 || new Set(q.options).size !== 4) out.push("options: " + c.front);
       if (!(q.correct >= 0 && q.correct < 4)) out.push("no right answer: " + c.front);
-      if (["point", "g9", "model"].includes(c.kind)) out.push("excluded kind quizzed: " + c.kind);
+      if (c.kind !== "mcq") out.push("not a written question: " + c.kind);
+      if (!c.why) out.push("no reason given: " + c.front);
       const nums = q.options.filter(o => /^\(?HT?\)?\s*-?\d/.test(o));
       if (nums.length === 4 && new Set(q.options.map(o => /\.$/.test(o))).size > 1) out.push("numbers written differently: " + q.options.join(" | "));
       const t = quizText(c, q); if (!t.ctx || !t.ask) out.push("no context: " + c.front);
-      if (!/\?$/.test(q.ask)) out.push("not a question: " + q.ask);
-      if (!c.term && c.kind !== "source" && c.kind !== "meaning") out.push("a card that isn't a key term, word or quotation: " + c.front);
+      if (!/\?(\s*\([^)]*\))?$|:$|…$/.test(q.ask)) out.push("not a question: " + q.ask);
+      if (!c.subKeys.length || !c.prompt) out.push("a question with no subtopic: " + c.front);
       if (q.options.some(o => o.includes("____")) || (q.panel || "").includes("____")) out.push("a gap in a question: " + c.front);
     });
     if (made < tried * 0.97) out.push(`only ${made} of ${tried} cards made a question`);
-    if (all.some(c => ["summary", "g9", "mistake", "exam", "point", "model"].includes(c.kind))) out.push("summary, insight, mistake or exam cards are still in the deck");
+    if (all.some(c => c.kind !== "mcq")) out.push("cards that aren't written questions are still in the deck");
+    if (all.length < 4000) out.push("only " + all.length + " questions in the deck");
+    const per = {}; all.forEach(c => { per[c.subKeys[0]] = (per[c.subKeys[0]] || 0) + 1; });
+    ALL_SUBS.filter(s => !s.topic.def.noCards).forEach(s => { if ((per[s.key] || 0) < 4) out.push(`only ${per[s.key] || 0} flashcards: ${s.topic.def.id} · ${s.name}`); });
     return out.slice(0, 5);
   });
   if (bad.length) throw new Error(bad.join("\n"));

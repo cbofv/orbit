@@ -147,7 +147,7 @@
     while (days.has(iso(d))) { streak++; d.setDate(d.getDate() - 1); }
     const top = Object.entries(bySubj).sort((a, b) => b[1] - a[1])[0];
     const cardsWeek = Object.entries(cardLog.days).filter(([k]) => k >= wk).reduce((a, [, n]) => a + n, 0);
-    const mastered = typeof syl !== "undefined" ? Object.values(syl.cards || {}).filter(b => b >= 3).length : 0;
+    const mastered = typeof syl !== "undefined" ? Object.entries(syl.cards || {}).filter(([k, b]) => /^mq/.test(k) && b >= 3).length : 0;
     return { weekMins, todayMins, streak, top: top ? top[0] : null, cardsWeek, cardsToday: cardLog.days[td] || 0, mastered, at: new Date().toISOString() };
   }
 
