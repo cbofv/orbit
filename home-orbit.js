@@ -58,7 +58,7 @@
   });
 
   function readTheme() {
-    const cs = getComputedStyle(document.getElementById("o") || document.body);
+    const cs = getComputedStyle(root && root.isConnected ? root : document.getElementById("o") || document.body); // the solar box, so a look can give it its own ink
     const probe = document.createElement("i");
     probe.style.color = cs.getPropertyValue("--ink").trim() || "#e6e6e6";
     document.body.appendChild(probe);

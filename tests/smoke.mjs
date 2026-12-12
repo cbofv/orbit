@@ -27,7 +27,11 @@
     15. Practicals lab: every practical opens; a run fills the table and graph and is saved as done;
         the Physics tab shows it and ↺ clears the tick.
     16. Tests: the speaking test opens from the Tests page and the Spanish Speaking tab, saves typed answers
-        and lists them at the end. */
+        and lists them at the end.
+    17. Glass (the default look): the side rail, the group tabs, the three Home pages with their dots, the
+        Subjects panel and every place open without a script error, on a computer and on a phone, and the
+        Look setting switches to Original.
+   Checks 1 to 16 run in the Original look, which they were written for. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -110,9 +114,11 @@ async function fakeSupabase(route) {
 const session = () => ({ access_token: "test-token", refresh_token: "test-refresh", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24, user: USER });
 
 /* ---------- running the checks ---------- */
+const ORIGINAL = () => { try { const p = JSON.parse(localStorage.getItem("orbit-prefs") || "{}"); if (!p.ui) { p.ui = "original"; localStorage.setItem("orbit-prefs", JSON.stringify(p)); } } catch (e) {} };
 const browser = await chromium.launch();
 const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } });
 await context.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
+await context.addInitScript(ORIGINAL);
 await context.route(SB + "/**", fakeSupabase);
 await context.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 await context.routeWebSocket(/supabase\.co/, ws => ws.close());
@@ -726,6 +732,7 @@ await check("old Equation drill and Exam mixer data is cleared from this device 
 await check("on a phone, every tab opens without a script error", async () => {
   const phone = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
   await phone.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
+  await phone.addInitScript(ORIGINAL);
   await phone.route(SB + "/**", fakeSupabase);
   await phone.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await phone.routeWebSocket(/supabase\.co/, ws => ws.close());
@@ -740,6 +747,65 @@ await check("on a phone, every tab opens without a script error", async () => {
     await pg.waitForTimeout(100);
   }
   await phone.close();
+});
+
+async function glassContext(opts) {
+  const ctx = await browser.newContext({ serviceWorkers: "block", ...opts });
+  await ctx.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
+  await ctx.route(SB + "/**", fakeSupabase);
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  await ctx.routeWebSocket(/supabase\.co/, ws => ws.close());
+  const pg = await ctx.newPage();
+  pg.on("pageerror", e => errors.push(String(e && e.stack || e)));
+  await pg.goto(SITE + "index.html");
+  await pg.waitForFunction(() => document.documentElement.dataset.ui === "glass" && document.querySelector(".gl-rail") && document.querySelector(".gl-pager"), null, { timeout: 15000 });
+  return { ctx, pg };
+}
+async function glassTour(pg) {
+  // Home: three pages, the dots move between them and the solar system is on the first
+  if (await pg.$$eval(".gl-page", x => x.length) !== 3) throw new Error("Home should have three pages");
+  if (!await pg.$(".gl-p1 #today")) throw new Error("The solar system is not on the first Home page");
+  for (const i of [2, 1, 0]) {
+    await pg.click(`.gl-dots [data-page="${i}"]`);
+    await until(() => pg.evaluate(i => document.querySelector(`.gl-dots [data-page="${i}"]`).getAttribute("aria-selected") === "true" && !document.querySelectorAll(".gl-page")[i].inert, i), "Home page " + (i + 1));
+  }
+  // Every place on the rail, and every tab inside it
+  const places = await pg.$$eval(".gl-rail a[data-place]", as => as.map(a => a.dataset.place));
+  if (places.length < 4) throw new Error("Only " + places.length + " places on the rail");
+  for (const id of places) {
+    await pg.click(`.gl-rail a[data-place="${id}"]`);
+    await until(() => pg.evaluate(id => document.querySelector(`.gl-rail a[data-place="${id}"]`).getAttribute("aria-current") === "page", id), "the " + id + " place");
+    for (const view of await pg.$$eval(".gl-tabs:not([hidden]) a[href^='#']", as => as.map(a => a.getAttribute("href").slice(1)))) {
+      await pg.click(`.gl-tabs a[href="#${view}"]`);
+      await pg.waitForFunction(v => { const el = document.getElementById("view-" + v); return el && !el.hidden; }, view, { timeout: 5000 });
+    }
+  }
+  // The Subjects panel lists every subject and opens one
+  await pg.click('.gl-rail [data-place="subjects"]');
+  await until(() => pg.evaluate(() => !document.getElementById("gl-subjects").hidden), "the Subjects panel");
+  const subs = await pg.$$eval("#gl-subjects a[href^='#']", as => as.map(a => a.getAttribute("href").slice(1)));
+  const first = subs.find(h => h !== "guide" && h !== "games") || subs[0];
+  if (subs.length < 5) throw new Error("The Subjects panel lists only " + subs.length + " links");
+  await pg.click(`#gl-subjects a[href="#${first}"]`);
+  await pg.waitForFunction(v => !document.getElementById("view-" + v).hidden && document.getElementById("gl-subjects").hidden, first, { timeout: 5000 });
+}
+await check("Glass: the rail, group tabs, Home pages, Subjects panel and every place open, and the Look setting switches to Original", async () => {
+  const { ctx, pg } = await glassContext({ viewport: { width: 1280, height: 900 } });
+  await glassTour(pg);
+  if (await pg.evaluate(() => document.querySelector(".o-dock-wrap") && getComputedStyle(document.querySelector(".o-dock-wrap")).display !== "none")) throw new Error("The Original dock shows in Glass");
+  // No element id is used twice (Glass adds its own)
+  const dup = await pg.evaluate(() => { const seen = new Set(), d = []; document.querySelectorAll("[id]").forEach(e => { if (seen.has(e.id)) d.push(e.id); seen.add(e.id); }); return d; });
+  if (dup.length) throw new Error("Duplicate ids: " + dup.join(", "));
+  await pg.evaluate(() => { location.hash = "#settings"; });
+  await pg.waitForSelector('[data-pref="ui"][data-val="original"]', { timeout: 5000 });
+  await Promise.all([pg.waitForEvent("load"), pg.click('[data-pref="ui"][data-val="original"]')]);
+  await pg.waitForFunction(() => document.documentElement.dataset.ui === "original" && !document.querySelector(".gl-rail"), null, { timeout: 10000 });
+  await ctx.close();
+});
+await check("Glass on a phone: the bottom bar, Home pages and every place open", async () => {
+  const { ctx, pg } = await glassContext({ ...devices["iPhone 13"] });
+  await glassTour(pg);
+  await ctx.close();
 });
 
 await browser.close();
