@@ -692,3 +692,11 @@
   [data-ui="glass"] #o .gl-morepop svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 }
 [data-ui="glass"].reduce-motion #o .gl-morepop { animation: none; }
+
+/* ---------- Games (Krillion and the rest) play beside the sidebar, not under it ---------- */
+@media (min-width: 900px) {
+  [data-ui="glass"] #o .gm-stage { left: 100px; right: 18px; bottom: 18px; border-radius: 26px; overflow: hidden; box-shadow: var(--g-lift); }
+}
+@media (max-width: 899px) {
+  [data-ui="glass"] #o .gm-stage { bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); }
+}
