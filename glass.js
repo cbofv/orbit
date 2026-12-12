@@ -12,6 +12,11 @@
                    every subject, The Guide and Games.
      bottom        a small dock of quick tools: flashcards, focus timer, log a
                    session and past papers. Search is a round button above the rail.
+     right side    on a subject, Learn / Practise / Review: the tabs at the top then
+                   show only that mode's tools. An open subtopic has a bar of its own
+                   (Notes, Flashcards, Quiz, Blurt, Teach back, Sheet).
+     top right     nothing: the top bar's streak, timer, settings and account all
+                   live elsewhere (Home, the dock and the rail).
      Home          three pages side by side, one screen each, swiped (or the
                    arrow keys, or the dots above the dock) like a phone's home
                    screen: Orbit (the solar system), Today and Progress.
@@ -41,7 +46,11 @@
     papers: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
     guide: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
-    games: '<rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/>'
+    games: '<rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/>',
+    install: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/>',
+    learn: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+    practise: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/>',
+    review: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l2.5 2"/>'
   };
   const subjectViews = () => (typeof SUBJECTS !== "undefined" ? SUBJECTS.map(d => d.view) : []);
 
@@ -77,7 +86,7 @@
   rail.innerHTML = PLACES.map(p => p.panel
     ? `<button type="button" class="gl-ri" data-place="${p.id}" aria-haspopup="true" aria-expanded="false" aria-controls="gl-subjects">${ic(ICON[p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></button>`
     : `<a class="gl-ri" href="${p.href}" data-place="${p.id}">${ic(ICON[p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></a>`).join("") +
-    `<i class="gl-rsep" aria-hidden="true"></i><button type="button" class="gl-ri" data-g-settings aria-label="Settings">${ic(ICON.settings)}<span class="gl-tip">Settings</span><span class="gl-rl">Settings</span></button>`;
+    `<i class="gl-rsep" aria-hidden="true"></i><button type="button" class="gl-ri" data-g-install hidden aria-label="Install Orbit as an app">${ic(ICON.install)}<span class="gl-tip">Install app</span><span class="gl-rl">Install</span></button><button type="button" class="gl-ri" data-g-settings aria-label="Settings">${ic(ICON.settings)}<span class="gl-tip">Settings</span><span class="gl-rl">Settings</span></button>`;
   // The rail and, above it, a round search button share one column on the left
   const side = document.createElement("div");
   side.className = "gl-side";
@@ -86,6 +95,14 @@
   body.appendChild(side);
   side.querySelector(".gl-search").addEventListener("click", () => document.querySelector(".o-search")?.click());
   rail.querySelector("[data-g-settings]").addEventListener("click", () => document.getElementById("prefs-btn")?.click());
+  // The top bar's own buttons are hidden in Glass: install lives on the rail instead
+  const inst = document.querySelector(".o-install"), railInst = rail.querySelector("[data-g-install]");
+  if (inst) {
+    const mirror = () => { railInst.hidden = inst.hidden; };
+    new MutationObserver(mirror).observe(inst, { attributes: true, attributeFilter: ["hidden"] });
+    mirror();
+    railInst.addEventListener("click", () => inst.click());
+  }
 
   /* ---------- Subjects panel ---------- */
   const pop = document.createElement("div");
@@ -366,6 +383,88 @@
     };
     SUBJECTS.forEach(def => { if (!def.stale) try { subjectFocus(def); } catch (e) {} });
     addEventListener("hashchange", () => { const def = SUBJECTS.find(d => "#" + d.view === location.hash); if (def && !def.stale) subjectFocus(def); });
+  }
+
+  /* ==========================================================
+     SUBJECT MODES: Learn, Practise and Review on a rail on the right (a
+     three-way switch above the bottom bar on a phone). The tabs at the top
+     show only the current mode's tools, so a subject's 8 to 13 tabs become
+     a choice of three, then a few.
+     ========================================================== */
+  const MODE_OF = {
+    topics: "learn", quotes: "learn", studies: "learn", eqsheet: "learn", maps: "learn",
+    vocab: "learn", tenses: "learn", verbs: "learn", structures: "learn", connectives: "learn", phrases: "learn",
+    practice: "practise", cards: "practise", blurt: "practise", diagrams: "practise", practicals: "practise", lab: "practise", speaking: "practise",
+    mistakes: "review", essays: "review", mastery: "review"
+  };
+  const MODES = [["learn", "Learn"], ["practise", "Practise"], ["review", "Review"]];
+  const modeOf = id => MODE_OF[id] || "practise";
+  const lastIn = {}; // the tool last used in each mode, per subject
+  const modes = document.createElement("nav");
+  modes.className = "gl-modes"; modes.hidden = true; modes.setAttribute("aria-label", "Ways to revise");
+  body.appendChild(modes);
+  const curDef = () => (typeof SUBJECTS !== "undefined" ? SUBJECTS.find(d => d.view === here()) : null);
+  const segOf = def => def && def.el && def.el.root.querySelector(".s-main > .seg");
+  function drawModes() {
+    const def = curDef(), seg = segOf(def);
+    if (!def || !seg) { modes.hidden = true; return; }
+    const btns = [...seg.querySelectorAll("[data-seg]")];
+    btns.forEach(b => { b.dataset.glMode = modeOf(b.dataset.seg); });
+    const on = btns.find(b => b.getAttribute("aria-selected") === "true") || btns[0];
+    const mode = modeOf(on.dataset.seg);
+    (lastIn[def.view] = lastIn[def.view] || {})[mode] = on.dataset.seg;
+    seg.dataset.glMode = mode;
+    const has = new Set(btns.map(b => b.dataset.glMode));
+    modes.innerHTML = MODES.filter(([m]) => has.has(m)).map(([m, label]) =>
+      `<button type="button" data-gl-mode="${m}" aria-pressed="${m === mode}">${ic(ICON[m])}<span>${label}</span></button>`).join("");
+    modes.hidden = false;
+    requestAnimationFrame(() => { if (typeof positionSeg === "function") positionSeg(def); });
+  }
+  modes.addEventListener("click", e => {
+    const b = e.target.closest("[data-gl-mode]"), def = curDef(), seg = segOf(def);
+    if (!b || !seg) return;
+    const m = b.dataset.glMode, remembered = (lastIn[def.view] || {})[m];
+    const target = (remembered && seg.querySelector(`[data-seg="${remembered}"]`)) || seg.querySelector(`[data-seg][data-gl-mode="${m}"]`);
+    if (target) target.click();
+    drawModes();
+    scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" });
+  });
+  document.addEventListener("click", e => { if (e.target.closest(".subject-view .seg [data-seg]")) requestAnimationFrame(drawModes); });
+  addEventListener("hashchange", () => requestAnimationFrame(drawModes));
+  if (typeof setSeg === "function") { const was = setSeg; setSeg = function () { const out = was.apply(this, arguments); requestAnimationFrame(drawModes); return out; }; }
+  drawModes();
+
+  /* ==========================================================
+     SUBTOPIC SWITCHER: inside an open subtopic, one bar that stays at the
+     top while you scroll: Notes, Flashcards, Quiz, Blurt, Teach back and
+     Sheet, all for that subtopic. It drives the page's own tools.
+     ========================================================== */
+  const SHORT = { "Flashcards": "Flashcards", "Quiz": "Quiz", "Teach it back": "Teach back", "Revision sheet": "Sheet", "Blurt it": "Blurt", "Show notes": "Blurt" };
+  function subSwitcher(def) {
+    const box = def && def.el && def.el.detail && def.el.detail.querySelector(".sub-detail");
+    if (!box) return;
+    const tiles = [...box.querySelectorAll(".res-grid .res-tile")];
+    if (!tiles.length) return;
+    box.querySelector(":scope > .gl-sdsw")?.remove();
+    const bar = document.createElement("div");
+    bar.className = "gl-sdsw"; bar.setAttribute("role", "toolbar"); bar.setAttribute("aria-label", "Revise this subtopic");
+    const blurting = tiles.some(t => t.hasAttribute("data-blurtdetail") && t.getAttribute("aria-pressed") === "true");
+    const attrs = t => [...t.attributes].filter(a => a.name.startsWith("data-") || a.name === "aria-pressed").map(a => `${a.name}="${esc(a.value)}"`).join(" ");
+    bar.innerHTML = `<button type="button" class="gl-sd-notes" aria-pressed="${!blurting}">Notes</button>` + tiles.map(t => {
+      const title = (t.querySelector("b") || {}).textContent || "";
+      return `<button type="button" ${attrs(t)}>${esc(SHORT[title] || title)}</button>`;
+    }).join("");
+    const title = box.querySelector(":scope > .page-title");
+    (title || box.firstChild).after(bar);
+    bar.querySelector(".gl-sd-notes").addEventListener("click", () => {
+      if (blurting) box.querySelector(".res-grid [data-blurtdetail]")?.click();
+      const notes = def.el.detail.querySelector(".notes");
+      if (notes) scrollTo({ top: Math.max(0, notes.getBoundingClientRect().top + scrollY - 140), behavior: reduce() ? "auto" : "smooth" });
+    });
+  }
+  if (typeof renderSubjectDetail === "function" && typeof SUBJECTS !== "undefined") {
+    const was = renderSubjectDetail;
+    renderSubjectDetail = function (def) { const out = was.apply(this, arguments); try { subSwitcher(def); } catch (e) { console.error(e); } return out; };
   }
 
   /* ---------- A light that follows the pointer across glass ---------- */

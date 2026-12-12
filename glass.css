@@ -561,3 +561,70 @@
   [data-ui="glass"] #o .subject-view .o-shead { margin-top: 8px; }
 }
 [data-ui="glass"] #o .gl-search:is(:hover, :focus-visible) .gl-tip { opacity: 1; transform: translate(0, -50%); }
+
+/* ---------- The top right is empty: everything in it lives elsewhere ---------- */
+[data-ui="glass"] #o .topbar > .dock { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; }
+[data-ui="glass"] #o .topbar > .dock > :not(#ft-pill) { display: none !important; }
+[data-ui="glass"] #o .gl-ri[hidden] { display: none; }
+
+/* ---------- Subject modes: Learn, Practise, Review on the right ---------- */
+[data-ui="glass"] #o .gl-modes {
+  position: fixed; z-index: 45; right: 18px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 26px;
+  background: var(--g-glass); border: 1px solid var(--g-edge); box-shadow: var(--g-shine), var(--g-lift);
+  backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); animation: gl-modes-in .5s var(--g-ease) both; }
+@keyframes gl-modes-in { from { opacity: 0; transform: translate(12px, -50%); } }
+[data-ui="glass"] #o .gl-modes[hidden] { display: none; }
+[data-ui="glass"] #o .gl-modes button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 18px;
+  background: transparent; color: rgba(11, 11, 12, .5); font: 600 .68rem var(--body); letter-spacing: .01em; cursor: pointer; transition: background .25s, color .25s, transform .3s var(--g-ease), box-shadow .25s; }
+[data-ui="glass"] #o .gl-modes button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-ui="glass"] #o .gl-modes button:hover { background: rgba(0, 0, 0, .05); color: var(--ink); }
+[data-ui="glass"] #o .gl-modes button:active { transform: scale(.94); }
+[data-ui="glass"] #o .gl-modes button[aria-pressed="true"] { background: #0b0b0c; color: #fff; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .6); }
+[data-ui="glass"].reduce-motion #o .gl-modes { animation: none; }
+/* The tabs at the top show only the current mode's tools */
+[data-ui="glass"] #o .subject-view .seg[data-gl-mode="learn"] > [data-seg]:not([data-gl-mode="learn"]),
+[data-ui="glass"] #o .subject-view .seg[data-gl-mode="practise"] > [data-seg]:not([data-gl-mode="practise"]),
+[data-ui="glass"] #o .subject-view .seg[data-gl-mode="review"] > [data-seg]:not([data-gl-mode="review"]) { display: none !important; }
+/* Room on the right for the modes rail */
+@media (min-width: 900px) { [data-ui="glass"] #o .subject-view { padding-right: 76px; } }
+
+/* ---------- An open subtopic: one bar to revise it every way ---------- */
+[data-ui="glass"] #o .subject-view .sub-detail .res-grid { display: none; }
+[data-ui="glass"] #o .gl-sdsw {
+  position: sticky; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 70px);
+  display: flex; gap: 2px; width: max-content; max-width: 100%; margin: 18px 0 22px; padding: 4px; overflow-x: auto; scrollbar-width: none;
+  border-radius: 999px; border: 1px solid var(--g-edge); background: var(--g-glass); box-shadow: var(--g-shine), 0 14px 30px -20px rgba(0, 0, 0, .45);
+  backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
+[data-ui="glass"] #o .gl-sdsw::-webkit-scrollbar { display: none; }
+[data-ui="glass"] #o .gl-sdsw button { flex: none; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font: 500 .9rem var(--body); white-space: nowrap; cursor: pointer; transition: background .25s, color .25s; }
+[data-ui="glass"] #o .gl-sdsw button:hover { color: var(--ink); background: rgba(0, 0, 0, .05); }
+[data-ui="glass"] #o .gl-sdsw button[aria-pressed="true"] { background: #0b0b0c; color: #fff; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .5); }
+
+@media (max-width: 899px) {
+  /* The modes become a three-way switch just above the bottom bar */
+  [data-ui="glass"] #o .gl-modes { top: auto; right: auto; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); transform: translateX(-50%); flex-direction: row; gap: 2px; padding: 4px; border-radius: 999px; animation: none; }
+  [data-ui="glass"] #o .gl-modes button { flex-direction: row; width: auto; height: 38px; padding: 0 14px; border-radius: 999px; gap: 7px; font-size: .84rem; }
+  [data-ui="glass"] #o .gl-modes button svg { width: 18px; height: 18px; }
+  [data-ui="glass"] #o .subject-view { padding-bottom: 70px; }
+  /* Search: a round button in the top-right corner */
+  [data-ui="glass"] #o .gl-side { display: contents; }
+  [data-ui="glass"] #o .gl-search { display: grid; position: fixed; z-index: 46; top: calc(env(safe-area-inset-top, 0px) + 8px); right: 12px; width: 44px; height: 44px; }
+  [data-ui="glass"] #o .gl-search .gl-tip { display: none; }
+  [data-ui="glass"] #o .gl-sdsw { top: calc(env(safe-area-inset-top, 0px) + 116px); }
+}
+
+/* ---------- An open subtopic on a computer: the topic list floats beside the rail ---------- */
+@media (min-width: 900px) {
+  [data-ui="glass"] #o .subject-view.split > .s-tnav {
+    left: 100px; top: calc(env(safe-area-inset-top, 0px) + 76px); bottom: 18px; border-radius: 26px; overflow: hidden;
+    background: var(--g-glass); border: 1px solid var(--g-edge); box-shadow: var(--g-shine), var(--g-lift);
+    backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
+  [data-ui="glass"]:root.notes-full #o .subject-view.split > .s-tnav { transform: translateX(calc(-100% - 120px)); }
+  [data-ui="glass"] #o main > .subject-view.split:not([hidden]) { margin-left: calc(var(--o-tnav-w) + 24px); }
+  [data-ui="glass"]:root.notes-full #o main > .subject-view.split:not([hidden]) { margin-left: 0; }
+  [data-ui="glass"] #o .tn-show { left: 100px; top: calc(env(safe-area-inset-top, 0px) + 76px); background: var(--g-solid); border: 1px solid var(--g-edge); color: var(--ink); box-shadow: var(--g-shine), var(--g-lift); }
+  [data-ui="glass"] #o .s-tnav :is(.tn-head, .tn-top) { border-color: var(--g-edge); }
+}
+/* Key terms in notes were white (from the dark Original look): black in Glass. */
+[data-ui="glass"] #o :is(.note-points, .g9) b { color: var(--ink); }

@@ -30,7 +30,8 @@
         and lists them at the end.
     17. Glass (the default look): the side rail, the group tabs, the three Home pages with their dots, the
         Subjects panel and every place open without a script error, on a computer and on a phone; a subject
-        shows its title alone and Focus next opens a subtopic; search opens from the round button; and the
+        shows its title alone, Learn / Practise / Review each show only their own tabs, Focus next opens a
+        subtopic with its switcher bar, and the top right is empty; search opens from the round button; and the
         Look setting switches to Original.
    Checks 1 to 16 run in the Original look, which they were written for. */
 import { createRequire } from "node:module";
@@ -792,9 +793,20 @@ async function glassTour(pg) {
   // The subject's page: the title alone on every tab, and Focus next opens a subtopic
   const head = await pg.evaluate(v => { const h = document.querySelector(`#view-${v} .o-shead`); const vis = el => !!(el && el.offsetParent); return { title: vis(h && h.querySelector(".page-title")), extra: [".eyebrow", ".o-sactions"].some(q => vis(h && h.querySelector(q))) }; }, first);
   if (!head.title || head.extra) throw new Error("The subject heading should show the title alone");
+  // Nothing sits in the top right but a running timer
+  if (await pg.evaluate(() => [...document.querySelectorAll(".topbar > .dock > :not(#ft-pill)")].some(e => e.offsetParent))) throw new Error("The top-right capsule still shows");
+  // Learn / Practise / Review: each shows only its own tabs, and Practise opens Practice questions
+  for (const mode of ["review", "practise", "learn"]) {
+    await pg.click(`.gl-modes [data-gl-mode="${mode}"]`);
+    await until(() => pg.evaluate(([v, m]) => { const seg = document.querySelector(`#view-${v} .seg`); const shown = [...seg.querySelectorAll("[data-seg]")].filter(b => b.offsetParent); return seg.dataset.glMode === m && shown.length > 0 && shown.every(b => b.dataset.glMode === m); }, [first, mode]), "the " + mode + " mode");
+    if (mode === "practise" && !await pg.evaluate(v => document.querySelector(`#view-${v} .seg [data-seg="practice"]`).classList.contains("on") || document.querySelector(`#view-${v} .seg [data-seg="practice"]`).getAttribute("aria-selected") === "true", first)) throw new Error("Practise should open Practice questions");
+  }
   if (await pg.$(`#view-${first} .gl-sfocus:not([hidden]) button`)) {
     await pg.click(`#view-${first} .gl-sfocus button`);
     await until(() => pg.evaluate(v => { const d = document.querySelector(`#view-${v} .s-detail`); return d && !d.hidden && d.textContent.trim().length > 0; }, first), "Focus next to open a subtopic");
+    // A subtopic has one switcher bar: Notes, Flashcards, Quiz and the rest
+    const sw = await pg.$$eval(`#view-${first} .gl-sdsw button`, bs => bs.map(b => b.textContent.trim()));
+    if (sw[0] !== "Notes" || sw.length < 3) throw new Error("The subtopic switcher shows: " + sw.join(", "));
   }
   // Search is a round button above the rail on a computer
   if ((pg.viewportSize() || {}).width >= 900) {

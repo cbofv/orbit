@@ -1644,7 +1644,10 @@ function registerSubject(def) {
   const cardsAt = def.cardsAt || 1;
   if (!def.noCards) segs.splice(cardsAt, 0, ['cards', 'Flashcards'], ['mistakes', 'Mistakes']);
   if (!def.noBlurt) segs.splice(def.noCards ? 1 : cardsAt + 2, 0, ['blurt', 'Blurt']);
-  /* Practice questions (practice.js): right after Topics on every subject */
+  /* Practice questions (practice.js): right after Topics on every subject. Maths and Further Maths
+     already list their own 'Practice', which opens the same pane: keep just the one tab. */
+  const ownPractice = segs.findIndex(([id]) => id === 'practice');
+  if (ownPractice >= 0) segs.splice(ownPractice, 1);
   segs.splice(1, 0, ['practice', 'Practice questions']);
   if (ESSAY_TABS[def.subject]) segs.push(['essays', ESSAY_TABS[def.subject]]);
   /* Tabs drawn by revision.js through window.orbitPanes */
