@@ -73,7 +73,7 @@
   #o .toast, :root.side-hidden #o .toast { left: 50%; }
 }
 #o .toast { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
-#o.o-dock-open .toast { bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+
 :root[data-device="phone"] #o main { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 :root[data-device="phone"] #o .toast { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
 
@@ -103,142 +103,39 @@
 #o .seg .seg-glow { box-shadow: none; }
 
 /* ---------- The dock -------------------------------------------------------- */
-#o .o-dock-wrap {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; pointer-events: none;
-  display: flex; flex-direction: column; align-items: center;
-  padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px));
-}
-#o .o-dock-wrap > * { pointer-events: auto; }
 
 /* The opener: a line (default) or a round button */
-#o .o-dock-open {
-  position: absolute; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-  display: grid; place-items: center; width: 180px; height: 26px; padding: 0; border: 0; background: none;
-  color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: opacity .2s, transform .3s var(--o-spring);
-}
-#o .o-dock-line {
-  display: block; width: 128px; height: 5px; border-radius: 99px; background: var(--ink); opacity: .32;
-  transition: width .3s var(--o-spring), opacity .2s, transform .3s var(--o-spring);
-}
-#o .o-dock-open:hover .o-dock-line, #o .o-dock-open:focus-visible .o-dock-line { opacity: .6; width: 148px; transform: translateY(-2px); }
-#o .o-dock-open:active .o-dock-line { transform: scaleX(.94); }
-#o .o-dock-open:focus-visible { outline: none; }
-#o .o-dock-btn { display: none; }
-#o .o-dock-open > .o-dock-tip { display: none; }
-
-:root[data-dockopen="button"] #o .o-dock-open { width: 46px; height: 46px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 50%; }
-:root[data-dockopen="button"] #o .o-dock-line { display: none; }
-:root[data-dockopen="button"] #o .o-dock-btn {
-  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
-  background: var(--o-dock-bg); border: 1px solid var(--o-dock-edge); box-shadow: var(--o-dock-shadow);
-  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
-  transition: transform .3s var(--o-spring);
-}
-:root[data-dockopen="button"] #o .o-dock-btn svg { width: 20px; height: 20px; fill: currentColor; stroke: none; opacity: .8; }
-:root[data-dockopen="button"] #o .o-dock-open:hover .o-dock-btn { transform: scale(1.08); }
-:root[data-dockopen="button"] #o .o-dock-open:active .o-dock-btn { transform: scale(.94); }
-:root[data-dockopen="button"] #o .o-dock-open:focus-visible .o-dock-btn { outline: 2px solid var(--ink); outline-offset: 3px; }
-:root[data-dockopen="button"] #o .o-dock-open > .o-dock-tip { display: block; }
-:root[data-dockopen="button"] #o .o-dock-open:hover > .o-dock-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
-
-#o .o-dock-wrap.open .o-dock-open { opacity: 0; pointer-events: none; transform: translate(-50%, 12px); }
 
 /* The bar itself */
-#o .o-dock {
-  display: flex; align-items: center; gap: var(--o-dock-gap); max-width: 100%;
-  padding: 10px; border-radius: 28px;
-  background: var(--o-dock-bg); border: 1px solid var(--o-dock-edge); box-shadow: var(--o-dock-shadow);
-  backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
-  transform: translateY(calc(100% + 24px)) scale(.96); opacity: 0; visibility: hidden;
-  transition: transform .42s var(--o-spring), opacity .22s ease, visibility 0s linear .42s;
-}
-#o .o-dock-wrap.open .o-dock {
-  transform: none; opacity: 1; visibility: visible;
-  transition: transform .46s var(--o-spring), opacity .18s ease, visibility 0s;
-}
-#o .o-dock-sep { flex: none; width: 1px; height: 34px; margin: 0 2px; background: var(--o-border-strong); }
 
 /* Icons: soft square tiles, like apps */
-#o .o-dock-item {
-  position: relative; flex: none; display: grid; place-items: center; padding: 0; border: 0; background: none;
-  color: var(--o-tile-ink); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-#o .o-dock-icon {
-  display: grid; place-items: center; width: var(--o-dock-tile); height: var(--o-dock-tile); border-radius: 14px;
-  background: var(--o-tile); box-shadow: 0 1px 2px rgba(0,0,0,.06), inset 0 0 0 1px var(--o-dock-edge);
-  transition: transform .28s var(--o-spring);
-}
-#o .o-dock-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-#o .o-dock-item:hover .o-dock-icon { transform: translateY(-4px); }
-#o .o-dock-item:active .o-dock-icon { transform: scale(.9); transition-duration: .1s; }
-#o .o-dock-item:focus-visible { outline: none; }
-#o .o-dock-item:focus-visible .o-dock-icon { outline: 2px solid var(--ink); outline-offset: 3px; }
+
 /* The page you're on: a small dot underneath */
-#o .o-dock-item::after {
-  content: ""; position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
-  background: var(--ink); opacity: 0; transform: scale(0); transition: opacity .2s, transform .3s var(--o-spring);
-}
-#o .o-dock-item:is([aria-current="page"], .here)::after { opacity: .7; transform: scale(1); }
+
+.here)::after { opacity: .7; transform: scale(1); }
 
 /* Folders: a tile of tiny icons */
-#o .o-dock-folder { grid-template-columns: repeat(3, 11px); grid-auto-rows: 11px; gap: 3px; place-content: center; padding: 0; background: color-mix(in srgb, var(--o-tile) 70%, var(--o-active)); }
-#o .o-dock-folder svg { width: 11px; height: 11px; stroke-width: 2.4; }
-#o .o-dock-item[aria-expanded="true"] .o-dock-icon { transform: scale(.92); }
 
 /* The name, rising out of the icon on hover */
-#o .o-dock-tip {
-  position: absolute; left: 50%; bottom: calc(100% + 12px); z-index: 2;
-  padding: 5px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none;
-  background: var(--ink); color: var(--bg); font: 500 .78rem/1.2 var(--body); letter-spacing: -.005em;
-  opacity: 0; transform: translate(-50%, 6px) scale(.92); transform-origin: 50% 100%;
-  transition: opacity .16s ease, transform .26s var(--o-spring);
-}
-#o .o-dock-tip::after {
-  content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px;
-  border: 5px solid transparent; border-top-color: var(--ink); border-bottom: 0;
-}
-#o .o-dock-item:is(:hover, :focus-visible) .o-dock-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
-#o .o-dock-item[aria-expanded="true"] .o-dock-tip { opacity: 0; }
+
 @media (hover: none) {
-  #o .o-dock-item:hover .o-dock-tip { opacity: 0; } #o .o-dock-item:hover .o-dock-icon { transform: none; }
+   
   /* Settings → Dock names: On hover. A touch screen has no hover, so the name shows while you press */
-  :root[data-docknames="hover"] #o .o-dock-item:active .o-dock-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  
 }
 
 /* A folder's contents, opening above the dock */
-#o .o-folder {
-  width: min(440px, calc(100vw - 24px)); margin-bottom: 12px; padding: 18px 16px 14px; border-radius: 26px;
-  background: var(--o-dock-bg); border: 1px solid var(--o-dock-edge); box-shadow: var(--o-dock-shadow);
-  backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
-}
-#o .o-folder[hidden] { display: none; }
-#o .o-folder.in { animation: o-folder-in .34s var(--o-spring); }
+
 @keyframes o-folder-in { from { opacity: 0; transform: translateY(14px) scale(.9); } }
-#o .o-folder-t { margin: 0 4px 12px; font: 600 .95rem var(--display); letter-spacing: -.01em; color: var(--ink); }
-#o .o-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px 6px; }
-#o .o-folder-item {
-  display: grid; justify-items: center; gap: 6px; padding: 4px 2px; border-radius: 12px;
-  color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent;
-}
-#o .o-folder-item:hover .o-dock-icon { transform: translateY(-3px); }
-#o .o-folder-item:active .o-dock-icon { transform: scale(.9); }
-#o .o-folder-item:focus-visible { outline: none; }
-#o .o-folder-item:focus-visible .o-dock-icon { outline: 2px solid var(--ink); outline-offset: 3px; }
-#o .o-folder-item .o-dock-icon { color: var(--o-tile-ink); }
-#o .o-folder-item[aria-current="page"] .o-folder-name { font-weight: 600; color: var(--ink); }
-#o .o-folder-name { max-width: 100%; font: 500 .74rem/1.25 var(--body); color: var(--ink-soft); text-align: center; overflow-wrap: anywhere; }
 
 /* Small screens: the dock wraps into rows */
 @media (max-width: 760px) {
   #o { --o-dock-tile: 48px; --o-dock-gap: 12px; }
-  #o .o-dock { flex-wrap: wrap; justify-content: center; max-width: min(100%, 360px); padding: 14px 12px 16px; row-gap: 16px; }
-  #o .o-dock-sep { display: none; }
+  
+  
 }
 
 /* Reduced motion: no springs */
-:root.reduce-motion #o :is(.o-dock, .o-dock-open, .o-dock-line, .o-dock-icon, .o-dock-tip, .o-dock-btn) { transition: none; }
-:root.reduce-motion #o .o-folder.in { animation: none; }
 
 /* ---------- Search: a panel in the middle of the screen -------------------- */
 #o .o-spot { position: fixed; inset: 0; z-index: 80; display: grid; justify-items: center; align-content: start; padding: 14vh 16px 16px; pointer-events: none; visibility: hidden; }
@@ -295,15 +192,7 @@
 #o #prefs.prefs-page > .sheet { max-width: none; }
 
 /* Settings → Dock names: Underneath (the default on touch screens, which have no hover) */
-:root[data-docknames="below"] #o .o-dock-item .o-dock-tip {
-    position: absolute; top: calc(100% + 4px); bottom: auto; left: 50%; padding: 0; background: none; color: var(--ink-soft);
-    font-size: .62rem; opacity: 1; transform: translateX(-50%); max-width: calc(var(--o-dock-tile) + 14px); overflow: hidden; text-overflow: ellipsis;
-  }
-:root[data-docknames="below"] #o .o-dock-item .o-dock-tip::after { display: none; }
-:root[data-docknames="below"] #o .o-dock { row-gap: 26px; padding-bottom: 26px; }
-:root[data-docknames="below"] #o .o-dock-item::after { display: none; }
-:root[data-docknames="below"] #o .o-dock-item:is([aria-current="page"], .here) .o-dock-tip { color: var(--ink); font-weight: 600; }
-:root[data-docknames="below"] #o .o-dock-item:hover .o-dock-tip { opacity: 1; transform: translateX(-50%); }
+
 #o .week .day.today, #o .week .day[aria-current] { box-shadow: none; }
 
 /* Subject icons in lists and chips (window.orbitSubjectIcon) */
@@ -315,22 +204,11 @@
 #o :is(.vt-subj-head, .vt-pr-head, .vt-cont-sub, .vt-gcard-top > span, .vt-title) > .o-sicon { margin: 0; }
 
 /* Folders: drag to rearrange */
-#o .o-folder-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 12px; }
-#o .o-folder-head .o-folder-t { margin: 0; }
-#o .o-folder-hint { font-size: .72rem; color: var(--ink-faint); }
+
 #o .o-fh-touch { display: none; }
 @media (hover: none) { #o .o-fh-touch { display: inline; } #o .o-fh-mouse { display: none; } }
-#o .o-folder-item { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#o .o-folder-item.dragging { position: relative; z-index: 2; transition: none; cursor: grabbing; }
-#o .o-folder-item.dragging .o-dock-icon { box-shadow: 0 12px 28px -6px rgba(0,0,0,.3), inset 0 0 0 1px var(--o-dock-edge); }
-#o .o-sorting :is(.o-folder-item, .o-dock-item):not(.dragging) { animation: o-jiggle .28s ease-in-out infinite alternate; }
-#o .o-sorting :is(.o-folder-item, .o-dock-item):nth-child(2n) { animation-delay: -.14s; }
-#o .o-dock-item { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#o .o-dock-item.dragging { z-index: 3; transition: none; cursor: grabbing; }
-#o .o-dock-item.dragging .o-dock-icon { box-shadow: 0 12px 28px -6px rgba(0,0,0,.3), inset 0 0 0 1px var(--o-dock-edge); }
-#o .o-sorting .o-dock-tip { opacity: 0 !important; }
+
 @keyframes o-jiggle { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
-:root.reduce-motion #o .o-sorting :is(.o-folder-item, .o-dock-item) { animation: none; }
 
 /* ==========================================================================
    SUBJECT PAGES
@@ -396,42 +274,15 @@
 /* Dark: warm stone marks what's chosen */
 :root[data-tone="oak"] #o .seg-glow { background: #b7ad9b; color: #000; }
 :root[data-tone="oak"] #o .seg button[aria-selected="true"] { color: #000; }
-:root[data-tone="oak"] #o .o-dock-item::after { background: #b7ad9b; }
-:root[data-tone="oak"] #o .o-dock-line { background: #b7ad9b; opacity: .5; }
+
 :root[data-tone="oak"] #o .subject-view > .s-main > .seg .seg-glow { background: #b7ad9b; }
 
 /* ---------- Top-bar widget (dock.js) ---------- */
-#o .o-widget {
-  display: inline-flex; align-items: center; gap: 12px; height: 34px; padding: 0 12px; margin-right: 6px;
-  border: 0; border-radius: 999px; background: var(--o-hover); color: var(--ink-soft); font: 500 .8rem var(--body); cursor: pointer;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-#o .o-widget:hover { background: var(--o-active); color: var(--ink); }
-#o .ow-i { display: inline-flex; align-items: center; gap: 5px; }
-#o .ow-i b { font-weight: 600; color: var(--ink); }
-#o .o-widget svg, #o .o-widget-pop svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#o .ow-i.on svg { fill: currentColor; fill-opacity: .25; }
-#o .o-widget-pop {
-  position: fixed; z-index: 70; width: min(320px, calc(100vw - 24px)); padding: 10px; display: grid; gap: 4px;
-  border-radius: 18px; background: var(--o-raised); border: 1px solid var(--o-border); box-shadow: 0 20px 50px -14px rgba(0,0,0,.35);
-  animation: o-pop .26s var(--o-spring);
-}
-#o .o-widget-pop[hidden] { display: none; }
+
 @keyframes o-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
-:root.reduce-motion #o .o-widget-pop { animation: none; }
-#o .owp-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 12px; color: var(--ink); text-decoration: none; }
-#o a.owp-row:hover { background: var(--o-hover); }
-#o .owp-row > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
-#o .owp-row b { font-size: .92rem; font-weight: 600; }
-#o .owp-row span:not(.owp-ico) { font-size: .8rem; color: var(--ink-faint); }
-#o .owp-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--o-sunken); color: var(--ink-soft); }
-#o .owp-ico svg { width: 18px; height: 18px; }
-#o .owp-ico.on svg { fill: currentColor; fill-opacity: .25; }
-#o .owp-bar { display: block; height: 4px; margin-top: 6px; border-radius: 9px; background: var(--o-sunken); overflow: hidden; }
-#o .owp-bar > i { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
-#o .owp-go { display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; margin: 4px 0 0; text-decoration: none; }
+
 /* Small screens: just the streak and today's time; subject pages need the room for their tabs */
-@media (max-width: 760px) { #o .o-widget { gap: 8px; padding: 0 10px; margin-right: 2px; } #o .o-widget .ow-i:nth-child(3) { display: none; } }
+
 @media (min-width: 761px) {
   :root:not([data-device="phone"]) #o .subject-view > .s-main > .seg { max-width: calc(100vw - 2 * (var(--o-gutter) + 330px)); }
 }
@@ -484,7 +335,6 @@
 #o .dot:is(.red, .amber, .green) { box-shadow: none !important; }
 #o .nb-ed-stage { background: var(--o-sunken) !important; }
 
-
 /* ==========================================================================
    THE DOCK AS LIQUID GLASS
    A clear, heavily blurred pane that bends the colours behind it, with a bright
@@ -510,39 +360,14 @@
   --lg-tile: rgba(255,255,255,.08);
   --lg-tile-rim: rgba(255,255,255,.22);
 }
-#o .o-dock, #o .o-folder, :root[data-dockopen="button"] #o .o-dock-btn {
-  position: relative; isolation: isolate;
-  background: var(--lg-fill);
-  border: 1px solid var(--lg-rim-low);
-  backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
-  box-shadow: var(--lg-shadow), inset 0 1px 0 var(--lg-rim), inset 0 -1px 0 var(--lg-rim-low), inset 1px 0 0 var(--lg-rim-low), inset -1px 0 0 var(--lg-rim-low);
-}
+
 /* The sheen: light caught along the top edge */
-#o .o-dock::before, #o .o-folder::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: var(--lg-sheen);
-}
+
 /* Icon tiles: little glass lozenges */
-#o .o-dock-icon {
-  background: var(--lg-tile);
-  box-shadow: inset 0 1px 0 var(--lg-tile-rim), inset 0 0 0 1px var(--lg-rim-low), 0 4px 10px -4px rgba(0,0,0,.25);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-}
-#o .o-dock-folder { background: var(--lg-tile); }
-:root[data-tone="oak"] #o .o-dock-item, :root[data-tone="oak"] #o .o-folder-item .o-dock-icon { color: #fff; }
 
 /* Names: dark glass with white text (in dark mode especially) */
-#o .o-dock-tip { background: rgba(20,18,16,.78); color: #fff; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-#o .o-dock-tip::after { border-top-color: rgba(20,18,16,.78); }
-:root[data-tone="oak"] #o .o-dock-tip { background: rgba(60,56,52,.72); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
-:root[data-tone="oak"] #o .o-dock-tip::after { border-top-color: rgba(60,56,52,.72); }
+
 /* Touch screens: the names sit under the icons as plain text */
-@media (hover: none) {
-  #o .o-dock-item .o-dock-tip { background: none !important; box-shadow: none !important; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); }
-  :root[data-tone="oak"] #o .o-dock-item .o-dock-tip { color: #fff; }
-}
-:root[data-tone="oak"] #o .o-folder-name, :root[data-tone="oak"] #o .o-folder-t { color: #fff; }
-:root[data-tone="oak"] #o .o-dock-item::after { background: #fff; }
 
 /* ==========================================================================
    THE VAULT: one subject at a time, like a subject page
@@ -708,9 +533,7 @@
 :root[data-palette="navy"] #o :is(.seg-glow, .subject-view > .s-main > .seg .seg-glow) { background: #fff; color: #192243; }
 :root[data-palette="navy"] #o .seg button[aria-selected="true"] { color: #192243; }
 :root[data-palette="navy"] #o :is(.o-ptabs a[aria-selected="true"], .vt-subtabs > [data-vsub][aria-selected="true"]) { background: #fff; color: #192243; }
-:root[data-palette="navy"] #o .o-dock-line { background: #fff; opacity: .55; }
-:root[data-palette="navy"] #o .o-dock-tip { background: rgba(12,17,38,.78); }
-:root[data-palette="navy"] #o .o-dock-tip::after { border-top-color: rgba(12,17,38,.78); }
+
 /* Initials: white on deep navy */
 :root[data-palette="navy"] #o :is(.nb-avt, .o-avatar, #acct .acct-avatar) { background: #0f1530 !important; color: #fff !important; }
 :root[data-palette="navy"] #o .nb-avt-t { color: #fff; }
@@ -766,9 +589,7 @@
 :root[data-palette="obsidian"] #o .gx-tabs > [data-gdtab][aria-selected="true"] { background: #d9d9d9; color: #000; }
 :root[data-palette="obsidian"] #o :is(.primary, button.primary, a.primary) { background: #d9d9d9; color: #000; border-color: transparent; box-shadow: 0 0 0 0 rgba(255,255,255,0); transition: box-shadow .25s ease, background .2s ease; }
 :root[data-palette="obsidian"] #o :is(.primary, button.primary, a.primary):hover { background: #f2f2f2; box-shadow: 0 0 22px -4px rgba(255,255,255,.45); }
-:root[data-palette="obsidian"] #o .o-dock-line { background: #d9d9d9; opacity: .7; box-shadow: 0 0 10px rgba(255,255,255,.4); }
-:root[data-palette="obsidian"] #o .o-dock-tip { background: rgba(20,20,20,.92); }
-:root[data-palette="obsidian"] #o .o-dock-tip::after { border-top-color: rgba(20,20,20,.92); }
+
 :root[data-palette="obsidian"] #o ::selection { background: rgba(255,255,255,.28); color: #fff; }
 :root[data-palette="obsidian"] #o :focus-visible { outline-color: #d9d9d9; }
 /* Thin grey scrollbars */
@@ -984,7 +805,6 @@
   :root:not([data-device="phone"]) #o .subject-view > .s-main > .seg.seg-fade-l.seg-fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
 }
 
-
 /* ==========================================================================
    THE DOCK IN THE THEME'S OWN COLOURS
    The glass is tinted with the page's card colours (stone, warm black or navy)
@@ -999,33 +819,21 @@
   --lg-tile: var(--o-raised);
   --lg-tile-rim: color-mix(in srgb, var(--ink) 8%, transparent);
 }
-:root[data-tone] #o .o-dock-tip, :root[data-tone][data-palette] #o .o-dock-tip { background: var(--ink); color: var(--bg); box-shadow: none; }
-:root[data-tone] #o .o-dock-tip::after, :root[data-tone][data-palette] #o .o-dock-tip::after { border-top-color: var(--ink); }
-:root[data-tone][data-docknames="below"] #o .o-dock-item .o-dock-tip, :root[data-tone][data-palette][data-docknames="below"] #o .o-dock-item .o-dock-tip { color: var(--ink); background: none; }
 
 /* Settings → Dock → Show the dock: Always */
-:root[data-dockshow="always"] #o main { padding-bottom: var(--o-dock-space, 112px); }
-:root[data-dockshow="always"] #o .toast { bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
-:root[data-dockshow="always"] #o .o-dock-open { display: none; }
+
 @media (max-width: 760px) {
   /* one row you can swipe along, not a block of rows */
-  :root[data-dockshow="always"] #o { --o-dock-tile: 44px; --o-dock-gap: 10px; }
-  :root[data-dockshow="always"] #o .o-dock { flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; padding: 8px 10px; overflow-x: auto; scrollbar-width: none; border-radius: 22px; }
-  :root[data-dockshow="always"] #o .o-dock::-webkit-scrollbar { display: none; }
-  :root[data-dockshow="always"]:not([data-docknames="below"]) #o .o-dock-item .o-dock-tip { display: none; }
-  :root[data-dockshow="always"][data-docknames="below"] #o .o-dock { padding-bottom: 24px; }
-  :root[data-dockshow="always"][data-docknames="below"] #o .o-dock-item .o-dock-tip { top: calc(100% + 3px); }
-  :root[data-dockshow="always"] #o main { padding-bottom: var(--o-dock-space, 96px); }
+  
+  
+  
+  
+  
+  
+  
 }
 
 /* Settings → Dock → Dock icons */
-#o .o-hide-h { margin: 12px 0 6px; font-size: .78rem; font-weight: 600; color: var(--ink-soft); }
-#o .o-hide-h:first-child { margin-top: 4px; }
-#o .o-hide-h small { font-weight: 400; color: var(--ink-faint); }
-#o .o-hide-row { gap: 6px; }
-#o .o-hide-chip { display: inline-flex; align-items: center; gap: 6px; }
-#o .o-hide-chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#o .o-hide-chip[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
 
 /* Home, cleared back to Your subjects for now: the greeting and the subject tiles.
    The recap, calendar, grade ring, insights and the other Today cards are hidden, not deleted. */

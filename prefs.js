@@ -1,9 +1,8 @@
-/* Orbit: extra settings (reading, motion, dock and behaviour).
+/* Orbit: extra settings (reading, motion and behaviour).
    Loaded in <head> so choices apply before the page draws. Works with the app's
    own settings: everything lives in the same "orbit-prefs" store, and the
    Settings page's buttons use the same data-pref / data-val pattern.
-   Two looks (Appearance): Glass, the default (glass.css, glass.js), and Original,
-   the look from before, kept exactly as it was. */
+   One look, Glass (glass.css, glass.js): the old Original look has been removed. */
 (function () {
   "use strict";
   const KEY = "orbit-prefs", root = document.documentElement;
@@ -20,34 +19,26 @@
   function loadFont() {}
 
   /* ---------- the extra settings ---------- */
-  // Dock names: under the icons on touch screens (no hover there), on hover with a mouse
-  const NAMES_DEFAULT = matchMedia("(hover: none)").matches ? "below" : "hover";
-  const DEFAULTS = { ui: "glass", palette: "obsidian", dockopen: "line", dockshow: "always", docknames: NAMES_DEFAULT, bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
-  const ATTRS = { palette: "stone", dockopen: "line", dockshow: "tap", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
+  const ATTRS = { bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
-  // The dock now stays on screen by default: switch everyone over once (they can turn it back in Settings)
-  try { const p = read(); if (!p.dockv) { p.dockshow = "always"; p.dockv = 2; localStorage.setItem(KEY, JSON.stringify(p)); } } catch (e) {}
+  // Settings from the old Original look and its dock are gone: tidy them out of saved settings once
+  try { const p = read(); if (["ui", "dockopen", "dockshow", "docknames", "dockv"].some(k => k in p)) { ["ui", "dockopen", "dockshow", "docknames", "dockv"].forEach(k => delete p[k]); localStorage.setItem(KEY, JSON.stringify(p)); } } catch (e) {}
 
   window.orbitApplyExtras = function (p) {
     p = p || read();
-    p.palette = "obsidian"; // Original's colours (Glass paints over them)
-    root.dataset.ui = p.ui === "original" ? "original" : "glass";
+    root.dataset.ui = "glass"; root.dataset.palette = "glass"; root.dataset.tone = "paper";
     if (FONTS[p.font] && FONTS[p.font].q) { root.dataset.font = p.font; loadFont(p.font); } else root.removeAttribute("data-font");
     // One look: flat, still and simple
     p.fx3d = "off";
     root.dataset.style = "basic";
-    root.dataset.docknames = p.docknames === "below" || p.docknames === "hover" ? p.docknames : NAMES_DEFAULT;
     Object.entries(ATTRS).forEach(([k, def]) => {
       const v = p[k] || def;
       if (v === def) root.removeAttribute("data-" + k); else root.setAttribute("data-" + k, v);
     });
-    // Glass is light and has its own colours (glass.css), so none of Original's dark ones apply
-    if (root.dataset.ui === "glass") {
-      root.dataset.palette = "glass"; root.dataset.tone = "paper";
-      // Ratings in greys unless colour-blind safe was chosen
-      if ((p.rag || "classic") === "classic") root.setAttribute("data-rag", "mono");
-    }
+    // Ratings in the traffic-light colours of a Mac window (prefs.css), unless another set was chosen
+    if ((p.rag || "classic") === "classic") root.setAttribute("data-rag", "classic");
   };
   window.orbitApplyExtras();
 
@@ -88,29 +79,6 @@
     const gSize = byTitle("Text size"), gMotion = byTitle("Motion");
 
     const add = html => sheet.insertAdjacentHTML("beforeend", html);
-    add(group("Look",
-      `<div class="pp-opener pp-looks">
-        <button type="button" class="pp-op" data-pref="ui" data-val="glass" aria-pressed="false"><span class="pp-op-pic pp-look-glass" aria-hidden="true"><i></i></span><b>Glass</b><span>New: frosted graphite, menus at the sides, Home in three pages you swipe between</span></button>
-        <button type="button" class="pp-op" data-pref="ui" data-val="original" aria-pressed="false"><span class="pp-op-pic pp-look-orig" aria-hidden="true"><i class="bar"></i></span><b>Original</b><span>Orbit as it was before, with the dock at the bottom</span></button>
-      </div>`,
-      "Switching reloads the page. Your work and settings stay the same."));
-    add(group("Dock opener",
-      `<div class="pp-opener">
-        <button type="button" class="pp-op" data-pref="dockopen" data-val="line" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>Line</b><span>A thin line at the bottom of the screen</span></button>
-        <button type="button" class="pp-op" data-pref="dockopen" data-val="button" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="btn"></i></span><b>Button</b><span>A small round button instead</span></button>
-      </div>`,
-      "Click it to bring up the dock. Press Esc, click away or pick a page to put it away again."));
-    add(group("Show the dock",
-      `<div class="pp-opener">
-        <button type="button" class="pp-op" data-pref="dockshow" data-val="tap" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>When I open it</b><span>Tucked away until you click the opener</span></button>
-        <button type="button" class="pp-op" data-pref="dockshow" data-val="always" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="bar"></i></span><b>Always</b><span>Always on screen at the bottom</span></button>
-      </div>`,
-      "With Always, the dock stays put: Esc and clicking away only close a folder. On a phone it's one row you can swipe along."));
-    add(group("Dock names",
-      `<div class="pp-opener">
-        <button type="button" class="pp-op" data-pref="docknames" data-val="below" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="bar"></i></span><b>Underneath</b><span>Each icon's name always shows under it</span></button>
-        <button type="button" class="pp-op" data-pref="docknames" data-val="hover" aria-pressed="false"><span class="pp-op-pic" aria-hidden="true"><i class="line"></i></span><b>On hover</b><span>Names pop up only when you point at an icon (or press it on a touch screen)</span></button>
-      </div>`, "On hover keeps the dock smaller."));
     add(group("Font", chips("font", Object.entries(FONTS).map(([k, f]) => [k, f.name])), "Easy reading and Hyperlegible are designed to be easier to read, including with dyslexia."));
     gSize?.insertAdjacentHTML("beforeend", `<div class="pp-sub"><h4>Bold text</h4>${chips("bold", [["off", "Off"], ["on", "On"]])}</div>`);
     add(group("Line spacing", chips("leading", [["tight", "Tight"], ["normal", "Normal"], ["relaxed", "Relaxed"], ["airy", "Extra"]]), "Extra adds space between lines, letters and words."));
@@ -125,9 +93,8 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
-      ["look", "Appearance", ["Look"]],
-      ["dock", "Dock", ["Show the dock", "Dock names", "Dock opener"]],
-      ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast", "Rating colours"]],
+      ["look", "Appearance", ["Rating colours"]],
+      ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],
       ["general", "General", ["Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],
     ];

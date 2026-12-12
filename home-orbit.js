@@ -485,7 +485,8 @@
 
   function update() {
     mount();
-    const want = !!root && !view.hidden && !document.hidden;
+    // Paused while out of sight: a hidden page, a hidden tab, or a Home page swiped away (marked inert)
+    const want = !!root && !view.hidden && !document.hidden && !root.closest("[inert]");
     if (want && !run) {
       run = true; refresh(); readTheme(); size();
       if (night && !arrived && !still()) { arrive = performance.now(); makeStreaks(); }
@@ -497,6 +498,7 @@
   new MutationObserver(update).observe(view, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(() => { if (run) { readTheme(); redraw(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette", "data-tone", "class"] });
   document.addEventListener("visibilitychange", update);
+  new MutationObserver(update).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["inert"] });
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", redraw);
   update();
 })();

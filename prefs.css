@@ -5,10 +5,6 @@
 
 /* ---------- New light themes ---------- */
 
-
-
-
-
 :root[data-tone="paper"] {
   color-scheme: light;
   --bg: #ffffff; --ink: #000000; --ink-soft: rgba(0,0,0,0.74); --ink-faint: rgba(0,0,0,0.5);
@@ -29,11 +25,6 @@
   --acc-glow: rgba(242,242,242,0.4); --acc-soft: rgba(242,242,242,0.12);
 }
 
-
-
-
-
-
 :root[data-tone="oak"] #o { --o-surface: #0b0b0b; --o-raised: #141414; --o-sunken: #000; --o-side-bg: #050505; --o-border: rgba(255,255,255,.1); --o-border-strong: rgba(255,255,255,.18); }
 :root[data-tone="paper"] #o { --o-surface: #fff; --o-raised: #fff; --o-sunken: #f4f4f4; --o-side-bg: #fafafa; --o-border: rgba(0,0,0,.14); --o-border-strong: rgba(0,0,0,.26); }
 /* Theme card previews */
@@ -52,44 +43,10 @@
   
 /* ---------- Accent colour (overrides the theme's own) ---------- */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* ---------- Fonts ---------- */
 
 :root[data-font="lexend"] { --display: "Lexend", system-ui, sans-serif; --body: "Lexend", system-ui, sans-serif; }
 :root[data-font="atkinson"] { --display: "Atkinson Hyperlegible", system-ui, sans-serif; --body: "Atkinson Hyperlegible", system-ui, sans-serif; }
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* ---------- Bold text ---------- */
 :root[data-bold="on"] #o { font-weight: 500; }
@@ -98,34 +55,11 @@
 
 /* ---------- Corners ---------- */
 
-
-
-
-
-
-
 /* ---------- Background ---------- */
-
-
-
-
-
-
 
 /* ---------- Density ---------- */
 
-
-
-
-
-
-
-
-
-
-
 /* ---------- Content width (wide screens) ---------- */
-
 
 /* ---------- Line spacing ---------- */
 :root[data-leading="tight"] #o { line-height: 1.42; }
@@ -140,6 +74,8 @@
 :root[data-contrast="high"] #o :is(a, button):focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
 
 /* ---------- Rating colours ---------- */
+/* Red, amber, green: the traffic lights of a Mac window */
+:root[data-rag="classic"] { --rag-r: #ff5f57; --rag-a: #febc2e; --rag-g: #28c840; }
 :root[data-rag="cb"] { --rag-r: #d55e00; --rag-a: #e7c21a; --rag-g: #0072b2; }
 :root[data-rag="mono"] { --rag-r: color-mix(in srgb, var(--acc) 28%, var(--bg)); --rag-a: color-mix(in srgb, var(--acc) 62%, var(--bg)); --rag-g: var(--acc); }
 :root[data-rag] #o :is(.dot.red, .ragbar .red, .conf-bar span.red, .t-now.red) { background: var(--rag-r); box-shadow: none; }
@@ -166,11 +102,6 @@
 #o .pp-sub { margin-top: 14px; }
 #o .pp-sub h4 { margin: 0 0 8px; font: 600 .85rem var(--display); color: var(--ink); }
 
-
-
-
-
-
 #o .pp-ragdemo { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: .85rem; color: var(--ink-soft); }
 #o .pp-ragdemo span { display: inline-flex; align-items: center; gap: 6px; }
 #o .pp-ragdemo .dot { position: static; display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
@@ -178,42 +109,12 @@
 
 /* Style picker (Glow / Basic) */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* ---------- More light themes ---------- */
-
-
-
 
 /* ---------- More dark themes ---------- */
 
-
-
-
 /* ---------- Gradient themes ----------
    Colours and --mesh only; themes.css paints the page and see-through panels. */
-
-
-
-
-
-
-
-
-
-
 
 /* Theme card previews */
   

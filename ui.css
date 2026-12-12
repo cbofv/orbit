@@ -248,7 +248,6 @@
 
 /* Theme and font pickers in Settings */
 
-
 #o .pref-group h3 { font: 600 .95rem var(--display); letter-spacing: -.01em; }
 
 /* Stats */
@@ -696,13 +695,6 @@
 /* ---------- Large sidebar (Settings → General → Sidebar → Size) ---------- */
 
 /* Rows keep their full size (Standard lets them shrink to fit); the list scrolls instead */
-
-
-
-
-
-
-
 
 /* No sideways page movement on iPad: page-entry effects and wide cards are clipped
    to the screen. Horizontal scrollers inside the page (chips, tables) still scroll. */
