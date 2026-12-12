@@ -11,7 +11,7 @@
                    Progress is grades and quests. Subjects opens a panel with
                    every subject, The Guide and Games.
      bottom        a small dock of quick tools: flashcards, focus timer, log a
-                   session, past papers and search.
+                   session and past papers. Search is a round button above the rail.
      Home          three pages side by side, one screen each, swiped (or the
                    arrow keys, or the dots above the dock) like a phone's home
                    screen: Orbit (the solar system), Today and Progress.
@@ -78,7 +78,13 @@
     ? `<button type="button" class="gl-ri" data-place="${p.id}" aria-haspopup="true" aria-expanded="false" aria-controls="gl-subjects">${ic(ICON[p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></button>`
     : `<a class="gl-ri" href="${p.href}" data-place="${p.id}">${ic(ICON[p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></a>`).join("") +
     `<i class="gl-rsep" aria-hidden="true"></i><button type="button" class="gl-ri" data-g-settings aria-label="Settings">${ic(ICON.settings)}<span class="gl-tip">Settings</span><span class="gl-rl">Settings</span></button>`;
-  body.appendChild(rail);
+  // The rail and, above it, a round search button share one column on the left
+  const side = document.createElement("div");
+  side.className = "gl-side";
+  side.innerHTML = `<button type="button" class="gl-search" aria-label="Search (⌘K)">${ic(ICON.search)}<span class="gl-tip">Search (⌘K)</span></button>`;
+  side.appendChild(rail);
+  body.appendChild(side);
+  side.querySelector(".gl-search").addEventListener("click", () => document.querySelector(".o-search")?.click());
   rail.querySelector("[data-g-settings]").addEventListener("click", () => document.getElementById("prefs-btn")?.click());
 
   /* ---------- Subjects panel ---------- */
@@ -120,8 +126,6 @@
       <button type="button" class="gl-di" data-q="focus">${ic(ICON.focus)}<span class="gl-tip">Focus timer</span></button>
       <button type="button" class="gl-di" data-q="log">${ic(ICON.log)}<span class="gl-tip">Log a session</span></button>
       <button type="button" class="gl-di" data-q="papers">${ic(ICON.papers)}<span class="gl-tip">Past papers</span></button>
-      <i class="gl-dsep" aria-hidden="true"></i>
-      <button type="button" class="gl-di" data-q="search">${ic(ICON.search)}<span class="gl-tip">Search (⌘K)</span></button>
     </div>`;
   body.appendChild(dock);
   dock.querySelectorAll(".gl-di").forEach(b => b.setAttribute("aria-label", b.querySelector(".gl-tip").textContent));
@@ -133,7 +137,6 @@
     else if (q === "focus") { if (typeof openFocus === "function") openFocus(); }
     else if (q === "log") location.hash = "#study-log";
     else if (q === "papers") location.hash = "#vault";
-    else if (q === "search") document.querySelector(".o-search")?.click();
   });
 
   /* ---------- Following the page ---------- */
@@ -340,55 +343,17 @@
   setInterval(() => { if (!document.hidden) drawHome(); }, 30000);
 
   /* ==========================================================
-     SUBJECT PAGES: a clean header with what to revise, the exams and the
-     topic mix, a Focus next strip; topics stay dropdowns
+     SUBJECT PAGES: just the title, a Focus next strip of the weakest
+     subtopics, and the topics as dropdowns
      ========================================================== */
-  const STAGE_NAMES = ["Star", "Dwarf planet", "Rocky planet", "Ice giant", "Gas giant", "Ringed giant"];
-  const stageAt = sc => sc >= 90 ? 5 : sc >= 75 ? 4 : sc >= 50 ? 3 : sc >= 25 ? 2 : sc >= 1 ? 1 : 0;
   const SUB_RANK = { red: 3, amber: 2, "": 1, green: 0 };
-  const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  function subjectHero(def) {
+  function subjectFocus(def) {
     const host = def && def.el && def.el.topics;
     if (!host || typeof ragCounts !== "function") return;
-    let hero = host.querySelector(":scope > .gl-shero"), strip = host.querySelector(":scope > .gl-sfocus");
-    if (!hero) {
-      hero = document.createElement("section"); hero.className = "gl-shero";
-      strip = document.createElement("div"); strip.className = "gl-sfocus";
-      host.prepend(hero, strip);
-    }
-    const now = new Date(), c = ragCounts(def.subs), st = stageAt(c.score);
-    const ex = (typeof EXAMS !== "undefined" ? EXAMS : []).filter(x => x.subject === def.subject && x.end > now);
-    const next = ex[0];
-    const days = next ? Math.max(0, Math.ceil((next.start - now) / 864e5)) : null;
-    const weekAgo = new Date(now); weekAgo.setDate(now.getDate() - 6);
-    const sess = (typeof store !== "undefined" ? store.sessions : []).filter(x => x.subject === def.subject);
-    const week = sess.filter(x => x.date >= isoD(weekAgo)).reduce((a, x) => a + (+x.minutes || 0), 0);
-    const last = sess.map(x => x.date).sort().pop();
+    let strip = host.querySelector(":scope > .gl-sfocus");
+    if (!strip) { strip = document.createElement("div"); strip.className = "gl-sfocus"; host.prepend(strip); }
     const focus = def.subs.map((x, i) => ({ x, r: syl.ratings[x.key] || "", i }))
       .filter(f => f.r !== "green").sort((a, b) => SUB_RANK[b.r] - SUB_RANK[a.r] || a.i - b.i).slice(0, 6);
-    const none = c.total - c.rated, pct = n => c.total ? (n / c.total) * 100 : 0;
-    const mix = [["g", c.green], ["a", c.amber], ["r", c.red], ["n", none]].map(([k, n]) => n ? `<i class="gl-mix-${k}" style="width:${pct(n)}%"></i>` : "").join("");
-    const eyebrow = (def.el.root.querySelector(".o-shead .eyebrow") || {}).textContent || "";
-    const fmtD = d => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-    hero.setAttribute("aria-label", `${def.title} overview`);
-    hero.innerHTML = `
-      <div class="gl-sh-main">
-        <p class="gl-sh-eye">${esc(eyebrow)}</p>
-        <h2 class="gl-sh-title">${esc(def.title)}</h2>
-        <p class="gl-sh-stage"><b>${c.score}%</b> confident <span>·</span> ${STAGE_NAMES[st]}</p>
-        <div class="gl-sh-acts">
-          ${focus.length ? `<button type="button" class="gl-sh-go" data-open="${esc(focus[0].x.key)}"><span>Revise</span><em>${esc(focus[0].x.name)}</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>` : ""}
-          ${def.noCards ? "" : `<button type="button" class="gl-sh-btn" data-gl-seg="cards">${ic(ICON.cards)}Flashcards</button>`}
-          <button type="button" class="gl-sh-btn" data-o-act="log">${ic(ICON.log)}Log a session</button>
-        </div>
-      </div>
-      <div class="gl-sh-stats">
-        <div class="gl-sh-stat"><span class="gl-sh-k">Next exam</span>${next ? `<b>${days}<small>days</small></b><span class="gl-sh-s">${esc(next.paper)} · ${fmtD(next.start)}</span>` : `<b>–</b><span class="gl-sh-s">None scheduled</span>`}</div>
-        <div class="gl-sh-stat gl-sh-wide"><span class="gl-sh-k">Subtopics</span><span class="gl-sh-mix" role="img" aria-label="${c.green} confident, ${c.amber} getting there, ${c.red} struggled, ${none} not rated">${mix}</span>
-          <span class="gl-sh-legend"><span><i class="gl-mix-g"></i>${c.green} confident</span><span><i class="gl-mix-a"></i>${c.amber} getting there</span><span><i class="gl-mix-r"></i>${c.red} struggled</span><span><i class="gl-mix-n"></i>${none} not rated</span></span></div>
-        <div class="gl-sh-stat"><span class="gl-sh-k">This week</span><b>${week ? esc(fmtTime(week)) : "0m"}</b><span class="gl-sh-s">${last ? "Last " + esc(new Date(last + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })) : "Not studied yet"}</span></div>
-        ${ex.length > 1 ? `<div class="gl-sh-stat"><span class="gl-sh-k">Papers</span><span class="gl-sh-papers">${ex.slice(0, 4).map(x => `<span>${esc(x.paper)}<em>${Math.max(0, Math.ceil((x.start - now) / 864e5))}d</em></span>`).join("")}</span></div>` : ""}
-      </div>`;
     strip.hidden = !focus.length;
     strip.innerHTML = focus.length ? `<span class="gl-sf-k">Focus next</span><div class="gl-sf-row">${focus.map(f => `<button type="button" data-open="${esc(f.x.key)}"><i class="gl-mix-${f.r === "red" ? "r" : f.r === "amber" ? "a" : "n"}"></i><b>${esc(f.x.name)}</b><span>${esc(f.x.topic.name)}</span></button>`).join("")}</div>` : "";
   }
@@ -396,18 +361,11 @@
     const before = renderSubject;
     renderSubject = function (def) {
       const out = before.apply(this, arguments);
-      if (def && !def.stale) { try { subjectHero(def); } catch (e) { console.error(e); } }
+      if (def && !def.stale) { try { subjectFocus(def); } catch (e) { console.error(e); } }
       return out;
     };
-    SUBJECTS.forEach(def => { if (!def.stale) try { subjectHero(def); } catch (e) {} });
-    addEventListener("hashchange", () => { const def = SUBJECTS.find(d => "#" + d.view === location.hash); if (def && !def.stale) subjectHero(def); });
-    document.addEventListener("click", e => {
-      const b = e.target.closest("[data-gl-seg]");
-      if (!b) return;
-      const view = b.closest(".subject-view");
-      view && view.querySelector(`.seg [data-seg="${b.dataset.glSeg}"]`)?.click();
-      scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" });
-    });
+    SUBJECTS.forEach(def => { if (!def.stale) try { subjectFocus(def); } catch (e) {} });
+    addEventListener("hashchange", () => { const def = SUBJECTS.find(d => "#" + d.view === location.hash); if (def && !def.stale) subjectFocus(def); });
   }
 
   /* ---------- A light that follows the pointer across glass ---------- */

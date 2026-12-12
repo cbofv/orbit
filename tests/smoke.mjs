@@ -29,8 +29,9 @@
     16. Tests: the speaking test opens from the Tests page and the Spanish Speaking tab, saves typed answers
         and lists them at the end.
     17. Glass (the default look): the side rail, the group tabs, the three Home pages with their dots, the
-        Subjects panel and every place open without a script error, on a computer and on a phone; a subject's
-        header shows on Topics only and Revise opens a subtopic; and the Look setting switches to Original.
+        Subjects panel and every place open without a script error, on a computer and on a phone; a subject
+        shows its title alone and Focus next opens a subtopic; search opens from the round button; and the
+        Look setting switches to Original.
    Checks 1 to 16 run in the Original look, which they were written for. */
 import { createRequire } from "node:module";
 import http from "node:http";
@@ -788,16 +789,18 @@ async function glassTour(pg) {
   if (subs.length < 5) throw new Error("The Subjects panel lists only " + subs.length + " links");
   await pg.click(`#gl-subjects a[href="#${first}"]`);
   await pg.waitForFunction(v => !document.getElementById("view-" + v).hidden && document.getElementById("gl-subjects").hidden, first, { timeout: 5000 });
-  // The subject's header: shown on Topics, gone on other tabs, and Revise opens a subtopic
-  await pg.waitForFunction(v => { const h = document.querySelector(`#view-${v} .gl-shero`); return h && h.offsetParent && h.querySelector(".gl-sh-title"); }, first, { timeout: 5000 });
-  const other = await pg.evaluate(v => { const b = document.querySelector(`#view-${v} .seg [data-seg]:not([data-seg="topics"])`); b && b.click(); return !!b; }, first);
-  if (other) {
-    await until(() => pg.evaluate(v => !document.querySelector(`#view-${v} .gl-shero`).offsetParent, first), "the hero to hide on another tab");
-    await pg.evaluate(v => document.querySelector(`#view-${v} .seg [data-seg="topics"]`).click(), first);
+  // The subject's page: the title alone on every tab, and Focus next opens a subtopic
+  const head = await pg.evaluate(v => { const h = document.querySelector(`#view-${v} .o-shead`); const vis = el => !!(el && el.offsetParent); return { title: vis(h && h.querySelector(".page-title")), extra: [".eyebrow", ".o-sactions"].some(q => vis(h && h.querySelector(q))) }; }, first);
+  if (!head.title || head.extra) throw new Error("The subject heading should show the title alone");
+  if (await pg.$(`#view-${first} .gl-sfocus:not([hidden]) button`)) {
+    await pg.click(`#view-${first} .gl-sfocus button`);
+    await until(() => pg.evaluate(v => { const d = document.querySelector(`#view-${v} .s-detail`); return d && !d.hidden && d.textContent.trim().length > 0; }, first), "Focus next to open a subtopic");
   }
-  if (await pg.$(`#view-${first} .gl-sh-go`)) {
-    await pg.click(`#view-${first} .gl-sh-go`);
-    await until(() => pg.evaluate(v => { const d = document.querySelector(`#view-${v} .s-detail`); return d && !d.hidden && d.textContent.trim().length > 0; }, first), "Revise to open a subtopic");
+  // Search is a round button above the rail on a computer
+  if ((pg.viewportSize() || {}).width >= 900) {
+    await pg.click(".gl-search");
+    await until(() => pg.evaluate(() => document.activeElement && document.activeElement.matches("input")), "the search box");
+    await pg.keyboard.press("Escape");
   }
 }
 await check("Glass: the rail, group tabs, Home pages, Subjects panel and every place open, and the Look setting switches to Original", async () => {
