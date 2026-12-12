@@ -60,6 +60,7 @@
     sheet: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4.5"/>',
     blurt: '<path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5z"/><path d="m13.5 7 3.5 3.5"/>',
     up: '<path d="m6 15 6-6 6 6"/>',
+    more: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
     down: '<path d="m6 9 6 6 6-6"/>'
   };
   const subjectViews = () => (typeof SUBJECTS !== "undefined" ? SUBJECTS.map(d => d.view) : []);
@@ -90,7 +91,7 @@
   ];
   const NOTE = { home: "Today and your solar system", plan: "Timetable, Calendar, Study log", subjects: "Every subject, the Guide and Games", exams: "Exam dates, Tests, Past papers", progress: "Grades and Quests", social: "Friends and leagues" };
   const ALL = PLACES.concat(EXTRAS);
-  const RAIL_MAX = 6;
+  const PHONE_FIT = 6; // a phone's bottom bar fits six; past that, the first five and a More button
   const RAIL_KEY = "orbit-glass-rail";
   const RAIL_DEFAULT = () => ({ order: ALL.map(p => p.id), on: PLACES.map(p => p.id), names: "off" });
   function readRail() {
@@ -101,7 +102,7 @@
     const known = new Set(d.order);
     const order = c.order.filter(id => known.has(id));
     d.order.forEach(id => { if (!order.includes(id)) order.push(id); });
-    return { order, on: c.on.filter(id => known.has(id)).slice(0, RAIL_MAX), names: c.names === "on" ? "on" : "off" };
+    return { order, on: c.on.filter(id => known.has(id)), names: c.names === "on" ? "on" : "off" };
   }
   let railCfg = readRail();
   const saveRail = () => { try { localStorage.setItem(RAIL_KEY, JSON.stringify(railCfg)); } catch (e) {} };
@@ -132,13 +133,49 @@
     : p.panel
     ? `<button type="button" class="gl-ri" data-place="${p.id}" aria-haspopup="true" aria-expanded="false" aria-controls="gl-subjects">${ic(ICON[p.icon || p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></button>`
     : `<a class="gl-ri" href="${p.href}" data-place="${p.id}">${ic(ICON[p.icon || p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></a>`).join("") +
+    `<button type="button" class="gl-ri gl-more" hidden aria-haspopup="true" aria-expanded="false" aria-controls="gl-morepop" aria-label="More">${ic(ICON.more)}<span class="gl-tip">More</span><span class="gl-rl">More</span></button>` +
     `<i class="gl-rsep" aria-hidden="true"></i><button type="button" class="gl-ri" data-g-install hidden aria-label="Install Orbit as an app">${ic(ICON.install)}<span class="gl-tip">Install app</span><span class="gl-rl">Install</span></button><button type="button" class="gl-ri" data-g-settings aria-label="Settings">${ic(ICON.settings)}<span class="gl-tip">Settings</span><span class="gl-rl">Settings</span></button>`;
   // Your choice of items, in your order (Settings → Sidebar)
   function drawRail() {
-    const sep = rail.querySelector(".gl-rsep");
-    railCfg.order.forEach(id => { const el = rail.querySelector(`:scope > [data-place="${id}"]`); if (el) { rail.insertBefore(el, sep); el.hidden = !railCfg.on.includes(id); } });
+    const more = rail.querySelector(".gl-more");
+    const onList = railCfg.order.filter(id => railCfg.on.includes(id));
+    const spill = onList.length > PHONE_FIT;
+    railCfg.order.forEach(id => {
+      const el = rail.querySelector(`:scope > [data-place="${id}"]`);
+      if (!el) return;
+      rail.insertBefore(el, more);
+      el.hidden = !railCfg.on.includes(id);
+      el.classList.toggle("gl-over", spill && onList.indexOf(id) >= PHONE_FIT - 1);
+    });
+    more.hidden = !spill;
+    rail.style.setProperty("--rail-n", onList.length + 2);
     root.classList.toggle("gl-rail-names", railCfg.names === "on");
+    if (!morePop.hidden) setMore(false);
   }
+  // On a phone, what doesn't fit in the bottom bar opens from More
+  const morePop = document.createElement("div");
+  morePop.className = "gl-morepop"; morePop.id = "gl-morepop"; morePop.hidden = true;
+  morePop.setAttribute("role", "dialog"); morePop.setAttribute("aria-label", "More");
+  body.appendChild(morePop);
+  function setMore(open) {
+    const more = rail.querySelector(".gl-more");
+    if (open) morePop.innerHTML = [...rail.querySelectorAll(":scope > .gl-over:not([hidden])")].map(el => {
+      const p = ALL.find(x => x.id === el.dataset.place);
+      const cur = el.getAttribute("aria-current") || el.classList.contains("on");
+      return `<button type="button" data-more="${p.id}"${cur ? ' aria-current="true"' : ""}>${ic(ICON[p.icon || p.id])}<span>${esc(p.label)}</span></button>`;
+    }).join("");
+    morePop.hidden = !open;
+    more.setAttribute("aria-expanded", String(open));
+  }
+  rail.querySelector(".gl-more").addEventListener("click", () => setMore(morePop.hidden));
+  morePop.addEventListener("click", e => {
+    const b = e.target.closest("[data-more]");
+    if (!b) return;
+    setMore(false);
+    rail.querySelector(`:scope > [data-place="${b.dataset.more}"]`)?.click();
+  });
+  document.addEventListener("pointerdown", e => { if (!morePop.hidden && !morePop.contains(e.target) && !rail.querySelector(".gl-more").contains(e.target)) setMore(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !morePop.hidden) setMore(false); });
   drawRail();
   rail.addEventListener("click", e => {
     const b = e.target.closest("[data-g-act]");
@@ -224,6 +261,9 @@
       if (a.tagName === "A") on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
       else a.classList.toggle("on", !!on);
     });
+    // On a phone, More lights up when the page you're on is inside it
+    rail.querySelector(".gl-more").classList.toggle("on", !!rail.querySelector(":scope > .gl-over:is([aria-current], .on):not([hidden])"));
+    if (!morePop.hidden) setMore(false);
     if (place && place.tabs) {
       tabs.setAttribute("aria-label", place.label);
       tabs.innerHTML = place.tabs.map(([id, label, also]) => `<a href="#${id}"${(also || [id]).includes(v) ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("");
@@ -576,12 +616,12 @@
         <span class="gl-rc-ic" aria-hidden="true">${ic(ICON[p.icon || p.id])}</span>
         <span class="gl-rc-t"><b>${esc(p.label)}</b><small>${esc(p.note || NOTE[p.id] || "")}</small></span>
         ${on ? `<button type="button" class="gl-rc-mv" data-rc-move="-1" aria-label="Move ${esc(p.label)} up"${i === 0 ? " disabled" : ""}>${ic(ICON.up)}</button><button type="button" class="gl-rc-mv" data-rc-move="1" aria-label="Move ${esc(p.label)} down"${i === list.length - 1 ? " disabled" : ""}>${ic(ICON.down)}</button>` : ""}
-        <button type="button" class="gl-rc-sw" role="switch" aria-checked="${on}" aria-label="Show ${esc(p.label)} on the sidebar"${!on && shown >= RAIL_MAX ? " disabled" : ""}><i></i></button>
+        <button type="button" class="gl-rc-sw" role="switch" aria-checked="${on}" aria-label="Show ${esc(p.label)} on the sidebar"><i></i></button>
       </li>`;
     };
     const onList = railCfg.order.filter(id => railCfg.on.includes(id));
     const offList = railCfg.order.filter(id => !railCfg.on.includes(id));
-    return `<p class="gl-rc-h">On the sidebar <span>${shown} of ${RAIL_MAX}</span></p><ol class="gl-rc-list">${onList.map(row).join("") || '<li class="gl-rc-empty">Nothing yet: switch something on below.</li>'}</ol>` +
+    return `<p class="gl-rc-h">On the sidebar <span>${shown}</span></p><ol class="gl-rc-list">${onList.map(row).join("") || '<li class="gl-rc-empty">Nothing yet: switch something on below.</li>'}</ol>` +
       `<p class="gl-rc-h">More to add</p><ul class="gl-rc-list">${offList.map(row).join("")}</ul>`;
   }
   function railSettings() {
@@ -592,7 +632,7 @@
     sec.className = "pp-section"; sec.id = "pp-sec-rail";
     sec.innerHTML = `<h2 class="pp-sec" tabindex="-1">Sidebar</h2><div class="pp-grid">
       <div class="pref-group pp-x pp-wide gl-rc"><h3>What's on it</h3><div class="gl-rc-box"></div>
-        <p class="pref-hint">Up to ${RAIL_MAX}, so it still fits along the bottom of a phone. Settings always stays at the end, and anything you take off can still be found with search.</p></div>
+        <p class="pref-hint">Add as many as you like. On a phone the bar along the bottom fits six: past that, the first five show and the rest open from More. Settings always stays at the end, and anything you take off can still be found with search.</p></div>
       <div class="pref-group pp-x"><h3>Names</h3><div class="chips">
         <button type="button" class="chip" data-rc-names="off">Icons only</button><button type="button" class="chip" data-rc-names="on">Icons and names</button></div>
         <p class="pref-hint">Icons only shows a name when you point at one.</p>
@@ -611,7 +651,7 @@
       const row = e.target.closest("[data-rc]"), id = row && row.dataset.rc;
       if (e.target.closest(".gl-rc-sw") && id) {
         if (railCfg.on.includes(id)) railCfg.on = railCfg.on.filter(x => x !== id);
-        else if (railCfg.on.length < RAIL_MAX) {
+        else {
           // A newly added item goes to the end of the sidebar
           const onList = railCfg.order.filter(x => railCfg.on.includes(x));
           railCfg.on.push(id);
