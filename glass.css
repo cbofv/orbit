@@ -9,7 +9,7 @@
    light, frosted white glass with a hairline edge and a soft shadow, black
    for the things you press, light grey for everything quiet. One typeface,
    Inter Tight, the same as the welcome page. The solar system sits in its own
-   black window. Descriptions of what buttons do are left out: the controls
+   deep blue night sky. Descriptions of what buttons do are left out: the controls
    speak for themselves.
    Layout (glass.js builds it): the Orbit mark top left, your account top
    right, a rail on the left, tabs at the top for places with several pages,
@@ -271,7 +271,7 @@
 [data-ui="glass"] #o .gl-page:not(.gl-p1) > :first-child { margin-top: auto; }
 [data-ui="glass"] #o .gl-page:not(.gl-p1) > :last-child { margin-bottom: auto; }
 
-/* Page 1: the greeting, then the solar system in its own black window */
+/* Page 1: the greeting, then the solar system in its own deep blue night sky */
 [data-ui="glass"] #o .gl-p1 > * { width: 100%; }
 [data-ui="glass"] #o #view-home .gl-p1 .hero.hero { flex: none; padding: 0 0 clamp(14px, 2.4vh, 26px); margin: 0; align-items: center; text-align: center; animation: none; }
 [data-ui="glass"] #o #view-home .greeting.greeting { font: 650 clamp(2.2rem, 1.2rem + 2.6vw, 3.6rem)/1 var(--display); letter-spacing: -.05em; color: var(--ink); background: none; -webkit-text-fill-color: currentColor; }
@@ -279,9 +279,18 @@
 [data-ui="glass"] #o .gl-p1 #today { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; margin: 0; }
 [data-ui="glass"] #o .gl-p1 #today-grid { flex: 1; min-height: 0; display: block; }
 [data-ui="glass"] #o .gl-p1 #today-grid .solar {
-  --ink: #ececee; height: 100%; min-height: 260px; border-radius: 34px; overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 45%, #1d1d21 0%, #0b0b0d 60%, #050506 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 40px 80px -36px rgba(10,10,20,.55), 0 0 0 1px rgba(0,0,0,.06);
+  /* A deep blue night sky: darkest overhead, a faint glow low down like a horizon */
+  --ink: #dce7ff; --solar-look: night; height: 100%; min-height: 260px; border-radius: 34px; overflow: hidden;
+  background:
+    radial-gradient(55% 45% at 50% 44%, rgba(64, 118, 232, .2), transparent 70%),
+    radial-gradient(130% 60% at 50% 118%, rgba(46, 104, 214, .5), transparent 62%),
+    radial-gradient(80% 50% at 12% -10%, rgba(18, 44, 104, .55), transparent 70%),
+    linear-gradient(180deg, #030a1c 0%, #06132f 38%, #0a1f4a 74%, #12306a 100%);
+  box-shadow: inset 0 1px 0 rgba(170, 200, 255, .14), inset 0 0 0 1px rgba(120, 160, 255, .08), 0 44px 90px -38px rgba(6, 26, 74, .7), 0 0 0 1px rgba(0, 0, 0, .04);
+}
+[data-ui="glass"] #o .gl-p1 #today-grid .solar::after { /* a soft vignette round the edge */
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 120px 10px rgba(2, 8, 24, .55);
 }
 [data-ui="glass"]:root[data-palette] #o .gl-w { position: absolute; z-index: 2; bottom: calc(env(safe-area-inset-bottom, 0px) + 160px); width: 250px; padding: 18px 20px; border-radius: 24px; box-sizing: border-box; background-color: rgba(255,255,255,.94); box-shadow: var(--g-shine), 0 24px 50px -20px rgba(0,0,0,.6); }
 [data-ui="glass"] #o .gl-w-exam { left: calc(var(--g-rail) + 64px); }
@@ -392,7 +401,7 @@
 [data-ui="glass"] #o .toast button { color: var(--ink); font-weight: 600; }
 [data-ui="glass"] #o .toast:not(.show) { transform: translateY(12px); }
 
-/* Corner cards over the black space window: solid white, no blur picking up the black */
+/* Corner cards over the night sky: solid white, no blur picking up the dark */
 [data-ui="glass"]:root[data-palette] #o main .gl-w.glass, [data-ui="glass"]:root[data-palette] #o .gl-w { background-color: rgba(255,255,255,.96); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: rgba(255,255,255,.6); }
 /* Grade stat row: all cards the same height */
 [data-ui="glass"] #o #g-hero { align-items: stretch; }
@@ -408,3 +417,6 @@
 [data-ui="glass"] #o, [data-ui="glass"] #o * { --o-subj: #0b0b0c !important; }
 [data-ui="glass"] #o .o-ring::before { background: #fff; }
 [data-ui="glass"] #o .o-ptitle { display: none !important; }
+/* While the solar system warps into a planet, everything round it gets out of the way */
+[data-ui="glass"] #o .gl-p1 :is(.gl-w, .hero) { transition: opacity .35s ease, transform .5s cubic-bezier(.4,0,.2,1); }
+[data-ui="glass"] #o .gl-p1:has(.solar-warp) :is(.gl-w, .hero) { opacity: 0; transform: scale(.94); pointer-events: none; }
