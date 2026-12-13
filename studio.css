@@ -1,0 +1,68 @@
+#o #studio-open { pointer-events:auto; border:1px solid var(--line); background:var(--g-solid); color:var(--ink); font:600 .87rem var(--body); border-radius:24px; padding:10px 15px; cursor:pointer; position:fixed; top:14px; right:24px; z-index:50 }
+#o #studio { width:min(780px,94vw); max-height:88dvh; margin:auto; padding:clamp(16px,4vw,36px); background:var(--bg); color:var(--ink); border:1px solid var(--g-edge); border-radius:28px; box-shadow:0 36px 120px #07102d59; overflow:auto; font:1rem/1.55 var(--body); overscroll-behavior:contain }
+#studio::backdrop { background:#090e2166; backdrop-filter:blur(9px) }
+#studio :is(header,section,nav,.st-grade), #o .attempts, #o .question-filters { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 14px }
+#studio header strong { font-size:1.2rem; letter-spacing:-.04em }
+#studio nav { justify-content:flex-start; gap:4px }
+#studio h2 { font:700 clamp(1.7rem,5vw,2.5rem)/1.1 var(--display); letter-spacing:-.05em; margin:12px 0 }
+#studio h3 { margin:24px 0 10px; font-size:1.14rem }
+#studio p { color:var(--ink-soft); line-height:1.55; margin:10px 0 16px }
+#studio :is(button,select,textarea), #o .question-filters select, #o .widget-tools button { background:var(--g-solid); color:var(--ink); border:1px solid var(--g-edge); padding:10px 13px; border-radius:14px; font:500 .9rem var(--body); cursor:pointer; max-width:100%; margin:2px }
+#studio button:is(:hover,[aria-pressed=true]), #studio [data-do=schedule], #studio [data-do=ask] { background:#25365c; color:white }
+#studio select option,.question-filters option { color:var(--ink); background:var(--bg) }
+#studio textarea,#st-topic { display:block; width:100%; margin:14px 0; cursor:auto; line-height:1.55 }
+#studio .st-banner { background:radial-gradient(ellipse at top right,var(--accent),transparent 90%),#101b34; color:white; padding:24px; border-radius:22px }
+#studio .st-banner b { display:block; font-size:2.7rem; letter-spacing:-.05em }
+#studio .st-banner p { color:#f1f5ff; margin:6px 0 0 }
+#studio meter,.attempts meter { accent-color:var(--accent); flex:1; min-width:50px; max-width:50% }
+#studio article section { border-bottom:1px solid var(--line); padding:8px 0 }
+#studio summary { cursor:pointer; font-weight:600 }
+#o.quiet-study :is(.gl-side,.gl-rail,.gl-tools,.gl-tabs,.gl-dockwrap,.gl-tfab,.dock) { display:none!important }
+#o .subject-view .page-title { border-left:5px solid var(--subject); padding-left:16px }
+#o .subject-view .gl-sfocus { background:color-mix(in srgb,var(--subject) 10%,transparent); border-radius:18px; padding:16px }
+#o .subject-view .note-sum { border-left:3px solid var(--subject); padding-left:14px }
+#o .widget-tools { display:flex; justify-content:flex-end; gap:4px; margin-top:4px }
+#o .widget-tools button { font-size:.77rem; padding:6px 10px }
+#o .widget-small.gl-card,#o .widget-small .gl-card { padding:12px; border-radius:16px }
+#o .widget-small .gl-big { font-size:1.45rem }
+#o .widget-small .day-map span { padding:3px 0 }
+#o .question-filters { justify-content:flex-start; margin-top:-10px }
+#o .attempts { padding:16px; border-radius:16px; background:var(--g-solid) }
+#o .attempts span { display:grid }
+#o .board-stamp { display:inline-block; border-radius:10px; padding:8px 14px; background:var(--c); color:white; font-size:.86rem }
+#o .exam-sim { position:fixed; inset:0; overflow:auto; z-index:200; padding:0 max(12px,calc((100vw - 920px)/2)) 100px; background:var(--bg); max-width:none; height:100dvh }
+#o .exam-sim .vt-tbar { top:0 }
+#o .exam-sim :is(.vt-fb,.vt-result,[data-act=mark]) { display:none!important }
+@media(min-width:900px){
+ #o .vt-rv.glass:not(:has(.vt-rv-one)) { display:grid; grid-template-columns:1fr 1fr; gap:18px }
+ #o .vt-rv.glass:not(:has(.vt-rv-one)) .vt-rv-cols { display:contents }
+ #o .vt-rv.glass:not(:has(.vt-rv-one)) .vt-rv-ms { grid-column:2; grid-row:1/4 }
+ #o .vt-rv.glass:not(:has(.vt-rv-one)) :is(.vt-rv-top,.vt-rv-fb) { grid-column:1 }
+}
+@media(max-width:899px){#o #studio-open { top:calc(12px + env(safe-area-inset-top)); right:64px; padding:10px 12px }}
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] {
+ color-scheme:dark; --bg:#0b1326; --ink:#f5f7ff; --ink-soft:#c5cde5; --ink-faint:#a7b5d2; --acc:#a5bfff; --acc-soft:#263655;
+ --glass:#192641; --line:#ffffff21; --glass-edge:#ffffff26; --g-edge:#ffffff21; --g-edge-hi:#ffffff40;
+ --g-solid:#192740; --g-glass:#15233bee; --g-glass-hi:#243452; --g-shine:inset 0 1px #ffffff0d; --solar-look:night; background:var(--bg)
+}
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o {
+ --o-surface:#192740; --o-raised:#22304e; --o-hover:#ffffff16; --o-sunken:#080e1e; --o-active:#344464; --o-border:#ffffff26; --o-tile:#243451; --o-tile-ink:white;
+}
+html[data-sky=Midnight] #o :is(.gl-bg i,.topbar::before){display:none}
+html[data-sky=Midnight] #o #studio button[aria-pressed=true]{background:#4765a6}
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.glass,.gl-w,.gl-card,.gl-hero,.chip,.input,.gl-chip,.gl-ghost,.gl-pop,.gl-side .gl-search,.gl-tabs,.o-spot-box,.vt-filter button,.vt-search,.vt-shead select,.vt-paper,.vt-gen,.vt-pnum,.gl-sf-row button,.gl-steps>div,.gl-dots,.pref-group,.vt-gen-make summary,.note-sec,.sr,.ft-sheet) { background:#192740!important; color:var(--ink)!important; border-color:var(--line)!important }
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.chip,.gl-chip,.vt-filter button)[aria-pressed=true], html[data-sky=Midnight] #o :is(.primary,.gl-go) { background:#415f9b!important; color:white!important }
+html[data-sky=Midnight] #o .gl-mark {border-color:white}
+html[data-sky=Midnight] #o .gl-bg {background:radial-gradient(ellipse at 15% 10%,#202f57,transparent 62%),#080f20}
+html[data-sky=Aurora] #o .gl-bg { background:radial-gradient(ellipse at top,#c6d5fe,transparent 80%),#bcf6df }
+html[data-sky=Midnight] #o .gl-bg > * { opacity:.09 }
+html:is([data-sky=Midnight],[data-sky=Aurora]) #o .gl-bg::after { content:""; position:absolute; inset:0; background-image:radial-gradient(#ffffffaa 1px,transparent 1.4px),radial-gradient(#ffffff66 1px,transparent 1.4px); background-size:99px 79px,157px 131px; animation:st-drift 95s linear infinite }
+@keyframes st-drift { to {background-position:99px 79px,157px 131px} }
+html.reduce-motion #o .gl-bg::after {animation:none!important}
+@media(prefers-reduced-motion:reduce){#o .gl-bg::after{animation:none!important}}
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o .topbar::before { background:linear-gradient(#0b1326,transparent) }
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.gl-ri,.gl-tabs a,.gl-sf-row button,.gl-sf-row b,.sub-link,.gl-ghost,.gl-steps b,.gl-steps span,.o-ptabs a,.vt-subtabs button,.seg button,.ft-dial b,.gl-h1,.gl-h2) {color:var(--ink)!important}
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.gl-ri[aria-current],.seg button[aria-selected=true],.gl-tabs a[aria-current],.o-ptabs a[aria-selected=true]) {background:#415f9b!important}
+html[data-sky=Midnight] #o .gl-sf-row {mask-image:none}
+#o .topbar:has(#ft-pill:not([hidden])) #studio-open { right:130px }
+#o #studio svg { max-height:210px; width:100% }

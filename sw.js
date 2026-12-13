@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-14d65f48";
+const CACHE = "orbit-936a626a";
 const SHELL = [
   "./",
   "index.html",
@@ -20,20 +20,20 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=74d34a0ba2",
   "app.css?v=6f91c2dd70",
-  "app.js?v=7b4fd8781c",
+  "app.js?v=d43e3803c5",
   "fc.css?v=373c2b61a0",
   "fonts.css?v=c199887188",
   "fun.css?v=88d80007f4",
   "fun.js?v=f1b240feb6",
   "glass.css?v=6d15d6189c",
-  "glass.js?v=c2f370663d",
-  "home-orbit.js?v=8b6d94f269",
+  "glass.js?v=310b0a2777",
+  "home-orbit.js?v=7381bb60f8",
   "labels.js?v=07435b2bc8",
   "labs.js?v=43df7a5617",
   "layouts.css?v=64e18092a9",
   "minimal.css?v=b0e402797f",
   "nav.js?v=068554f4ef",
-  "notes.css?v=5a2bd10d76",
+  "notes.css?v=550e9ca4e8",
   "phone.css?v=db75d7ee12",
   "phone.js?v=d0b9d5e490",
   "plan.css?v=af4981b052",
@@ -54,6 +54,8 @@ const SHELL = [
   "spanish-verbs.js?v=e1cfb091c1",
   "spanish.css?v=55ab4688ed",
   "spanish.js?v=c768bf1c5e",
+  "studio.css?v=a92e0dfb08",
+  "studio.js?v=dcc7a0fa0a",
   "study.css?v=d56be139cc",
   "supabase.js?v=59d39487c3",
   "tests.css?v=f70bb11f24",
@@ -61,9 +63,9 @@ const SHELL = [
   "ui.css?v=eff776df1d",
   "ui.js?v=92e6c0d991",
   "util.js?v=55a7a27466",
-  "vault-ink.js?v=a2973cb431",
+  "vault-ink.js?v=a022066a07",
   "vault.css?v=d5eb802830",
-  "vault.js?v=ac3896ed42"
+  "vault.js?v=8895d81e60"
 ];
 /* stamp:end */
 

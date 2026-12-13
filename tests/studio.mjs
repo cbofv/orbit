@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+
+export async function studioTour(page) {
+  page.setDefaultTimeout(15000);
+  await page.click(".gl-dots [data-page='1']");
+  await page.waitForSelector('[aria-label="Move Week down"]');
+  const second=await page.locator('#gl-today [data-card]:visible').nth(1).getAttribute('data-card');
+  await page.click('[aria-label="Move Week down"]');
+  assert.equal(await page.locator('#gl-today [data-card]:visible').first().getAttribute('data-card'),second);
+  await page.click('[aria-label="Move Week up"]');
+  await page.click('#studio-open');
+  await page.click('#studio [data-tab="Blurting"]');
+  await page.fill('#studio textarea','My draft');
+  await page.click('#studio [data-do=compare]');
+  await page.waitForSelector('#st-feedback details');
+  await page.click('#studio [data-tab="Tutor"]');
+  await page.waitForSelector('#st-quiz details');
+  await page.click('#studio [data-tab="Rescue"]');
+  await page.waitForSelector('#studio [data-do=schedule]');
+  await page.click('#studio [data-tab="Appearance"]');
+  await page.click('[data-sky=Midnight]');
+  assert.equal(await page.getAttribute("html","data-sky"),"Midnight");
+  await page.click('[data-sky=Day]');
+  await page.click('#studio [data-do=close]');
+  await page.evaluate(()=>location.hash="vault/paper/orbit-bio-p1h-a/answer");
+  const bookmark=page.locator("[data-bookmark]").first();
+  await bookmark.click();
+  assert.equal(await bookmark.getAttribute("aria-pressed"),"true");
+  await page.click('[data-vt=timer]');
+  await page.click('[data-timer=simulate]');
+  await page.evaluate(()=>{window.orbitVault.open().att.timer.limit=10;});
+  await page.waitForURL("**/review");
+  await page.waitForSelector(".vt-rv-head");
+  await page.evaluate(()=>location.hash="vault");
+  await page.evaluate(async()=>{await orbitVault.loadIndex()});
+  await page.locator('[data-vsub=Biology]').first().evaluate(el=>el.click());
+  await page.selectOption('select[data-f=saved]','yes');
+  await page.waitForSelector('#vt-list .vt-hit');
+  assert.equal(await page.locator('#vt-list .vt-hit').count(),1);
+  await page.evaluate(()=>allNotes());
+  assert.deepEqual(await page.evaluate(()=>ALL_SUBS.filter(s=>!plainNotes(s)).map(s=>s.key)),[]);
+}

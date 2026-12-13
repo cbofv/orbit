@@ -414,3 +414,21 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 | `tools/hooks/pre-commit` | Optional git hook that runs the stamp check |
 | `tests/smoke.mjs`, `package.json` | The smoke tests (see Checks and tests) |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push |
+
+## Orbit Studio
+
+Open **Studio** in the top bar, select a planet, or search for a tool with Ctrl+K or ⌘K.
+
+- **Readiness** averages subject confidence and the percentage of counted practice marks from the last 28 days when both exist. Missing signals are excluded. Confidence counts unrated topics as zero. Check coverage before interpreting the estimate. Grade history and targets come from Grades.
+- **Tutor** searches the selected notes. Browsers with an available built-in LanguageModel can generate explanations on the device. Orbit sends no tutor prompts to an external service. Check generated explanations against the notes. Adaptive practice starts from recent marks and lets you adjust the challenge after checking your work.
+- **Blurting** compares keywords and shows the original notes. A keyword match cannot assess understanding.
+- **Mistake Bank** groups missed cards, dropped practice marks and marked catalogue questions. Full marks remove a question from subsequent Vault redo sets.
+- **Rescue** previews a calendar plan. Select a subject to narrow the plan. The latest mock gap can add up to three sessions. Confirm the preview to add events. Exam priority increases automatically in the final week.
+- **Weekly report** compares the last seven days with the previous seven. The illustrative forgetting curve uses review intervals and assumes 80% retention at the next review.
+- **Appearance** controls the wallpaper and distraction-free layout. On Today, drag the cards or use the arrow controls. Layout and theme are local to the browser.
+
+### Vault simulation
+
+Open an answerable paper, select **Exam mode**, then **Start simulation**. The simulator requests full screen, hides feedback and hands in at zero. If you close the paper, the clock continues and submission runs when you reopen it. A closed browser cannot submit in the background. Papers designed for entering self-assessed marks only use the ordinary timer.
+
+Bookmark catalogue questions from the answer page. Use the subject library filters to find them again. Estimated difficulty groups questions by mark value. Check previous attempt scores above the review. Choose the yellow Highlighter in the handwriting toolbar to mark a figure or drawing.

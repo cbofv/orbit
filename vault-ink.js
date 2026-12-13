@@ -22,7 +22,7 @@
   "use strict";
   const W = 1000;                       // logical page width
   const MIN_H = 260, MAX_H = 6000, GROW = 320;
-  const COLOURS = [["ink", "Ink"], ["#2f6fed", "Blue"], ["#e5484d", "Red"], ["#2f9e5f", "Green"]];
+  const COLOURS = [["ink", "Ink"], ["#2f6fed", "Blue"], ["#e5484d", "Red"], ["#2f9e5f", "Green"], ["#ffcc005e", "Highlighter"]];
   const SIZES = [[2.2, "Fine"], [3.6, "Medium"], [6.2, "Bold"]];
   const RULE = { lined: 44, grid: 25 };
   const STEADY = 0.6;                   // how far each point moves towards the pen (1 = no steadying)
@@ -41,7 +41,7 @@
   // Saved form: { c: colour index, s: size index, p: [x*10, y*10, pressure*100, ...] }
   const decode = st => { const p = st.p || [], pts = []; for (let i = 0; i + 2 < p.length; i += 3) pts.push({ x: p[i] / 10, y: p[i + 1] / 10, pr: p[i + 2] / 100 }); return { c: st.c | 0, s: st.s | 0, pts }; };
   const encode = st => { const p = []; st.pts.forEach(q => p.push(Math.round(q.x * 10), Math.round(q.y * 10), Math.round(q.pr * 100))); return { c: st.c, s: st.s, p }; };
-  const radius = (st, pr) => SIZES[st.s][0] * (0.45 + 0.9 * pr) / 2;
+  const radius = (st, pr) => st.c === 4 ? 12 : SIZES[st.s][0] * (0.45 + 0.9 * pr) / 2;
 
   /* A stroke is drawn as a union of circles joined by their outer tangents.
      Every piece is wound the same way, so one fill gives a smooth, solid line. */
@@ -82,7 +82,7 @@
     if (st.box) return st.box;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     st.pts.forEach(q => { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); });
-    const r = SIZES[st.s][0];
+    const r = st.c === 4 ? 24 : SIZES[st.s][0];
     return (st.box = { x0: x0 - r, y0: y0 - r, x1: x1 + r, y1: y1 + r });
   }
   /* Light smoothing once a stroke is finished; the ends stay put */
@@ -117,7 +117,7 @@
   function hits(st, x, y, R) {
     const b = bounds(st);
     if (x < b.x0 - R || x > b.x1 + R || y < b.y0 - R || y > b.y1 + R) return false;
-    const pts = st.pts, lim = R + SIZES[st.s][0] / 2;
+    const pts = st.pts, lim = R + (st.c === 4 ? 12 : SIZES[st.s][0] / 2);
     if (pts.length === 1) return Math.hypot(pts[0].x - x, pts[0].y - y) <= lim;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], c = pts[i], dx = c.x - a.x, dy = c.y - a.y, L = dx * dx + dy * dy;

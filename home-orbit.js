@@ -310,6 +310,7 @@
   }
   function startWarp(i) {
     if (warp || i < 0 || !planets[i]) return;
+    if (window.orbitStudio) return window.orbitStudio("Readiness", planets[i].id);
     if (!night || still()) { location.hash = planets[i].href; return; }
     warp = { i, t0: performance.now(), href: planets[i].href, gone: false };
     picked = i; hover = -1; makeStreaks(); root.classList.add("solar-warp"); redraw();
@@ -465,7 +466,7 @@
     cv.addEventListener("pointerleave", () => { if (!drag) { setHover(-1); cursor(); } });
     list.addEventListener("focusin", e => { const a = e.target.closest("[data-i]"); focus = a ? +a.dataset.i : -1; redraw(); });
     list.addEventListener("focusout", () => { focus = -1; redraw(); });
-    list.addEventListener("click", e => { const a = e.target.closest("[data-i]"); if (a && night && !still()) { e.preventDefault(); startWarp(+a.dataset.i); } });
+    list.addEventListener("click", e => { const a = e.target.closest("[data-i]"); if (a && (window.orbitStudio || night && !still())) { e.preventDefault(); startWarp(+a.dataset.i); } });
   }
 
   /* ---------- start and stop with Home ---------- */

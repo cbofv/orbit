@@ -779,6 +779,11 @@ await check("Glass on a phone: the bottom bar, Home pages and every place open",
   await ctx.close();
 });
 
+import { studioTour } from "./studio.mjs";
+await check("Studio, Today widgets, timed hand-in, bookmarks and full notes", async () => {
+  const {ctx,pg}=await glassContext({viewport:{width:1280,height:900}});
+  try { await studioTour(pg); } finally { await ctx.close(); }
+});
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nAll passed");

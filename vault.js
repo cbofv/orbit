@@ -321,13 +321,18 @@
     m.parts.forEach(p => { p._hay = fold(p.text + " " + p.topics.map(k => (T.get(k) || {}).name || "").join(" ")); });
     return m._hay;
   }
+  const bookmarked = (id,pid) => (S.prefs.savedQuestions || []).includes(id+"::"+pid);
   function search(list, q) {
     const words = fold(q).split(/\s+/).filter(Boolean);
-    if (!words.length) return list.map(m => ({ m, hits: [] }));
+    if (!words.length && !ui.marks && !ui.saved && !ui.challenge) return list.map(m => ({ m, hits: [] }));
     const out = [];
     list.forEach(m => {
       const hay = haystack(m);
-      const hits = m.parts.filter(p => words.every(w => p._hay.includes(w)));
+      const hits = m.parts.filter(p => words.every(w => p._hay.includes(w) || hay.includes(w))
+        && (!ui.saved || bookmarked(m.id,p.id))
+        && (!ui.marks || +ui.marks === p.marks)
+        && (!ui.challenge || ui.challenge === (p.marks<=2?"Short":p.marks<=4?"Standard":"Extended")));
+      if ((ui.saved || ui.marks || ui.challenge) && !hits.length) return;
       if (words.every(w => hay.includes(w) || m.parts.some(p => p._hay.includes(w))) || hits.length) {
         const paperMatch = words.every(w => hay.includes(w));
         out.push({ m, hits: paperMatch && !hits.length ? [] : hits });
@@ -382,6 +387,10 @@
         </div>
       </div>
       <div class="vt-filter" role="group"${mine.length ? "" : " hidden"} aria-label="Show">${["all", "new", "going", "done"].map(x => `<button type="button" data-f="status" data-v="${x}" aria-pressed="${ui.status === x}">${x === "all" ? "All" : STATUS_LABEL[x]} <span>${x === "all" ? pool.length : pool.filter(m => statusOf(m).key === x).length}</span></button>`).join("")}</div>
+      ${mine.length ? `<div class="question-filters">
+        <select data-f="marks" aria-label="Question marks"><option value="">All marks</option>${[...new Set(mine.flatMap(m=>m.parts.map(p=>p.marks)))].sort((a,b)=>a-b).map(n=>`<option value="${+n}" ${+ui.marks===n?"selected":""}>${+n} mark${n===1?"":"s"}</option>`).join("")}</select>
+        <select data-f="challenge" aria-label="Estimated difficulty by marks"><option value="">All difficulty estimates</option>${["Short","Standard","Extended"].map((x,i)=>`<option value="${x}" ${ui.challenge===x?"selected":""}>${x} · ${["1–2","3–4","5+"][i]} marks</option>`).join("")}</select>
+        <select data-f="saved" aria-label="Bookmarks"><option value="">All questions</option><option value="yes" ${ui.saved?"selected":""}>Bookmarked</option></select></div>` : ""}
       ${redoHTML()}
       ${mine.length || !makerFor(sub) ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
       ${genHTML()}
@@ -428,7 +437,7 @@
       const t = e.target.closest("[data-vsub]"); if (!t) return;
       e.stopImmediatePropagation(); e.preventDefault();
       if (suppress) return;
-      if (ui.subject !== t.dataset.vsub) { ui.subject = t.dataset.vsub; ui.year = "all"; ui.q = ""; ui.status = "all"; saveUI(); render(); scrollTo(0, 0); }
+      if (ui.subject !== t.dataset.vsub) { ui.saved = ui.marks = ui.challenge = ""; ui.subject = t.dataset.vsub; ui.year = "all"; ui.q = ""; ui.status = "all"; saveUI(); render(); scrollTo(0, 0); }
     }, true);
     view.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false });
     view.addEventListener("contextmenu", e => { if (d) e.preventDefault(); });
@@ -459,7 +468,7 @@
     </section>`;
   }
   function listHTML(found) {
-    if (!found.length) return ui.q || ui.year !== "all" || ui.status !== "all"
+    if (!found.length) return ui.q || ui.saved || ui.marks || ui.challenge || ui.year !== "all" || ui.status !== "all"
       ? `<p class="empty">No papers match. <button type="button" class="chip sm" data-vt="reset">Show all</button></p>`
       : `<p class="empty">No ${H(ui.subject)} papers yet.</p>`;
     const T = topics();
@@ -482,7 +491,7 @@
     const m = f.m, st = statusOf(m);
     const facts = isSpeaking(m) ? [`${m.minutes} mins + ${m.prepMinutes || 15} mins preparation`, `${m.cards || 0} cards`, `${m.totalMarks} marks`]
       : [mins(m.minutes), `${m.totalMarks} marks`, m.calculator === false ? "No calculator" : m.calculator ? "Calculator" : ""].filter(Boolean);
-    const hits = f.hits.slice(0, 3).map(p => {
+    const hits = f.hits.map(p => {
       const t = T.get(p.topics[0]);
       return `<a class="vt-hit" href="#vault/paper/${encodeURIComponent(m.id)}/answer/${encodeURIComponent(p.id)}"><b>${H(p.label)}</b><span>${H(p.text)}</span>${t ? `<em>${H(t.name)}</em>` : ""}</a>`;
     }).join("");
@@ -493,7 +502,7 @@
         <span class="vt-pside">${statusPill(st)}${st.key === "going" || st.key === "done" ? `<span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span>` : ""}</span>
         ${CHEV}
       </a>
-      ${hits ? `<div class="vt-hits"><p>${f.hits.length} matching ${f.hits.length === 1 ? "question" : "questions"}</p>${hits}${f.hits.length > 3 ? `<a class="vt-hit vt-more" href="#vault/paper/${encodeURIComponent(m.id)}">and ${f.hits.length - 3} more</a>` : ""}</div>` : ""}
+      ${hits ? `<div class="vt-hits"><p>${f.hits.length} matching ${f.hits.length === 1 ? "question" : "questions"}</p>${hits}</div>` : ""}
     </div>`;
   }
 
@@ -539,7 +548,7 @@
     return `<div class="vt-part" id="vt-p-${H(p.id)}" data-part="${H(p.id)}">
       <div class="vt-part-top"><span class="vt-label">${H(p.label)}</span><div class="vt-text">${partText(p)}</div><span class="vt-marks">${p.marks} ${p.marks === 1 ? "mark" : "marks"}</span></div>
       ${figuresHTML(p.figures)}
-      <div class="vt-part-foot">${p.topics.map(tagHTML).join("")}<span class="vt-type">${TYPE_LABEL[p.type] || ""}</span></div>
+      <div class="vt-part-foot">${A && !A.d.virtual ? `<button type="button" class="chip sm" data-bookmark="${H(p.id)}" aria-pressed="${bookmarked(A.id,p.id)}">${bookmarked(A.id,p.id)?"★ Saved":"☆ Bookmark"}</button>` : ""}${p.topics.map(tagHTML).join("")}<span class="vt-type">${TYPE_LABEL[p.type] || ""}</span></div>
       ${A && selfMode(A.d) ? `${msHTML(p)}${selfMarkInputHTML(p, a || {})}` : `${answerHTML(p, a || {})}
       ${A ? `<div class="vt-result" aria-live="polite">${resultHTML(p, A.att.answers[p.id] || {})}</div>` : ""}`}
     </div>`;
@@ -586,6 +595,7 @@
 
     view.innerHTML = `${backHTML(d.id)}
       <header class="vt-cover paper-head glass" style="--c:${subjectColour(d.subject)}">
+        ${d.board ? `<strong class="board-stamp">${H(d.board)} · ${H(d.spec||d.qualification||"")} ${d.official?"":"· Practice"}</strong>`:""}
         <p class="eyebrow">${H([d.qualification || "GCSE", d.board, d.spec, d.tier && d.tier + " tier"].filter(Boolean).join(" · "))}</p>
         <h1 class="vt-title">${subjectIcon(d.subject)}${H(d.subject)} ${H(d.paper)}</h1>
         <p class="vt-subtitle">${H(d.title)}</p>
@@ -626,6 +636,7 @@
       </article>`;
     view.innerHTML = `${backHTML(d.id)}
       <header class="vt-cover paper-head glass" style="--c:${subjectColour(d.subject)}">
+        ${d.board ? `<strong class="board-stamp">${H(d.board)} · ${H(d.spec||d.qualification||"")} ${d.official?"":"· Practice"}</strong>`:""}
         <p class="eyebrow">${H([d.qualification || "GCSE", d.board, d.spec, d.tier && d.tier + " tier"].filter(Boolean).join(" · "))}</p>
         <h1 class="vt-title">${subjectIcon(d.subject)}${H(d.subject)} ${H(d.paper)}</h1>
         <p class="vt-subtitle">${H(d.title)}</p>
@@ -781,7 +792,7 @@
     const src = new Map((d.sources || []).map(s => [s.id, s])), shown = new Set();
     const locked = A.att.status === "completed";
     resumeTimerOnOpen();
-    view.innerHTML = `<div class="vt-sit${locked ? " vt-locked" : ""}" data-fb="${fbMode()}">
+    view.innerHTML = `<div class="vt-sit${!locked && T()?.simulate ? " exam-sim" : ""}${locked ? " vt-locked" : ""}" data-fb="${fbMode()}">
       <div class="vt-tbar glass" role="toolbar" aria-label="Paper tools">
         <a class="icon-btn vt-tbar-back" href="${d.virtual ? "#vault" : `#vault/paper/${encodeURIComponent(d.id)}`}" aria-label="${d.virtual ? "Back to the Vault" : "Back to the paper’s cover"}">${ICON.back}</a>
         <div class="vt-tbar-t"><b>${d.gen ? `${H(d.subject)} practice paper` : d.virtual ? `Practise: ${H(d.title)}` : `${H(d.subject)} ${H(d.paper)}`}</b><small><span id="vt-progress"></span> · <span id="vt-save" class="vt-save" data-s="saved"></span></small></div>
@@ -1000,20 +1011,34 @@
   async function handIn(btn) {
     const open = slotsOf(A.d.parts).filter(g => !slotAnswered(g, A.att.answers)).length;
     if (open && !btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = `${open} ${selfMode(A.d) ? "without a mark" : "unanswered"} · hand in anyway`; return; }
+    if(A.submitting) return;
+    const sitting=A;
+    sitting.submitting=true;
+    try {
+      await submitAttempt(btn,sitting);
+    } catch {
+      if(A===sitting){btn.disabled=false;say("Hand-in failed. Check your connection and try again.");}
+    } finally {sitting.submitting=false;}
+  }
+  async function submitAttempt(btn,sitting){
     await flushAll();
+    if(A!==sitting) return;
     const end = view.querySelector(".vt-end");
     btn.disabled = true;
     if (!selfMode(A.d)) await markMany(chosenParts(A.d.parts, A.att.answers).filter(p => !fresh(A.att.answers[p.id])), (n, of) => { if (end) end.querySelector("p").innerHTML = `<b>Marking…</b> ${n} of ${of} done`; });
-    if (!A) return;
+    if (A!==sitting) return;
     stopTimer(true);
     const { got, max } = score();
     Object.assign(A.att, { status: "completed", completedAt: Date.now(), score: got, total: max });
     const res = resultOf(A.d, A.att);
     A.att.result = { score: res.got, total: res.total, pct: res.pct, grade: res.grade };
     await logResult(A.id, A.d, A.att);
+    if(A!==sitting) return;
     afterMarks(A.d, A.att);
     if (isRedoId(A.id)) redoReady.delete(A.id);
     await flushAttempt();
+    if(A!==sitting) return;
+    if(document.fullscreenElement?.matches(".exam-sim")) document.exitFullscreen().catch(()=>{});
     location.hash = `#vault/paper/${encodeURIComponent(A.id)}/review`;
   }
   /* Marks several questions, three at a time */
@@ -1040,7 +1065,7 @@
   /* ---------- when marks are shown ----------
      "each": a Submit button on every question shows the mark straight away.
      "end": nothing is shown until the paper is handed in. Remembered per student. */
-  const fbMode = () => S.prefs.feedback === "end" ? "end" : "each";
+  const fbMode = () => A?.att.timer?.simulate || S.prefs.feedback === "end" ? "end" : "each";
   async function setFeedback(mode) {
     if (!A || mode === fbMode()) return;
     savePrefs({ feedback: mode });
@@ -1066,7 +1091,7 @@
   const clock = ms => { const s = Math.max(0, Math.round(Math.abs(ms) / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
   function resumeTimerOnOpen() {
     const t = T();
-    if (t && t.since) {
+    if (t && t.since && !t.simulate) {
       // The page was closed while it ran: count up to the last moment it was seen, then pause
       t.elapsed += Math.max(0, Math.min(Date.now(), t.seen || t.since) - t.since);
       t.since = null; t.paused = true;
@@ -1075,7 +1100,15 @@
   function timerAction(k) {
     if (!A) return;
     let t = T();
-    if (k === "start") { t = A.att.timer = { limit: A.d.minutes * 60000, elapsed: 0, since: Date.now(), seen: Date.now(), hidden: false }; say(`Timer started: ${mins(A.d.minutes)}.`); }
+    if (k === "simulate") {
+      const sit = view.querySelector(".vt-sit");
+      sit.dataset.fb="end";
+      sit.classList.add("exam-sim");
+      document.getElementById("vt-timerpanel").hidden=true;
+      view.querySelector('[data-vt="timer"]').setAttribute("aria-expanded","false");
+      sit.requestFullscreen?.().catch(()=>{});
+    }
+    if (k === "start" || k === "simulate") { t = A.att.timer = { simulate:k==="simulate", limit: A.d.minutes * 60000, elapsed: 0, since: Date.now(), seen: Date.now(), hidden: false }; say(`Timer started: ${mins(A.d.minutes)}.`); }
     if (!t) return;
     if (k === "pause" && t.since) { t.elapsed = elapsedNow(t); t.since = null; t.paused = true; }
     if (k === "resume" && !t.since) { t.since = Date.now(); t.seen = Date.now(); t.paused = false; }
@@ -1086,6 +1119,7 @@
   function stopTimer(final) {
     clearInterval(timerTick); timerTick = 0;
     const t = T();
+    if (t?.simulate && !final) return false;
     if (t && t.since) { t.elapsed = elapsedNow(t); t.since = null; if (!final) t.paused = true; return true; }
     return false;
   }
@@ -1097,7 +1131,7 @@
     if (!chip) return;
     if (!t) {
       chip.innerHTML = `${ICON.clock}<span>Exam mode</span>`; chip.dataset.state = "off";
-      if (panel) panel.innerHTML = `<p>Time yourself like the real exam: <b>${H(mins(A.d.minutes))}</b>. You can pause or hide the timer at any time.</p><button type="button" class="primary sm" data-timer="start">Start the timer</button>`;
+      if (panel) panel.innerHTML = `<p>Time yourself like the real exam: <b>${H(mins(A.d.minutes))}</b>. You can pause or hide the timer at any time.</p><button type="button" class="primary sm" data-timer="start">Start the timer</button>${!selfMode(A.d) && A.d.minutes>0 ? `<p>Simulation hides feedback and hands in automatically at the deadline. Time continues away from the paper. Reopen it to submit if closed.</p><button type="button" class="primary sm" data-timer="simulate">Start simulation</button>`:""}`;
       return;
     }
     const draw = () => {
@@ -1107,12 +1141,24 @@
       chip.setAttribute("aria-label", t.hidden ? "Exam timer (time hidden)" : over ? `Over time by ${clock(left)}` : `${clock(left)} left`);
       if (t.since) {
         if (!t.warned5 && left <= 5 * 60000 && left > 0 && t.limit > 10 * 60000) { t.warned5 = true; say("5 minutes left."); saveSoon(); }
+        if(t.simulate && left<=0){
+          const submit=view.querySelector('[data-act="handin"]');
+          if(submit && !submit.disabled && !A.submitting){
+            submit.dataset.sure="1";
+            handIn(submit);
+          }
+          return;
+        }
         if (!t.warnedEnd && over) { t.warnedEnd = true; say("Time’s up. Finish the sentence you’re on, then hand in."); saveSoon(); }
         if (Date.now() - (t.seen || 0) > 30000) { t.seen = Date.now(); saveSoon(); }
       }
     };
     draw();
     if (t.since) timerTick = setInterval(() => { if (!A || !chip.isConnected) return clearInterval(timerTick); draw(); }, 1000);
+    if(t.simulate && panel) {
+      panel.innerHTML='<p>Simulation in progress. Answers submit at zero.</p><button class="chip" data-act="handin">Hand in early</button>';
+      return;
+    }
     if (panel) panel.innerHTML = `<p>${t.since ? "The timer is running." : "The timer is paused."} ${t.hidden ? "The time is hidden." : ""}</p>
       <div class="vt-timer-acts">${t.since ? `<button type="button" class="chip sm" data-timer="pause">Pause</button>` : `<button type="button" class="primary sm" data-timer="resume">Resume</button>`}
       <button type="button" class="chip sm" data-timer="hide">${t.hidden ? "Show the time" : "Hide the time"}</button>
@@ -1157,6 +1203,7 @@
     const time = att.timer ? att.timer.elapsed : null, grade = d.virtual && !d.gen ? null : gradeFor(d, got);
     const belowAll = !d.virtual && d.boundaries && grade === null;
     view.innerHTML = `<a class="vt-back" href="${back}">${ICON.back}${H(d.subject)} ${H(d.paper)}</a>
+      ${att.history?.length ? `<div class="attempts"><b>Attempt comparison</b>${[...att.history,att].map((h,i)=>`<span>Try ${i+1} · ${+h.score}/${+h.total} <meter value="${+h.score}" max="${+h.total||1}"></meter></span>`).join("")}</div>`:""}
       <header class="vt-rv-head glass">
         <div><p class="eyebrow">Review</p><h1 class="vt-title">${subjectIcon(d.subject)}${H(d.subject)} ${H(d.paper)}</h1><p class="vt-subtitle">${H(d.title)}</p></div>
         <div class="vt-rv-score"><p class="vt-sum-score"><b>${got}</b>/${max} <span>${pct}%</span>${grade !== null ? `<span class="vt-grade" title="${H(d.boundaries.note || "From the grade boundaries")}">Grade ${gradeText(grade)}</span>` : belowAll ? `<span class="vt-grade">Below grade ${Math.min(...Object.keys(d.boundaries.grades).map(Number))}</span>` : ""}</p>
@@ -1759,6 +1806,15 @@
   }
 
   view.addEventListener("click", e => {
+    const bookmark=e.target.closest("[data-bookmark]");
+    if(bookmark && A){
+      const key=A.id+"::"+bookmark.dataset.bookmark, saved=new Set(S.prefs.savedQuestions||[]);
+      if(saved.has(key)) saved.delete(key); else saved.add(key);
+      savePrefs({savedQuestions:[...saved]});
+      bookmark.setAttribute("aria-pressed",String(saved.has(key)));
+      bookmark.textContent=saved.has(key)?"★ Saved":"☆ Bookmark";
+      return;
+    }
     const f = e.target.closest("[data-f]");
     if (f && f.tagName === "BUTTON") {
       ui[f.dataset.f] = ui[f.dataset.f] === f.dataset.v && f.dataset.v !== "all" ? "all" : f.dataset.v;
@@ -1781,7 +1837,7 @@
     if (b) {
       const act = b.dataset.vt;
       if (act === "clear") { ui.q = ""; render(); document.getElementById("vt-q")?.focus(); }
-      if (act === "reset") { Object.assign(ui, { status: "all", year: "all", tier: "all", board: "all", q: "" }); saveUI(); render(); }
+      if (act === "reset") { Object.assign(ui, { saved:"", marks:"", challenge:"", status: "all", year: "all", tier: "all", board: "all", q: "" }); saveUI(); render(); }
       if (act === "retry") { V.indexErr = null; render(); }
       if (act === "start") startPaper(parse().id);
       if (act === "jump") { const n = document.getElementById("vt-jump"); n.hidden = !n.hidden; b.setAttribute("aria-expanded", String(!n.hidden)); const t = document.getElementById("vt-timerpanel"); if (t && !n.hidden) { t.hidden = true; view.querySelector('[data-vt="timer"]')?.setAttribute("aria-expanded", "false"); } }

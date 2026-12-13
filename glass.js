@@ -335,6 +335,7 @@
       if (misses) why.push(misses + (misses === 1 ? " missed answer" : " missed answers"));
       if (due) why.push(due + (due === 1 ? " card due" : " cards due"));
       if (gap) why.push(gap + (gap === 1 ? " grade below target" : " grades below target"));
+      if (days <= 7) why.push("exam season priority");
       if (days != null) why.push(days === 0 ? "exam today" : "exam in " + days + (days === 1 ? " day" : " days"));
       why.push(seen ? "last revised " + relDay(seen).toLowerCase() : "no session logged yet");
       return { key: s.key, subject: def.subject || def.title, title: s.name, sub: def.title + " · " + s.topic.name, why: why.join(" · "), n: picks.length };
@@ -407,21 +408,56 @@
       </div>
       <div class="gl-col">
         <div class="gl-row gl-edit">${["Week","Exam","Calendar","Stats"].map(name => `<button class="gl-chip" data-widget="${name}" aria-pressed="${!widgets.has(name)}">${name}</button>`).join("")}</div>
-        ${widgets.has("Week") ? "" : `<a class="gl-card glass" href="#study-log"><p class="gl-k">This week · ${fmtTime(doneWeek)}</p><div class="day-map">${week.map((date,i) => {
+        ${widgets.has("Week") ? "" : `<a data-card="Week" class="gl-card glass" href="#study-log"><p class="gl-k">This week · ${fmtTime(doneWeek)}</p><div class="day-map">${week.map((date,i) => {
           const m = minutesOn(date);
           return `<span style="--heat:${Math.min(1,m/60)}" title="${date}"><b>${"MTWTFSS"[i]}</b>${m}m</span>`;
         }).join("")}</div></a>`}
-        ${!widgets.has("Exam") && exam ? `<a class="gl-card glass" href="#exams"><p class="gl-k">Next exam · ${daysTo(exam.start)} days</p><p class="gl-t">${esc(exam.subject)} ${esc(exam.paper)}</p><p class="gl-s">${confidence?.rated ? confidence.score + "% subject confidence" : "No confidence ratings yet"}</p></a>` : ""}
-        <div class="gl-card glass" ${widgets.has("Calendar") ? "hidden" : ""}>
+        ${!widgets.has("Exam") && exam ? `<a data-card="Exam" class="gl-card glass" href="#exams"><p class="gl-k">Next exam · ${daysTo(exam.start)} days</p><p class="gl-t">${esc(exam.subject)} ${esc(exam.paper)}</p><p class="gl-s">${confidence?.rated ? confidence.score + "% subject confidence" : "No confidence ratings yet"}</p></a>` : ""}
+        <div data-card="Calendar" class="gl-card glass" ${widgets.has("Calendar") ? "hidden" : ""}>
           <div class="gl-row"><p class="gl-k">In the calendar today</p><a class="gl-link" href="#calendar">Calendar</a></div>
           ${evs.length ? `<ul class="gl-tl">${evs.map(e => `<li><span>${esc(e.time || "All day")}</span><i></i><b>${esc(e.title)}</b></li>`).join("")}</ul>`
             : `<p class="gl-s">Nothing planned. <a class="gl-link" href="#plan">Plan your week</a></p>`}
         </div>
-        <div class="gl-two" ${widgets.has("Stats") ? "hidden" : ""}>
+        <div data-card="Stats" class="gl-two" ${widgets.has("Stats") ? "hidden" : ""}>
           <button type="button" class="gl-card glass gl-stat" data-g-cards><p class="gl-k">Cards ready</p><p class="gl-big">${due === null ? "–" : due}</p><p class="gl-s">${due ? `about ${Math.max(1, Math.round(due * .4))} min` : "spaced review"}</p></button>
           <a class="gl-card glass gl-stat" href="#study-log"><p class="gl-k">Studied today</p><p class="gl-big">${fmtTime(done)}</p><span class="gl-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><p class="gl-s">${done >= target ? "Target done" : `target about ${fmtTime(target)}`}</p></a>
         </div>
       </div>`;
+    arrangeWidgets(box);
+  }
+
+  function arrangeWidgets(box){
+    let layout={order:["Week","Exam","Calendar","Stats"],small:[]};
+    try{Object.assign(layout,JSON.parse(localStorage.getItem("orbit-layout")||"{}"));}catch{}
+    const col=box.querySelector(".gl-col");
+    const save=()=>{localStorage.setItem("orbit-layout",JSON.stringify(layout));drawP2();};
+    const cards=layout.order.map(k=>col.querySelector('[data-card="'+k+'"]')).filter(el=>el && !el.hidden);
+    let dragging;
+    cards.forEach((card,i)=>{
+      const id=card.dataset.card, compact=layout.small.includes(id);
+      const wrap=document.createElement("div");
+      wrap.draggable=true;
+      card.draggable=false;
+      card.classList.toggle("widget-small",compact);
+      wrap.append(card);
+      col.append(wrap);
+      wrap.insertAdjacentHTML("beforeend",`<div class="widget-tools"><button aria-label="Move ${id} up" ${i?"":"disabled"}>↑</button><button aria-label="Move ${id} down" ${i===cards.length-1?"disabled":""}>↓</button><button>${compact?"Expand":"Compact"}</button></div>`);
+      function move(from,to){
+        if(!from || !to || from===to) return;
+        const j=layout.order.indexOf(to);
+        layout.order.splice(layout.order.indexOf(from),1);
+        layout.order.splice(j,0,from);
+        save();
+      }
+      const [up,down,size]=wrap.querySelectorAll(".widget-tools button");
+      up.onclick=()=>move(id,cards[i-1]?.dataset.card);
+      down.onclick=()=>move(id,cards[i+1]?.dataset.card);
+      size.onclick=()=>{layout.small=compact?layout.small.filter(x=>x!==id):[...layout.small,id];save();};
+      wrap.ondragstart=e=>{dragging=id;e.dataTransfer.setData("text/plain",id);};
+      wrap.ondragend=()=>{dragging=null;};
+      wrap.ondragover=e=>{if(dragging)e.preventDefault();};
+      wrap.ondrop=e=>{e.preventDefault();move(dragging,id);};
+    });
   }
 
   /* ---------- Page 3: Progress ---------- */
