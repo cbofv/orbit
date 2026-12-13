@@ -196,16 +196,106 @@
   function questionBox(){return `      <h3>Ask about this topic</h3><textarea rows="2" aria-label="Tutor question" placeholder="What should I remember?"></textarea>
       ${btn("ask","Find explanation")}<p id="st-feedback" aria-live="polite">Uses your notes. On-device AI runs when available.</p>
 `;}
+  // Build the search index on the first typed query, then reuse it across subjects.
+  const cleanTopic = text => norm(text).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  let topicIndex;
+  function findTopics(query) {
+    if (!query) return def.subs;
+    topicIndex ??= ALL_SUBS.map(item => ({
+      item,
+      name: cleanTopic(item.name),
+      topic: cleanTopic(item.topic.name),
+      text: cleanTopic([item.name, item.topic.name, item.group, item.topic.def.title, item.topic.paper.num].join(" "))
+    }));
+    const terms = query.split(" ");
+    function score({item, name, topic}) {
+      const boost = item.topic.def === def ? 2 : 0;
+      if (name === query) return 10 + boost;
+      if (name.startsWith(query)) return 7 + boost;
+      if (name.includes(query)) return 5 + boost;
+      return (topic.includes(query) ? 3 : 0) + boost;
+    }
+    return topicIndex.filter(row => terms.every(term => row.text.includes(term)))
+      .sort((a, b) => score(b) - score(a))
+      .map(row => row.item);
+  }
+
+  function bindTopicSearch(){
+    const input=dlg.querySelector("#st-topic"), list=dlg.querySelector("#st-matches");
+    const status=dlg.querySelector("#st-count");
+    let matches=[], active=-1;
+    function closeList(){
+      list.hidden=true;
+      list.replaceChildren();
+      input.setAttribute("aria-expanded","false");
+      input.removeAttribute("aria-activedescendant");
+      status.textContent="";
+      input.value="";
+      active=-1;
+    }
+    function highlight(i){
+      if(!matches.length)return;
+      list.children[active]?.setAttribute("aria-selected","false");
+      active=(i+matches.length)%matches.length;
+      const row=list.children[active];
+      row.setAttribute("aria-selected","true");
+      input.setAttribute("aria-activedescendant",row.id);
+      list.scrollTop=Math.max(0,row.offsetTop-(list.clientHeight-row.offsetHeight)/2);
+    }
+    function show(){
+      const q = cleanTopic(input.value);
+      matches = findTopics(q);
+      list.innerHTML=matches.map((s,i)=>`<div role="option" aria-selected="false" id="st-match-${i}" data-index="${i}"><strong>${esc(s.name)}</strong><small>${esc(s.topic.def.title)} · ${esc(s.topic.name)} · ${esc(s.group)}</small></div>`).join("");
+      status.textContent=matches.length ? matches.length+" topic"+(matches.length===1?"":"s") : "No topics found. Try a shorter search.";
+      list.hidden=!matches.length;
+      input.setAttribute("aria-expanded",String(!list.hidden));
+      input.removeAttribute("aria-activedescendant");
+      active=-1;
+      highlight(q?0:Math.max(0,matches.indexOf(sub)));
+    }
+    function select(i){
+      const chosen=matches[i];
+      if(!chosen)return;
+      closeList();
+      if(chosen.key===sub.key)return;
+      open(tab,chosen.topic.def.id,chosen.key);
+    }
+    input.onfocus=show;
+    input.onclick=()=>{if(list.hidden)show();};
+    input.oninput=show;
+    input.onblur=closeList;
+    list.onmousedown=e=>e.preventDefault();
+    list.onclick=e=>{
+      const row=e.target.closest("[data-index]");
+      if(row)select(+row.dataset.index);
+    };
+    input.onkeydown=e=>{
+      if(e.isComposing)return;
+      if(!["Escape","ArrowDown","ArrowUp","Enter"].includes(e.key))return;
+      e.preventDefault();
+      e.stopPropagation();
+      if(e.key==="Escape"){closeList();input.blur();return;}
+      if(list.hidden){show();return;}
+      if(e.key==="Enter")select(active);
+      else highlight(active+(e.key==="ArrowDown"?1:-1));
+    };
+  }
   function tutor(){
     const blurt=tab==="Blurting";
     const previous=orbitPracticeMarks().get(sub.key);
     level=previous?Math.round(2*previous.got/previous.total):1;
-    content().innerHTML=`<select id="st-topic" aria-label="Topic">${def.subs.map(s=>`<option value="${esc(s.key)}" ${s===sub?"selected":""}>${esc(s.topic.name+" · "+s.name)}</option>`).join("")}</select>
+    content().innerHTML=`<div class="topic-picker">
+      <input id="st-topic" type="search" role="combobox" autocomplete="off" aria-label="Search topics across all subjects" aria-autocomplete="list" aria-controls="st-matches" aria-expanded="false" placeholder="Search topics across all subjects">
+      <small id="st-count" role="status"></small>
+      <div id="st-matches" role="listbox" aria-label="Topics" hidden></div>
+      </div>
+      <h3 id="st-current">${esc(sub.name)}</h3><p>${esc(sub.topic.name)} · ${esc(sub.group)}</p>
       ${blurt?`<p>Write everything you remember about ${esc(sub.name)} before checking the notes.</p><textarea aria-label="Recall draft" rows="7"></textarea>${btn("compare","Compare with notes")}<div id="st-feedback"></div>`:
       `<div class="st-summary">${plainNotes(sub).split("</p>")[0].replace(/^.*?<p[^>]*>/,"")}</div>
       ${btn("notes","Full notes")}${btn("blurt","Try blurting")}
       ${questionBox()}
       <div id="st-quiz"></div>`}`;
+    bindTopicSearch();
     if(!blurt) nextQuestion();
   }
   const notes=()=>stripHTML(plainNotes(sub)).replace(/\s+/g," ");
@@ -244,7 +334,6 @@
   }
   dlg.onchange=e=>{
     if(e.target.id==="st-sub") open(tab,e.target.value);
-    if(e.target.id==="st-topic"){sub=subByKey(e.target.value);draw(tab);}
   };
   dlg.onclick=async e=>{
     const b=e.target.closest("button");if(!b)return;

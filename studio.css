@@ -10,7 +10,7 @@
 #studio :is(button,select,textarea), #o .question-filters select, #o .widget-tools button { background:var(--g-solid); color:var(--ink); border:1px solid var(--g-edge); padding:10px 13px; border-radius:14px; font:500 .9rem var(--body); cursor:pointer; max-width:100%; margin:2px }
 #studio button:is(:hover,[aria-pressed=true]), #studio [data-do=schedule], #studio [data-do=ask] { background:#25365c; color:white }
 #studio select option,.question-filters option { color:var(--ink); background:var(--bg) }
-#studio textarea,#st-topic { display:block; width:100%; margin:14px 0; cursor:auto; line-height:1.55 }
+#studio textarea { display:block; width:100%; margin:14px 0; cursor:auto; line-height:1.55 }
 #studio .st-banner { background:radial-gradient(ellipse at top right,var(--accent),transparent 90%),#101b34; color:white; padding:24px; border-radius:22px }
 #studio .st-banner b { display:block; font-size:2.7rem; letter-spacing:-.05em }
 #studio .st-banner p { color:#f1f5ff; margin:6px 0 0 }
@@ -75,3 +75,17 @@ html[data-sky=Midnight] #o .gl-sf-row {mask-image:none}
   #view-studio #studio nav {flex-wrap:nowrap; overflow-x:auto; margin-bottom:10px}
   #view-studio #studio nav button { flex:none }
 }
+
+#studio #st-topic {
+  cursor:text; display:block; width:100%; box-sizing:border-box; margin:0;
+  font:1rem var(--body); padding:14px 16px 14px 44px; color:var(--ink);
+  border:1px solid var(--g-edge); border-radius:16px; background:var(--g-solid);
+}
+#studio #st-topic:focus { outline:2px solid var(--ink-soft); outline-offset:2px }
+#studio .topic-picker { position:relative }
+#studio .topic-picker::before { content:""; position:absolute; top:16px; left:17px; width:16px; height:16px; background:var(--ink-soft); mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l7 7'/%3E%3C/svg%3E") center/contain; pointer-events:none }
+#st-count:not(:empty) { display:block; margin:12px 4px 6px; color:var(--ink-soft) }
+#st-matches { position:relative; max-height:min(36dvh,320px); overflow:auto; overscroll-behavior:contain; border:1px solid var(--line); background:var(--g-solid); border-radius:16px; padding:5px }
+#st-matches [role=option] { padding:10px 14px; border-radius:12px; cursor:pointer }
+#st-matches [role=option]:hover,#st-matches [aria-selected=true] { background:var(--o-active) }
+#st-matches small { display:block; color:var(--ink-soft); margin-top:2px }
