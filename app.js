@@ -1815,7 +1815,7 @@ function renderSubjectDetail(def, animate) {
     <div class="sd-bar"><button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button></div>
     <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
     <h1 class="page-title">${esc(s.name)}</h1>
-    <button class="chip" data-tutor="${esc(s.key)}">Tutor and recall</button>
+    <button class="chip" data-tutor="${esc(s.key)}">Tutor</button>
     ${videoBtn("sub", s)}
     <div class="field"><span>How confident are you?</span>
       <div class="chips rag">${["red", "amber", "green"].map(k => `<button type="button" class="chip" data-set="${k}" aria-pressed="${r === k}"><i class="dot ${k}"></i>${RAG_LABEL[k]}</button>`).join("")}</div>

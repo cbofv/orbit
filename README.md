@@ -417,7 +417,7 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 
 ## Orbit Studio
 
-Open **Studio** in the top bar, select a planet, or search for a tool with Ctrl+K or ⌘K.
+Open **Orbit Studio** in the sidebar, select a planet, or search for a tool with Ctrl+K or ⌘K.
 
 - **Readiness** averages subject confidence and the percentage of counted practice marks from the last 28 days when both exist. Missing signals are excluded. Confidence counts unrated topics as zero. Check coverage before interpreting the estimate. Grade history and targets come from Grades.
 - **Tutor** searches the selected notes. Browsers with an available built-in LanguageModel can generate explanations on the device. Orbit sends no tutor prompts to an external service. Check generated explanations against the notes. Adaptive practice starts from recent marks and lets you adjust the challenge after checking your work.

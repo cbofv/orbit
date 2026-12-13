@@ -754,14 +754,14 @@ await check("Glass: the rail, group tabs, Home pages, Subjects panel and every p
   await pg.click('#pp-sec-rail [data-rc="plan"] [data-rc-move="1"]');
   await pg.click('#pp-sec-rail [data-rc="guide"] .gl-rc-sw');
   const railNow = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
-  if (railNow !== "home,subjects,plan,exams,progress,guide") throw new Error("The sidebar after changes: " + railNow);
+  if (railNow !== "home,subjects,plan,exams,progress,studio,guide") throw new Error("The sidebar after changes: " + railNow);
   // No limit: everything can go on
   for (let b; (b = await pg.$('#pp-sec-rail .gl-rc-sw[aria-checked="false"]'));) await b.click();
   const railAll = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.length);
   if (railAll !== await pg.$$eval(".gl-rail > [data-place]", as => as.length)) throw new Error("Not everything could go on the sidebar: " + railAll);
   await pg.click("#pp-sec-rail [data-rc-reset]");
   const railBack = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
-  if (railBack !== "home,plan,subjects,exams,progress") throw new Error("The sidebar after reset: " + railBack);
+  if (railBack !== "home,plan,subjects,exams,progress,studio") throw new Error("The sidebar after reset: " + railBack);
   await ctx.close();
 });
 await check("someone who had chosen the old Original look gets Glass, and the old settings are tidied away", async () => {

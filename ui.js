@@ -154,11 +154,10 @@
 /* ==========================================================================
    Sidebar: subject colours, live counts, collapsible groups
    ========================================================================== */
-const O_SUBJECT_COLOURS = {
-  "english-lit": "#b4632a", "religious-studies": "#7a5bc4", "psychology": "#c4517f", "spanish": "#c8463b",
-  "geography": "#2f8f83", "maths": "#3b6fd1", "further-maths": "#5a55c9", "biology": "#4a8f3c",
-  "chemistry": "#2b8aa6", "physics": "#d07a2a"
-};
+const O_SUBJECT_COLOURS = Object.fromEntries(
+  ["english-lit","religious-studies","psychology","spanish","geography","maths","further-maths","biology","chemistry","physics"]
+    .map(view => [view, "#626873"])
+);
 (function sidebar() {
   "use strict";
   const nav = document.getElementById("nav");

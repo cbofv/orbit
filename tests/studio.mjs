@@ -8,7 +8,7 @@ export async function studioTour(page) {
   await page.click('[aria-label="Move Week down"]');
   assert.equal(await page.locator('#gl-today [data-card]:visible').first().getAttribute('data-card'),second);
   await page.click('[aria-label="Move Week up"]');
-  await page.click('#studio-open');
+  await page.click('.gl-rail [data-place=studio]');
   await page.click('#studio [data-tab="Blurting"]');
   await page.fill('#studio textarea','My draft');
   await page.click('#studio [data-do=compare]');
@@ -21,6 +21,16 @@ export async function studioTour(page) {
   await page.click('[data-sky=Midnight]');
   assert.equal(await page.getAttribute("html","data-sky"),"Midnight");
   await page.click('[data-sky=Day]');
+  await page.click('#studio [data-do=close]');
+  const topic=await page.evaluate(()=>{
+    const s=SUBJECTS.find(d=>d.view==="maths").subs[0];
+    goToSub(s.key);
+    return s.name;
+  });
+  await page.locator('[data-tutor]:visible').first().click();
+  await page.waitForSelector('#studio textarea');
+  assert.equal(await page.innerText('#studio h2'),topic);
+  assert.equal(await page.locator('#studio nav,#studio select,#st-quiz').count(),0);
   await page.click('#studio [data-do=close]');
   await page.evaluate(()=>location.hash="vault/paper/orbit-bio-p1h-a/answer");
   const bookmark=page.locator("[data-bookmark]").first();

@@ -6,16 +6,13 @@
   dlg.id = "studio";
   dlg.setAttribute("aria-label","Orbit Studio");
   document.body.append(dlg);
-  const entry = document.createElement("button");
-  entry.id = "studio-open";
-  entry.textContent = "✦ Studio";
-  document.querySelector(".gl-brand").after(entry);
+  const restore = document.createElement("button");
+  restore.id="exit-quiet";
+  restore.textContent="Show navigation";
+  restore.onclick=()=>{prefs.quiet=false;apply();};
+  document.body.append(restore);
   const prefs = {};
   try { Object.assign(prefs, JSON.parse(localStorage.getItem("studio-look"))); } catch {}
-  for(const d of SUBJECTS) {
-    const view=document.getElementById("view-"+d.view);
-    view?.style.setProperty("--subject",O_SUBJECT_COLOURS[d.view]||"#677bae");
-  }
   let catalogue;
   document.getElementById("nav-q").addEventListener("focus", async()=>{
     if(catalogue) return;
@@ -30,26 +27,30 @@
   });
   const apply = () => {
     document.documentElement.dataset.sky = prefs.sky || "Day";
+    restore.hidden=!prefs.quiet;
     document.body.classList.toggle("quiet-study",!!prefs.quiet);
     try {localStorage.setItem("studio-look",JSON.stringify(prefs));} catch {}
   };
   apply();
+  let focused=false;
   let tab, def, sub, generation = 0, level = 1, question, plan, subjectOnly = false;
   const btn = (id,label) => '<button data-do="'+id+'">'+esc(label)+'</button>';
   const topicButton = s => '<button data-topic="'+esc(s.key)+'">'+esc(s.name)+'</button>';
   const subject = () => def.subject || def.title;
   const ranked = () => reviseNext(ALL_SUBS.length).filter(p=>p.def === def);
-  const open = window.orbitStudio = (name="Readiness", id, key) => {
+  const open = window.orbitStudio = (name="Readiness", id, key, notesOnly=false) => {
+    focused=notesOnly;
+    dlg.setAttribute("aria-label",focused?"Topic tutor":"Orbit Studio");
     def = SUBJECTS.find(d=>d.id===id || d.view===location.hash.slice(1) && !id) || def || SUBJECTS[0];
     sub = def.subs.find(s=>s.key===key) || ranked()[0]?.s || def.subs[0];
     subjectOnly = !!id;
     if (!dlg.open) dlg.showModal();
     draw(name);
   };
-  entry.onclick = () => dlg.open ? dlg.close() : open();
+
   document.addEventListener("click",e=>{
     const s = subByKey(e.target.closest("[data-tutor]")?.dataset.tutor);
-    if (s) open("Tutor",s.topic.def.id,s.key);
+    if (s) open("Tutor",s.topic.def.id,s.key,true);
   });
   dlg.addEventListener("close",()=>generation++);
   dlg.addEventListener("keydown",e=>e.stopPropagation());
@@ -57,7 +58,18 @@
   function draw(name) {
     tab = name;
     const token = ++generation;
-    dlg.style.setProperty("--accent",O_SUBJECT_COLOURS[def.view] || "#7563cf");
+    if(focused){
+      dlg.innerHTML=`<header><strong>Tutor</strong>${btn("close","Close")}</header>
+        <small>${esc(def.title)} · ${esc(sub.topic.name)}</small>
+        <h2>${esc(sub.name)}</h2><article>Loading notes…</article>`;
+      dlg.scrollTop=0;
+      loadNotes([def.view]).then(()=>{
+        if(token!==generation)return;
+        content().innerHTML=questionBox();
+        dlg.querySelector("textarea").focus();
+      });
+      return;
+    }
     dlg.innerHTML = `<header><strong>✦ Orbit Studio</strong>${btn("close","Close")}</header>
       <nav>${tabs.map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${t}</button>`).join("")}</nav>
       <section><h2>${tab}</h2>${["Appearance","Weekly report"].includes(tab)?"":`<select aria-label="Subject" id="st-sub">${SUBJECTS.map(d=>`<option value="${d.id}" ${d===def?"selected":""}>${esc(d.title)}</option>`).join("")}</select>`}</section><article></article>`;
@@ -71,7 +83,7 @@
     if (tab==="Rescue") return rescue();
     if (tab==="Appearance") {
       content().innerHTML = `<h3>Wallpaper</h3>${["Day","Aurora","Midnight"].map(t=>`<button data-sky="${t}" aria-pressed="${document.documentElement.dataset.sky===t}">${t}</button>`).join("")}
-        <h3>Distraction-free study</h3><p>Hide the navigation and quick tools. Open Studio again to restore them.</p>${btn("quiet",prefs.quiet?"Restore navigation":"Hide navigation")}
+        <h3>Distraction-free study</h3><p>Hide the navigation and quick tools. Select Show navigation to restore them.</p>${btn("quiet",prefs.quiet?"Restore navigation":"Hide navigation")}
         <h3>Today widgets</h3><p>Drag widgets on Today to reorder them, or use the arrow buttons. Use the size control to switch between compact and expanded.</p>`;
       return;
     }
@@ -164,6 +176,9 @@
       <h3>Practice · ${topics.length} topics</h3>${topics.length && def.el.panes.practice ? btn("dropped","Retry dropped marks"):""}${topics.map(topicButton).join("")||"No outstanding marked questions."}
       <h3>Vault · ${hits.length} questions</h3>${hits.length?btn("redo","Make a paper from lost marks"):"No completed catalogue papers with lost marks."}`;
   }
+  function questionBox(){return `      <h3>Ask about this topic</h3><textarea rows="2" aria-label="Tutor question" placeholder="What should I remember?"></textarea>
+      ${btn("ask","Find explanation")}<p id="st-feedback" aria-live="polite">Uses your notes. On-device AI runs when available.</p>
+`;}
   function tutor(){
     const blurt=tab==="Blurting";
     const previous=orbitPracticeMarks().get(sub.key);
@@ -172,8 +187,7 @@
       ${blurt?`<p>Write everything you remember about ${esc(sub.name)} before checking the notes.</p><textarea aria-label="Recall draft" rows="7"></textarea>${btn("compare","Compare with notes")}<div id="st-feedback"></div>`:
       `<div class="st-summary">${plainNotes(sub).split("</p>")[0].replace(/^.*?<p[^>]*>/,"")}</div>
       ${btn("notes","Full notes")}${btn("blurt","Try blurting")}
-      <h3>Ask about this topic</h3><textarea rows="2" aria-label="Tutor question" placeholder="What should I remember?"></textarea>
-      ${btn("ask","Find explanation")}<p id="st-feedback" aria-live="polite">Uses your notes. On-device AI runs when available.</p>
+      ${questionBox()}
       <div id="st-quiz"></div>`}`;
     if(!blurt) nextQuestion();
   }
@@ -199,7 +213,7 @@
       output.textContent="On-device AI · Verify with your notes. "+await model.prompt("Explain this GCSE question briefly using only the supplied notes. If absent say so. Notes: "+source.slice(0,3500)+" Question: "+text.slice(0,500));
     }catch{
       const best=/what should i remember|summari[sz]e|key points/i.test(text)?lines.slice(0,3):lines.sort((a,b)=>matches(b)-matches(a)).filter(matches).slice(0,3);
-      output.textContent="Notes lookup · "+(best.join(" ")||"No close match. Try a term from this topic or open Full notes.");
+      output.textContent="Notes lookup · "+(best.join(" ")||"No close match. Try a term from the notes.");
     }finally{model?.destroy();}
   }
   function nextQuestion(){

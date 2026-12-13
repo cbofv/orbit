@@ -30,6 +30,7 @@
   const reduce = () => root.classList.contains("reduce-motion");
   const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const ICON = {
+    studio: '<path d="M12 2Q12 12 22 12Q12 12 12 22Q12 12 2 12Q12 12 12 2Z"/><path d="M19 2v5m-2.5-2.5h5"/>',
     home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
     plan: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     subjects: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
@@ -71,6 +72,7 @@
       tabs: [["exams", "Exam dates"], ["tests", "Tests"], ["vault", "Past papers", ["vault", "past-papers"]]] },
     { id: "progress", label: "Progress", href: "#grades", views: ["grades", "quests"],
       tabs: [["grades", "Grades"], ["quests", "Quests"]] },
+    { id: "studio", label: "Orbit Studio", icon: "studio", action: "studio", views: [], note: "Tutor, readiness and revision tools" }
   ];
   /* Shortcuts you can add to the sidebar in Settings: one page each */
   const EXTRAS = [
@@ -94,6 +96,7 @@
     let c;
     try { c = JSON.parse(localStorage.getItem(RAIL_KEY) || "null"); } catch (e) { c = null; }
     if (!c || !Array.isArray(c.order) || !Array.isArray(c.on)) return d;
+    if (!c.order.includes("studio")) c.on.push("studio");
     const known = new Set(d.order);
     const order = c.order.filter(id => known.has(id));
     d.order.forEach(id => { if (!order.includes(id)) order.push(id); });
@@ -175,6 +178,7 @@
   rail.addEventListener("click", e => {
     const b = e.target.closest("[data-g-act]");
     if (!b) return;
+    if (b.dataset.gAct === "studio") return window.orbitStudio?.();
     if (b.dataset.gAct === "focus") { if (typeof openFocus === "function") openFocus(); }
     else if (b.dataset.gAct === "cards") { if (typeof startStudy === "function") startStudy("all:", "cards", "due"); }
   });
@@ -399,7 +403,7 @@
     const exam = nextExam(), subject = exam && SUBJECTS.find(d => d.subject === exam.subject);
     const confidence = subject && ragCounts(subsOf(subject));
     box.innerHTML = `
-      <div class="gl-hero glass" style="--tone:${sg && typeof O_SUBJECT_COLOURS !== "undefined" ? O_SUBJECT_COLOURS[SUBJECTS.find(d => d.subject === sg.subject)?.view] || "#6556be" : "#6556be"}">
+      <div class="gl-hero glass" style="--tone:#727782">
         <div class="gl-row"><p class="gl-k">Orbit suggests</p>${sg && sg.n > 1 ? `<button type="button" class="gl-chip" data-g-other>Something else</button>` : ""}</div>
         ${sg ? `<h2 class="gl-h2">${esc(sg.title)}</h2><p class="gl-s">${esc(sg.sub)}</p><p class="gl-why">${esc(sg.why)}</p>
           ${sg.view ? "" : `<div class="gl-steps"><div><small>Step 1</small><b>Read the notes</b><span>${duration === 10 ? 2 : 5} min</span></div><div><small>Step 2</small><b>Test yourself</b><span>${duration === 10 ? 7 : 19} min</span></div><div><small>Step 3</small><b>Rate it again</b><span>1 min</span></div></div>`}
