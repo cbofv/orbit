@@ -5,7 +5,7 @@
      you set (a weighted round robin, so every subject keeps turning up).
    - Within a subject, red topics come first, then unrated, amber and green. Each comes back a few
      days later (sooner if it's red), counted from when you last ticked it, so it's spaced out.
-   - Sessions show only the subject; topic ratings still shape how time is shared out.
+   - Sessions show the topic; topic ratings still shape how time is shared out.
    - The day before an exam goes to that subject; exam days are light.
    - Each Saturday with enough time has a timed past paper from the Vault, rotating subjects.
    - Sessions have start times and can go to your phone's calendar (.ics).
@@ -142,7 +142,7 @@
      each one logged ticks one of today's sessions in that subject, in order */
   function loggedToday() {
     const t = dayStr(new Date()), out = new Map();
-    ((typeof DATA !== "undefined" && DATA.sessions) || []).forEach(s => { if (s.date === t && s.subject) out.set(s.subject, (out.get(s.subject) || 0) + 1); });
+    ((typeof DATA !== "undefined" && DATA.sessions) || []).forEach(s => { if (s.date === t && !s.planId && s.subject) out.set(s.subject, (out.get(s.subject) || 0) + 1); });
     return out;
   }
   let logged = new Map();
@@ -165,7 +165,7 @@
     return `<li class="rp-s${done ? " done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}">
       <button type="button" class="rp-tick" data-tick="${H(s.id)}" aria-pressed="${done}" aria-label="${done ? "Done. Tap to undo" : "Mark as done"}">${ICON.check}</button>
       <span class="rp-s-ic">${icon(s.view)}</span>
-      <div class="rp-s-main"><b>${H(s.title)}</b><span class="rp-s-when">${hhmm(s.at)}–${hhmm(s.at + s.min)} · ${s.min} min${s.kind === "paper" ? " · Timed past paper" : ""}</span></div>
+      <div class="rp-s-main"><b>${H(s.title)} · ${H(s.topic)}</b><span class="rp-s-when">${hhmm(s.at)}–${hhmm(s.at + s.min)} · ${s.min} min${s.kind === "paper" ? " · Timed past paper" : ""}</span></div>
       ${actions ? `<span class="rp-s-acts">${s.kind === "paper" ? `<a class="chip sm" href="#vault">Vault</a>` : `<a class="chip sm" href="#${H(s.view)}">Open</a>`}${done ? "" : `<button type="button" class="primary sm" data-start="${H(s.id)}">${ICON.play}Start</button>`}</span>` : ""}
     </li>`;
   }
@@ -221,7 +221,7 @@
         <div class="rp-today-head"><div><p class="eyebrow">Today · ${H(longDay(t0))}</p><h2>${today && today.sessions.length ? (doneToday === today.sessions.length ? "All done. Nice work." : `${today.sessions.length - doneToday} session${today.sessions.length - doneToday === 1 ? "" : "s"} to do`) : "Nothing to do today"}</h2></div>
           ${today && today.sessions.length ? `<div class="rp-ring" style="--p:${doneToday / today.sessions.length}" aria-label="${doneToday} of ${today.sessions.length} done"><b>${doneToday}/${today.sessions.length}</b></div>` : ""}</div>
         ${today && today.exams.length ? `<p class="rp-exam">Exam today: ${today.exams.map(x => H(`${x.subject} ${x.paper}`)).join(", ")}. Good luck.</p>` : ""}
-        ${today && today.sessions.length ? `<p class="rp-steps-hint">For each one: press <b>Start</b> to run the focus timer and it ticks itself when the timer finishes. Or tick it yourself.</p><ol class="rp-list">${today.sessions.map(s => sessionRow(s, true)).join("")}</ol>`
+        ${today && today.sessions.length ? `<p class="rp-steps-hint">For each one: press <b>Start</b> to build a guided session and tick it off when you finish. Or tick it yourself.</p><ol class="rp-list">${today.sessions.map(s => sessionRow(s, true)).join("")}</ol>`
           : `<p class="empty">${today && today.off ? "You’ve taken today off. Rest is part of revising." : "You haven’t given today any revision time. Change your timetable if you want some."}</p>`}
         <div class="rp-today-foot">
           <span>${st ? `🔥 ${st} day${st === 1 ? "" : "s"} in a row` : "Tick a session to start a streak"}</span>
@@ -241,7 +241,7 @@
               <button type="button" class="rp-off" data-off="${d.key}" aria-pressed="${!!d.off}">${d.off ? "Day off ✓" : "Take day off"}</button></div>
             <div class="rp-dwhat">
               ${d.exams.map(x => `<p class="rp-ex" style="--c:${colour((SUBJECTS.find(s => s.subject === x.subject) || {}).view)}">📝 Exam: ${H(x.subject)} ${H(x.paper)}</p>`).join("")}
-              ${d.sessions.length ? `<ul class="rp-wk">${d.sessions.map(s => `<li class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time><span class="rp-wk-ic">${icon(s.view)}</span><span class="rp-wk-t"><b>${H(s.title)}</b>${s.kind === "paper" ? "<span>Timed past paper</span>" : ""}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
+              ${d.sessions.length ? `<ul class="rp-wk">${d.sessions.map(s => `<li class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time><span class="rp-wk-ic">${icon(s.view)}</span><span class="rp-wk-t"><b>${H(s.title)}</b><span>${H(s.topic)}</span>${tick(s.id,s)?"":`<button class="chip sm" data-start="${H(s.id)}">Start session</button>`}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
             </div></li>`;
         }).join("")}</ol>
         <div class="rp-week-foot"><button type="button" class="chip sm" data-addweek>Copy these days into Orbit’s calendar</button></div>
@@ -387,12 +387,7 @@
     if (b.dataset.open) { if (typeof goToSub === "function") goToSub(b.dataset.open); return; }
     if (b.dataset.start) {
       const s = find(b.dataset.start); if (!s) return;
-      if (s.kind === "paper") { location.hash = "#vault"; return; }
-      if (typeof ft === "undefined" || typeof ftStart !== "function") return;
-      if (ft.phase !== "idle" && !confirm("A focus timer is already running. Replace it?")) return;
-      ft.subject = s.subject; ft.topic = ""; ft.len = s.min; if (typeof ftSave === "function") ftSave(); ftStart("focus");
-      if (typeof openFocus === "function") openFocus();
-      say(`Focus started: ${s.min} minutes of ${s.subject}. It ticks itself off when the timer logs it.`);
+      window.orbitSessions.open(s);
       return;
     }
     if (b.dataset.addweek !== undefined && plan && typeof addEvent === "function") {
@@ -415,6 +410,33 @@
   addEventListener("hashchange", () => { if (shown()) { weekAt = 0; render(); } });
   document.addEventListener("orbit-data", () => { if (shown()) render(); });
   if (shown()) setTimeout(render, 0);
+  let fingerprint, upcoming;
+  window.orbitUpcoming = () => {
+    if (!P.setUp) return [];
+    const key = JSON.stringify([dayStr(new Date()),P,syl.ratings,Array.from(loggedToday())]);
+    if (key !== fingerprint) {
+      const counts = loggedToday();
+      upcoming = build().days.flatMap((day,i)=>day.sessions.filter(item=>{
+        if (!i && item.kind==="topic" && counts.get(item.subject)>0) {
+          counts.set(item.subject,counts.get(item.subject)-1);
+          return false;
+        }
+        return !P.done[item.id];
+      }));
+      fingerprint = key;
+    }
+    return upcoming;
+  };
+  window.orbitFinishPlan = id => { P.done[id] = Date.now(); save(); };
+  window.orbitReview = (s,r,last) => {
+    const slot=orbitUpcoming().find(x=>x.key===s.key);
+    const today=dayStr(new Date());
+    const studied=Object.keys(P.done).filter(id=>id.endsWith("|"+s.key)&&id.slice(0,10)<=today).sort().pop()?.slice(0,10);
+    if(studied && (!last || studied>last)) last=studied;
+    const date=slot?slot.id.slice(0,10):last?dayStr(addDays(atDay(last),GAP[r])):today;
+    const label=date<today?"Overdue":date===today?"Today":shortDay(atDay(date));
+    return `<button class="review-due" data-revise="${H(s.key)}"><b>${slot?"Planned":"Review"} · ${label}${slot?" at "+hhmm(slot.at):""}</b><small>${last?"Last studied "+shortDay(atDay(last)):"No session logged"} · Start →</small></button>`;
+  };
   window.orbitPlanRefresh = () => { if (shown()) render(); };
   window.orbitPlanICS = scope => icsText(scope || "all").text; // for tests
 })();

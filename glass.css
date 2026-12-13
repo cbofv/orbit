@@ -811,3 +811,35 @@
 #o #view-vault .vt-gen-h p { max-width:62ch; line-height:1.55 }
 #o #view-vault .vt-gen-make > summary { min-height:44px; padding:0 20px; background:#18233b; color:white }
 #o #view-vault .vt-gen-make[open] > summary { background:color-mix(in srgb,var(--paper-tone) 12%,white); color:#18233b }
+
+/* Each dashboard page has a single viewport of content. */
+[data-ui="glass"] #o .gl-page:not(.gl-p1) { overflow:hidden }
+[data-ui="glass"] #o .gl-page > * { flex-shrink:0 }
+[data-ui="glass"] #o .gl-page :is(#gl-today,#gl-focus,#gl-prog,#gl-grades) { display:block; width:100%; max-width:820px }
+[data-ui="glass"] #o :is(#gl-today,#gl-prog) > .gl-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:12px }
+#o #gl-today .gl-edit { grid-column:1/-1; justify-content:center }
+#o #gl-today .gl-col > div > a { display:block }
+#o #gl-today .gl-card { padding:16px }
+#o #gl-today .gl-tl b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#o #gl-focus .gl-steps { grid-template-columns:repeat(auto-fit,minmax(110px,1fr)) }
+#o #gl-focus .gl-acts { flex-wrap:wrap; gap:8px }
+#o #gl-focus .gl-hero { padding:clamp(18px,3vw,34px) }
+#o #gl-prog .gl-card { min-height:245px }
+@media(max-width:760px){
+  [data-ui="glass"] #o #gl-today > .gl-col { grid-template-columns:1fr; gap:6px }
+  #o #gl-today .gl-card { padding:10px 14px }
+  #o #gl-today .widget-tools { margin:0 }
+  #o #gl-today .widget-tools button { padding:4px 10px }
+  #o #gl-today .day-map { margin-top:5px }
+  #o #gl-today .day-map span { padding:5px 0 }
+  #o #gl-today .gl-big { font-size:1.5rem }
+  #o #gl-prog .gl-card { min-height:0; padding:14px }
+  #o #gl-prog .gl-ring svg { width:100px; height:100px }
+  #o #gl-grades .gl-subs { padding:12px 16px }
+  #o #gl-grades .gl-sr { min-height:34px }
+  #o #gl-focus .gl-steps > div { padding:9px }
+}
+@media(max-height:750px){
+  [data-ui="glass"] #o .gl-page:not(.gl-p1) .gl-head { margin-bottom:10px }
+  [data-ui="glass"] #o .gl-page .gl-h1 { font-size:1.8rem }
+}

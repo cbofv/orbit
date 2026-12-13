@@ -72,7 +72,7 @@
       tabs: [["exams", "Exam dates"], ["tests", "Tests"], ["vault", "Past papers", ["vault", "past-papers"]]] },
     { id: "progress", label: "Progress", href: "#grades", views: ["grades", "quests"],
       tabs: [["grades", "Grades"], ["quests", "Quests"]] },
-    { id: "studio", label: "Orbit Studio", icon: "studio", href: "#studio", views: ["studio"], note: "Tutor, readiness and revision tools" }
+    { id: "studio", label: "Orbit Studio", icon: "studio", href: "#studio", views: ["studio"], note: "Ask the tutor or build a session" }
   ];
   /* Shortcuts you can add to the sidebar in Settings: one page each */
   const EXTRAS = [
@@ -279,17 +279,19 @@
   const pager = document.createElement("div");
   pager.className = "gl-pager";
   pager.innerHTML = `<section class="gl-page gl-p1" aria-label="Orbit"></section>
-    <section class="gl-page gl-p2" aria-label="Today"><div class="gl-head"><p class="gl-eyebrow" id="gl-today-sub"></p><h1 class="gl-h1">Your day</h1></div><div class="gl-today" id="gl-today"></div></section>
-    <section class="gl-page gl-p3" aria-label="Progress"><div class="gl-head"><p class="gl-eyebrow">Across all your subjects</p><h1 class="gl-h1">Progress</h1></div><div class="gl-prog" id="gl-prog"></div></section>`;
+    <section class="gl-page gl-p2" aria-label="Today"><div class="gl-head"><p class="gl-eyebrow" id="gl-today-sub"></p><h1 class="gl-h1">Your day</h1></div><div class="gl-today" id="gl-focus"></div></section>
+    <section class="gl-page" aria-label="Overview"><div class="gl-head"><h1 class="gl-h1">Overview</h1></div><div id="gl-today"></div></section>
+    <section class="gl-page gl-p3" aria-label="Progress"><div class="gl-head"><p class="gl-eyebrow">Across all your subjects</p><h1 class="gl-h1">Progress</h1></div><div class="gl-prog" id="gl-prog"></div></section>
+    <section class="gl-page" aria-label="Subjects"><div class="gl-head"><h1 class="gl-h1">Subjects</h1></div><div id="gl-grades"></div></section>`;
   home.prepend(pager);
   const p1 = pager.querySelector(".gl-p1");
   [home.querySelector(".hero"), document.getElementById("today")].forEach(n => n && p1.appendChild(n));
   p1.insertAdjacentHTML("beforeend", `<div class="gl-w gl-w-exam glass" id="gl-w-exam"></div><div class="gl-w gl-w-next glass" id="gl-w-next"></div>`);
-  const PAGES = ["Orbit", "Today", "Progress"];
+  const PAGES = ["Orbit", "Today", "Overview", "Progress", "Subjects"];
   const dots = dock.querySelector(".gl-dots");
-  dots.innerHTML = PAGES.map((n, i) => `<button type="button" role="tab" aria-label="${n}" data-page="${i}"><i></i></button>`).join("");
+  dots.innerHTML = PAGES.map((n, i) => `<button type="button" role="tab" aria-label="${n}" title="${n}" data-page="${i}"><i></i></button>`).join("");
   let page = 0;
-  try { page = Math.min(2, Math.max(0, +sessionStorage.getItem("orbit-g-page") || 0)); } catch (e) {}
+  try { page = Math.min(PAGES.length-1, Math.max(0, +sessionStorage.getItem("orbit-g-page") || 0)); } catch (e) {}
   function markDots() {
     dots.querySelectorAll("[data-page]").forEach(b => b.setAttribute("aria-selected", String(+b.dataset.page === page)));
     pager.querySelectorAll(".gl-page").forEach((s, i) => { s.inert = i !== page; });
@@ -301,6 +303,14 @@
     markDots(); drawHome();
   }
   dots.addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (b) goPage(+b.dataset.page); });
+  let lastWheel=0;
+  pager.addEventListener("wheel",e=>{
+    if(e.ctrlKey || Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+    e.preventDefault();
+    const now=Date.now();
+    if(now-lastWheel>350)goPage(page+Math.sign(e.deltaY));
+    lastWheel=now;
+  },{passive:false});
   let scrollT = 0;
   pager.addEventListener("scroll", () => {
     clearTimeout(scrollT);
@@ -352,9 +362,7 @@
   function startSuggested(sg) {
     if (!sg) return;
     if (sg.view) { location.hash = "#" + sg.view; return; }
-    if (typeof ft !== "undefined" && ft.phase === "idle") { ft.len = duration; ft.subject = sg.subject; ft.topic = sg.title; }
-    goToSub(sg.key);
-    if (typeof openFocus === "function") setTimeout(openFocus, 60);
+    orbitSessions.open({key:sg.key,min:duration});
   }
   let cardStats = null, cardAt = 0;
   // The cards are built after the first screen shows (app.js, cardsSoon): fill the count in then
@@ -405,7 +413,7 @@
       <div class="gl-hero glass" style="--tone:#727782">
         <div class="gl-row"><p class="gl-k">Orbit suggests</p>${sg && sg.n > 1 ? `<button type="button" class="gl-chip" data-g-other>Something else</button>` : ""}</div>
         ${sg ? `<h2 class="gl-h2">${esc(sg.title)}</h2><p class="gl-s">${esc(sg.sub)}</p><p class="gl-why">${esc(sg.why)}</p>
-          ${sg.view ? "" : `<div class="gl-steps"><div><small>Step 1</small><b>Read the notes</b><span>${duration === 10 ? 2 : 5} min</span></div><div><small>Step 2</small><b>Test yourself</b><span>${duration === 10 ? 7 : 19} min</span></div><div><small>Step 3</small><b>Rate it again</b><span>1 min</span></div></div>`}
+          ${sg.view ? "" : `<div class="gl-steps">${orbitSessions.split(sg.key,duration).map(([name,n])=>`<div><small>${n} min</small><b>${name}</b></div>`).join("")}</div>`}
           <div class="gl-row gl-acts"><button type="button" class="gl-chip" data-duration>${duration === 25 ? "I have 10 minutes" : "Use 25 minutes"}</button><button type="button" class="gl-go" data-g-start>${sg.view ? "Rate topics" : "Start · " + duration + " min"}</button>${sg.key ? `<button type="button" class="gl-ghost" data-g-notes>Just the notes</button>` : ""}</div>`
         : `<p class="gl-s">Nothing to suggest yet.</p>`}
       </div>
@@ -417,8 +425,8 @@
         }).join("")}</div></a>`}
         ${!widgets.has("Exam") && exam ? `<a data-card="Exam" class="gl-card glass" href="#exams"><p class="gl-k">Next exam · ${daysTo(exam.start)} days</p><p class="gl-t">${esc(exam.subject)} ${esc(exam.paper)}</p><p class="gl-s">${confidence?.rated ? confidence.score + "% subject confidence" : "No confidence ratings yet"}</p></a>` : ""}
         <div data-card="Calendar" class="gl-card glass" ${widgets.has("Calendar") ? "hidden" : ""}>
-          <div class="gl-row"><p class="gl-k">In the calendar today</p><a class="gl-link" href="#calendar">Calendar</a></div>
-          ${evs.length ? `<ul class="gl-tl">${evs.map(e => `<li><span>${esc(e.time || "All day")}</span><i></i><b>${esc(e.title)}</b></li>`).join("")}</ul>`
+          <div class="gl-row"><p class="gl-k">In the calendar today</p><a class="gl-link" href="#calendar">Calendar ${evs.length>1?"("+evs.length+")":""}</a></div>
+          ${evs.length ? `<ul class="gl-tl">${evs.slice(0,1).map(e => `<li><span>${esc(e.time || "All day")}</span><i></i><b>${esc(e.title)}</b></li>`).join("")}</ul>`
             : `<p class="gl-s">Nothing planned. <a class="gl-link" href="#plan">Plan your week</a></p>`}
         </div>
         <div data-card="Stats" class="gl-two" ${widgets.has("Stats") ? "hidden" : ""}>
@@ -426,7 +434,9 @@
           <a class="gl-card glass gl-stat" href="#study-log"><p class="gl-k">Studied today</p><p class="gl-big">${fmtTime(done)}</p><span class="gl-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><p class="gl-s">${done >= target ? "Target done" : `target about ${fmtTime(target)}`}</p></a>
         </div>
       </div>`;
+    document.getElementById("gl-focus").replaceChildren(box.querySelector(".gl-hero"));
     arrangeWidgets(box);
+    fitPages();
   }
 
   function arrangeWidgets(box){
@@ -486,14 +496,27 @@
           <p class="gl-s">${fmtTime(weekTotal)} studied · ${streak()} day streak</p></a>
       </div>
       <div class="gl-card glass gl-subs"><div class="gl-row"><p class="gl-k">Topic confidence and latest grade</p><a class="gl-link" href="#grades">Add a result</a></div>${rows}</div>`;
+    document.getElementById("gl-grades").replaceChildren(box.querySelector(".gl-subs"));
+    fitPages();
   }
 
+  function fitPages(){
+    for(const panel of pager.querySelectorAll(".gl-page:not(.gl-p1)")){
+      const css=getComputedStyle(panel), content=panel.lastElementChild;
+      const room=panel.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
+      const head=panel.firstElementChild;
+      const height=room-head.offsetHeight-parseFloat(getComputedStyle(head).marginBottom);
+      content.style.zoom="";
+      if(height>0 && content.offsetHeight>height)content.style.zoom=height/content.offsetHeight;
+    }
+  }
+  new ResizeObserver(fitPages).observe(pager);
   let drawT = 0;
   function drawHome() {
     if (here() !== "home") return;
     cancelAnimationFrame(drawT);
     drawT = requestAnimationFrame(() => {
-      try { drawP1(); if (page === 1) drawP2(); if (page === 2) drawP3(); }
+      try { drawP1(); if (page === 1 || page === 2) drawP2(); if (page >= 3) drawP3(); }
       catch (e) { console.warn("Glass home", e); }
     });
   }

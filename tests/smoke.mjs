@@ -148,8 +148,10 @@ await check("every tab opens without a script error", async () => {
 });
 
 const P = `data/users/${UID}/`;
-await check("Home loads no subject notes; a subject's notes load when it opens", async () => {
+await check("Data saver loads only the open subject’s notes", async () => {
   const fresh = await context.newPage();
+  // Isolate navigation from Orbit’s intentional offline prefetch after four seconds.
+  await fresh.addInitScript(() => Object.defineProperty(navigator,"connection",{value:{saveData:true}}));
   fresh.on("pageerror", e => errors.push(String(e && e.stack || e)));
   await fresh.goto(SITE + "index.html#home"); await fresh.waitForTimeout(1500);
   const home = await fresh.evaluate(() => [...document.scripts].filter(s => /\/notes\//.test(s.src)).length);
@@ -681,10 +683,10 @@ async function glassContext(opts, prefs) {
   return { ctx, pg };
 }
 async function glassTour(pg) {
-  // Home: three pages, the dots move between them and the solar system is on the first
-  if (await pg.$$eval(".gl-page", x => x.length) !== 3) throw new Error("Home should have three pages");
+  // Home: five pages, the dots move between them and the solar system is on the first
+  if (await pg.$$eval(".gl-page", x => x.length) !== 5) throw new Error("Home should have five pages");
   if (!await pg.$(".gl-p1 #today")) throw new Error("The solar system is not on the first Home page");
-  for (const i of [2, 1, 0]) {
+  for (const i of [4, 3, 2, 1, 0]) {
     await pg.click(`.gl-dots [data-page="${i}"]`);
     await until(() => pg.evaluate(i => document.querySelector(`.gl-dots [data-page="${i}"]`).getAttribute("aria-selected") === "true" && !document.querySelectorAll(".gl-page")[i].inert, i), "Home page " + (i + 1));
   }

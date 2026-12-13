@@ -1816,7 +1816,7 @@ function renderSubjectDetail(def, animate) {
   def.el.detail.innerHTML = `<div class="sub-detail${animate && !reduceMotion ? " enter" : ""}">
     <div class="sd-bar"><button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button></div>
     <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
-    <h1 class="page-title">${esc(s.name)}</h1>
+    <div class="review-title"><h1 class="page-title">${esc(s.name)}</h1>${window.orbitReview?.(s,r,matches[0]?.date)||""}</div>
     <button class="chip" data-tutor="${esc(s.key)}">Tutor</button>
     ${videoBtn("sub", s)}
     <div class="field"><span>How confident are you?</span>

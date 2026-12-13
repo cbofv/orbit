@@ -19,15 +19,31 @@
   function loadFont() {}
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { sky: "Day", quiet: "off", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
   const ATTRS = { bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   // Settings from the old Original look and its dock are gone: tidy them out of saved settings once
   try { const p = read(); if (["ui", "dockopen", "dockshow", "docknames", "dockv"].some(k => k in p)) { ["ui", "dockopen", "dockshow", "docknames", "dockv"].forEach(k => delete p[k]); localStorage.setItem(KEY, JSON.stringify(p)); } } catch (e) {}
 
+  // Keep the appearance choices saved by earlier versions of Studio.
+  try {
+    const old = JSON.parse(localStorage.getItem("studio-look"));
+    if (old) {
+      const current = read();
+      current.sky ??= old.sky || "Day";
+      current.quiet ??= old.quiet ? "on" : "off";
+      localStorage.setItem(KEY, JSON.stringify(current));
+      localStorage.removeItem("studio-look");
+    }
+  } catch {}
   window.orbitApplyExtras = function (p) {
+
     p = p || read();
+    root.dataset.sky = p.sky || "Day";
+    document.body?.classList.toggle("quiet-study", p.quiet === "on");
+    const restore = document.getElementById("exit-quiet");
+    if (restore) restore.hidden = p.quiet !== "on";
     root.dataset.ui = "glass"; root.dataset.palette = "glass"; root.dataset.tone = "paper";
     if (FONTS[p.font] && FONTS[p.font].q) { root.dataset.font = p.font; loadFont(p.font); } else root.removeAttribute("data-font");
     // One look: flat, still and simple
@@ -83,6 +99,14 @@
     gSize?.insertAdjacentHTML("beforeend", `<div class="pp-sub"><h4>Bold text</h4>${chips("bold", [["off", "Off"], ["on", "On"]])}</div>`);
     add(group("Line spacing", chips("leading", [["tight", "Tight"], ["normal", "Normal"], ["relaxed", "Relaxed"], ["airy", "Extra"]]), "Extra adds space between lines, letters and words."));
     add(group("Contrast", chips("contrast", [["standard", "Standard"], ["high", "High"]]), "Makes faint text and borders stronger."));
+    add(group("Wallpaper", chips("sky", [["Day","Day"], ["Aurora","Aurora"], ["Midnight","Midnight"]])));
+    add(group("Distraction-free study", chips("quiet", [["off","Off"], ["on","On"]]), "Hide navigation and quick tools. Select Show navigation to bring them back."));
+    const restore = document.createElement("button");
+    restore.id = "exit-quiet";
+    restore.hidden = true;
+    restore.textContent = "Show navigation";
+    restore.onclick = () => sheet.querySelector('[data-pref="quiet"][data-val="off"]').click();
+    document.body.appendChild(restore);
     add(group("Rating colours", `${chips("rag", [["classic", "Red, amber, green"], ["cb", "Colour-blind safe"], ["mono", "Shades of one colour"]])}<div class="pp-ragdemo"><span><i class="dot red"></i>Struggled</span><span><i class="dot amber"></i>Getting there</span><span><i class="dot green"></i>Confident</span></div>`, "Colour-blind safe uses orange, yellow and blue."));
     gMotion?.insertAdjacentHTML("afterend", group("Celebrations", chips("celebrate", [["on", "On"], ["off", "Off"]]), "Confetti when you finish quests or find a Golden Apple."));
     add(group("Start page", chips("start", PAGES), "Where Orbit opens when you visit the site."));
@@ -116,7 +140,7 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
-      ["look", "Appearance", ["Rating colours"]],
+      ["look", "Appearance", ["Wallpaper", "Distraction-free study", "Rating colours"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],
       ["general", "General", ["Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],

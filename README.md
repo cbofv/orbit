@@ -417,15 +417,13 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 
 ## Orbit Studio
 
-Open the full **Orbit Studio** page from the sidebar (`#studio`), bookmark a tool such as `#studio/tutor`, select a planet, or search for a tool with Ctrl+K or ⌘K.
+Open **Orbit Studio** in the sidebar or search for **Tutor** with Ctrl+K or ⌘K. Search across subjects or browse topics in the selected subject. The Tutor button on a notes page opens a focused question box for that subtopic.
 
-- **Readiness** averages subject confidence and the percentage of counted practice marks from the last 28 days when both exist. Missing signals are excluded. Confidence counts unrated topics as zero. Check coverage before interpreting the estimate. Grade history and targets come from Grades.
 - **Tutor** searches the selected notes. Browsers with an available built-in LanguageModel can generate explanations on the device. Orbit sends no tutor prompts to an external service. Check generated explanations against the notes. Adaptive practice starts from recent marks and lets you adjust the challenge after checking your work.
-- **Blurting** compares keywords and shows the original notes. A keyword match cannot assess understanding.
-- **Mistake Bank** groups missed cards, dropped practice marks and marked catalogue questions. Full marks remove a question from subsequent Vault redo sets.
-- **Rescue** previews a calendar plan. Select a subject to narrow the plan. The latest mock gap can add up to three sessions. Confirm the preview to add events. Exam priority increases automatically in the final week.
-- **Weekly report** compares the last seven days with the previous seven. The illustrative forgetting curve uses review intervals and assumes 80% retention at the next review.
-- **Appearance** controls the wallpaper and distraction-free layout. On Today, drag the cards or use the arrow controls. Layout and theme are local to the browser.
+- **Saved chats** keep the last 20 exchanges per topic on this device, grouped by subject and account. Clear chat removes the selected conversation. Examiner feedback highlights shared terms for self-checking against the scheme. It cannot assign a reliable grade.
+- **Sessions** builds a timed walkthrough from an upcoming plan item, a subject mix or a single topic. Set 5–180 minutes. Red topics start with notes, unrated topics with recall and green topics prioritise questions. The final review lets you change your rating. The timer pauses at the end of each step and waits for you to move on. Finish logs elapsed study time rounded to the nearest minute. Keep the tab open during a session.
+- **Home** has five pages. Swipe sideways, use the arrow keys or choose a dot to switch between Orbit, Today, Overview, Progress and Subjects.
+- **Settings → Appearance** controls the wallpaper, distraction-free study and rating colours. Select **Show navigation** to leave distraction-free study.
 
 ### Vault simulation
 
