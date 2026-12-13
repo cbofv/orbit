@@ -1466,7 +1466,8 @@ const figHTML = (n, at) => (n.figs || []).filter(f => (f[0] || '') === at).map((
   const art = (window.NOTE_FIGS || {})[k];
   return art ? `<figure class="nfig" data-fig="${k}">${art}${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>` : '';
 }).join('');
-const moreHTML = n => (n.more || []).map(([h, pts]) => `<div class="note-sec"><h3>${h}</h3>${MODEL_HEADS.includes(h) ? pts.map(x => `<blockquote class="model">${x}</blockquote>`).join('') : pts.length ? `<ul class="note-points">${pts.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${figHTML(n, h)}</div>`).join('');
+/* data-k names the section ("common-mistakes", "worked-example" …) so notes.css can style the standard ones */
+const moreHTML = n => (n.more || []).map(([h, pts]) => `<div class="note-sec" data-k="${String(h).toLowerCase().replace(/\(ht\)/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}"><h3>${h}</h3>${MODEL_HEADS.includes(h) ? pts.map(x => `<blockquote class="model">${x}</blockquote>`).join('') : pts.length ? `<ul class="note-points">${pts.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${figHTML(n, h)}</div>`).join('');
 const pointsHTML = n => `${figHTML(n, 'top')}${n.p && n.p.length ? `<ul class="note-points">${n.p.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${figHTML(n, '')}`;
 const allTopics = () => SUBJECTS.flatMap(d => d.papers.flatMap(p => p.topics));
 const topicById = id => allTopics().find(t => t.id === id);
