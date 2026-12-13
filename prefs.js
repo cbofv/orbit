@@ -63,7 +63,7 @@
   }, true);
 
   /* ---------- Settings page ---------- */
-  const PAGES = [["home", "Home"], ["last", "Where I left off"], ["study-log", "Study log"], ["calendar", "Calendar"], ["exams", "Exams"], ["social", "Social"]];
+  const PAGES = [["home", "Home"], ["last", "Where I left off"], ["study-log", "Study log"], ["calendar", "Calendar"], ["exams", "Exams"]];
 
   const chips = (key, opts) => `<div class="chips">${opts.map(([v, l]) => `<button type="button" class="chip" data-pref="${key}" data-val="${v}" aria-pressed="false">${l}</button>`).join("")}</div>`;
   const group = (title, body, hint) => `<div class="pref-group pp-x"><h3>${title}</h3>${body}${hint ? `<p class="pref-hint">${hint}</p>` : ""}</div>`;
@@ -89,6 +89,29 @@
     add(group("Keyboard shortcuts", chips("keys", [["on", "On"], ["off", "Off"]]), "Single-key shortcuts like G then H, and / to search. Press ? to see them all."));
     add(group("Ratings from the Vault", `<div class="chips"><button type="button" class="chip" data-vault-rate="on" aria-pressed="true">On</button><button type="button" class="chip" data-vault-rate="off" aria-pressed="false">Off</button></div>`, "When you hand in a Vault paper, your topic ratings change to match your marks: 80% or more is Confident, 50% or more is Getting there, below that is Struggled."));
     add(`<div class="pref-group pp-x"><h3>Reset</h3><button type="button" class="chip" data-pp-reset>Reset all settings</button><p class="pref-hint">Puts every setting back to how it started. Your study data isn’t touched.</p></div>`);
+
+    add(group("Offline revision", `<button type="button" class="chip" data-download-notes>Save all notes</button><p class="pref-hint" role="status" data-download-state></p>`, "Save revision notes and quizzes on this device. Refresh the download after an Orbit update."));
+    sheet.querySelector("[data-download-notes]").addEventListener("click", async e => {
+      const btn = e.currentTarget, status = sheet.querySelector("[data-download-state]");
+      if (!navigator.serviceWorker?.controller || !window.caches) {
+        status.textContent = "Offline storage isn’t ready. Reload Orbit once while online and try again.";
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const files = noteScripts().map(el => el.getAttribute("src"));
+        let count = 0;
+        for (const src of files) {
+          status.textContent = "Saving " + (count + 1) + " of " + files.length;
+          const response = await fetch(src);
+          if (!response.ok || !(await caches.match(src))) throw Error("Missing notes");
+          count++;
+        }
+        status.textContent = "All notes saved on this device.";
+      } catch {
+        status.textContent = "Some notes couldn’t be saved. Check your connection and available storage, then try again.";
+      } finally { btn.disabled = false; }
+    });
 
     // Sections, each a grid of cards
     const SECTIONS = [

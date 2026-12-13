@@ -214,6 +214,21 @@
      Every finished quiz is kept in doc.data.runs (newest last, up to HISTORY_MAX). A quiz can be
      deleted or set to "not counted"; best scores and the redo list come only from counted quizzes. */
   const runs = () => (Array.isArray(doc.data.runs) ? doc.data.runs : (doc.data.runs = []));
+  // Per-topic marks from counted quizzes in the last four weeks.
+  window.orbitPracticeMarks = () => {
+    const marks = new Map(), cutoff = Date.now() - 28 * 86400000;
+    for (const run of runs()) {
+      if (run.c === false || run.at < cutoff) continue;
+      for (const q of run.qs) {
+        if (q.g == null || !q.m) continue;
+        const row = marks.get(q.s) || { got: 0, total: 0 };
+        row.got += q.g;
+        row.total += q.m;
+        marks.set(q.s, row);
+      }
+    }
+    return marks;
+  };
   const runsOf = def => runs().filter(x => x.d === def.id);
   const tot = x => x.qs.reduce((a, q) => { if (q.g != null) { a.g += q.g; a.t += q.m; } return a; }, { g: 0, t: 0 });
   const runPct = x => { const t = tot(x); return t.t ? pct(t.g, t.t) : null; };

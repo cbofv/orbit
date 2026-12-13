@@ -30,7 +30,6 @@
   });
   sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") toHome(); });
 
-  /* For other parts of the app (the Social tab) that call Supabase directly */
   window.orbitAuth = {
     url: cfg.supabaseUrl.replace(/\/+$/, ""),
     key: cfg.supabaseKey,
@@ -497,7 +496,7 @@
         <div><dt>Sync</dt><dd id="acct-sync">${escH(syncText())}</dd></div>
       </dl>
       ${me.pendingEmail ? `<p class="pref-hint acct-pending">Waiting for you to confirm your new email, ${escH(me.pendingEmail)}. Check both inboxes for the links.</p>` : ""}
-      <p class="pref-hint">Everything you log is saved to this account, so it follows you to any device you sign in on. Your display name is the same here and in <a href="#social">Social</a>, and your picture is its initials.</p>
+      <p class="pref-hint">Everything you log is saved to this account, so it follows you to any device you sign in on. Your picture uses your initials.</p>
       <div class="chips acct-actions">
         <button type="button" class="chip" data-acct="email" aria-expanded="false">Change email</button>
         <button type="button" class="chip" data-acct="password" aria-expanded="false">${me.hasPassword ? "Change password" : "Add a password"}</button>
@@ -509,7 +508,7 @@
 
       <form class="acct-form" data-form="name" hidden>
         <label class="field"><span>Display name</span><input class="input" name="name" autocomplete="nickname" maxlength="40" required value="${escH(me.name)}"></label>
-        <p class="pref-hint">Shown on Home, in the top bar and to your friends in Social. Your picture is your initials, so it changes with it.</p>
+        <p class="pref-hint">Shown on Home and in the top bar. Your picture is your initials, so it changes with it.</p>
         <p class="acct-err" role="alert"></p>
         <div class="acct-row"><button class="primary" type="submit">Save display name</button><button class="chip" type="button" data-cancel>Cancel</button></div>
       </form>
@@ -540,7 +539,7 @@
       </form>
 
       <form class="acct-form" data-form="delete" hidden>
-        <p class="pref-hint acct-warn">This permanently deletes your account and everything in it: study sessions, grades, exams, past papers, Vault answers, revision progress and your Social profile. It can’t be undone. You might want to download your data first.</p>
+        <p class="pref-hint acct-warn">This permanently deletes your account and everything in it: study sessions, grades, exams, past papers, Vault answers and revision progress. It can’t be undone. You might want to download your data first.</p>
         ${me.hasPassword ? `<label class="field"><span>Type your password to confirm</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>`
           : `<label class="field"><span>Type DELETE to confirm</span><input class="input" name="word" autocomplete="off" required></label>`}
         <p class="acct-err" role="alert"></p>
@@ -596,15 +595,6 @@
     addEventListener("orbit-sync", () => { if (syncEl.isConnected) syncEl.textContent = syncText(); });
     const pw = g.querySelector('[data-form="password"] [name="next"]'), pwHint = g.querySelector(".acct-strength");
     pw.addEventListener("input", () => { pwHint.textContent = strength(pw.value); });
-    /* Your Social picture in the account card */
-    const showPic = p => {
-      if (!p || !window.orbitSocial || !window.orbitSocial.avatar) return;
-      const av = g.querySelector(".acct-avatar");
-      av.innerHTML = window.orbitSocial.avatar(p); av.classList.add("has-pic");
-      if (p.display_name && p.display_name !== me.name) { me.name = p.display_name; g.querySelector("#acct-name").textContent = me.name; greet(me); }
-    };
-    addEventListener("orbit-profile", e => showPic(e.detail));
-    if (window.orbitProfile) showPic(window.orbitProfile);
     g.querySelector("#acct-export").addEventListener("click", () => exportData().catch(e => say(e.message)));
 
     const handle = (name, fn) => {
@@ -621,11 +611,6 @@
       if (!name) throw new Error("Please enter a display name.");
       const { error } = await sb.auth.updateUser({ data: { name } });
       if (error) throw new Error(error.message);
-      // One name everywhere: your Social profile uses it too
-      if (window.orbitProfile) {
-        const r = await sb.from("profiles").update({ display_name: name }).eq("id", me.id);
-        if (!r.error) window.dispatchEvent(new CustomEvent("orbit-profile", { detail: (window.orbitProfile = { ...window.orbitProfile, display_name: name }) }));
-      }
       me.name = name;
       g.querySelector("#acct-name").textContent = me.name;
       g.querySelector(".acct-avatar").textContent = OrbitUtil.initials(me.name); g.querySelector(".acct-avatar").classList.remove("has-pic");

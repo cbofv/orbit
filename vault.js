@@ -309,7 +309,7 @@
     renderHome(r, fresh);
   }
   const TABS = `<div class="o-ptabs" role="tablist" aria-label="The Vault"><a href="#vault" role="tab" aria-selected="CUR1">Past papers</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
-  const head = () => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${V.privateErr === "locked" ? `<p class="vt-res">Past papers are shared with friends of the site’s admin. Ask them to add you as a friend on Social, then reload.</p>` : ""}`;
+  const head = () => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${V.privateErr === "locked" ? `<p class="vt-res">Private papers need access from the site administrator.</p>` : ""}`;
   const skeleton = () => head() + `<div class="vt-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
 
   /* ---------- browse ---------- */
@@ -350,7 +350,7 @@
     const all = V.index.filter(listed);
     const subjects = vaultSubjects(all);
     if (!subjects.includes(ui.subject)) ui.subject = subjects[0] || "all";
-    ui.year = ui.board = ui.tier = "all";
+    ui.board = ui.tier = "all";
     if (!all.length && !subjects.length) {
       view.innerHTML = head() + `<div class="o-empty"><b>No papers yet</b><p>Past papers appear here once they’ve been uploaded on Manage papers.</p><a class="primary o-empty-go vt-adm-link" href="#vault/admin" hidden>Manage papers</a></div>`;
       checkAdmin().then(ok => { const l = view.querySelector(".vt-adm-link"); if (l) l.hidden = !ok; });
@@ -359,19 +359,29 @@
     const sub = ui.subject, mine = all.filter(m => m.subject === sub);
     const sts = mine.map(statusOf), done = mine.filter((m, i) => sts[i].key === "done"), going = sts.filter(x => x.key === "going").length;
     const avg = done.length ? Math.round(done.reduce((a, m) => a + statusOf(m).pct, 0) / done.length) : null;
-    const found = search(mine.filter(m => ui.status === "all" || statusOf(m).key === ui.status), ui.q);
-    const facts = [!mine.length && makerFor(sub) ? "Make your own practice papers" : `${mine.length} ${mine.length === 1 ? "paper" : "papers"}`, done.length ? `${done.length} done` : "", going ? `${going} in progress` : "", avg === null ? "" : `average ${avg}%`].filter(Boolean).join(" · ");
-
+    const years = [...new Set(mine.map(m => m.year).filter(Boolean).map(String))].sort().reverse();
+    if (!years.includes(ui.year)) ui.year = "all";
+    const pool = mine.filter(m => ui.year === "all" || String(m.year) === ui.year);
+    const found = search(pool.filter(m => ui.status === "all" || statusOf(m).key === ui.status), ui.q);
+    const pct = mine.length ? Math.round(100 * done.length / mine.length) : 0;
+    view.style.setProperty("--paper-tone", subjectColour(sub));
     view.innerHTML = head() + subTabsHTML(subjects) + `
-      <div class="vt-shead">
-        <div class="vt-stitle"><h2>${H(sub)}</h2><p>${H(facts)}</p></div>
+      <header class="library-cover">
+        <div class="library-ring" ${mine.length ? "" : "hidden"} style="--progress:${pct}%" aria-label="${pct}% complete"><b>${pct}%</b></div>
+        <div><small>${mine.length ? "Past papers" : "Paper studio"}</small><h2>${H(sub)}</h2>
+          <p>${mine.length ? done.length + " of " + mine.length + " complete" : makerFor(sub) ? "Build your own practice paper" : "No papers yet"}</p></div>
+        <div class="library-stats" ${mine.length ? "" : "hidden"}><div><b>${going}</b>In progress</div><div><b>${avg === null ? "—" : avg + "%"}</b>Average mark</div></div>
+      </header>
+      ${continueHTML()}
+      <div class="vt-shead" ${mine.length ? "" : "hidden"}>
+        <h2>Paper library</h2>
+        ${years.length > 1 ? `<select aria-label="Filter by year" data-f="year"><option value="all">All years</option>${years.map(y => `<option ${ui.year === y ? "selected" : ""}>${H(y)}</option>`).join("")}</select>` : ""}
         <div class="vt-search" role="search">${ICON.search}
-          <input id="vt-q" type="search" placeholder="Search questions" autocomplete="off" spellcheck="false" aria-label="Search ${H(sub)} papers" value="${H(ui.q)}">
+          <input id="vt-q" type="search" placeholder="Find a paper or question" autocomplete="off" spellcheck="false" aria-label="Search ${H(sub)} papers" value="${H(ui.q)}">
           <button type="button" class="icon-btn vt-q-clear" data-vt="clear" aria-label="Clear search"${ui.q ? "" : " hidden"}>${ICON.x}</button>
         </div>
       </div>
-      <div class="vt-filter" role="group"${mine.length ? "" : " hidden"} aria-label="Show">${["all", "new", "going", "done"].map(x => `<button type="button" data-f="status" data-v="${x}" aria-pressed="${ui.status === x}">${x === "all" ? "All" : STATUS_LABEL[x]}</button>`).join("")}</div>
-      ${continueHTML()}
+      <div class="vt-filter" role="group"${mine.length ? "" : " hidden"} aria-label="Show">${["all", "new", "going", "done"].map(x => `<button type="button" data-f="status" data-v="${x}" aria-pressed="${ui.status === x}">${x === "all" ? "All" : STATUS_LABEL[x]} <span>${x === "all" ? pool.length : pool.filter(m => statusOf(m).key === x).length}</span></button>`).join("")}</div>
       ${redoHTML()}
       ${mine.length || !makerFor(sub) ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
       ${genHTML()}
@@ -418,7 +428,7 @@
       const t = e.target.closest("[data-vsub]"); if (!t) return;
       e.stopImmediatePropagation(); e.preventDefault();
       if (suppress) return;
-      if (ui.subject !== t.dataset.vsub) { ui.subject = t.dataset.vsub; ui.q = ""; ui.status = "all"; saveUI(); render(); scrollTo(0, 0); }
+      if (ui.subject !== t.dataset.vsub) { ui.subject = t.dataset.vsub; ui.year = "all"; ui.q = ""; ui.status = "all"; saveUI(); render(); scrollTo(0, 0); }
     }, true);
     view.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false });
     view.addEventListener("contextmenu", e => { if (d) e.preventDefault(); });
@@ -449,7 +459,7 @@
     </section>`;
   }
   function listHTML(found) {
-    if (!found.length) return ui.q || ui.status !== "all"
+    if (!found.length) return ui.q || ui.year !== "all" || ui.status !== "all"
       ? `<p class="empty">No papers match. <button type="button" class="chip sm" data-vt="reset">Show all</button></p>`
       : `<p class="empty">No ${H(ui.subject)} papers yet.</p>`;
     const T = topics();
@@ -1378,7 +1388,7 @@
       </a>`;
     }).join("");
     return `<section class="vt-gen" aria-label="Practice papers">
-      <div class="vt-gen-h"><h3>Practice papers</h3><p class="vt-note">New papers made from the topics you choose, ordered easy to hard like the real thing. Answer by typing or with Apple Pencil, then mark with the mark scheme.</p></div>
+      <div class="vt-gen-h"><h3>Practice papers</h3><p class="vt-note">Choose your topics and work from easier questions to harder ones. Type or write your answers, then check the mark scheme.</p></div>
       ${rows ? `<div class="vt-gen-list">${rows}</div>` : ""}
       <details class="vt-gen-make"${ui.genOpen || !rows ? " open" : ""}><summary>${rows ? "Make another paper" : "Make a paper"}</summary><div class="vt-gen-host" data-maker="${mk[0]}"></div></details>
     </section>`;
@@ -1771,7 +1781,7 @@
     if (b) {
       const act = b.dataset.vt;
       if (act === "clear") { ui.q = ""; render(); document.getElementById("vt-q")?.focus(); }
-      if (act === "reset") { Object.assign(ui, { subject: "all", status: "all", year: "all", tier: "all", board: "all", q: "" }); saveUI(); render(); }
+      if (act === "reset") { Object.assign(ui, { status: "all", year: "all", tier: "all", board: "all", q: "" }); saveUI(); render(); }
       if (act === "retry") { V.indexErr = null; render(); }
       if (act === "start") startPaper(parse().id);
       if (act === "jump") { const n = document.getElementById("vt-jump"); n.hidden = !n.hidden; b.setAttribute("aria-expanded", String(!n.hidden)); const t = document.getElementById("vt-timerpanel"); if (t && !n.hidden) { t.hidden = true; view.querySelector('[data-vt="timer"]')?.setAttribute("aria-expanded", "false"); } }

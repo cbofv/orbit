@@ -4,7 +4,7 @@
    the page so each look starts clean.
 
    Glass moves the menus to the edges and keeps the middle for the work:
-     left side     a rail with six places: Home, Plan, Subjects, Exams, Progress, Social
+     left side     a rail with five places: Home, Plan, Subjects, Exams, Progress
                    (Settings at its foot). Pages that belong together share one
                    place and get tabs at the top: Plan is the timetable, calendar
                    and study log; Exams is exam dates, tests and past papers;
@@ -35,7 +35,6 @@
     subjects: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
     exams: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
     progress: '<path d="M5 20V11M12 20V4M19 20v-7"/>',
-    social: '<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1 6 4"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
     cards: '<rect x="3" y="7" width="14" height="12" rx="2.5"/><path d="M7 4h11a3 3 0 0 1 3 3v9"/>',
     focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
@@ -72,7 +71,6 @@
       tabs: [["exams", "Exam dates"], ["tests", "Tests"], ["vault", "Past papers", ["vault", "past-papers"]]] },
     { id: "progress", label: "Progress", href: "#grades", views: ["grades", "quests"],
       tabs: [["grades", "Grades"], ["quests", "Quests"]] },
-    { id: "social", label: "Social", href: "#social", views: ["social"] }
   ];
   /* Shortcuts you can add to the sidebar in Settings: one page each */
   const EXTRAS = [
@@ -86,7 +84,7 @@
     { id: "focus", label: "Focus timer", action: "focus", views: [], icon: "focus", note: "Start a timed study session" },
     { id: "due", label: "Flashcards due", action: "cards", views: [], icon: "cards", note: "Review the cards due today" }
   ];
-  const NOTE = { home: "Today and your solar system", plan: "Timetable, Calendar, Study log", subjects: "Every subject, the Guide and Games", exams: "Exam dates, Tests, Past papers", progress: "Grades and Quests", social: "Friends and leagues" };
+  const NOTE = { home: "Today and your solar system", plan: "Timetable, Calendar, Study log", subjects: "Every subject, the Guide and Games", exams: "Exam dates, Tests, Past papers", progress: "Grades and Quests" };
   const ALL = PLACES.concat(EXTRAS);
   const PHONE_FIT = 6; // a phone's bottom bar fits six; past that, the first five and a More button
   const RAIL_KEY = "orbit-glass-rail";
@@ -324,17 +322,22 @@
   const examFor = subject => (typeof EXAMS !== "undefined" ? EXAMS.find(x => x.subject === subject && x.end > new Date()) : null);
   const subsOf = def => def.papers.flatMap(p => p.topics.flatMap(t => t.subs));
   let pickAt = 0;
+  let duration = 25;
+  const widgets = new Set();
+  try { for (const name of JSON.parse(localStorage.getItem("orbit-hidden-widgets") || "[]")) widgets.add(name); } catch {}
   function suggestion() {
-    let picks = [];
-    try { picks = reviseNext(6); } catch (e) {}
+    const picks = reviseNext(6, duration);
     if (picks.length) {
-      const { s, def } = picks[pickAt % picks.length];
-      const ex = examFor(def.subject || def.title);
-      const seen = store.sessions.filter(x => x.subject === (def.subject || def.title) && (x.topic || "").toLowerCase().includes(s.name.toLowerCase())).map(x => x.date).sort().pop();
-      const why = [`You rated it ${RAG_LABEL[syl.ratings[s.key]].toLowerCase()}`];
-      why.push(seen ? `last revised ${relDay(seen).toLowerCase()}` : "you haven’t logged it yet");
-      if (ex) why.push(`${def.title} ${ex.paper} is in ${daysTo(ex.start)} days`);
-      return { key: s.key, subject: def.subject || def.title, title: s.name, sub: `${def.title} · ${s.topic.name}`, why: why.join(", ") + ".", n: picks.length };
+      const { s, def, misses, due, gap, seen, days, quiz } = picks[pickAt % picks.length];
+      const why = [];
+      if (syl.ratings[s.key]) why.push("Rated " + RAG_LABEL[syl.ratings[s.key]].toLowerCase());
+      if (quiz != null) why.push(quiz + "% in recent practice");
+      if (misses) why.push(misses + (misses === 1 ? " missed answer" : " missed answers"));
+      if (due) why.push(due + (due === 1 ? " card due" : " cards due"));
+      if (gap) why.push(gap + (gap === 1 ? " grade below target" : " grades below target"));
+      if (days != null) why.push(days === 0 ? "exam today" : "exam in " + days + (days === 1 ? " day" : " days"));
+      why.push(seen ? "last revised " + relDay(seen).toLowerCase() : "no session logged yet");
+      return { key: s.key, subject: def.subject || def.title, title: s.name, sub: def.title + " · " + s.topic.name, why: why.join(" · "), n: picks.length };
     }
     // Nothing rated yet: the subject with the nearest exam
     const ex = typeof nextExam === "function" ? nextExam() : null;
@@ -345,7 +348,7 @@
   function startSuggested(sg) {
     if (!sg) return;
     if (sg.view) { location.hash = "#" + sg.view; return; }
-    if (typeof ft !== "undefined" && ft.phase === "idle") { ft.subject = sg.subject; ft.topic = sg.title; }
+    if (typeof ft !== "undefined" && ft.phase === "idle") { ft.len = duration; ft.subject = sg.subject; ft.topic = sg.title; }
     goToSub(sg.key);
     if (typeof openFocus === "function") setTimeout(openFocus, 60);
   }
@@ -373,7 +376,7 @@
       : `<p class="gl-k">Exams</p><p class="gl-t">All done</p>`;
     const sg = suggestion();
     document.getElementById("gl-w-next").innerHTML = sg
-      ? `<p class="gl-k">Do this next</p><p class="gl-t">${esc(sg.title)}</p><p class="gl-s">${esc(sg.sub)}</p><button type="button" class="gl-go" data-g-start>${sg.view ? "Rate topics" : "Start a 25-minute session"}</button>`
+      ? `<p class="gl-k">Do this next</p><p class="gl-t">${esc(sg.title)}</p><p class="gl-s">${esc(sg.sub)}</p><button type="button" class="gl-go" data-g-start>${sg.view ? "Rate topics" : `Start a ${duration}-minute session`}</button>`
       : `<p class="gl-k">Do this next</p><p class="gl-s">Rate some topics to get a daily suggestion.</p>`;
   }
 
@@ -392,21 +395,29 @@
     const target = Math.max(15, Math.ceil(Math.max(0, settings.goalMins - (doneWeek - done)) / daysLeft / 5) * 5);
     const pct = Math.min(100, Math.round(done / target * 100));
     document.getElementById("gl-today-sub").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + (evs.length ? ` · ${evs.length} in the calendar` : "");
+    const exam = nextExam(), subject = exam && SUBJECTS.find(d => d.subject === exam.subject);
+    const confidence = subject && ragCounts(subsOf(subject));
     box.innerHTML = `
-      <div class="gl-hero glass">
+      <div class="gl-hero glass" style="--tone:${sg && typeof O_SUBJECT_COLOURS !== "undefined" ? O_SUBJECT_COLOURS[SUBJECTS.find(d => d.subject === sg.subject)?.view] || "#6556be" : "#6556be"}">
         <div class="gl-row"><p class="gl-k">Orbit suggests</p>${sg && sg.n > 1 ? `<button type="button" class="gl-chip" data-g-other>Something else</button>` : ""}</div>
         ${sg ? `<h2 class="gl-h2">${esc(sg.title)}</h2><p class="gl-s">${esc(sg.sub)}</p><p class="gl-why">${esc(sg.why)}</p>
-          ${sg.view ? "" : `<div class="gl-steps"><div><small>Step 1</small><b>Read the notes</b><span>about 5 min</span></div><div><small>Step 2</small><b>Test yourself</b><span>about 10 min</span></div><div><small>Step 3</small><b>Rate it again</b><span>1 min</span></div></div>`}
-          <div class="gl-row gl-acts"><button type="button" class="gl-go" data-g-start>${sg.view ? "Rate topics" : "Start · 25 min"}</button>${sg.key ? `<button type="button" class="gl-ghost" data-g-notes>Just the notes</button>` : ""}</div>`
+          ${sg.view ? "" : `<div class="gl-steps"><div><small>Step 1</small><b>Read the notes</b><span>${duration === 10 ? 2 : 5} min</span></div><div><small>Step 2</small><b>Test yourself</b><span>${duration === 10 ? 7 : 19} min</span></div><div><small>Step 3</small><b>Rate it again</b><span>1 min</span></div></div>`}
+          <div class="gl-row gl-acts"><button type="button" class="gl-chip" data-duration>${duration === 25 ? "I have 10 minutes" : "Use 25 minutes"}</button><button type="button" class="gl-go" data-g-start>${sg.view ? "Rate topics" : "Start · " + duration + " min"}</button>${sg.key ? `<button type="button" class="gl-ghost" data-g-notes>Just the notes</button>` : ""}</div>`
         : `<p class="gl-s">Nothing to suggest yet.</p>`}
       </div>
       <div class="gl-col">
-        <div class="gl-card glass">
+        <div class="gl-row gl-edit">${["Week","Exam","Calendar","Stats"].map(name => `<button class="gl-chip" data-widget="${name}" aria-pressed="${!widgets.has(name)}">${name}</button>`).join("")}</div>
+        ${widgets.has("Week") ? "" : `<a class="gl-card glass" href="#study-log"><p class="gl-k">This week · ${fmtTime(doneWeek)}</p><div class="day-map">${week.map((date,i) => {
+          const m = minutesOn(date);
+          return `<span style="--heat:${Math.min(1,m/60)}" title="${date}"><b>${"MTWTFSS"[i]}</b>${m}m</span>`;
+        }).join("")}</div></a>`}
+        ${!widgets.has("Exam") && exam ? `<a class="gl-card glass" href="#exams"><p class="gl-k">Next exam · ${daysTo(exam.start)} days</p><p class="gl-t">${esc(exam.subject)} ${esc(exam.paper)}</p><p class="gl-s">${confidence?.rated ? confidence.score + "% subject confidence" : "No confidence ratings yet"}</p></a>` : ""}
+        <div class="gl-card glass" ${widgets.has("Calendar") ? "hidden" : ""}>
           <div class="gl-row"><p class="gl-k">In the calendar today</p><a class="gl-link" href="#calendar">Calendar</a></div>
           ${evs.length ? `<ul class="gl-tl">${evs.map(e => `<li><span>${esc(e.time || "All day")}</span><i></i><b>${esc(e.title)}</b></li>`).join("")}</ul>`
             : `<p class="gl-s">Nothing planned. <a class="gl-link" href="#plan">Plan your week</a></p>`}
         </div>
-        <div class="gl-two">
+        <div class="gl-two" ${widgets.has("Stats") ? "hidden" : ""}>
           <button type="button" class="gl-card glass gl-stat" data-g-cards><p class="gl-k">Cards ready</p><p class="gl-big">${due === null ? "–" : due}</p><p class="gl-s">${due ? `about ${Math.max(1, Math.round(due * .4))} min` : "spaced review"}</p></button>
           <a class="gl-card glass gl-stat" href="#study-log"><p class="gl-k">Studied today</p><p class="gl-big">${fmtTime(done)}</p><span class="gl-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><p class="gl-s">${done >= target ? "Target done" : `target about ${fmtTime(target)}`}</p></a>
         </div>
@@ -448,7 +459,19 @@
     });
   }
   home.addEventListener("click", e => {
-    if (e.target.closest("[data-g-start]")) startSuggested(suggestion());
+    const toggle = e.target.closest("[data-widget]");
+    if (toggle) {
+      const name = toggle.dataset.widget;
+      if (widgets.has(name)) widgets.delete(name); else widgets.add(name);
+      try { localStorage.setItem("orbit-hidden-widgets", JSON.stringify([...widgets])); } catch {}
+      drawP2();
+      home.querySelector('[data-widget="' + name + '"]').focus({preventScroll:true});
+    } else if (e.target.closest("[data-duration]")) {
+      duration = duration === 25 ? 10 : 25;
+      pickAt = 0;
+      drawP2();
+      home.querySelector("[data-duration]")?.focus({preventScroll:true});
+    } else if (e.target.closest("[data-g-start]")) startSuggested(suggestion());
     else if (e.target.closest("[data-g-notes]")) { const sg = suggestion(); if (sg && sg.key) goToSub(sg.key); }
     else if (e.target.closest("[data-g-other]")) { pickAt++; drawHome(); }
     else if (e.target.closest("[data-g-cards]")) { if (typeof startStudy === "function") startStudy("all:", "cards", "due"); }

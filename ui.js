@@ -64,21 +64,11 @@
   function showMe(me) {
     if (!me) return;
     const initials = OrbitUtil.initials(me.name);
-    if (!window.orbitProfile) document.querySelectorAll(".o-avatar").forEach(a => (a.textContent = initials));
+    document.querySelectorAll(".o-avatar").forEach(a => (a.textContent = initials));
     avatar.title = `${me.name} · ${me.email}`;
     foot.querySelector(".o-acct-who").innerHTML = `<b>${escH(me.name)}</b><span>${escH(me.email)}</span>`;
   }
   if (window.orbitAuth) window.orbitAuth.me().then(showMe).catch(() => {});
-  /* With a Social profile, show its picture and name instead of initials */
-  function showProfile(p) {
-    if (!p || !window.orbitSocial || !window.orbitSocial.avatar) return;
-    const pic = window.orbitSocial.avatar(p);
-    document.querySelectorAll(".o-avatar").forEach(a => { a.innerHTML = pic; a.classList.add("has-pic"); });
-    const who = foot.querySelector(".o-acct-who b");
-    if (who) who.textContent = p.display_name;
-  }
-  addEventListener("orbit-profile", e => showProfile(e.detail));
-  if (window.orbitProfile) showProfile(window.orbitProfile);
   // Keep in step when the name changes in Settings
   new MutationObserver(() => {
     const n = document.getElementById("acct-name");
@@ -210,7 +200,6 @@ const O_SUBJECT_COLOURS = {
         const n = evStore.events.filter(e => e.date === today()).length;
         return n ? String(n) : "";
       }
-      if (id === "social" && window.orbitSocial) return window.orbitSocial.badge() || "";
     } catch (e) {}
     return "";
   }
@@ -512,18 +501,14 @@ const O_SUBJECT_COLOURS = {
     const by = {}; sess.forEach(s => (by[s.subject] = (by[s.subject] || 0) + (+s.minutes || 0)));
     const top = Object.entries(by).sort((x, y) => y[1] - x[1]);
     const days = new Set(sess.map(s => s.date)).size;
-    let cards = null;
-    try { const cl = window.orbitSocial && window.orbitSocial.cardDays && window.orbitSocial.cardDays(); if (cl) cards = Object.entries(cl).filter(([k]) => k >= a && k <= b).reduce((x, [, n]) => x + n, 0); } catch (e) {}
     let conf = null;
     try { if (typeof ALL_SUBS !== "undefined" && typeof ragCounts === "function") conf = ragCounts(ALL_SUBS).score; } catch (e) {}
-    let rank = null;
-    try { rank = window.orbitSocial && window.orbitSocial.rank && window.orbitSocial.rank(); } catch (e) {}
     const now = new Date(), wk = new Date(now); wk.setDate(now.getDate() + 7);
     const ahead = [
       ...(typeof EXAMS !== "undefined" ? EXAMS.filter(x => x.start > now && x.start < wk).map(x => ({ d: x.start, t: `${x.subject} ${x.paper}`, k: "Exam" })) : []),
       ...(typeof evStore !== "undefined" ? evStore.events.filter(e => e.date >= isoD(now) && e.date <= isoD(wk) && e.type !== "revision").map(e => ({ d: new Date(e.date + "T12:00"), t: e.title, k: (typeof EV_TYPES !== "undefined" && EV_TYPES[e.type]) || "Event" })) : [])
     ].sort((x, y) => x.d - y.d).filter((x, i, arr) => arr.findIndex(y => y.t === x.t && +y.d === +x.d) === i).slice(0, 5);
-    return { A, B, mins, pmins, sessions: sess.length, days, top, cards, conf, rank, ahead };
+    return { A, B, mins, pmins, sessions: sess.length, days, top, conf, ahead };
   }
   function render() {
     const wkKey = range(-1)[0];
@@ -539,8 +524,8 @@ const O_SUBJECT_COLOURS = {
       <div class="o-recap-stats">
         <div><b>${d.mins ? fmtM(d.mins) : "0m"}</b><span>Studied${delta === null ? "" : ` · <em class="${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta)}%</em> vs week before`}</span></div>
         <div><b>${d.days}<small>/7</small></b><span>Days you studied · ${d.sessions} session${d.sessions === 1 ? "" : "s"}</span></div>
-        <div><b>${d.cards === null ? "–" : d.cards.toLocaleString("en-GB")}</b><span>Flashcards reviewed</span></div>
-        <div><b>${d.rank ? `#${d.rank.pos}<small> of ${d.rank.of}</small>` : d.conf === null ? "–" : d.conf + "%"}</b><span>${d.rank ? "Among your friends" : "Overall confidence"}</span></div>
+        <div><b>${d.top.length}</b><span>Subjects studied</span></div>
+        <div><b>${d.conf === null ? "–" : d.conf + "%"}</b><span>Overall confidence</span></div>
       </div>
       <div class="o-recap-cols">
         <div><h3>Where your time went</h3>${d.top.length ? `<ul class="o-recap-bars">${d.top.slice(0, 5).map(([s, m]) => `<li><span>${escH(s)}</span><i style="--w:${Math.round(m / d.top[0][1] * 100)}%"></i><b>${fmtM(m)}</b></li>`).join("")}</ul>` : `<p class="o-dim">No sessions logged last week. This week is a fresh start.</p>`}</div>

@@ -113,7 +113,7 @@ async function fakeSupabase(route) {
 const session = () => ({ access_token: "test-token", refresh_token: "test-refresh", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24, user: USER });
 
 /* ---------- running the checks ---------- */
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } });
 await context.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
 await context.route(SB + "/**", fakeSupabase);
@@ -750,8 +750,7 @@ await check("Glass: the rail, group tabs, Home pages, Subjects panel and every p
   await pg.evaluate(() => { location.hash = "#settings"; });
   await pg.waitForSelector("#pp-sec-rail", { timeout: 5000 });
   if (await pg.$('[data-pref="ui"]')) throw new Error("Settings still offers the old Look choice");
-  // Settings → Sidebar: take Social off, move Plan down, add the Guide, then put it back
-  await pg.click('#pp-sec-rail [data-rc="social"] .gl-rc-sw');
+  if (await pg.$('[data-place="social"], [data-rc="social"], #view-social')) throw new Error("Social still present");
   await pg.click('#pp-sec-rail [data-rc="plan"] [data-rc-move="1"]');
   await pg.click('#pp-sec-rail [data-rc="guide"] .gl-rc-sw');
   const railNow = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
@@ -762,7 +761,7 @@ await check("Glass: the rail, group tabs, Home pages, Subjects panel and every p
   if (railAll !== await pg.$$eval(".gl-rail > [data-place]", as => as.length)) throw new Error("Not everything could go on the sidebar: " + railAll);
   await pg.click("#pp-sec-rail [data-rc-reset]");
   const railBack = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
-  if (railBack !== "home,plan,subjects,exams,progress,social") throw new Error("The sidebar after reset: " + railBack);
+  if (railBack !== "home,plan,subjects,exams,progress") throw new Error("The sidebar after reset: " + railBack);
   await ctx.close();
 });
 await check("someone who had chosen the old Original look gets Glass, and the old settings are tidied away", async () => {

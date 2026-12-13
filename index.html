@@ -37,11 +37,10 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <meta name="apple-mobile-web-app-title" content="Orbit">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="account.css?v=f863a7c262">
-<link rel="stylesheet" href="social.css?v=45986e6520">
 <script src="util.js?v=55a7a27466"></script>
 <script src="config.js" defer></script>
 <script src="supabase.js?v=59d39487c3" defer></script>
-<script src="account.js?v=eac1bded7f" defer></script>
+<script src="account.js?v=74d34a0ba2" defer></script>
 <link rel="stylesheet" href="app.css?v=6f91c2dd70">
 <link rel="stylesheet" href="ui.css?v=eff776df1d">
 <link rel="stylesheet" href="prefs.css?v=0cc2f942e4">
@@ -60,8 +59,8 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <link rel="stylesheet" href="minimal.css?v=b0e402797f">
 <link rel="stylesheet" href="practice.css?v=5cbe55869c">
 <link rel="stylesheet" href="notes.css?v=5a2bd10d76">
-<link rel="stylesheet" href="glass.css?v=fe2b908379">
-<script src="prefs.js?v=2ac82ae54c"></script>
+<link rel="stylesheet" href="glass.css?v=6d15d6189c">
+<script src="prefs.js?v=f52fd725f6"></script>
 <script src="phone.js?v=d0b9d5e490"></script>
 </head>
 <body id="o">
@@ -226,7 +225,6 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
     </div>
   </section>
 
-  <section class="view" id="view-social" hidden></section>
 
   <section class="view" id="view-guide" hidden>
     <nav class="seg gx-tabs" id="gd-seg" role="tablist" aria-label="Guide sections"><button type="button" role="tab" data-seg="start" data-gdtab="start" aria-selected="true">Start</button><button type="button" role="tab" data-seg="subjects" data-gdtab="subjects" aria-selected="false">Subjects</button><button type="button" role="tab" data-seg="tutors" data-gdtab="tutors" aria-selected="false">Tutors</button><button type="button" role="tab" data-seg="exam" data-gdtab="exam" aria-selected="false">Exam day</button></nav>
@@ -448,7 +446,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
   <div class="sheet glass ft-sheet" role="dialog" aria-modal="true" aria-labelledby="ft-title">
     <div class="sheet-grab"></div>
     <div class="prefs-head">
-      <div><p class="eyebrow" id="ft-state">Ready</p><h2 id="ft-title">Focus timer</h2></div>
+      <div><p class="eyebrow" id="ft-state">Ready</p><h2 id="ft-title">Focus timer</h2><button type="button" class="chip sm" id="ft-expand" aria-pressed="false">Full screen</button></div>
       <button type="button" class="icon-btn" data-fclose aria-label="Close focus timer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="ft-dial">
@@ -458,7 +456,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
     <p class="ft-blocks" id="ft-blocks"></p>
     <div id="ft-setup">
       <div class="pref-group"><h3>Focus</h3><div class="chips">
-        <button type="button" class="chip" data-ftk="len" data-ftv="15">15 min</button><button type="button" class="chip" data-ftk="len" data-ftv="25">25 min</button><button type="button" class="chip" data-ftk="len" data-ftv="45">45 min</button><button type="button" class="chip" data-ftk="len" data-ftv="60">60 min</button>
+        <button type="button" class="chip" data-ftk="len" data-ftv="10">10 min</button><button type="button" class="chip" data-ftk="len" data-ftv="15">15 min</button><button type="button" class="chip" data-ftk="len" data-ftv="25">25 min</button><button type="button" class="chip" data-ftk="len" data-ftv="45">45 min</button><button type="button" class="chip" data-ftk="len" data-ftv="60">60 min</button>
       </div></div>
       <div class="pref-group"><h3>Break</h3><div class="chips">
         <button type="button" class="chip" data-ftk="brk" data-ftv="5">5 min</button><button type="button" class="chip" data-ftk="brk" data-ftv="10">10 min</button><button type="button" class="chip" data-ftk="brk" data-ftv="15">15 min</button>
@@ -537,7 +535,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="notes/g9-psychology.js?v=fac00ecfed" data-for="psychology"></script>
 <script src="notes/videos-science.js?v=022e8f7950" data-for="biology chemistry physics"></script>
 </template>
-<script src="app.js?v=c46040836e" defer></script>
+<script src="app.js?v=7b4fd8781c" defer></script>
 <script src="spanish-verbs.js?v=e1cfb091c1" defer></script>
 <script src="spanish-data.js?v=29e02a1a8d" defer></script>
 <script src="spanish.js?v=c768bf1c5e" defer></script>
@@ -575,9 +573,8 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
   sync();
 })();
 </script>
-<script src="social.js?v=07887418b6" defer></script>
 <script src="plan.js?v=c86027b323" defer></script>
-<script src="ui.js?v=622b0c31de" defer></script>
+<script src="ui.js?v=92e6c0d991" defer></script>
 <script src="home-orbit.js?v=8b6d94f269" defer></script>
 <script src="revision-data.js?v=cb36d088e4" defer></script>
 <script src="revision.js?v=cb3fcc7714" defer></script>
@@ -588,10 +585,10 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="labs.js?v=43df7a5617" defer></script>
 <script src="labels.js?v=07435b2bc8" defer></script>
 <script src="vault-ink.js?v=a2973cb431" defer></script>
-<script src="vault.js?v=b9f70e2eb0" defer></script>
-<script src="practice.js?v=d16154eab5" defer></script>
+<script src="vault.js?v=ac3896ed42" defer></script>
+<script src="practice.js?v=6f4926bff4" defer></script>
 <script src="tests.js?v=1cf003baf7" defer></script>
 <script src="nav.js?v=068554f4ef" defer></script>
-<script src="glass.js?v=6e065f762b" defer></script>
+<script src="glass.js?v=c2f370663d" defer></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-8f6e18be";
+const CACHE = "orbit-14d65f48";
 const SHELL = [
   "./",
   "index.html",
@@ -18,15 +18,15 @@ const SHELL = [
   "icon-512.png",
   "manifest.webmanifest",
   "account.css?v=f863a7c262",
-  "account.js?v=eac1bded7f",
+  "account.js?v=74d34a0ba2",
   "app.css?v=6f91c2dd70",
-  "app.js?v=c46040836e",
+  "app.js?v=7b4fd8781c",
   "fc.css?v=373c2b61a0",
   "fonts.css?v=c199887188",
   "fun.css?v=88d80007f4",
   "fun.js?v=f1b240feb6",
-  "glass.css?v=fe2b908379",
-  "glass.js?v=6e065f762b",
+  "glass.css?v=6d15d6189c",
+  "glass.js?v=c2f370663d",
   "home-orbit.js?v=8b6d94f269",
   "labels.js?v=07435b2bc8",
   "labs.js?v=43df7a5617",
@@ -39,9 +39,9 @@ const SHELL = [
   "plan.css?v=af4981b052",
   "plan.js?v=c86027b323",
   "practice.css?v=5cbe55869c",
-  "practice.js?v=d16154eab5",
+  "practice.js?v=6f4926bff4",
   "prefs.css?v=0cc2f942e4",
-  "prefs.js?v=2ac82ae54c",
+  "prefs.js?v=f52fd725f6",
   "psy-studies-data.js?v=6bb9c5a3e7",
   "psy-studies-data2.js?v=c75acc64ad",
   "psy-studies.css?v=27dcbd8ea0",
@@ -50,8 +50,6 @@ const SHELL = [
   "revision-data.js?v=cb36d088e4",
   "revision.css?v=617b926ecb",
   "revision.js?v=cb3fcc7714",
-  "social.css?v=45986e6520",
-  "social.js?v=07887418b6",
   "spanish-data.js?v=29e02a1a8d",
   "spanish-verbs.js?v=e1cfb091c1",
   "spanish.css?v=55ab4688ed",
@@ -61,11 +59,11 @@ const SHELL = [
   "tests.css?v=f70bb11f24",
   "tests.js?v=1cf003baf7",
   "ui.css?v=eff776df1d",
-  "ui.js?v=622b0c31de",
+  "ui.js?v=92e6c0d991",
   "util.js?v=55a7a27466",
   "vault-ink.js?v=a2973cb431",
   "vault.css?v=d5eb802830",
-  "vault.js?v=b9f70e2eb0"
+  "vault.js?v=ac3896ed42"
 ];
 /* stamp:end */
 

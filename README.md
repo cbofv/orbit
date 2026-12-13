@@ -14,7 +14,7 @@ Orbit study planner as a free website with accounts.
    create it.
 2. When it's ready, open **SQL Editor** → **New query**. Paste in everything from
    [`supabase/setup.sql`](supabase/setup.sql) and click **Run**. You should see "Success".
-   That one file sets up everything: saving, Social and the Vault.
+   That one file sets up everything: saving and the Vault.
 
 ### 2. Connect the site to it
 1. In Supabase, find your **Project URL** and **publishable key** (older projects call it
@@ -54,8 +54,7 @@ This makes the links in confirmation and password-reset emails take people back 
 - **Settings → Account** shows when you joined, how you sign in and whether everything has synced. You can
   change your name, email (confirmed by links sent to both addresses) or password, sign out of every device
   at once, download or restore a backup, or delete your account.
-- **Display name:** Settings → You → **Edit name**, at the top of Settings (or the Display name field in Social →
-  Profile). It's one name everywhere: Home, the top bar, Settings and Social.
+- **Display name** — Settings → You → Edit name.
 - **Profile pictures** are two initials, warm stone on black, taken from the display name ("Charlie Orchard" is CO,
   a single name uses its first two letters).
 - **The sign-in page** follows your device’s light or dark mode, can show or hide your password, rates new
@@ -88,33 +87,6 @@ deletes anyone's work. Until you do, the site still works, it just saves the old
   both kept, and only if both changed the very same thing does the later one win. A message says
   when a merge happened.
 - Pages you've opened before also load offline, showing what was last saved.
-
-## Social (optional)
-
-The **Social** tab lets friends revise together:
-- **The Neighbourhood**: a 3D plaza where glossy tiles float above a grid floor and you and your friends appear as profile pins around them, with the latest notes in speech bubbles. Drag to look around and zoom with the − / + controls. Click a tile to open that section, or click a person to see their week, badges and latest note, then message or cheer them.
-- **Messages**: private one-to-one chats between friends, with unread counts and "Seen".
-- **Leaderboards**: flashcards reviewed this week, cards mastered, study time and streaks, for you and your friends.
-- **Notice board**: short friends-only posts with cheers.
-- **Friends**: add people by their exact @handle, then accept or decline requests.
-- **Profile**: choose your display name, handle and status. Your picture is your initials.
-- **Badges** (admins only): give Crown, Diamond, Star, Laurel, Flame and Heart badges with a note, or take them back. Badges show next to names, and someone's top badge sits on their profile pin in the plaza.
-
-**Privacy:** nothing is public. People can only find you by typing your exact handle. Only accepted friends see your notes, stats, badges or online status, and only friends can message you. Shared stats are study time, streak, top subject and flashcard counts, never grades or ratings.
-
-### Setup
-Social is set up by [`supabase/setup.sql`](supabase/setup.sql) along with everything else.
-**Make yourself an admin** (to give badges, post announcements and add Vault papers): run this line
-in the SQL Editor, with the email you sign in with:
-```sql
-insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;
-```
-Then reload the site. A **Badges** tab appears in Social.
-
-### More in Social
-- **Study rooms**: open a room, and friends can see and join it. When you press Start, everyone gets the same countdown, and when it ends the time is logged to each person's Study log.
-- **Admin tab** (admins only): an overview of accounts and activity, **announcements** shown as a banner at the top of the site for everyone (with an end date), and badges.
-- **Notifications**: turn them on in Social → Profile. You get alerts for new messages, friend requests, badges and friends' study rooms while Orbit is open in a tab or installed as an app. The tab title and icon also show a count.
 
 ## Papers: the Vault and logged papers
 **Papers** (one icon in the dock) has two tabs: **The Vault**, for papers you answer on the site, and **Logged
@@ -246,7 +218,7 @@ in a Spanish voice. Both use the voices built into your device, so nothing is se
 
 ## Planning and recap
 - **What should I do now? → Plan my day**: choose 1 to 4 hours and get a set of focused sessions across subjects, chosen by exam dates and weak topics, with breaks. **Start** runs the focus timer (which logs the session), and **Add to calendar** saves the plan.
-- **Weekly recap**: shown on Home from Monday to Wednesday (or from **Weekly recap** next to Insights). It covers time studied versus the week before, days studied, flashcards reviewed, where your time went, your rank among friends and what's coming up.
+- **Weekly recap**: shown on Home from Monday to Wednesday (or from **Weekly recap** next to Insights). It covers time studied versus the week before, days studied, subjects studied, where your time went and what's coming up.
 
 ## Look and navigation
 - **Home is a 3D solar system.** Each subject is a glowing white planet going round a central sun, in the usual
@@ -420,7 +392,6 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 | `home-orbit.js` | Home's 3D solar system: one planet per subject, growing with confidence |
 | `util.js` | Small helpers every script shares (such as making text safe to show) |
 | `supabase.js` | Supabase's browser library (v2.117.2), kept in the repo so the site has no outside dependencies |
-| `social.js`, `social.css` | The Social tab and The Neighbourhood |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png` | Installable app: manifest, offline support and icons |
 | `ui.js`, `ui.css` | The interface layer: header and subject page extras |
 | `dock.js`, `minimal.css` | The dock, search panel and the minimal look (loaded last) |

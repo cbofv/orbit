@@ -12,7 +12,6 @@ const TABS = [
   { id: "study-log", label: "Study log" },
   { id: "quests", label: "Quests" },
   { id: "guide", label: "The Guide" },
-  { id: "social", label: "Social" },
   { id: "settings", label: "Settings" },
   { id: "practicals", label: "Practicals lab", noDock: true }, // reached from each science's Practicals lab tab
   { id: "games", label: "Games" },
@@ -46,7 +45,6 @@ const NAV_ICONS = {
   orbit: '<path d="M12 21v-6"/><circle cx="12" cy="9.5" r="5.5"/><circle cx="10" cy="9" r=".9"/><circle cx="14" cy="11" r=".9"/><path d="M8 21h8"/>',
   quests: '<path d="M6 21V4"/><path d="M6 4.5c4-2.5 7 2.5 12 0v8.5c-5 2.5-8-2.5-12 0"/>',
   guide: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
-  social: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="8" r="2.6"/><path d="M15.5 13.2c.4-.1.7-.1 1-.1 2.3 0 4.1 1.5 4.6 4.4"/>',
   "english-lit": '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
   "religious-studies": '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
   psychology: '<path d="M12 5.5a3.5 3.5 0 0 0-6.4 1.9A3.3 3.3 0 0 0 5 13.6a3.4 3.4 0 0 0 4 4.4 3 3 0 0 0 3 1.5V5.5zM12 5.5a3.5 3.5 0 0 1 6.4 1.9 3.3 3.3 0 0 1 .6 6.2 3.4 3.4 0 0 1-4 4.4 3 3 0 0 1-3 1.5"/>',
@@ -8932,21 +8930,51 @@ function dayHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++)
 function lastOpened() {
   try { const x = JSON.parse(localStorage.getItem("orbit-last") || "null"); return x && subByKey(x.key) ? x : null; } catch (e) { return null; }
 }
-function reviseNext(n) {
-  const RAG_WEIGHT = { red: 3, amber: 2 };
-  const today = iso(new Date());
-  const soon = {};
-  upcomingEvents().filter(e => (e.type === "exam" || e.type === "mock") && e.subject).forEach(e => {
-    const d = daysBetween(today, e.date);
-    if (soon[e.subject] === undefined) soon[e.subject] = d;
-  });
-  return ALL_SUBS.filter(s => RAG_WEIGHT[syl.ratings[s.key]])
-    .map(s => {
-      const def = s.topic.def, subj = def.subject || def.title, d = soon[subj];
-      const urgency = d === undefined ? 0 : d <= 14 ? 2 : d <= 45 ? 1 : 0;
-      return { s, def, score: RAG_WEIGHT[syl.ratings[s.key]] * 2 + urgency * 2 + dayHash(s.key + today) * 2.5 };
-    })
-    .sort((a, b) => b.score - a.score).slice(0, n);
+function reviseNext(n, minutes = 25) {
+  const today = iso(new Date()), soon = new Map(), last = new Map(), evidence = new Map();
+  for (const e of upcomingEvents()) {
+    if (!["exam", "mock"].includes(e.type) || !e.subject) continue;
+    const days = daysBetween(today, e.date);
+    if (days >= 0 && days < (soon.get(e.subject) ?? Infinity)) soon.set(e.subject, days);
+  }
+  for (const exam of EXAMS) {
+    if (exam.end <= new Date()) continue;
+    const days = Math.max(0, daysBetween(today, iso(exam.start)));
+    if (days < (soon.get(exam.subject) ?? Infinity)) soon.set(exam.subject, days);
+  }
+  for (const x of store.sessions) {
+    const key = x.subject + "|" + (x.topic || "").trim().toLowerCase();
+    if (x.date <= today && x.date > (last.get(key) || "")) last.set(key, x.date);
+  }
+  if (STUDY_READY) for (const card of buildCards()) {
+    const miss = syl.miss[card.id], due = isDueCard(card, today);
+    if (!miss && !due) continue;
+    for (const key of card.subKeys) {
+      const a = evidence.get(key) || { misses: 0, due: 0 };
+      a.misses += miss?.n || 0;
+      a.due += Number(due);
+      evidence.set(key, a);
+    }
+  }
+  const marks = window.orbitPracticeMarks?.() || new Map();
+  const gaps = new Map(DATA.subjects.map(sub => {
+    const grade = latestFor(sub)?.grade, target = targetFor(sub);
+    return [sub, grade != null && target != null ? Math.max(0, target - grade) : 0];
+  }));
+  return ALL_SUBS.map(s => {
+    const def = s.topic.def, sub = def.subject || def.title, days = soon.get(sub);
+    const seen = last.get(sub + "|" + s.name.trim().toLowerCase());
+    const { misses = 0, due = 0 } = evidence.get(s.key) || {};
+    const gap = gaps.get(sub) || 0, result = marks.get(s.key);
+    const quiz = result ? Math.round(100 * result.got / result.total) : null;
+    // Cap each signal so a single large deck cannot dominate the queue.
+    const confidence = { red: 6, amber: 4, green: 0 }[syl.ratings[s.key]] ?? 1;
+    const score = confidence + (quiz == null ? 0 : (75 - quiz) / 20) + (days <= 14 ? 4 : days <= 45 ? 2 : 0)
+      + Math.min(4, misses * 1.5) + Math.min(3, due * (minutes <= 10 ? 1 : .4))
+      + Math.min(2, gap) + (seen ? Math.min(2, daysBetween(seen, today) / 7) : 1)
+      - (seen === today ? 5 : 0) + dayHash(s.key + today) * .4;
+    return { s, def, score, misses, due, gap, seen, days, quiz };
+  }).sort((a, b) => b.score - a.score).slice(0, n);
 }
 function todayISO() { return iso(new Date()); }
 /* Home's solar system: each subject is a planet that grows with its confidence score */
@@ -9445,6 +9473,11 @@ const ft = { len: 25, brk: 5, subject: DATA.subjects[0], topic: "", phase: "idle
 try { Object.assign(ft, JSON.parse(localStorage.getItem(FT_KEY) || "{}")); } catch (e) {}
 const ftSave = () => { try { localStorage.setItem(FT_KEY, JSON.stringify(ft)); } catch (e) {} };
 let ftTick = null;
+$("ft-expand").addEventListener("click", e => {
+  const expanded = ftEl.classList.toggle("immersive");
+  e.currentTarget.setAttribute("aria-pressed", String(expanded));
+  e.currentTarget.textContent = expanded ? "Exit full screen" : "Full screen";
+});
 const ftEl = $("focus"), ftPill = $("ft-pill");
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const ftLeft = () => ft.paused ? ft.left : ft.end - Date.now();
