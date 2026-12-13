@@ -1572,15 +1572,11 @@ function quoteCard(q, i, showTopic) {
     </div></div></div></div>
   </div>`;
 }
-function notesHTML(s) {
-  const def = s.topic.def;
-  const n = (NOTES[s.topic.id] || {})[s.name];
-  const qs = QUOTES.filter(q => q.t === s.topic.id && (s.name === def.allQuotesSub || q.tags.includes(s.name)));
-  if (!n && !qs.length) return notesReady(def.view) ? '<p class="empty">Notes for this are on the way.</p>' : '<p class="empty notes-loading">Loading the notes…</p>';
-  return '<div class="notes">' +
-    (n ? `<p class="note-sum">${n.s}</p>${pointsHTML(n)}${moreHTML(n)}${n.g9 ? `<div class="g9">${G9}<p>${n.g9}</p></div>` : ''}` : '') +
-    (qs.length ? `<p class="block-label q-label">${def.quoteTab} <span class="muted">· ${qs.length} · tap one to analyse</span></p><div class="qlist">${qs.map((q, i) => quoteCard(q, i, false)).join('')}</div>` : '') +
-    '</div>';
+function notesPlaceholder() {
+  return `<section class="notes notes-soon glass">
+    <h2>Notes coming soon</h2>
+    <button type="button" class="primary" data-back><span aria-hidden="true">←</span> Back to topics</button>
+  </section>`;
 }
 
 /* ---------- Building a subject page ---------- */
@@ -1817,12 +1813,13 @@ function renderSubjectDetail(def, animate) {
     <div class="sd-bar"><button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button></div>
     <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
     <h1 class="page-title">${esc(s.name)}</h1>
+    ${notesPlaceholder()}
     ${videoBtn("sub", s)}
     <div class="field"><span>How confident are you?</span>
       <div class="chips rag">${["red", "amber", "green"].map(k => `<button type="button" class="chip" data-set="${k}" aria-pressed="${r === k}"><i class="dot ${k}"></i>${RAG_LABEL[k]}</button>`).join("")}</div>
     </div>
     ${typeof window.vaultTopicLink === "function" ? window.vaultTopicLink(s.key) : ""}
-    ${def.detailBody ? def.detailBody(s) : detailTools(def, s) + (def.ui.blurtDetail === s.key ? `<div class="bl-detail"><div class="bl-tools"><span class="muted">Blurting: tap a hidden line to reveal it</span><button type="button" class="chip sm" data-blall="1">Reveal all</button><button type="button" class="chip sm" data-blreset="1">Hide again</button></div>${blurtify(plainNotes(s)) || '<p class="empty">Notes for this are on the way.</p>'}</div>` : notesHTML(s))}
+    ${def.detailBody ? def.detailBody(s) : detailTools(def, s) + (def.ui.blurtDetail === s.key ? `<div class="bl-detail"><div class="bl-tools"><span class="muted">Blurting: tap a hidden line to reveal it</span><button type="button" class="chip sm" data-blall="1">Reveal all</button><button type="button" class="chip sm" data-blreset="1">Hide again</button></div>${blurtify(plainNotes(s)) || '<p class="empty">Notes for this are on the way.</p>'}</div>` : "")}
     <p class="block-label">Study logged</p>
     ${matches.length ? matches.map(x => `<div class="entry"><i class="dot ${x.rag || "none"}"></i><div class="main"><div class="topic">${esc(x.topic)}</div><div class="meta">${relDay(x.date)}</div></div><span class="dur">${fmtTime(x.minutes)}</span><span></span></div>`).join("") : `<p class="empty" style="margin-top:0">Nothing logged for this yet.</p>`}
     <button type="button" class="chip" data-logsub style="margin-top:14px">+ Log a session on this</button>
@@ -4737,19 +4734,11 @@ function ladderFor(key, seed) {
   return plan.map((d, i) => genItem(key, d, seed + i * 104729)).filter(Boolean);
 }
 function detailBody(s) {
-  const key = keyOfSub(s), n = (MXN[s.topic.id] || {})[s.name], hasGen = !!G[key];
+  const key = keyOfSub(s), hasGen = !!G[key];
+  if (!hasGen) return "";
   const st = DS[key] || (DS[key] = { mseed: 1000 + key.length * 31, lseed: newSeed() });
   if (hasGen && !st.ladder) st.ladder = newSet(ladderFor(key, st.lseed));
   let h = '';
-  if (n) {
-    h += `<div class="notes mx-notes"><p class="note-sum">${n.s}</p>
-      <div class="note-sec"><h3>${hasGen ? 'Method' : 'Key points'}</h3><ol class="mx-steps">${n.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
-      ${n.facts ? `<div class="note-sec"><h3>Know these</h3><ul class="note-points">${n.facts.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
-      ${figHTML(n, '')}
-      ${moreHTML(n)}
-      ${n.tip ? `<div class="g9">${G9}<p>${n.tip}</p></div>` : ''}</div>`;
-  }
-  if (!hasGen) return h || '<p class="empty">Notes for this are on the way.</p>';
   const ex1 = genItem(key, 2, st.mseed), ex2 = genItem(key, 4, st.mseed + 17);
   const model = it => it ? `<div class="mx-model">${dots(it.d)}<div class="mxq-q">${it.q}</div><ol class="mx-work">${it.w.map(x => `<li>${x}</li>`).join('')}</ol><p class="mx-ans"><span class="mx-k">Answer</span> ${it.a}</p></div>` : '';
   h += `<div class="mx-block"><div class="mx-bh"><p class="block-label">Model answers</p><button type="button" class="chip sm" data-mx="model">Another example</button></div>${model(ex1)}${model(ex2)}</div>`;
@@ -5909,19 +5898,11 @@ function ladderFor(key, seed) {
   return plan.map((d, i) => genItem(key, d, seed + i * 104729)).filter(Boolean);
 }
 function detailBody(s) {
-  const key = keyOfSub(s), n = (MXN[s.topic.id] || {})[s.name], hasGen = !!G[key];
+  const key = keyOfSub(s), hasGen = !!G[key];
+  if (!hasGen) return "";
   const st = DS[key] || (DS[key] = { mseed: 1000 + key.length * 31, lseed: newSeed() });
   if (hasGen && !st.ladder) st.ladder = newSet(ladderFor(key, st.lseed));
   let h = '';
-  if (n) {
-    h += `<div class="notes mx-notes"><p class="note-sum">${n.s}</p>
-      <div class="note-sec"><h3>${hasGen ? 'Method' : 'Key points'}</h3><ol class="mx-steps">${n.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
-      ${n.facts ? `<div class="note-sec"><h3>Know these</h3><ul class="note-points">${n.facts.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
-      ${figHTML(n, '')}
-      ${moreHTML(n)}
-      ${n.tip ? `<div class="g9">${G9}<p>${n.tip}</p></div>` : ''}</div>`;
-  }
-  if (!hasGen) return h || '<p class="empty">Notes for this are on the way.</p>';
   const ex1 = genItem(key, 2, st.mseed), ex2 = genItem(key, 4, st.mseed + 17);
   const model = it => it ? `<div class="mx-model">${dots(it.d)}<div class="mxq-q">${it.q}</div><ol class="mx-work">${it.w.map(x => `<li>${x}</li>`).join('')}</ol><p class="mx-ans"><span class="mx-k">Answer</span> ${it.a}</p></div>` : '';
   h += `<div class="mx-block"><div class="mx-bh"><p class="block-label">Model answers</p><button type="button" class="chip sm" data-mx="model">Another example</button></div>${model(ex1)}${model(ex2)}</div>`;
@@ -9062,7 +9043,6 @@ document.addEventListener("orbit:notes", () => { if (qInput.value.trim()) render
 let SEARCH_IX = null, qHits = [], qActive = 0;
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
 const stripHTML = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
-const flatText = o => o == null ? "" : typeof o === "string" ? o : Array.isArray(o) ? o.map(flatText).join(" ") : typeof o === "object" ? Object.values(o).map(flatText).join(" ") : "";
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function buildSearch() {
@@ -9071,8 +9051,7 @@ function buildSearch() {
   SUBJECTS.forEach(def => {
     ix.push({ kind: "Subject", title: def.title, meta: def.eyebrow || "", text: "", tab: def.view });
     def.subs.forEach(s => {
-      const n = (NOTES[s.topic.id] || {})[s.name] || (def.mxn && (def.mxn[s.topic.id] || {})[s.name]) || null;
-      ix.push({ kind: "Topic", title: s.name, sub: `${def.title} · ${s.topic.name}`, meta: `${def.title} ${s.topic.name} ${s.group}`, text: stripHTML(flatText(n)), key: s.key });
+      ix.push({ kind: "Topic", title: s.name, sub: `${def.title} · ${s.topic.name}`, meta: `${def.title} ${s.topic.name} ${s.group}`, text: "", key: s.key });
     });
   });
   QUOTES.forEach(q => {
