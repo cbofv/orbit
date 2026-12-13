@@ -72,7 +72,7 @@
       tabs: [["exams", "Exam dates"], ["tests", "Tests"], ["vault", "Past papers", ["vault", "past-papers"]]] },
     { id: "progress", label: "Progress", href: "#grades", views: ["grades", "quests"],
       tabs: [["grades", "Grades"], ["quests", "Quests"]] },
-    { id: "studio", label: "Orbit Studio", icon: "studio", action: "studio", views: [], note: "Tutor, readiness and revision tools" }
+    { id: "studio", label: "Orbit Studio", icon: "studio", href: "#studio", views: ["studio"], note: "Tutor, readiness and revision tools" }
   ];
   /* Shortcuts you can add to the sidebar in Settings: one page each */
   const EXTRAS = [
@@ -178,7 +178,6 @@
   rail.addEventListener("click", e => {
     const b = e.target.closest("[data-g-act]");
     if (!b) return;
-    if (b.dataset.gAct === "studio") return window.orbitStudio?.();
     if (b.dataset.gAct === "focus") { if (typeof openFocus === "function") openFocus(); }
     else if (b.dataset.gAct === "cards") { if (typeof startStudy === "function") startStudy("all:", "cards", "due"); }
   });

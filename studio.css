@@ -1,6 +1,6 @@
 #o #exit-quiet { pointer-events:auto; border:1px solid var(--line); background:var(--g-solid); color:var(--ink); font:600 .87rem var(--body); border-radius:24px; padding:10px 15px; cursor:pointer; position:fixed; top:14px; right:24px; z-index:50 }
-#o #studio { --accent:#606977; width:min(780px,94vw); max-height:88dvh; margin:auto; padding:clamp(16px,4vw,36px); background:var(--bg); color:var(--ink); border:1px solid var(--g-edge); border-radius:28px; box-shadow:0 36px 120px #07102d59; overflow:auto; font:1rem/1.55 var(--body); overscroll-behavior:contain }
-#studio::backdrop { background:#090e2166; backdrop-filter:blur(9px) }
+#o #topic-tutor { --accent:#606977; width:min(780px,94vw); max-height:88dvh; margin:auto; padding:clamp(16px,4vw,36px); background:var(--bg); color:var(--ink); border:1px solid var(--g-edge); border-radius:28px; box-shadow:0 36px 120px #07102d59; overflow:auto; font:1rem/1.55 var(--body); overscroll-behavior:contain }
+#topic-tutor::backdrop { background:#090e2166; backdrop-filter:blur(9px) }
 #studio :is(header,section,nav,.st-grade), #o .attempts, #o .question-filters { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 14px }
 #studio header strong { font-size:1.2rem; letter-spacing:-.04em }
 #studio nav { justify-content:flex-start; gap:4px }
@@ -63,3 +63,15 @@ html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.gl-ri[aria-cur
 html[data-sky=Midnight] #o .gl-sf-row {mask-image:none}
 #o .topbar:has(#ft-pill:not([hidden])) #exit-quiet { right:130px }
 #o #studio svg { max-height:210px; width:100% }
+
+#view-studio #studio { --accent:#606977; font:1rem/1.55 var(--body); padding-bottom:90px }
+#view-studio #studio nav { margin-bottom:28px; padding-bottom:16px; border-bottom:1px solid var(--line) }
+#view-studio #studio nav button { border-radius:24px; min-height:42px }
+#view-studio #studio h2 { font-size:1.65rem }
+#view-studio #studio article { padding:clamp(16px,3vw,32px); border-radius:24px; background:var(--g-glass); box-shadow:var(--g-shine),var(--g-drop); overflow-wrap:anywhere }
+#view-studio #studio article > h3:first-child { margin-top:0 }
+#view-studio #studio textarea { min-height:110px; box-sizing:border-box }
+@media(max-width:650px){
+  #view-studio #studio nav {flex-wrap:nowrap; overflow-x:auto; margin-bottom:10px}
+  #view-studio #studio nav button { flex:none }
+}

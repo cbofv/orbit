@@ -21,7 +21,10 @@ export async function studioTour(page) {
   await page.click('[data-sky=Midnight]');
   assert.equal(await page.getAttribute("html","data-sky"),"Midnight");
   await page.click('[data-sky=Day]');
-  await page.click('#studio [data-do=close]');
+  await page.waitForURL("**#studio/appearance");
+  assert.equal(await page.locator("dialog[open]").count(),0);
+  await page.click('.gl-rail [data-place=home]');
+  await page.waitForSelector('#view-home:visible');
   const topic=await page.evaluate(()=>{
     const s=SUBJECTS.find(d=>d.view==="maths").subs[0];
     goToSub(s.key);

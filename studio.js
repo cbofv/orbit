@@ -2,10 +2,13 @@
 (() => {
   const tabs = window.orbitCommands = ["Readiness","Tutor","Blurting","Mistake Bank","Rescue","Weekly report","Appearance"];
   SEARCH_IX = null;
-  const dlg = document.createElement("dialog");
-  dlg.id = "studio";
-  dlg.setAttribute("aria-label","Orbit Studio");
-  document.body.append(dlg);
+  const page=document.getElementById("view-studio");
+  const dlg=document.getElementById("studio");
+  const modal=document.createElement("dialog");
+  modal.id="topic-tutor";
+  modal.setAttribute("aria-label","Topic tutor");
+  document.body.append(modal);
+  const pathFor = name => name==="Readiness" ? "#studio" : "#studio/"+name.toLowerCase().replaceAll(" ","-");
   const restore = document.createElement("button");
   restore.id="exit-quiet";
   restore.textContent="Show navigation";
@@ -40,11 +43,21 @@
   const ranked = () => reviseNext(ALL_SUBS.length).filter(p=>p.def === def);
   const open = window.orbitStudio = (name="Readiness", id, key, notesOnly=false) => {
     focused=notesOnly;
-    dlg.setAttribute("aria-label",focused?"Topic tutor":"Orbit Studio");
+
     def = SUBJECTS.find(d=>d.id===id || d.view===location.hash.slice(1) && !id) || def || SUBJECTS[0];
     sub = def.subs.find(s=>s.key===key) || ranked()[0]?.s || def.subs[0];
     subjectOnly = !!id;
-    if (!dlg.open) dlg.showModal();
+    if(focused){
+      modal.append(dlg);
+      modal.showModal();
+    } else {
+      if(modal.open) modal.close();
+      page.append(dlg);
+      if(location.hash!==pathFor(name)) {
+        location.hash=pathFor(name);
+        return;
+      }
+    }
     draw(name);
   };
 
@@ -52,8 +65,13 @@
     const s = subByKey(e.target.closest("[data-tutor]")?.dataset.tutor);
     if (s) open("Tutor",s.topic.def.id,s.key,true);
   });
-  dlg.addEventListener("close",()=>generation++);
-  dlg.addEventListener("keydown",e=>e.stopPropagation());
+  modal.addEventListener("close",()=>{
+    if(!modal.contains(dlg))return;
+    generation++;
+    dlg.replaceChildren();
+    page.append(dlg);
+  });
+  modal.addEventListener("keydown",e=>e.stopPropagation());
   const content = () => dlg.querySelector("article");
   function draw(name) {
     tab = name;
@@ -70,8 +88,7 @@
       });
       return;
     }
-    dlg.innerHTML = `<header><strong>✦ Orbit Studio</strong>${btn("close","Close")}</header>
-      <nav>${tabs.map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${t}</button>`).join("")}</nav>
+    dlg.innerHTML = `<nav aria-label="Studio tools">${tabs.map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${t}</button>`).join("")}</nav>
       <section><h2>${tab}</h2>${["Appearance","Weekly report"].includes(tab)?"":`<select aria-label="Subject" id="st-sub">${SUBJECTS.map(d=>`<option value="${d.id}" ${d===def?"selected":""}>${esc(d.title)}</option>`).join("")}</select>`}</section><article></article>`;
     dlg.scrollTop=0;
     if (tab==="Readiness") {
@@ -232,24 +249,24 @@
   dlg.onclick=async e=>{
     const b=e.target.closest("button");if(!b)return;
     const d=b.dataset,k=d.do;
-    if(d.tab)return draw(d.tab);
+    if(d.tab){location.hash=pathFor(d.tab);return;}
     if(d.topic){const s=subByKey(d.topic);return open("Tutor",s.topic.def.id,s.key);}
     if(d.sky){prefs.sky=d.sky;apply();return draw(tab);}
     if(k==="quiet"){prefs.quiet=!prefs.quiet;apply();return draw(tab);}
     if(k==="ask"||k==="compare")return explain();
-    if(k==="blurt")return draw("Blurting");
+    if(k==="blurt")return open("Blurting",def.id,sub.key);
     if(k==="scope"){subjectOnly=!subjectOnly;return rescue();}
-    if(k==="mock"){subjectOnly=true;return draw("Rescue");}
+    if(k==="mock"){return open("Rescue",def.id);}
     if(k==="right"||k==="wrong"){level=Math.max(0,Math.min(2,level+(k==="right"?1:-1)));return nextQuestion();}
     if(k==="schedule"){
       b.disabled=true;
       try{
         for(const x of plan) if(!eventsOn(x.date).some(y=>y.title===x.title)) await addEvent({...x,createdAt:Date.now()});
-        dlg.close();location.hash="calendar";
+        location.hash="calendar";
       }catch{b.disabled=false;b.textContent="Check calendar and retry remaining days";}
       return;
     }
-    dlg.close();
+    if(k==="close")return modal.close();
     if(k==="subject"||k==="dropped"){
       location.hash=def.view;
       route();
@@ -264,4 +281,19 @@
     if(k==="redo")location.hash="vault/redo/"+encodeURIComponent(subject());
     if(k==="cards"||k==="mistakes") {await loadNotes([def.view]); startStudy((k==="cards"?"subject:":"miss:")+def.id,"cards",k==="cards"?"due":"all");}
   };
+  function syncPage(){
+    if(modal.open)modal.close();
+    if(document.body.dataset.view!=="studio"){
+      generation++;
+      dlg.replaceChildren();
+      return;
+    }
+    focused=false;
+    page.append(dlg);
+    def ||= SUBJECTS[0];
+    sub ||= ranked()[0]?.s || def.subs[0];
+    draw(tabs.find(t=>pathFor(t)===location.hash)||"Readiness");
+  }
+  addEventListener("hashchange",syncPage);
+  syncPage();
 })();

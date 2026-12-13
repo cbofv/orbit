@@ -12,6 +12,7 @@ const TABS = [
   { id: "study-log", label: "Study log" },
   { id: "quests", label: "Quests" },
   { id: "guide", label: "The Guide" },
+  { id: "studio", label: "Orbit Studio" },
   { id: "settings", label: "Settings" },
   { id: "practicals", label: "Practicals lab", noDock: true }, // reached from each science's Practicals lab tab
   { id: "games", label: "Games" },
@@ -45,6 +46,7 @@ const NAV_ICONS = {
   orbit: '<path d="M12 21v-6"/><circle cx="12" cy="9.5" r="5.5"/><circle cx="10" cy="9" r=".9"/><circle cx="14" cy="11" r=".9"/><path d="M8 21h8"/>',
   quests: '<path d="M6 21V4"/><path d="M6 4.5c4-2.5 7 2.5 12 0v8.5c-5 2.5-8-2.5-12 0"/>',
   guide: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  studio: '<path d="M12 2Q12 12 22 12Q12 12 12 22Q12 12 2 12Q12 12 12 2Z"/>',
   "english-lit": '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
   "religious-studies": '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
   psychology: '<path d="M12 5.5a3.5 3.5 0 0 0-6.4 1.9A3.3 3.3 0 0 0 5 13.6a3.4 3.4 0 0 0 4 4.4 3 3 0 0 0 3 1.5V5.5zM12 5.5a3.5 3.5 0 0 1 6.4 1.9 3.3 3.3 0 0 1 .6 6.2 3.4 3.4 0 0 1-4 4.4 3 3 0 0 1-3 1.5"/>',
