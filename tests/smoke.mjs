@@ -786,6 +786,11 @@ await check("Studio, Today widgets, timed hand-in, bookmarks and full notes", as
   const {ctx,pg}=await glassContext({viewport:{width:1280,height:900}});
   try { await studioTour(pg); } finally { await ctx.close(); }
 });
+import { coachTour } from "./coach.mjs";
+await check("Revision Mode assigns, marks, resumes, finishes and restores Home", async () => {
+  const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
+  try { await coachTour(pg); } finally { await ctx.close(); }
+});
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nAll passed");

@@ -19,7 +19,7 @@
   function loadFont() {}
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { sky: "Day", quiet: "off", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { revisionMode: "off", revisionMinutes: "20", sky: "Day", quiet: "off", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
   const ATTRS = { bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
@@ -109,6 +109,8 @@
     document.body.appendChild(restore);
     add(group("Rating colours", `${chips("rag", [["classic", "Red, amber, green"], ["cb", "Colour-blind safe"], ["mono", "Shades of one colour"]])}<div class="pp-ragdemo"><span><i class="dot red"></i>Struggled</span><span><i class="dot amber"></i>Getting there</span><span><i class="dot green"></i>Confident</span></div>`, "Colour-blind safe uses orange, yellow and blue."));
     gMotion?.insertAdjacentHTML("afterend", group("Celebrations", chips("celebrate", [["on", "On"], ["off", "Off"]]), "Confetti when you finish quests or find a Golden Apple."));
+    add(group("Revision Mode", chips("revisionMode", [["off","Off"],["on","On"]]) + '<a class="chip" href="#home">Open Home</a>', "Show Today’s Revision on Home. Progress stays on this device."));
+    add(group("Daily revision time", chips("revisionMinutes", [10,20,30,45,60].map(n => [String(n), n + " min"])), "Includes breaks. Once you start, changes apply tomorrow."));
     add(group("Start page", chips("start", PAGES), "Where Orbit opens when you visit the site."));
     add(group("Keyboard shortcuts", chips("keys", [["on", "On"], ["off", "Off"]]), "Single-key shortcuts like G then H, and / to search. Press ? to see them all."));
     add(group("Ratings from the Vault", `<div class="chips"><button type="button" class="chip" data-vault-rate="on" aria-pressed="true">On</button><button type="button" class="chip" data-vault-rate="off" aria-pressed="false">Off</button></div>`, "When you hand in a Vault paper, your topic ratings change to match your marks: 80% or more is Confident, 50% or more is Getting there, below that is Struggled."));
@@ -143,7 +145,7 @@
       ["look", "Appearance", ["Wallpaper", "Distraction-free study", "Rating colours"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],
-      ["general", "General", ["Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],
+      ["general", "General", ["Revision Mode", "Daily revision time", "Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],
     ];
     const allGroups = [...sheet.querySelectorAll(".pref-group")];
     const titleOf = g => (g.querySelector(":scope > h3")?.textContent || "").trim();

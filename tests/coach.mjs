@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+export async function coachTour(page) {
+  page.setDefaultTimeout(20000);
+  const click = sel => page.locator(sel).first().click();
+  const go = hash => page.evaluate(hash=>location.hash=hash,hash);
+  await page.clock.setFixedTime(new Date("2027-01-11T12:00:00"));
+  await go("#settings");
+  // A red topic and a missed card should beat an unrated topic.
+  await page.evaluate(async()=>{
+    await orbitNotes.all();
+    const card = buildCards().find(c=>c.defId==="bio");
+    syl.miss[card.id]={n:4,d:todayISO(),ok:0};
+    syl.ratings[card.subKeys[0]]="red";
+  });
+  await click('[data-pref="revisionMode"][data-val="on"]');
+  for (const minutes of [20,30,45,60,10]) {
+    await click('[data-pref="revisionMinutes"][data-val="'+minutes+'"]');
+    await go("#home");
+    await page.waitForFunction(n=>document.querySelector("#coach header small")?.textContent.startsWith(n+" min"),minutes);
+    const lengths = await page.locator("#coach [data-minutes]").evaluateAll(els=>els.map(el=>+el.dataset.minutes));
+    assert.equal(lengths.reduce((a,b)=>a+b,0),minutes);
+    assert.equal(await page.locator("#coach li[data-minutes]").filter({hasText:"Take a break"}).count(),minutes===60?2:Number(minutes>=30));
+    if(minutes!==10) await go("#settings");
+  }
+  assert.match(await page.innerText("#coach"),/Biology/);
+  await click("#coach [data-time]");
+  await click("#coach [data-extra]");
+  assert.equal(await page.innerText("#coach output"),"3:00");
+  await click("#coach [data-time]");
+  for(let i=0;i<3;i++){
+    if(await page.locator("#coach textarea").count()){
+      await page.fill("#coach textarea","My attempt");
+      await click("#coach [data-reveal]");
+      await click("#coach [data-score]");
+    } else await click("#coach [data-choice]");
+    await click("#coach [data-done]");
+    if(i===0){
+      await page.reload();
+      await page.waitForSelector("#coach article");
+      assert.match(await page.innerText("#coach"),/1 of 3 complete/);
+    }
+  }
+  assert.match(await page.innerText("#coach"),/Done for today/);
+  const review = await page.evaluate(()=>{
+    const data = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith("orbit-coach-"))));
+    return data.reviews[data.plan.picks[0].key];
+  });
+  assert.equal(review.interval,1);
+  await page.clock.setFixedTime(new Date(review.due+"T12:00:00"));
+  await page.reload();
+  await page.waitForSelector("#coach article");
+  assert.match(await page.innerText("#coach"),/Scheduled review/);
+  await go("#settings");
+  await click('[data-pref="revisionMode"][data-val="off"]');
+  await go("#home");
+  await page.waitForSelector(".gl-pager");
+  assert.equal(await page.isVisible("#coach"),false);
+}
