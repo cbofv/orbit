@@ -24,7 +24,7 @@
     catch { toast("Storage full. Keep this page open to retain progress."); }
   };
 
-  function choose(day, minutes, reviews) {
+  function rank(day, minutes, reviews) {
     const live = EXAMS.filter(e => e.end > new Date());
     const ranked = reviseNext(ALL_SUBS.length, minutes).map(row => {
       const {s, def, quiz, misses, days} = row;
@@ -45,13 +45,84 @@
       return {key:s.key, subject:def.subject, score, ability, reason:
         reason + (next ? " · " + next.paper + " on " + next.date : days != null ? " · Exam in " + days + " days" : "")};
     }).sort((a,b) => b.score-a.score);
-    const picks = [];
-    const count = Math.max(2, layouts[minutes].filter(n=>n>0).length);
-    while (picks.length < count) {
-      const i = ranked.findIndex(r => r.subject !== picks.at(-1)?.subject && r.score >= ranked[0].score-4);
-      picks.push(ranked.splice(Math.max(i,0),1)[0]);
+    return ranked;
+  }
+
+  let ranked, draft;
+  function planner(minutes = +prefs.revisionMinutes || 20) {
+    pause();
+    ranked = rank(todayISO(), minutes, state.reviews);
+    draft = {minutes};
+    showChoices();
+  }
+
+  function showChoices() {
+    const {def, pick, minutes, mode} = draft;
+    const subs = new Map(ALL_SUBS.map(s=>[s.key,s]));
+    const subject = row => subs.get(row.key).topic.def;
+    const subjects = [...new Set(ranked.map(subject))];
+    const topics = ranked.filter(row => subject(row) === def);
+    const step = !def ? "Choose a subject" : !pick ? "Choose a topic" : "Plan your session";
+    const current = state.plan && state.plan.index < tasks.length;
+    const tile = (attr,title,detail,i) => `<button class="coach-tile" ${attr}>
+      ${i<3?'<small>Suggested</small>':""}<b>${esc(title)}</b><small>${esc(detail)}</small></button>`;
+    const modes = [
+      ["mixed","Mixed practice","Recall first, then exam questions"],
+      ["recall","Active recall","Flashcards and short retrieval questions"],
+      ["exam","Exam practice","Written answers and self-marking"]
+    ];
+    const suggested = pick && (pick.ability < .5 ? "recall" : pick.ability >= .8 ? "exam" : "mixed");
+    panel.innerHTML = `<div class="coach-wrap">
+      <header><small>Today’s Revision · Step ${!def?1:!pick?2:3} of 3</small>
+      <h1 tabindex="-1">${step}</h1>
+      <div class="coach-row">${def?button("data-back","All subjects"):""}
+        ${pick?button("data-topics",esc(def.title)):def?esc(def.title):""}
+        <a href="#plan">Timetable</a><a href="#settings">Settings</a>
+        ${current?button("data-resume","Resume session · "+state.plan.index+"/"+tasks.length):""}</div></header>
+      ${!pick ? `<input type="search" placeholder="Search ${def?"topics":"subjects"}" aria-label="Search ${def?"topics":"subjects"}">
+        <div class="coach-grid">${!def ? subjects.map((d,i)=>
+          tile("data-subject="+d.id,d.title,ranked.find(r=>subject(r)===d).reason,i)).join("") :
+          topics.map((row,i)=>{
+            const s = subs.get(row.key);
+            return tile("data-topic="+ranked.indexOf(row),s.name,s.topic.name+" · "+row.reason,i);
+          }).join("")}</div><p hidden data-empty>No matches. Try another search.</p>` :
+        `<article class="glass"><h2>${esc(subByKey(pick.key).name)}</h2><small>${esc(pick.reason)}</small>
+        <h3>Activity</h3><div class="coach-grid">${modes.map(([id,name,info])=>
+          tile('data-mode='+id+' aria-pressed="'+(mode===id)+'"',name,info,id===suggested?0:3)).join("")}</div>
+        <h3>Session length</h3><div class="coach-row">${Object.keys(layouts).map(n=>
+          button('data-length='+n+' aria-pressed="'+(+n===minutes)+'"',n+' min')).join("")}</div>
+        <p>${layouts[minutes].map(n=>Math.abs(n)+" min "+(n<0?"break":"study")).join(" · ")}</p>
+        <button class="primary" data-begin ${mode?"":"disabled"}>${current?"Replace session and start":"Start revision"}</button></article>`}
+      </div>`;
+    panel.scrollTop = 0;
+    panel.querySelector("h1").focus({preventScroll:true});
+  }
+
+  function choose(a) {
+    if ("resume" in a) { draft = null; return draw(); }
+    if ("back" in a) return planner(draft.minutes);
+    if ("topics" in a) { delete draft.pick; delete draft.mode; }
+    if (a.subject) draft.def = SUBJECTS.find(d=>d.id===a.subject);
+    if (a.topic) draft.pick = ranked[+a.topic];
+    if (a.mode) draft.mode = a.mode;
+    if (a.length) draft.minutes = +a.length;
+    if ("begin" in a) {
+      if (state.plan && state.plan.index < tasks.length && !confirm("Replace your unfinished session? Saved reviews will stay.")) return;
+      const plan = {day:todayISO(),minutes:draft.minutes,mode:draft.mode,picks:[draft.pick],index:0};
+      try { tasks = build(plan); }
+      catch { toast("No practice available. Choose another topic."); return; }
+      state.plan = plan;
+      draft = null;
+      save();
+      panel.scrollTop = 0;
+      return draw();
     }
-    return picks;
+    const scroll = panel.scrollTop;
+    showChoices();
+    if (a.mode || a.length) {
+      panel.scrollTop = scroll;
+      panel.querySelector(a.mode?'[data-mode][aria-pressed=true]':'[data-length][aria-pressed=true]').focus({preventScroll:true});
+    }
   }
 
   function build(plan) {
@@ -59,6 +130,7 @@
     const cards = buildCards();
     plan.cardIds ||= {};
     function question(pick, min, recall) {
+      if (plan.mode && plan.mode !== "mixed") recall = plan.mode === "recall";
       const s = subByKey(pick.key);
       const seed = Math.floor(dayHash(plan.day + pick.key + result.length)*2**32);
       const fixed = plan.cardIds[result.length];
@@ -84,7 +156,7 @@
     let i = 0;
     for (const block of layouts[plan.minutes]) {
       if (block<0) { result.push({min:-block,title:"Take a break"}); continue; }
-      const a = plan.picks[i], b = plan.picks[(i+1)%plan.picks.length];
+      const a = plan.picks[i % plan.picks.length], b = plan.picks[(i+1)%plan.picks.length];
       question(a,2,true);
       question(b,2,true);
       if (block>10) question(b,(block-4)/2,false);
@@ -151,22 +223,28 @@
 
   function draw() {
     const p = state.plan, t = tasks[p.index];
-    panel.innerHTML = `<div class="coach-wrap"><header><small>${p.minutes} min · ${p.index} of ${tasks.length} complete</small>
+    panel.innerHTML = `<div class="coach-wrap coach-work"><header><small>${p.minutes} min · ${p.index} of ${tasks.length} complete</small>
       <h1 class="gl-h1" tabindex="-1">Today’s Revision</h1>
       <progress value="${p.index}" max="${tasks.length}"></progress>
       <details><summary>Today’s tasks</summary><ol>${tasks.map((step,i)=>
-        `<li data-minutes="${step.min}">${i<p.index?"✓ ":""}${step.title}${step.s?" · "+esc(step.s.name):""} · ${step.min} min</li>`).join("")}</ol></details></header>
+        `<li data-minutes="${step.min}">${i<p.index?"✓ ":""}${step.title}${step.s?" · "+esc(step.s.name):""} · ${step.min} min</li>`).join("")}</ol></details><p>${button("data-change",t?"Change session":"Plan another session")}</p></header>
       <article class="glass">${t ? `<div class="coach-row"><b>${t.s?"Task "+(p.index+1):"Break · "+t.min+" min"}</b>
       <output></output>${button("data-time",p.until?"Pause":p.left?"Resume":"Start timer")}${button("data-extra","+1 min")}</div>
       ${work(t,p)}
       ${!t.s || p.mark!=null ? '<label><input type="checkbox" data-done> '+(!t.s?"I’m ready to continue":p.mark<1?"I’ve corrected and recalled my mistakes":"I’ve explained my answer")+'</label>':""}` :
-      `<h2>Done for today</h2><p>You’ve finished all your tasks. Come back tomorrow for your next assignment.</p>
+      `<h2>Done for today</h2><p>You’ve finished all your tasks. Choose another topic whenever you’re ready.</p>
       <h3>Next reviews</h3>${p.picks.map(x=>"<p>"+esc(subByKey(x.key).name)+" · "+state.reviews[x.key].due+"</p>").join("")}`}</article>
       <a href="#settings">Revision Mode settings</a></div>`;
     if (t) tick();
   }
 
   panel.oninput = e => {
+    if (e.target.type === "search") {
+      const query = e.target.value.trim().toLowerCase();
+      for (const b of panel.querySelectorAll(".coach-tile")) b.hidden = !b.textContent.toLowerCase().includes(query);
+      panel.querySelector("[data-empty]").hidden = !!panel.querySelector(".coach-tile:not([hidden])");
+      return;
+    }
     if (e.target.tagName === "TEXTAREA") {
       state.plan.answer = e.target.value;
       save();
@@ -175,7 +253,10 @@
   panel.onclick = e => {
     const el = e.target.closest("button,input");
     if (!el) return;
-    if (state.plan.day !== todayISO()) return refresh();
+    if (el.type === "search") return;
+    if (loadedDay !== todayISO()) return refresh();
+    if (draft) return choose(el.dataset);
+    if ("change" in el.dataset) return planner();
     const p = state.plan, t = tasks[p.index], a = el.dataset;
     if ("time" in a) {
       if (p.until) return pause();
@@ -204,7 +285,7 @@
       record(t,+a.score/t.q.m);
     } else if ("done" in a) {
       pause();
-      state.plan = {day:p.day,minutes:p.minutes,cardIds:p.cardIds,picks:p.picks,index:p.index+1};
+      state.plan = {mode:p.mode,day:p.day,minutes:p.minutes,cardIds:p.cardIds,picks:p.picks,index:p.index+1};
       panel.scrollTop = 0;
     }
     save();
@@ -213,6 +294,7 @@
     else panel.querySelector("[data-score], [data-done]")?.scrollIntoView({block:"nearest"});
   };
 
+  let loadedDay, defaultMinutes;
   async function refresh() {
     const enabled = prefs.revisionMode === "on";
     document.body.classList.toggle("coaching",enabled);
@@ -222,8 +304,7 @@
     if (!enabled || home.hidden || document.hidden) return pause();
     if (loading) return;
     const day = todayISO(), minutes = +prefs.revisionMinutes || 20;
-    const keep = p => p?.day === day && (p.minutes === minutes || p.index || p.answer || p.mark != null || p.left != null || p.until);
-    if (tasks && keep(state.plan)) return;
+    if (loadedDay === day && (defaultMinutes === minutes || !draft)) return;
     loading = true;
     pause();
     tasks = null;
@@ -235,7 +316,13 @@
       for (let i=0; i<50 && [store,syl,evStore,gStore,settings].some(x=>x.mode==="loading"); i++)
         await new Promise(resolve=>setTimeout(resolve,100));
       state = JSON.parse(localStorage.getItem(storageKey) || "null") || {reviews:{}};
-      if (!keep(state.plan)) state.plan = {day, minutes, index:0, picks:choose(day,minutes,state.reviews)};
+      loadedDay = day;
+      defaultMinutes = minutes;
+      draft = null;
+      if (state.plan?.day !== day) {
+        delete state.plan;
+        return planner(minutes);
+      }
       // A reload pauses a running timer at its last saved remainder.
       if (state.plan.until) {
         state.plan.left = Math.max(0,state.plan.until-Date.now());
@@ -256,6 +343,6 @@
   prefsEl.addEventListener("click",()=>queueMicrotask(refresh));
   document.addEventListener("visibilitychange",refresh);
   addEventListener("pagehide",pause);
-  setInterval(()=>{ if (tasks && state.plan.day !== todayISO()) refresh(); },30000);
+  setInterval(()=>{ if (loadedDay && loadedDay !== todayISO()) refresh(); },30000);
   refresh();
 })();

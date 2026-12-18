@@ -200,6 +200,7 @@
     const share = plan.subjects.filter(s => s.count).sort((a, b) => b.mins - a.mins);
     const totalShare = share.reduce((a, s) => a + s.mins, 0) || 1;
     const doneToday = today ? today.sessions.filter(s => tick(s.id, s)).length : 0;
+    const remaining = today?.sessions.reduce((sum,s) => sum + (tick(s.id,s) ? 0 : s.min), 0) || 0;
     const st = streak(days);
     // The first exam still to come in each subject, soonest first
     const nextBy = [];
@@ -210,18 +211,19 @@
     root.innerHTML = `
       <div class="page-head rp-head">
         <div><h1 class="page-title">Revision timetable</h1>
-        <p class="page-sub">Your timetable from today to your last exam: ${all.length} sessions, about ${Math.round(mins / 60)} hours. Do today’s sessions and tick them off. That’s all you need to do; the plan rearranges itself every day around what you’ve done and how you rate topics.</p></div>
+        <p class="page-sub">Until your last exam · ${all.length} sessions · about ${Math.round(mins / 60)} hours. Your plan updates daily as you revise and rate topics.</p></div>
         <div class="rp-head-acts">
           <button type="button" class="chip" data-edit>Change my timetable</button>
           <button type="button" class="chip" data-panel="cal" aria-expanded="${panel === "cal"}">Add to phone calendar</button>
         </div>
       </div>
       ${panel === "cal" ? calHTML() : ""}
+      <div class="rp-board">
       <section class="rp-today glass">
-        <div class="rp-today-head"><div><p class="eyebrow">Today · ${H(longDay(t0))}</p><h2>${today && today.sessions.length ? (doneToday === today.sessions.length ? "All done. Nice work." : `${today.sessions.length - doneToday} session${today.sessions.length - doneToday === 1 ? "" : "s"} to do`) : "Nothing to do today"}</h2></div>
+        <div class="rp-today-head"><div><p class="eyebrow">Today · ${H(longDay(t0))}</p><h2>${today && today.sessions.length ? (doneToday === today.sessions.length ? "All done. Nice work." : `${today.sessions.length - doneToday} session${today.sessions.length - doneToday === 1 ? "" : "s"} · ${remaining} min left`) : "Nothing to do today"}</h2></div>
           ${today && today.sessions.length ? `<div class="rp-ring" style="--p:${doneToday / today.sessions.length}" aria-label="${doneToday} of ${today.sessions.length} done"><b>${doneToday}/${today.sessions.length}</b></div>` : ""}</div>
         ${today && today.exams.length ? `<p class="rp-exam">Exam today: ${today.exams.map(x => H(`${x.subject} ${x.paper}`)).join(", ")}. Good luck.</p>` : ""}
-        ${today && today.sessions.length ? `<p class="rp-steps-hint">For each one: press <b>Start</b> to build a guided session and tick it off when you finish. Or tick it yourself.</p><ol class="rp-list">${today.sessions.map(s => sessionRow(s, true)).join("")}</ol>`
+        ${today && today.sessions.length ? `<p class="rp-steps-hint">Start opens a preview where you can change the subject, topic and time.</p><ol class="rp-list">${today.sessions.map(s => sessionRow(s, true)).join("")}</ol>`
           : `<p class="empty">${today && today.off ? "You’ve taken today off. Rest is part of revising." : "You haven’t given today any revision time. Change your timetable if you want some."}</p>`}
         <div class="rp-today-foot">
           <span>${st ? `🔥 ${st} day${st === 1 ? "" : "s"} in a row` : "Tick a session to start a streak"}</span>
@@ -231,6 +233,7 @@
       <section class="rp-week">
         <div class="rp-week-head">
           <h2>${weekAt === 0 ? "Next 7 days" : `${shortDay(mon)} to ${shortDay(addDays(mon, 6))}`}<small>${wkN} session${wkN === 1 ? "" : "s"} · ${+(wkMin / 60).toFixed(1)} hours</small></h2>
+          ${weekAt ? `<button class="chip sm" data-week="-${weekAt}">Today</button>` : ""}
           <button type="button" class="icon-btn" data-week="-1" aria-label="Earlier"${weekAt <= 0 ? " disabled" : ""}>${ICON.left}</button>
           <button type="button" class="icon-btn" data-week="1" aria-label="Later"${weekAt >= lastWeek ? " disabled" : ""}>${ICON.right}</button>
         </div>
@@ -246,12 +249,13 @@
         }).join("")}</ol>
         <div class="rp-week-foot"><button type="button" class="chip sm" data-addweek>Copy these days into Orbit’s calendar</button></div>
       </section>
+      </div>
       <section class="rp-count-wrap"><p class="block-label">Next exam in each subject</p><div class="rp-count">${nextBy.map(x => { const d = Math.round((atDay(x.date) - t0) / DAY); const def = SUBJECTS.find(s => s.subject === x.subject) || {}; return `<span style="--c:${colour(def.view)}"><i class="rp-count-ic">${icon(def.view)}</i><span><b>${d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d + " days"}</b><em>${H(def.title || x.subject)}</em><small>${H(x.paper || "")} · ${H(shortDay(atDay(x.date)))}</small></span></span>`; }).join("")}</div></section>
       <details class="rp-explain glass"${explainOpen ? " open" : ""}><summary>How your plan is made</summary>
         <ol class="rp-how-list">
           <li><b>Your timetable.</b> You give ${+weekHours.toFixed(1)} hours a week, in ${+P.len} minute sessions with breaks between. Change it any time.</li>
           <li><b>Which subject.</b> Subjects you rate weaker, and ones with exams sooner, get more sessions. Every subject keeps coming round, and drops out after its last exam. The day before an exam is all that subject.</li>
-          <li><b>What to revise.</b> Each session is just a subject: you choose what to work on. Your Struggled topics in that subject are a good place to start.</li>
+          <li><b>What to revise.</b> The timetable suggests topics based on ratings and recent reviews. You can change the focus before starting.</li>
           <li><b>Saturdays</b> with two hours or more start with a timed past paper from the Vault.</li>
           <li><b>Missed something?</b> Nothing is lost. Tomorrow’s plan picks up whatever you didn’t do.</li>
         </ol>

@@ -787,7 +787,25 @@ await check("Studio, Today widgets, timed hand-in, bookmarks and full notes", as
   try { await studioTour(pg); } finally { await ctx.close(); }
 });
 import { coachTour } from "./coach.mjs";
-await check("Revision Mode assigns, marks, resumes, finishes and restores Home", async () => {
+await check("Timetable shows today's workload and returns from later weeks", async () => {
+  const {ctx,pg}=await glassContext({viewport:{width:1440,height:900}});
+  try {
+    await pg.clock.setFixedTime(new Date("2027-01-11T12:00:00"));
+    await pg.evaluate(()=>location.hash="#plan");
+    for (const selector of ['[data-wz="1"]','[data-wz="2"]','[data-saveset]']) await pg.click("#view-plan "+selector);
+    const heading = pg.locator(".rp-today h2");
+    if (!/min left/.test(await heading.innerText())) throw Error("Missing remaining minutes");
+    await pg.click('.rp-week [data-week="1"]');
+    await pg.locator(".rp-week").getByRole("button",{name:"Today",exact:true}).first().click();
+    if (!(await pg.locator(".rp-week h2").innerText()).includes("Next 7 days")) throw Error("Week did not reset");
+    for(const width of [1440,390]) {
+      await pg.setViewportSize({width,height:900});
+      const dims = await pg.locator(".rp-board").evaluate(el=>[getComputedStyle(el).display,el.scrollWidth,el.clientWidth]);
+      if ((dims[0]==="grid") !== (width===1440) || dims[1]>dims[2]+1) throw Error("Unexpected layout at "+width+"px "+dims);
+    }
+  } finally { await ctx.close(); }
+});
+await check("Revision Mode offers choices, marks, resumes, finishes and restores Home", async () => {
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
   try { await coachTour(pg); } finally { await ctx.close(); }
 });

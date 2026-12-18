@@ -282,3 +282,10 @@
   .rp-wk li { grid-template-areas: "ic t" "ic time"; }
 }
 .rp-s-acts a.chip { text-decoration: none; }
+#view-plan { container-type:inline-size }
+@container (min-width:1080px) {
+  .rp-board { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr); gap:24px; align-items:start }
+  .rp-board .rp-drow { grid-template-columns:132px minmax(0,1fr); gap:10px }
+  .rp-board .rp-s { grid-template-columns:34px 34px minmax(0,1fr) }
+  .rp-board .rp-s-acts { grid-column:3 }
+}
