@@ -42,7 +42,7 @@
       const reason = due ? "Scheduled review" : misses ? "Missed flashcards" :
         quiz != null ? quiz + "% in practice" : syl.ratings[s.key] === "red" ? "Rated red" :
         row.due ? "Flashcards due" : row.gap ? "Below target grade" : "Mixed practice";
-      return {key:s.key, subject:def.subject, score, ability, reason:
+      return {key:s.key, subject:def.subject, score, ability, last:[old?.day,row.seen].filter(Boolean).sort().pop(), reason:
         reason + (next ? " · " + next.paper + " on " + next.date : days != null ? " · Exam in " + days + " days" : "")};
     }).sort((a,b) => b.score-a.score);
     return ranked;
@@ -50,6 +50,7 @@
 
   let ranked, draft;
   function planner(minutes = +prefs.revisionMinutes || 20) {
+    exitFocus();
     pause();
     ranked = rank(todayISO(), minutes, state.reviews);
     draft = {minutes};
@@ -64,8 +65,12 @@
     const topics = ranked.filter(row => subject(row) === def);
     const step = !def ? "Choose a subject" : !pick ? "Choose a topic" : "Plan your session";
     const current = state.plan && state.plan.index < tasks.length;
-    const tile = (attr,title,detail,i) => `<button class="coach-tile" ${attr}>
-      ${i<3?'<small>Suggested</small>':""}<b>${esc(title)}</b><small>${esc(detail)}</small></button>`;
+    const tile = (attr,title,detail,i,meter="") => `<button class="coach-tile" ${attr}>
+      ${i<3?'<small>Suggested</small>':""}<b>${esc(title)}</b><small>${esc(detail)}</small>${meter}</button>`;
+    function confidence(d) {
+      const c = ragCounts(d.subs);
+      return `<progress value="${c.score}" max="100"></progress><small>${c.score}% confidence · ${c.rated}/${c.total} rated</small>`;
+    }
     const modes = [
       ["mixed","Mixed practice","Recall first, then exam questions"],
       ["recall","Active recall","Flashcards and short retrieval questions"],
@@ -77,14 +82,15 @@
       <h1 tabindex="-1">${step}</h1>
       <div class="coach-row">${def?button("data-back","All subjects"):""}
         ${pick?button("data-topics",esc(def.title)):def?esc(def.title):""}
-        <a href="#plan">Timetable</a><a href="#settings">Settings</a>
+        ${button("data-dashboard","Dashboard")}<a href="#plan">Timetable</a><a href="#settings">Settings</a>
         ${current?button("data-resume","Resume session · "+state.plan.index+"/"+tasks.length):""}</div></header>
       ${!pick ? `<input type="search" placeholder="Search ${def?"topics":"subjects"}" aria-label="Search ${def?"topics":"subjects"}">
         <div class="coach-grid">${!def ? subjects.map((d,i)=>
-          tile("data-subject="+d.id,d.title,ranked.find(r=>subject(r)===d).reason,i)).join("") :
+          tile("data-subject="+d.id,d.title,ranked.find(r=>subject(r)===d).reason,i,confidence(d))).join("") :
           topics.map((row,i)=>{
             const s = subs.get(row.key);
-            return tile("data-topic="+ranked.indexOf(row),s.name,s.topic.name+" · "+row.reason,i);
+            return tile("data-topic="+ranked.indexOf(row),s.name,s.topic.name+" · "+row.reason,i,
+              `<small>${RAG_LABEL[syl.ratings[s.key]||""]} · ${row.last?"Last studied "+esc(row.last):"No study logged"}</small>`);
           }).join("")}</div><p hidden data-empty>No matches. Try another search.</p>` :
         `<article class="glass"><h2>${esc(subByKey(pick.key).name)}</h2><small>${esc(pick.reason)}</small>
         <h3>Activity</h3><div class="coach-grid">${modes.map(([id,name,info])=>
@@ -221,20 +227,42 @@
       <small>Review scheduled for ${state.reviews[pick.key].due}</small>`;
   }
 
+  function exitFocus() {
+    document.body.classList.remove("coach-focus");
+    if (document.fullscreenElement===panel) document.exitFullscreen().catch(()=>{});
+  }
+  document.addEventListener("fullscreenchange",()=>{
+    if (!document.fullscreenElement) document.body.classList.remove("coach-focus");
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape" && document.body.classList.contains("coach-focus"))exitFocus();});
+  function summary(p) {
+    const marks=p.marks||[];
+    if(!marks.length)return "";
+    const average=Math.round(100*marks.reduce((sum,x)=>sum+x,0)/marks.length);
+    const next=average<80?"Review your corrections, then retry active recall.":"Try exam practice on this topic.";
+    return `<h3>${average}% average across ${marks.length} tasks</h3>
+      <progress max="100" value="${average}"></progress>
+      <p>${marks.filter(x=>x===1).length} full marks · ${marks.filter(x=>x<1).length} to revisit</p>
+      <p>${next}</p><button class="chip" data-retry>Choose another activity</button>`;
+  }
+  let collapsed=false;
   function draw() {
     const p = state.plan, t = tasks[p.index];
-    panel.innerHTML = `<div class="coach-wrap coach-work"><header><small>${p.minutes} min · ${p.index} of ${tasks.length} complete</small>
+    panel.innerHTML = `<div class="coach-wrap coach-work${collapsed?" folded":""}"><header><small>${p.minutes} min · ${p.index} of ${tasks.length} complete</small>
       <h1 class="gl-h1" tabindex="-1">Today’s Revision</h1>
       <progress value="${p.index}" max="${tasks.length}"></progress>
       <details><summary>Today’s tasks</summary><ol>${tasks.map((step,i)=>
         `<li data-minutes="${step.min}">${i<p.index?"✓ ":""}${step.title}${step.s?" · "+esc(step.s.name):""} · ${step.min} min</li>`).join("")}</ol></details><p>${button("data-change",t?"Change session":"Plan another session")}</p></header>
-      <article class="glass">${t ? `<div class="coach-row"><b>${t.s?"Task "+(p.index+1):"Break · "+t.min+" min"}</b>
+      <article class="glass"><div class="coach-row">
+      ${button("data-collapse",collapsed?"Show progress":"Hide progress")}
+      <button class="chip" data-immerse><span>Full screen</span><span>Exit focus</span></button>
+      <small>${p.index} / ${tasks.length} complete</small></div>${t ? `<div class="coach-row"><b>${t.s?"Task "+(p.index+1):"Break · "+t.min+" min"}</b>
       <output></output>${button("data-time",p.until?"Pause":p.left?"Resume":"Start timer")}${button("data-extra","+1 min")}</div>
       ${work(t,p)}
       ${!t.s || p.mark!=null ? '<label><input type="checkbox" data-done> '+(!t.s?"I’m ready to continue":p.mark<1?"I’ve corrected and recalled my mistakes":"I’ve explained my answer")+'</label>':""}` :
-      `<h2>Done for today</h2><p>You’ve finished all your tasks. Choose another topic whenever you’re ready.</p>
+      `<h2>Done for today</h2>${summary(p)}<p>You’ve finished all your tasks. Choose another topic whenever you’re ready.</p>
       <h3>Next reviews</h3>${p.picks.map(x=>"<p>"+esc(subByKey(x.key).name)+" · "+state.reviews[x.key].due+"</p>").join("")}`}</article>
-      <a href="#settings">Revision Mode settings</a></div>`;
+      <div class="coach-row">${button("data-dashboard","Dashboard")}<a href="#settings">Revision Mode settings</a></div></div>`;
     if (t) tick();
   }
 
@@ -255,7 +283,30 @@
     if (!el) return;
     if (el.type === "search") return;
     if (loadedDay !== todayISO()) return refresh();
+    if ("dashboard" in el.dataset) {
+      prefsEl.querySelector('[data-pref="revisionMode"][data-val="off"]').click();
+      return;
+    }
     if (draft) return choose(el.dataset);
+    if ("immerse" in el.dataset) {
+      if(document.body.classList.contains("coach-focus")) return exitFocus();
+      document.body.classList.add("coach-focus");
+      panel.requestFullscreen?.().catch(()=>{});
+      return;
+    }
+    if ("collapse" in el.dataset) {
+      collapsed=!collapsed;
+      panel.querySelector(".coach-work").classList.toggle("folded",collapsed);
+      el.textContent=collapsed?"Show progress":"Hide progress";
+      return;
+    }
+    if ("retry" in el.dataset) {
+      const key=state.plan.picks[0].key;
+      planner(state.plan.minutes);
+      draft.pick=ranked.find(r=>r.key===key);
+      draft.def=subByKey(key).topic.def;
+      return showChoices();
+    }
     if ("change" in el.dataset) return planner();
     const p = state.plan, t = tasks[p.index], a = el.dataset;
     if ("time" in a) {
@@ -285,12 +336,12 @@
       record(t,+a.score/t.q.m);
     } else if ("done" in a) {
       pause();
-      state.plan = {mode:p.mode,day:p.day,minutes:p.minutes,cardIds:p.cardIds,picks:p.picks,index:p.index+1};
+      state.plan = {marks:[...(p.marks||[]),...(p.mark==null?[]:[p.mark])],mode:p.mode,day:p.day,minutes:p.minutes,cardIds:p.cardIds,picks:p.picks,index:p.index+1};
       panel.scrollTop = 0;
     }
     save();
     draw();
-    if ("done" in a) panel.querySelector("h1").focus({preventScroll:true});
+    if ("done" in a) panel.querySelector(collapsed?"[data-collapse]":"h1").focus({preventScroll:true});
     else panel.querySelector("[data-score], [data-done]")?.scrollIntoView({block:"nearest"});
   };
 
@@ -301,6 +352,7 @@
     panel.hidden = !enabled;
     const pager = home.querySelector(".gl-pager");
     if (pager && pager.inert !== enabled) pager.inert = enabled;
+    if (!enabled || home.hidden) exitFocus();
     if (!enabled || home.hidden || document.hidden) return pause();
     if (loading) return;
     const day = todayISO(), minutes = +prefs.revisionMinutes || 20;
@@ -308,7 +360,7 @@
     loading = true;
     pause();
     tasks = null;
-    panel.textContent = "Preparing today’s revision…";
+    panel.innerHTML = '<div class="coach-wrap" role="status">Preparing today’s revision…<div class="desk-loading"></div></div>';
     try {
       const user = await window.orbitStore?.use("user");
       storageKey = "orbit-coach-" + (user ? await user.id() : "local");

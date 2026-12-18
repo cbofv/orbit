@@ -19,7 +19,7 @@
   function loadFont() {}
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { revisionMode: "off", revisionMinutes: "20", sky: "Day", quiet: "off", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { revisionMode: "off", revisionMinutes: "20", sky: "Day", density:"spacious", dailyGoal:"auto", quiet: "off", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
   const ATTRS = { bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
@@ -40,7 +40,8 @@
   window.orbitApplyExtras = function (p) {
 
     p = p || read();
-    root.dataset.sky = p.sky || "Day";
+    root.dataset.sky = p.sky === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "Midnight" : "Day") : p.sky || "Day";
+    root.dataset.density = p.density || "spacious";
     document.body?.classList.toggle("quiet-study", p.quiet === "on");
     const restore = document.getElementById("exit-quiet");
     if (restore) restore.hidden = p.quiet !== "on";
@@ -99,7 +100,9 @@
     gSize?.insertAdjacentHTML("beforeend", `<div class="pp-sub"><h4>Bold text</h4>${chips("bold", [["off", "Off"], ["on", "On"]])}</div>`);
     add(group("Line spacing", chips("leading", [["tight", "Tight"], ["normal", "Normal"], ["relaxed", "Relaxed"], ["airy", "Extra"]]), "Extra adds space between lines, letters and words."));
     add(group("Contrast", chips("contrast", [["standard", "Standard"], ["high", "High"]]), "Makes faint text and borders stronger."));
-    add(group("Wallpaper", chips("sky", [["Day","Day"], ["Aurora","Aurora"], ["Midnight","Midnight"]])));
+    add(group("Spacing", chips("density",[["spacious","Spacious"],["compact","Compact"]])));
+    add(group("Daily goal", chips("dailyGoal",[["auto","From weekly goal"],...["15","30","45","60","90","120"].map(n=>[n,n+" min"])])));
+    add(group("Wallpaper", chips("sky", [["auto","Automatic"], ["Day","Day"], ["Aurora","Aurora"], ["Midnight","Midnight"]])));
     add(group("Distraction-free study", chips("quiet", [["off","Off"], ["on","On"]]), "Hide navigation and quick tools. Select Show navigation to bring them back."));
     const restore = document.createElement("button");
     restore.id = "exit-quiet";
@@ -142,10 +145,10 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
-      ["look", "Appearance", ["Wallpaper", "Distraction-free study", "Rating colours"]],
+      ["look", "Appearance", ["Wallpaper", "Spacing", "Distraction-free study", "Rating colours"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],
-      ["general", "General", ["Revision Mode", "Daily revision time", "Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],
+      ["general", "General", ["Revision Mode", "Daily goal", "Daily revision time", "Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],
     ];
     const allGroups = [...sheet.querySelectorAll(".pref-group")];
     const titleOf = g => (g.querySelector(":scope > h3")?.textContent || "").trim();

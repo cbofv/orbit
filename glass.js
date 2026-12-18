@@ -186,6 +186,20 @@
   side.className = "gl-side";
   side.innerHTML = `<button type="button" class="gl-search" aria-label="Search (⌘K)">${ic(ICON.search)}<span class="gl-tip">Search (⌘K)</span></button>`;
   side.appendChild(rail);
+  const collapse=document.createElement("button");
+  collapse.className="desk-collapse chip";
+  function toggleRail(hidden) {
+    root.classList.toggle("desk-fold",hidden);
+    collapse.textContent=hidden?"›":"‹";
+    collapse.setAttribute("aria-label",hidden?"Show sidebar":"Hide sidebar");
+    collapse.setAttribute("aria-expanded",String(!hidden));
+  }
+  try {toggleRail(localStorage.getItem("orbit-fold")==="yes");} catch {toggleRail(false);}
+  collapse.onclick=()=>{
+    toggleRail(!root.classList.contains("desk-fold"));
+    try {localStorage.setItem("orbit-fold",root.classList.contains("desk-fold")?"yes":"no");} catch {}
+  };
+  side.appendChild(collapse);
   body.appendChild(side);
   side.querySelector(".gl-search").addEventListener("click", () => document.querySelector(".o-search")?.click());
   rail.querySelector("[data-g-settings]").addEventListener("click", () => document.getElementById("prefs-btn")?.click());
@@ -290,8 +304,8 @@
   const PAGES = ["Orbit", "Today", "Overview", "Progress", "Subjects"];
   const dots = dock.querySelector(".gl-dots");
   dots.innerHTML = PAGES.map((n, i) => `<button type="button" role="tab" aria-label="${n}" title="${n}" data-page="${i}"><i></i></button>`).join("");
-  let page = 0;
-  try { page = Math.min(PAGES.length-1, Math.max(0, +sessionStorage.getItem("orbit-g-page") || 0)); } catch (e) {}
+  let page = 1;
+  try { page = Math.min(PAGES.length-1, Math.max(0, +(sessionStorage.getItem("orbit-g-page") ?? 1))); } catch (e) {}
   function markDots() {
     dots.querySelectorAll("[data-page]").forEach(b => b.setAttribute("aria-selected", String(+b.dataset.page === page)));
     pager.querySelectorAll(".gl-page").forEach((s, i) => { s.inert = i !== page; });
@@ -306,6 +320,8 @@
   let lastWheel=0;
   pager.addEventListener("wheel",e=>{
     if(e.ctrlKey || Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+    const view=e.target.closest(".gl-page");
+    if(view && view.scrollHeight>view.clientHeight+1)return;
     e.preventDefault();
     const now=Date.now();
     if(now-lastWheel>350)goPage(page+Math.sign(e.deltaY));
@@ -403,8 +419,7 @@
     const done = minsToday();
     const week = thisWeek().map(iso);
     const doneWeek = store.sessions.filter(s => week.includes(s.date)).reduce((a, s) => a + s.minutes, 0);
-    const daysLeft = 7 - (now.getDay() + 6) % 7;
-    const target = Math.max(15, Math.ceil(Math.max(0, settings.goalMins - (doneWeek - done)) / daysLeft / 5) * 5);
+    const target = dailyTarget(doneWeek,done);
     const pct = Math.min(100, Math.round(done / target * 100));
     document.getElementById("gl-today-sub").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + (evs.length ? ` · ${evs.length} in the calendar` : "");
     const exam = nextExam(), subject = exam && SUBJECTS.find(d => d.subject === exam.subject);
@@ -435,6 +450,9 @@
         </div>
       </div>`;
     document.getElementById("gl-focus").replaceChildren(box.querySelector(".gl-hero"));
+    const dashboard=document.getElementById("gl-focus");
+    dashboard.insertAdjacentHTML("beforeend",orbitDesk.overview());
+    orbitDesk.arrange(dashboard);
     arrangeWidgets(box);
     fitPages();
   }
@@ -502,6 +520,7 @@
 
   function fitPages(){
     for(const panel of pager.querySelectorAll(".gl-page:not(.gl-p1)")){
+      if(panel.classList.contains("gl-p2"))continue;
       const css=getComputedStyle(panel), content=panel.lastElementChild;
       const room=panel.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
       const head=panel.firstElementChild;
@@ -540,11 +559,10 @@
   });
   document.addEventListener("orbit-planets", drawHome);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) drawHome(); });
-  setInterval(() => { if (!document.hidden) drawHome(); }, 30000);
+  setInterval(() => { if (!document.hidden && !pager.querySelector(".desk-edit[open]")) drawHome(); }, 30000);
 
   /* ==========================================================
-     SUBJECT PAGES: just the title, a Focus next strip of the weakest
-     subtopics, and the topics as dropdowns
+     SUBJECT PAGES: overview, practice results and suggested topics
      ========================================================== */
   const SUB_RANK = { red: 3, amber: 2, "": 1, green: 0 };
   function subjectFocus(def) {
@@ -554,6 +572,13 @@
     if (!strip) { strip = document.createElement("div"); strip.className = "gl-sfocus"; host.prepend(strip); }
     const focus = def.subs.map((x, i) => ({ x, r: syl.ratings[x.key] || "", i }))
       .filter(f => f.r !== "green").sort((a, b) => SUB_RANK[b.r] - SUB_RANK[a.r] || a.i - b.i).slice(0, 6);
+    let overview=host.querySelector(":scope > .desk-subject");
+    if(!overview){
+      overview=document.createElement("div");
+      overview.className="desk-subject";
+      strip.before(overview);
+    }
+    overview.innerHTML=orbitDesk.subject(def);
     strip.hidden = !focus.length;
     strip.innerHTML = focus.length ? `<span class="gl-sf-k">Focus next</span><div class="gl-sf-row">${focus.map(f => `<button type="button" data-open="${esc(f.x.key)}"><i class="gl-mix-${f.r === "red" ? "r" : f.r === "amber" ? "a" : "n"}"></i><b>${esc(f.x.name)}</b><span>${esc(f.x.topic.name)}</span></button>`).join("")}</div>` : "";
   }

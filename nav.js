@@ -24,7 +24,7 @@
     spot.innerHTML = `<div class="o-spot-scrim"></div><div class="o-spot-box" role="dialog" aria-label="Search"></div>`;
     body.appendChild(spot);
     spot.lastElementChild.append(searchBox, results);
-    q.placeholder = "Search topics, quotes and terms";
+    q.placeholder = "Search notes, cards, papers and tools";
     const close = () => { body.classList.remove("o-spot-open"); };
     q.addEventListener("focus", () => { body.classList.add("o-spot-open"); });
     spot.querySelector(".o-spot-scrim").addEventListener("click", () => { q.value = ""; q.dispatchEvent(new Event("input")); q.blur(); close(); });

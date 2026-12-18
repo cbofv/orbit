@@ -26,7 +26,7 @@
   const colour = view => (typeof O_SUBJECT_COLOURS !== "undefined" && O_SUBJECT_COLOURS[view]) || "var(--acc)";
   const longDay = d => d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const shortDay = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  const say = m => { if (typeof toast === "function") toast(m); };
+  const say = m => { const alert=document.querySelector(".desk-dialog [role=alert]"); if(alert){alert.textContent=m;return;} if (typeof toast === "function") toast(m); };
   const toMin = t => { const [h, m] = String(t || "17:00").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
   const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -63,6 +63,118 @@
     Object.keys(P.done).forEach(id => { const [d, key] = id.split("|"); if (key && key !== "pp" && (!out[key] || out[key] < d)) out[key] = d; });
     return out;
   }
+  // Manual edits follow their topic even if the automatic plan is regenerated.
+  let scale="week", cursor="", dragged="", columns=false;
+  const gapAfter=s=>s.min>=45?10:5;
+  function applyEdits(days) {
+    const edits=Object.values(P.edits||{}).filter(e=>e.date>=days[0]?.key || e.source.slice(0,10)>=days[0]?.key);
+    if(!edits.length)return;
+    const byDate=new Map(days.map(d=>[d.key,d]));
+    for(const e of edits) {
+      const dest=byDate.get(e.date);
+      if(dest?.off)continue;
+      const from=byDate.get(e.source.slice(0,10));
+      if(from)from.sessions=from.sessions.filter(x=>x.id!==e.source);
+      if(!dest)continue;
+      dest.sessions=dest.sessions.filter(x=>x.id!==e.item.id);
+      dest.sessions.push({...e.item,source:e.source});
+    }
+    for(const d of days) {
+      if(!d.sessions.some(s=>s.source))continue;
+      d.sessions.sort((a,b)=>a.at-b.at || Number(!!b.source)-Number(!!a.source));
+      let free=0;
+      for(const s of d.sessions) {
+        s.at=Math.max(free,s.at);
+        free=s.at+s.min+gapAfter(s);
+      }
+    }
+  }
+  function move(id,date,at,min) {
+    const s=find(id), dest=plan.days.find(d=>d.key===date);
+    if(!s || tick(id,s) || !dest || dest.off) return say("Choose an available revision day.");
+    if(min<5 || min>180 || !Number.isInteger(min))return say("Choose 5 to 180 minutes.");
+    const nextId=date+id.slice(10);
+    if(dest.sessions.some(x=>x.id===nextId && x!==s))return say("That topic is already on this day.");
+    if(dest.exams.some(x=>at<x.end.getHours()*60+x.end.getMinutes()+90))return say("Allow 90 minutes after your last exam.");
+    const source=s.source||id;
+    const old=P.edits||{};
+    P.edits={...old,[source]:{source,date,item:{...s,id:nextId,at,min}}};
+    const updated=build().days.find(d=>d.key===date);
+    const moved=updated.sessions.find(x=>x.id===nextId);
+    if(!moved || updated.sessions.some(x=>x.at+x.min>1440 || (P.done[x.id] && x.at!==find(x.id)?.at))){
+      P.edits=old;
+      return say("Choose another time so all sessions fit before midnight and finished sessions stay in place.");
+    }
+    save();render();
+    say("Scheduled for "+shortDay(dest.day)+" at "+hhmm(moved.at)+" · "+min+" min");
+    return true;
+  }
+  function editor(id) {
+    const s=find(id);
+    if(!s)return;
+    const dialog=document.createElement("dialog");
+    dialog.className="desk-dialog";
+    dialog.innerHTML=`<form><h2>${H(s.topic)}</h2>
+      <label>Day<input type="date" name="date" required min="${plan.days[0].key}" max="${plan.days.at(-1).key}" value="${id.slice(0,10)}"></label>
+      <label>Start<input name="start" type="time" required value="${hhmm(s.at)}"></label>
+      <label>Minutes<input name="minutes" type="number" required min="5" max="180" value="${s.min}"></label>
+      <input aria-label="Resize session" type="range" name="resize" min="5" max="180" step="5" value="${s.min}">
+      <small>Overlapping sessions move later with 5 or 10 minutes between them.</small>
+      <p role="alert"></p><div class="desk-actions"><button type="button" class="chip">Cancel</button><button class="primary">Save session</button></div></form>`;
+    document.body.append(dialog);
+    const inputs=dialog.querySelector("form").elements;
+    inputs.resize.oninput=()=>inputs.minutes.value=inputs.resize.value;
+    inputs.minutes.oninput=()=>inputs.resize.value=inputs.minutes.value;
+    dialog.onclose=()=>dialog.remove();
+    dialog.querySelector("button").onclick=()=>dialog.close();
+    dialog.querySelector("form").onsubmit=e=>{
+      e.preventDefault();
+      const f=e.target.elements;
+      if(move(id,f.date.value,toMin(f.start.value),+f.minutes.value))dialog.close();
+    };
+    dialog.showModal();
+  }
+  function calendar(days) {
+    const base=atDay(cursor||days[0].key);
+    const start=scale==="month"?new Date(base.getFullYear(),base.getMonth(),1):base;
+    const stop=scale==="month"?new Date(base.getFullYear(),base.getMonth()+1,1):addDays(start,1);
+    const shownDays=days.filter(d=>d.day>=start && d.day<stop);
+    const offset=scale==="month"?(shownDays[0].day.getDay()+6)%7:0;
+    return `<section class="desk-calendar">
+      <div class="desk-actions"><button class="chip" data-shift="-1" ${start<=days[0].day?"disabled":""}>Earlier</button>
+      <b>${start.toLocaleDateString("en-GB",scale==="month"?{month:"long",year:"numeric"}:{weekday:"long",day:"numeric",month:"long"})}</b>
+      <button class="chip" data-shift="1" ${stop>days.at(-1).day?"disabled":""}>Later</button>
+      <button class="chip" data-shift="0">Today</button></div>
+      <div class="desk-dates ${scale}">${scale==="month"?DOW.map(d=>`<b>${d}</b>`).join(""):""}
+      ${shownDays.map((d,i)=>`<section class="desk-box glass" data-drop-day="${d.key}" ${!i?`style="grid-column-start:${offset+1}"`:""}>
+        <button class="chip sm" data-open-day="${d.key}">${shortDay(d.day)}</button>
+        ${d.exams.map(x=>`<p>Exam · ${H(x.subject)}</p>`).join("")}
+        ${d.sessions.map((s,j)=>`${j && scale==="day"?`<small>${s.at-d.sessions[j-1].at-d.sessions[j-1].min} min break</small>`:""}
+          <div class="desk-event" draggable="${!tick(s.id,s)}" data-drag-id="${H(s.id)}">
+          <b>${hhmm(s.at)} · ${H(s.title)}</b>
+          ${scale==="day"?`<p>${H(s.topic)} · ${s.min} min</p>`:""}
+          ${tick(s.id,s)?"✓":`<button class="chip sm" data-adjust="${H(s.id)}">Edit</button>
+          ${scale==="day"?`<button class="chip sm" data-start="${H(s.id)}">Start</button>`:""}`}</div>`).join("")||`<small>${d.off?"Day off":"Free"}</small>`}</section>`).join("")}</div></section>`;
+  }
+  root.addEventListener("dragstart",e=>{
+    dragged=e.target.closest("[data-drag-id]")?.dataset.dragId;
+    if(dragged)e.dataTransfer.setData("text/plain",dragged);
+  });
+  root.addEventListener("dragover",e=>{
+    if(dragged && e.target.closest("[data-drop-day]"))e.preventDefault();
+  });
+  root.addEventListener("dragend",()=>dragged="");
+  root.addEventListener("drop",e=>{
+    const date=e.target.closest("[data-drop-day]")?.dataset.dropDay;
+    const s=dragged && find(dragged);
+    if(!s || !date)return;
+    e.preventDefault();
+    const over=find(e.target.closest("[data-drag-id]")?.dataset.dragId);
+    move(s.id,date,over?.at??s.at,s.min);
+    dragged="";
+  });
+
+
   function build() {
     const now = new Date(), start = today0();
     const live = EXAMS.filter(x => x.end > now);
@@ -134,6 +246,13 @@
       }
       days.push({ key, day, dow, off, exams: examsToday, sessions });
     }
+    applyEdits(days);
+    const scheduled=days.flatMap(d=>d.sessions);
+    for(const s of subs) {
+      const items=scheduled.filter(x=>x.view===s.def.view);
+      s.count=items.length;
+      s.mins=items.reduce((m,x)=>m+x.min,0);
+    }
     return { days, end, subjects: subs };
   }
 
@@ -193,9 +312,11 @@
     if (wiz !== null || !P.setUp) { root.innerHTML = wizardHTML(); return; }
     const all = days.flatMap(d => d.sessions), mins = all.reduce((a, s) => a + s.min, 0);
     const today = days[0];
+    if(!days.some(d=>d.key===cursor))cursor=days[0].key;
+    weekAt=Math.min(weekAt,Math.floor((days.length-1)/7));
     const mon = addDays(t0, weekAt * 7);
     const week = Array.from({ length: 7 }, (_, i) => { const d = addDays(mon, i), k = dayStr(d); return days.find(x => x.key === k) || { key: k, day: d, dow: i, exams: EXAMS.filter(x => x.date === k), sessions: [] }; });
-    const lastWeek = Math.floor((plan.end - t0) / (7 * DAY));
+    const lastWeek = Math.floor((days.length-1)/7);
     const wkN = week.reduce((a, d) => a + d.sessions.length, 0), wkMin = week.reduce((a, d) => a + d.sessions.reduce((b, s) => b + s.min, 0), 0);
     const share = plan.subjects.filter(s => s.count).sort((a, b) => b.mins - a.mins);
     const totalShare = share.reduce((a, s) => a + s.mins, 0) || 1;
@@ -218,7 +339,10 @@
         </div>
       </div>
       ${panel === "cal" ? calHTML() : ""}
-      <div class="rp-board">
+      <div class="desk-actions">
+      ${["day","week","month"].map(v=>`<button class="chip" data-scale="${v}" aria-pressed="${scale===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}
+      <small>Drag between days or edit a session to move or resize it.</small></div>
+      ${scale!=="week"?calendar(days):`<div class="rp-board${columns?" rp-columns":""}">
       <section class="rp-today glass">
         <div class="rp-today-head"><div><p class="eyebrow">Today · ${H(longDay(t0))}</p><h2>${today && today.sessions.length ? (doneToday === today.sessions.length ? "All done. Nice work." : `${today.sessions.length - doneToday} session${today.sessions.length - doneToday === 1 ? "" : "s"} · ${remaining} min left`) : "Nothing to do today"}</h2></div>
           ${today && today.sessions.length ? `<div class="rp-ring" style="--p:${doneToday / today.sessions.length}" aria-label="${doneToday} of ${today.sessions.length} done"><b>${doneToday}/${today.sessions.length}</b></div>` : ""}</div>
@@ -233,23 +357,24 @@
       <section class="rp-week">
         <div class="rp-week-head">
           <h2>${weekAt === 0 ? "Next 7 days" : `${shortDay(mon)} to ${shortDay(addDays(mon, 6))}`}<small>${wkN} session${wkN === 1 ? "" : "s"} · ${+(wkMin / 60).toFixed(1)} hours</small></h2>
+          <button class="chip sm" data-columns aria-pressed="${columns}">${columns?"List view":"Week grid"}</button>
           ${weekAt ? `<button class="chip sm" data-week="-${weekAt}">Today</button>` : ""}
           <button type="button" class="icon-btn" data-week="-1" aria-label="Earlier"${weekAt <= 0 ? " disabled" : ""}>${ICON.left}</button>
           <button type="button" class="icon-btn" data-week="1" aria-label="Later"${weekAt >= lastWeek ? " disabled" : ""}>${ICON.right}</button>
         </div>
         <ol class="rp-dlist">${week.map(d => {
           const isToday = d.key === dayStr(t0), tot = d.sessions.reduce((a, s) => a + s.min, 0), got = d.sessions.filter(s => tick(s.id, s)).length;
-          return `<li class="rp-drow${isToday ? " today" : ""}${d.off ? " off" : ""}">
+          return `<li data-drop-day="${d.key}" class="rp-drow${isToday ? " today" : ""}${d.off ? " off" : ""}">
             <div class="rp-dwhen"><b>${isToday ? "Today" : d.key === dayStr(addDays(t0, 1)) ? "Tomorrow" : d.day.toLocaleDateString("en-GB", { weekday: "long" })}</b><span>${d.day.getDate()} ${d.day.toLocaleDateString("en-GB", { month: "short" })}${tot ? ` · ${tot >= 60 ? `${+(tot / 60).toFixed(1)}h` : tot + " min"}` : ""}${got ? ` · ${got}/${d.sessions.length} done` : ""}</span>
               <button type="button" class="rp-off" data-off="${d.key}" aria-pressed="${!!d.off}">${d.off ? "Day off ✓" : "Take day off"}</button></div>
             <div class="rp-dwhat">
               ${d.exams.map(x => `<p class="rp-ex" style="--c:${colour((SUBJECTS.find(s => s.subject === x.subject) || {}).view)}">📝 Exam: ${H(x.subject)} ${H(x.paper)}</p>`).join("")}
-              ${d.sessions.length ? `<ul class="rp-wk">${d.sessions.map(s => `<li class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time><span class="rp-wk-ic">${icon(s.view)}</span><span class="rp-wk-t"><b>${H(s.title)}</b><span>${H(s.topic)}</span>${tick(s.id,s)?"":`<button class="chip sm" data-start="${H(s.id)}">Start session</button>`}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
+              ${d.sessions.length ? `<ul class="rp-wk">${d.sessions.map(s => `<li data-drag-id="${H(s.id)}" draggable="${!tick(s.id,s)}" class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time><span class="rp-wk-ic">${icon(s.view)}</span><span class="rp-wk-t"><b>${H(s.title)}</b><span>${H(s.topic)}</span>${tick(s.id,s)?"":`<button class="chip sm" data-start="${H(s.id)}">Start session</button><button class="chip sm" data-adjust="${H(s.id)}">Edit · ${s.min} min</button>`}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
             </div></li>`;
         }).join("")}</ol>
         <div class="rp-week-foot"><button type="button" class="chip sm" data-addweek>Copy these days into Orbit’s calendar</button></div>
       </section>
-      </div>
+      </div>`}
       <section class="rp-count-wrap"><p class="block-label">Next exam in each subject</p><div class="rp-count">${nextBy.map(x => { const d = Math.round((atDay(x.date) - t0) / DAY); const def = SUBJECTS.find(s => s.subject === x.subject) || {}; return `<span style="--c:${colour(def.view)}"><i class="rp-count-ic">${icon(def.view)}</i><span><b>${d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d + " days"}</b><em>${H(def.title || x.subject)}</em><small>${H(x.paper || "")} · ${H(shortDay(atDay(x.date)))}</small></span></span>`; }).join("")}</div></section>
       <details class="rp-explain glass"${explainOpen ? " open" : ""}><summary>How your plan is made</summary>
         <ol class="rp-how-list">
@@ -359,6 +484,21 @@
   root.addEventListener("click", e => {
     const b = e.target.closest("button, a");
     if (!b) return;
+    const a=b.dataset;
+    if("columns" in a){columns=!columns;render();return;}
+    if(a.adjust)return editor(a.adjust);
+    if(a.scale || a.openDay) {
+      if(a.openDay)cursor=a.openDay;
+      if(a.scale==="week")weekAt=Math.floor(plan.days.findIndex(d=>d.key===cursor)/7);
+      scale=a.scale||"day";
+      render();return;
+    }
+    if(a.shift!==undefined) {
+      const d=atDay(cursor), n=+a.shift;
+      const target=scale==="day"?addDays(d,n):new Date(d.getFullYear(),d.getMonth()+n,1);
+      cursor=n && target>today0()?dayStr(target):dayStr(today0());
+      render();return;
+    }
     if (b.dataset.panel !== undefined) { panel = panel === b.dataset.panel || !b.dataset.panel ? null : b.dataset.panel; render(); return; }
     if (b.dataset.ics) { downloadICS(b.dataset.ics); return; }
     if (b.dataset.edit !== undefined) { wiz = 0; render(); scrollTo(0, 0); return; }
@@ -371,7 +511,7 @@
     if (b.dataset.len) { P.len = +b.dataset.len; save(); render(); return; }
     if (b.dataset.boost) { const v = +b.dataset.bv; if (v === 1) delete P.boost[b.dataset.boost]; else P.boost[b.dataset.boost] = v; save(); render(); return; }
     if (b.dataset.saveset !== undefined) { const first = !P.setUp; P.setUp = true; wiz = null; save(); render(); scrollTo(0, 0); say(first ? "Your plan is ready. Start with today’s sessions." : "Timetable saved. The plan has been rebuilt."); return; }
-    if (b.dataset.week) { weekAt = Math.max(0, weekAt + +b.dataset.week); render(); return; }
+    if (b.dataset.week) { weekAt = Math.max(0, weekAt + +b.dataset.week); cursor=dayStr(addDays(today0(),weekAt*7)); render(); return; }
     if (b.dataset.off) {
       const k = b.dataset.off, was = P.off.includes(k);
       P.off = (was ? P.off.filter(x => x !== k) : [...P.off, k]).filter(x => x >= dayStr(today0()));
@@ -411,7 +551,7 @@
     if (t.dataset.st !== undefined) { if (/^\d\d:\d\d$/.test(t.value)) { P.start[+t.dataset.st] = t.value; save(); render(); } return; }
   });
   root.addEventListener("toggle", e => { if (e.target.matches && e.target.matches(".rp-explain")) explainOpen = e.target.open; }, true);
-  addEventListener("hashchange", () => { if (shown()) { weekAt = 0; render(); } });
+  addEventListener("hashchange", () => { if (shown()) { weekAt = 0; cursor=""; render(); } });
   document.addEventListener("orbit-data", () => { if (shown()) render(); });
   if (shown()) setTimeout(render, 0);
   let fingerprint, upcoming;

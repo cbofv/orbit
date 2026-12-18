@@ -36,6 +36,13 @@ export async function coachTour(page) {
     if(minutes!==10) await go("#settings");
   }
   assert.match(await page.innerText("#coach"),/Biology/);
+  await click("#coach [data-collapse]");
+  assert.equal(await page.isVisible("#coach header"),false);
+  await click("#coach [data-collapse]");
+  await click("#coach [data-immerse]");
+  await page.waitForSelector("body.coach-focus");
+  await click("#coach [data-immerse]");
+  await page.waitForSelector("body.coach-focus",{state:"detached"});
   await click("#coach [data-time]");
   await click("#coach [data-extra]");
   assert.equal(await page.innerText("#coach output"),"3:00");
@@ -57,6 +64,7 @@ export async function coachTour(page) {
     }
   }
   assert.match(await page.innerText("#coach"),/Done for today/);
+  assert.match(await page.innerText("#coach"),/average across 3 tasks/);
   const review = await page.evaluate(()=>{
     const data = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith("orbit-coach-"))));
     return data.reviews[data.plan.picks[0].key];

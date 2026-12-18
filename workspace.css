@@ -1,0 +1,101 @@
+/* Reuse the current wallpaper, ink, glass and accent tokens. */
+:root { --desk-gap:18px; --desk-pad:22px }
+:root[data-density=compact] { --desk-gap:10px; --desk-pad:14px }
+#o .desk-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:14px 0 }
+#o .desk-actions a { color:inherit; font-weight:550; font-size:.9rem; text-underline-offset:4px }
+#o .desk-actions .chip { text-decoration:none }
+#o .desk-box { min-width:0; padding:var(--desk-pad); border:1px solid var(--line); border-radius:22px; text-align:left; line-height:1.5; overflow-wrap:anywhere; margin:0 }
+#o .desk-box h3 { margin:0 0 12px; font:600 1.08rem var(--display); letter-spacing:-.02em }
+#o .desk-box strong { font:500 1.65rem var(--display); letter-spacing:-.04em }
+#o .desk-box :is(p,small), #o .desk-line { color:var(--ink-soft); font-size:.88rem }
+#o .desk-box summary { padding:8px 0; cursor:pointer }
+#o .desk-box details { max-height:320px; overflow:auto }
+#o .desk-link { color:inherit; display:grid; width:100%; min-width:0; text-align:left; padding:10px 0; gap:3px; background:none; border:none; border-top:1px solid var(--line); text-decoration:none; font:inherit; font-size:.94rem; cursor:pointer }
+#o .desk-link:hover b { text-decoration:underline; text-underline-offset:3px }
+#o .desk-line { margin-top:10px; display:flex; justify-content:space-between; gap:10px }
+#o .desk-box progress { display:block; width:100%; height:8px; margin-top:6px; accent-color:var(--acc) }
+#o .desk-heat { display:grid; grid-template-columns:repeat(14,1fr); gap:4px; margin:12px 0 6px }
+#o .desk-heat i { background:currentColor; aspect-ratio:1; border-radius:4px }
+#o .desk-stack, #o .desk-grid { display:grid; gap:var(--desk-gap); min-width:0; align-content:start }
+#o .desk-grid { grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); margin-bottom:22px }
+[data-ui=glass] #o .gl-page.gl-p2 { overflow-y:auto; overscroll-behavior-y:contain }
+[data-ui=glass] #o .gl-page.gl-p2 .gl-head { width:100%; max-width:1460px; text-align:left; margin:0 0 22px }
+[data-ui=glass] #o .gl-page.gl-p2 #gl-focus { max-width:1460px; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--desk-gap); align-items:start }
+#o #gl-focus .gl-hero { min-width:0; text-align:left }
+#o #gl-focus .gl-hero h2 { font-size:clamp(1.5rem,2.5vw,2.6rem); overflow-wrap:anywhere }
+#o .desk-collapse { display:none }
+@media(min-width:900px){
+  #o .desk-collapse { display:block; font-size:1.35rem; line-height:1 }
+  :root.desk-fold[data-ui=glass][data-palette] { --g-rail:46px }
+  :root.desk-fold #o .gl-side :is(.gl-rail,.gl-search) { display:none }
+  [data-ui=glass] #o .gl-page.gl-p2 #gl-focus { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) }
+  #o #gl-focus .desk-stack:last-child { grid-column:2; grid-row:1 / span 2 }
+}
+@media(min-width:1200px){
+  [data-ui=glass] #o .gl-page.gl-p2 #gl-focus { grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr) }
+  #o #gl-focus .desk-stack:nth-child(2) { grid-area:1/1 }
+  #o #gl-focus .desk-stack:last-child { grid-area:1/3 }
+  #o #gl-focus .desk-centre { grid-area:1/2 }
+}
+#o .desk-dates { display:grid; gap:10px }
+#o .desk-dates.month { grid-template-columns:repeat(7,minmax(0,1fr)) }
+#o .desk-dates.month .desk-box { padding:10px; border-radius:15px }
+#o .desk-event { padding:10px 0; border-top:1px solid var(--line); font-size:.9rem; margin-top:8px }
+#o .desk-event b { display:block; margin:0 0 6px }
+#o .desk-event[draggable=true], #o .rp-week [draggable=true] { cursor:grab }
+#o .desk-dialog { width:min(420px,94vw); padding:26px; border-radius:22px; border:1px solid var(--line); color:var(--ink); background:var(--glass); backdrop-filter:blur(48px) }
+#o .desk-dialog::backdrop { background:var(--ink); opacity:.38 }
+#o .desk-dialog label { display:grid; gap:6px; margin-bottom:12px }
+#o .desk-dialog input { font:inherit; border:1px solid var(--line); border-radius:12px; background:var(--glass); color:inherit; padding:10px; width:100%; accent-color:var(--acc) }
+#o .desk-dialog small { display:block; line-height:1.5 }
+#o .rp-wk-t .chip { justify-self:start; margin-top:4px }
+@container(max-width:900px){
+  #o .desk-dates.month { grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)) }
+  #o .desk-dates.month > b { display:none }
+  #o .desk-dates.month > section { grid-column-start:auto!important }
+}
+#coach .coach-tile small { display:block; margin-top:4px }
+#coach .coach-work.folded { display:block; max-width:1040px }
+#coach .folded header, #coach [data-immerse] span:last-child, #o.coach-focus #coach [data-immerse] span:first-child { display:none }
+#o.coach-focus #coach [data-immerse] span:last-child { display:inline }
+#o.coach-focus #view-home > #coach { padding:clamp(16px,4vw,48px); background:var(--glass); backdrop-filter:blur(50px) }
+#o.coach-focus :is(.gl-side,.gl-dockwrap,.topbar,.gl-tools,.gl-tabs,.gl-tfab) { display:none!important }
+#o .desk-loading { margin-top:20px; height:160px; background:var(--acc-soft); border-radius:22px }
+:root[data-density=compact] #o :is(.desk-link,.rp-drow,.coach-tile,.rp-s) { padding-block:8px }
+@media(prefers-reduced-motion:no-preference){
+  #o :is(.coach-tile,.desk-box,.desk-event,.desk-link) { transition:background .18s,border-color .18s,box-shadow .18s }
+  #o .desk-loading { animation:desk-load 1s infinite alternate }
+  @keyframes desk-load { to { opacity:.35 } }
+}
+#o .desk-edit summary { cursor:pointer; color:var(--ink-soft); font-size:.9rem }
+#o .desk-edit select { width:auto; padding:5px; min-height:32px }
+#o .desk-edit .desk-actions { gap:5px }
+#o .desk-trend { display:flex; align-items:end; gap:5px; height:48px; margin-top:12px }
+#o .desk-trend i { background:currentColor; opacity:.65; border-radius:4px; width:10% }
+#o .desk-box[hidden] { display:none!important }
+@container (min-width:1080px) {
+  #view-plan .rp-today { position:sticky; top:88px; max-height:calc(100dvh - 120px); overflow:auto }
+}
+#o .desk-box a { color:inherit }
+#view-plan .rp-board.rp-columns { display:flex; flex-direction:column; align-items:stretch }
+#view-plan .rp-columns .rp-today { position:static; max-height:none }
+#view-plan .rp-columns .rp-list { grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr)) }
+#view-plan .rp-columns .rp-week { order:-1 }
+#view-plan .rp-columns .rp-dlist { display:grid; grid-template-columns:repeat(7,minmax(156px,1fr)); gap:8px; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:12px }
+#view-plan .rp-columns .rp-drow { display:block; padding:10px; scroll-snap-align:start }
+#view-plan .rp-columns .rp-dwhen { display:grid; grid-template-columns:1fr; margin-bottom:12px }
+#view-plan .rp-columns .rp-wk li { display:grid; grid-template-columns:1fr; overflow-wrap:anywhere; padding:10px; gap:6px }
+#view-plan .rp-columns .rp-wk-ic { display:none }
+#view-plan .rp-columns .rp-wk-t { gap:4px }
+#view-plan .rp-columns .rp-wk-t :is(span,b) { white-space:normal }
+#view-plan .rp-wk-t .chip { height:auto; white-space:normal; text-align:left; max-width:100%; padding:6px 9px }
+#o .subject-view.split .desk-subject {display:none}
+#o .desk-empty { display:flex; align-items:center; gap:12px }
+#o .desk-empty svg { width:32px; flex:none; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round }
+#o .desk-empty p { margin:4px 0 }
+#o #gl-focus .gl-steps { grid-template-columns:repeat(2,minmax(0,1fr)) }
+#o #gl-focus .gl-acts .gl-go { min-width:130px }
+#o #gl-focus .gl-steps b { overflow-wrap:anywhere }
+@media(min-width:1420px){
+  #o #gl-focus .gl-steps { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}

@@ -845,6 +845,10 @@ function initSettings(db, uid) {
     renderMore(); renderGrades(); renderHomeAvg();
   }, () => { settingsDoc = null; settings.mode = "loading"; useLocalSettings(); });
 }
+function dailyTarget(week,today) {
+  const left=7-(new Date().getDay()+6)%7;
+  return +prefs.dailyGoal || Math.max(15,Math.ceil((settings.goalMins-week+today)/left/5)*5);
+}
 function setGoal(m) {
   settings.goalMins = Math.max(60, Math.min(4200, m));
   renderDrop("goal");
@@ -1817,6 +1821,7 @@ function renderSubjectDetail(def, animate) {
     <div class="sd-bar"><button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button></div>
     <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
     <div class="review-title"><h1 class="page-title">${esc(s.name)}</h1>${window.orbitReview?.(s,r,matches[0]?.date)||""}</div>
+    ${window.orbitDesk?.pin(s.key,"Pin topic")||""}
     <button class="chip" data-tutor="${esc(s.key)}">Tutor</button>
     ${videoBtn("sub", s)}
     <div class="field"><span>How confident are you?</span>
@@ -9028,8 +9033,7 @@ function renderToday() {
     const week = thisWeek().map(iso);
     const doneWeek = store.sessions.filter(s => week.includes(s.date)).reduce((a, s) => a + s.minutes, 0);
     const doneToday = store.sessions.filter(s => s.date === today).reduce((a, s) => a + s.minutes, 0);
-    const daysLeft = 7 - (now.getDay() + 6) % 7;
-    const target = Math.max(15, Math.ceil(Math.max(0, settings.goalMins - (doneWeek - doneToday)) / daysLeft / 5) * 5);
+    const target = dailyTarget(doneWeek,doneToday);
     const pct = Math.min(100, Math.round(doneToday / target * 100));
     const subjToday = {};
     store.sessions.filter(s => s.date === today).forEach(s => { subjToday[s.subject] = (subjToday[s.subject] || 0) + s.minutes; });
@@ -9099,6 +9103,16 @@ const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function buildSearch() {
   const commands = window.orbitCommands || [];
   const ix = commands.map(title => ({ kind: "Tool", title, meta: "Orbit Studio", text: "", command: title }));
+  ix.push({kind:"Page",title:"Settings",meta:"Preferences appearance themes revision mode daily goal",text:"",tab:"settings"});
+  prefsEl.querySelectorAll(".pref-group > h3").forEach(h=>{
+    const title=h.textContent.trim();
+    if(title)ix.push({kind:"Setting",title,meta:"settings preferences",text:"",setting:h});
+  });
+  for (const def of SUBJECTS) {
+    if (def.noCards) continue;
+    ix.push({kind:"Deck",title:def.title+" flashcards",meta:"cards recall",text:"",deck:def.view});
+    for (const s of def.subs) ix.push({kind:"Deck",title:s.name+" flashcards",sub:def.title,meta:s.topic.name,text:"",deck:def.view,focusKey:s.key});
+  }
   ix.push(...(window.orbitPaperSearch || []));
   TABS.filter(t => !t.group).forEach(t => ix.push({ kind: "Page", title: t.label, meta: "", text: "", tab: t.id }));
   SUBJECTS.forEach(def => {
@@ -9180,6 +9194,21 @@ function setActive(i) {
   qInput.setAttribute("aria-activedescendant", "sr-" + qActive);
 }
 function openHit(e) {
+  if(e?.setting){
+    qInput.blur();document.body.classList.remove("o-spot-open");
+    location.hash="settings";route();
+    requestAnimationFrame(()=>e.setting.scrollIntoView({block:"center"}));
+    return;
+  }
+  if (e?.deck) {
+    qInput.blur(); document.body.classList.remove("o-spot-open");
+    const def = SUBJECTS.find(d=>d.view===e.deck);
+    if (e.focusKey) {
+      goToSub(e.focusKey);
+      openLauncher("sub:"+e.focusKey);return;
+    }
+    location.hash=def.view; route(); closeSubjectDetail(def); setSeg(def,"cards"); return;
+  }
   if (e?.command) { qInput.blur(); document.body.classList.remove("o-spot-open"); window.orbitStudio(e.command); return; }
   if (!e) return;
   if (document.body.classList.contains("menu-open")) setMenu(false);

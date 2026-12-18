@@ -787,6 +787,49 @@ await check("Studio, Today widgets, timed hand-in, bookmarks and full notes", as
   try { await studioTour(pg); } finally { await ctx.close(); }
 });
 import { coachTour } from "./coach.mjs";
+await check("Dashboard, subject tools, pins and flashcard search", async()=>{
+  const {ctx,pg}=await glassContext({viewport:{width:1440,height:900}});
+  pg.setDefaultTimeout(12000);
+  try {
+    await pg.waitForSelector("#gl-focus .desk-heat");
+    for(const width of [1440,390,1280]){
+      await pg.setViewportSize({width,height:850});
+      const overflow=await pg.locator(".gl-p2").evaluate(x=>x.scrollWidth-x.clientWidth);
+      if(overflow>1)throw Error("Home overflows by "+overflow);
+    }
+    await pg.click(".desk-edit summary");
+    await pg.selectOption('[aria-label="Position of Quick access"]',"0");
+    await pg.waitForSelector('.desk-centre .desk-box:has-text("Quick access")');
+    await pg.click(".desk-edit summary");
+    await pg.click('[data-desk-goal="60"]');
+    await pg.waitForFunction(()=>settings.goalMins===660);
+    await pg.click(".desk-collapse");
+    if(await pg.isVisible(".gl-rail"))throw Error("Sidebar stayed open");
+    await pg.click(".desk-collapse");
+    await pg.evaluate(()=>location.hash=SUBJECTS.find(d=>d.id==="bio").view);
+    await pg.click('.subject-view:visible [data-save-topic="fav:bio"]');
+    await pg.click('.subject-view:visible .desk-box summary');
+    await pg.locator('.subject-view:visible [data-note-key]').first().click();
+    await pg.click('.sub-detail:visible [data-save-topic]');
+    await pg.evaluate(()=>location.hash="home");
+    await pg.waitForSelector("#gl-focus .desk-box a.chip");
+    await pg.click("[data-open-coach]");
+    await pg.click("#coach [data-dashboard]");
+    await pg.waitForSelector("#gl-focus .desk-heat");
+    await pg.keyboard.press("Control+k");
+    await pg.fill("#nav-q","Biology flashcards");
+    await pg.waitForSelector(".sr-kind:text-is('Deck')");
+    await pg.click(".o-spot-scrim",{position:{x:10,y:10}});
+    const decks=await pg.evaluate(()=>runSearch("Biology flashcards").filter(x=>x.deck).length);
+    if(!decks)throw Error("No decks found");
+    await pg.evaluate(()=>location.hash="settings");
+    await pg.click('[data-pref=sky][data-val=auto]');
+    await pg.emulateMedia({colorScheme:"dark"});
+    await pg.waitForFunction(()=>document.documentElement.dataset.sky==="Midnight");
+    await pg.emulateMedia({colorScheme:"light"});
+    await pg.waitForFunction(()=>document.documentElement.dataset.sky==="Day");
+  } finally {await ctx.close();}
+});
 await check("Timetable shows today's workload and returns from later weeks", async () => {
   const {ctx,pg}=await glassContext({viewport:{width:1440,height:900}});
   try {
@@ -803,6 +846,25 @@ await check("Timetable shows today's workload and returns from later weeks", asy
       const dims = await pg.locator(".rp-board").evaluate(el=>[getComputedStyle(el).display,el.scrollWidth,el.clientWidth]);
       if ((dims[0]==="grid") !== (width===1440) || dims[1]>dims[2]+1) throw Error("Unexpected layout at "+width+"px "+dims);
     }
+    await pg.setViewportSize({width:1440,height:900});
+    await pg.click("[data-columns]");
+    await pg.waitForSelector(".rp-columns .rp-week");
+    await pg.click("[data-columns]");
+    const slot=pg.locator(".rp-week [draggable=true]").first();
+    const id=await slot.getAttribute("data-drag-id");
+    await slot.dragTo(pg.locator(".rp-drow").nth(1).locator(".rp-dwhen"));
+    const moved="2027-01-12"+id.slice(10);
+    await pg.click('[data-adjust="'+moved+'"]');
+    await pg.fill('.desk-dialog [name=start]',"13:00");
+    await pg.fill('.desk-dialog [name=minutes]',"35");
+    await pg.click(".desk-dialog .primary");
+    await pg.waitForSelector(".desk-dialog",{state:"detached"});
+    await pg.waitForFunction(id=>orbitUpcoming().some(x=>x.id===id && x.at===780 && x.min===35),moved);
+    await pg.reload();
+    await pg.click('[data-scale="month"]');
+    await pg.click('[data-open-day="2027-01-12"]');
+    await pg.waitForSelector('[data-adjust="'+moved+'"]');
+    if(!await pg.evaluate(()=>orbitPlanICS().includes("DTEND:20270112T133500")))throw Error("Edited slot missing in export");
   } finally { await ctx.close(); }
 });
 await check("Revision Mode offers choices, marks, resumes, finishes and restores Home", async () => {
