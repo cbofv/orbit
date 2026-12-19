@@ -1,13 +1,14 @@
 // Orbit Studio and the focused tutor share the same topic and notes.
 (() => {
-  window.orbitCommands = ["Tutor","Sessions"];
+  window.orbitCommands = ["Mr Orbit","Sessions"];
   SEARCH_IX = null;
   const page=document.getElementById("view-studio");
   const dlg=document.getElementById("studio");
   const modal=document.createElement("dialog");
   modal.id="topic-tutor";
-  modal.setAttribute("aria-label","Topic tutor");
+  modal.setAttribute("aria-label","Mr Orbit");
   document.body.append(modal);
+  const identity = '<img class="mr-logo" src="icon-192.png?v=o6" alt="" width="40" height="40">Mr Orbit';
   let catalogue;
   document.getElementById("nav-q").addEventListener("focus", async()=>{
     if(catalogue) return;
@@ -56,7 +57,7 @@
   function draw(focused=false) {
     const token = ++generation;
     if(focused){
-      dlg.innerHTML=`<header><strong>Tutor</strong>${btn("close","Close")}</header>
+      dlg.innerHTML=`<header><strong class="mr-name">${identity}</strong>${btn("close","Close")}</header>
         <small>${esc(def.title)} · ${esc(sub.topic.name)}</small>
         <h2>${esc(sub.name)}</h2><article>Loading notes…</article>`;
       dlg.scrollTop=0;
@@ -67,7 +68,7 @@
       });
       return;
     }
-    dlg.innerHTML = `<section><h2>Tutor</h2>
+    dlg.innerHTML = `<section><h2 class="mr-name">${identity}</h2>
       <select aria-label="Subject" id="st-sub">${SUBJECTS.map(d=>`<option value="${d.id}" ${d===def?"selected":""}>${esc(d.title)}</option>`).join("")}</select>
       </section><article>Loading study material…</article>`;
     loadNotes([def.view]).then(()=>{
@@ -90,6 +91,8 @@
       return items.length?`<optgroup label="${esc(d.title)}">${items.map(s=>`<option value="${esc(s.key)}">${esc(s.name)}</option>`).join("")}</optgroup>`:"";
     }).join("");
     const chat=dlg.querySelector("#st-chat");
+    if(list) list.hidden=list.options.length<2;
+    dlg.querySelector('[data-do="clear"]').hidden=!turns.length;
     chat.scrollTop=chat.scrollHeight;
   }
   function saveChat(){
@@ -99,14 +102,14 @@
   function questionBox(){
     const sample=orbitPractice.fullBank(sub)[0];
     const prompt=sample?stripHTML(sample.q).trim():"";
-    return `<h3>Ask about this topic</h3>
-      ${modal.open?"":'<select id="st-history" aria-label="Saved conversations"></select>'}
-      <div id="st-chat"></div>
-      ${btn("summary","What matters most in "+sub.name+"?")}${btn("example","Show me an example")}${prompt?'<button data-do="suggest" data-prompt="'+esc(prompt)+'">'+esc(prompt.slice(0,100)+(prompt.length>100?"…":""))+'</button>':""}
-      <textarea rows="2" aria-label="Tutor question" placeholder="Ask a question or follow up…"></textarea>
-      ${btn("ask","Ask tutor")}${btn("simple","Explain differently")}${btn("hint","Hint only")}${btn("clear","Clear chat")}
+    return `${modal.open?"":'<select id="st-history" aria-label="Saved conversations"></select>'}
+      <div id="st-chat" role="log" aria-label="Chat with Mr Orbit"></div>
+      <textarea rows="2" aria-label="Ask Mr Orbit" placeholder="Ask about ${esc(sub.name)}…"></textarea>
+      <div class="mr-actions">${btn("ask","Send")}${btn("hint","Hint")}${btn("simple","Rephrase")}${btn("clear","Clear chat")}</div>
       <p id="st-feedback" aria-live="polite">Uses your notes and on-device AI when available.</p>
-`;}
+      <details class="mr-extra"><summary>Suggested questions</summary>
+      ${btn("summary","What matters most in "+sub.name+"?")}${btn("example","Show me an example")}${prompt?'<button data-do="suggest" data-prompt="'+esc(prompt)+'">'+esc(prompt.slice(0,100)+(prompt.length>100?"…":""))+'</button>':""}
+      </details>`;}
   // Build the search index on the first typed query, then reuse it across subjects.
   const cleanTopic = text => norm(text).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   let topicIndex;
@@ -200,10 +203,9 @@
       <div id="st-matches" role="listbox" aria-label="Topics" hidden></div>
       </div>
       <h3 id="st-current">${esc(sub.name)}</h3><p>${esc(sub.topic.name)} · ${esc(sub.group)}</p>
-      <div class="st-summary">${plainNotes(sub).split("</p>")[0].replace(/^.*?<p[^>]*>/,"")}</div>
-      ${btn("notes","Full notes")}
       ${questionBox()}
-      <div id="st-quiz"></div>`;
+      <details class="mr-extra" id="mr-practice"><summary>Practice question</summary><div id="st-quiz"></div></details>
+      <div class="mr-actions">${btn("notes","Open topic notes")}</div>`;
     renderChat();
     bindTopicSearch();
     nextQuestion();
@@ -217,7 +219,7 @@
     const text=({summary:"What matters most in "+sub.name+"?",example:"Show me an example of "+sub.name,
       simple:"Explain differently. "+(field.value.trim()||previous?.[0]||sub.name),
       hint:"Hint only. "+(field.value.trim()||stripHTML(dlg.querySelector("#st-quiz")?question?.q||sub.name:sub.name))})[mode]||field.value.trim();
-    if(!text){field.focus();return;}
+    if(!text){output.textContent="Write a question or pick a suggestion.";field.focus();return;}
     const token=generation;
     const words=terms(text+" "+(previous?.[0]||""));
     const nodes=document.createElement("div"); nodes.innerHTML=plainNotes(sub);
@@ -241,7 +243,7 @@
     }finally{model?.destroy();}
     if(token!==generation)return;
     history[sub.key]=[...turns,[text,answer]].slice(-20);
-    field.value="";
+    if(mode==="ask" && field.value.trim()===text) field.value="";
     output.ariaBusy="false";
     output.textContent="Check against your notes. You can ask a follow-up.";
     saveChat();
@@ -251,10 +253,17 @@
     const options=bank.filter(q=>q!==question && q.q!==question?.q);
     const pool=options.length?options:bank;
     question=pool[Math.round((pool.length-1)*level/2)];
+    dlg.querySelector("#mr-practice").hidden=!question;
     if(!question)return;
-    dlg.querySelector("#st-quiz").innerHTML=`<h3>Adaptive practice · ${question.m} marks</h3>${question.q}
-      <textarea aria-label="Practice response" rows="3"></textarea>${btn("mark","Examiner feedback")}<div id="st-mark" role="status"></div><details><summary>Check your answer</summary>${question.ms.join("<br>")}<p>How did you do?</p>${btn("wrong","Try easier")}${btn("right","Try harder")}</details>`;
+    dlg.querySelector("#st-quiz").innerHTML=`<h3>Practice · ${question.m} marks</h3>${question.q}
+      <textarea aria-label="Practice response" rows="3"></textarea>${btn("mark","Check keywords")}<div id="st-mark" role="status"></div><details><summary>Check your answer</summary>${question.ms.join("<br>")}<p>How did you do?</p>${btn("wrong","Try easier")}${btn("right","Try harder")}</details>`;
   }
+  dlg.addEventListener("keydown",e=>{
+    if(e.target.matches('textarea[aria-label="Ask Mr Orbit"]') && e.key==="Enter" && !e.shiftKey && !e.isComposing){
+      e.preventDefault();
+      explain("ask");
+    }
+  });
   dlg.onchange=e=>{
     if(e.target.id==="st-history"&&e.target.value){const s=subByKey(e.target.value);openTutor(s.topic.def.id,s.key);}
     if(e.target.id==="st-sub") openTutor(e.target.value);

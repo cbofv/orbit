@@ -152,3 +152,18 @@
 :root[data-ui=glass]:not([data-device=phone]) #o .gl-page {
   padding-top:calc(var(--o-safe-top) + var(--o-head) + 28px);
 }
+
+/* Shared navigation and forms across revision views. */
+[data-ui=glass] #o :is(button,a,input,textarea,select,summary,[tabindex]):focus-visible {
+  outline:2px solid var(--ink); outline-offset:3px;
+}
+[data-ui=glass] #o main :is(.page-title,.page-sub,.topic-name) { overflow-wrap:anywhere; text-wrap:pretty }
+[data-ui=glass] #o :is(.gl-tabs,.gl-rail,.gl-trail) a { white-space:nowrap }
+[data-ui=glass] #o .gl-tabs a { flex:none }
+@media(pointer:coarse){
+  [data-ui=glass] #o main :is(.desk-actions,.chips,.sheet-modes,.question-filters,.topic-acts) :is(button,a.chip,select) { min-height:42px }
+  [data-ui=glass] #o main :is(input[type=search],textarea,select) { font-size:max(16px,1rem) }
+}
+#o .study-options { margin-top:16px; border-top:1px solid var(--line) }
+#o .study-options summary { padding:14px 0; cursor:pointer; font-weight:600 }
+#o [data-tutor] .mr-logo { vertical-align:middle; border-radius:5px; margin-right:4px }

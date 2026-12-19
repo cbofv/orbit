@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-70f7c0fe";
+const CACHE = "orbit-caafbc4b";
 const SHELL = [
   "./",
   "index.html",
@@ -21,15 +21,15 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=74d34a0ba2",
   "app.css?v=176c756780",
-  "app.js?v=03f78976d0",
+  "app.js?v=34e8d29582",
   "coach.css?v=8d6c3433e2",
   "coach.js?v=2cd4a3baa6",
   "fc.css?v=373c2b61a0",
   "fonts.css?v=c199887188",
   "fun.css?v=88d80007f4",
   "fun.js?v=f1b240feb6",
-  "glass.css?v=0b9ba37b45",
-  "glass.js?v=ca3994d602",
+  "glass.css?v=7b99cba3ab",
+  "glass.js?v=32044ed891",
   "home-orbit.js?v=8b6d94f269",
   "labels.js?v=07435b2bc8",
   "labs.js?v=43df7a5617",
@@ -58,8 +58,8 @@ const SHELL = [
   "spanish-verbs.js?v=e1cfb091c1",
   "spanish.css?v=55ab4688ed",
   "spanish.js?v=c768bf1c5e",
-  "studio.css?v=7924b2038f",
-  "studio.js?v=6e6e74a862",
+  "studio.css?v=5e1cfcef05",
+  "studio.js?v=37deb75250",
   "study.css?v=d56be139cc",
   "supabase.js?v=59d39487c3",
   "tests.css?v=f70bb11f24",
@@ -70,7 +70,7 @@ const SHELL = [
   "vault-ink.js?v=a022066a07",
   "vault.css?v=d5eb802830",
   "vault.js?v=8895d81e60",
-  "workspace.css?v=2e88c8ec11",
+  "workspace.css?v=858934b7d0",
   "workspace.js?v=3ce9726e5d"
 ];
 /* stamp:end */

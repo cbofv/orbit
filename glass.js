@@ -30,7 +30,6 @@
   const reduce = () => root.classList.contains("reduce-motion");
   const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const ICON = {
-    studio: '<path d="M12 2Q12 12 22 12Q12 12 12 22Q12 12 2 12Q12 12 12 2Z"/><path d="M19 2v5m-2.5-2.5h5"/>',
     home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
     plan: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     subjects: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
@@ -72,11 +71,11 @@
       tabs: [["exams", "Exam dates"], ["tests", "Tests"], ["vault", "Past papers", ["vault", "past-papers"]]] },
     { id: "progress", label: "Progress", href: "#grades", views: ["grades", "quests"],
       tabs: [["grades", "Grades"], ["quests", "Quests"]] },
-    { id: "studio", label: "Orbit Studio", icon: "studio", href: "#studio", views: ["studio"], note: "Ask the tutor or build a session" }
+    { id: "studio", label: "Orbit Studio", icon: "studio", href: "#studio", views: ["studio"], note: "Ask Mr Orbit or build a session" }
   ];
   /* Shortcuts you can add to the sidebar in Settings: one page each */
   const EXTRAS = [
-    { id: "guide", label: "Guide", href: "#guide", views: ["guide"], icon: "guide", note: "How to revise, and tutor prompts" },
+    { id: "guide", label: "Guide", href: "#guide", views: ["guide"], icon: "guide", note: "Revision advice and Mr Orbit prompts" },
     { id: "games", label: "Games", href: "#games", views: ["games"], icon: "games", note: "Revision games" },
     { id: "calendar", label: "Calendar", href: "#calendar", views: ["calendar"], icon: "calendar", note: "Straight to the calendar" },
     { id: "studylog", label: "Study log", href: "#study-log", views: ["study-log"], icon: "log", note: "Log and see your sessions" },
@@ -113,10 +112,9 @@
     return EXTRAS.find(p => on.includes(p.id) && viewsOf(p).includes(v)) || PLACES.find(p => on.includes(p.id) && viewsOf(p).includes(v));
   };
 
-  /* ---------- Background: slow liquid greys behind the glass ---------- */
+  /* ---------- Theme background ---------- */
   const bg = document.createElement("div");
   bg.className = "gl-bg"; bg.setAttribute("aria-hidden", "true");
-  bg.innerHTML = '<i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="gl-grain"></span>';
   body.prepend(bg);
 
   /* ---------- Top left: the Orbit mark ---------- */
@@ -124,13 +122,16 @@
   if (topbar) topbar.insertAdjacentHTML("afterbegin", '<a class="gl-brand" href="#home" aria-label="Orbit, home"><i class="gl-mark" aria-hidden="true"></i>Orbit</a>');
 
   /* ---------- Left rail ---------- */
+  const placeIcon = p => p.id === "studio"
+    ? '<img src="icon-192.png?v=o6" alt="" width="26" height="26" class="studio-icon">'
+    : ic(ICON[p.icon || p.id]);
   const rail = document.createElement("nav");
   rail.className = "gl-rail"; rail.setAttribute("aria-label", "Main");
   rail.innerHTML = ALL.map(p => p.action
     ? `<button type="button" class="gl-ri" data-place="${p.id}" data-g-act="${p.action}" aria-label="${p.label}">${ic(ICON[p.icon])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></button>`
     : p.panel
-    ? `<button type="button" class="gl-ri" data-place="${p.id}" aria-haspopup="true" aria-expanded="false" aria-controls="gl-subjects">${ic(ICON[p.icon || p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></button>`
-    : `<a class="gl-ri" href="${p.href}" data-place="${p.id}">${ic(ICON[p.icon || p.id])}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></a>`).join("") +
+    ? `<button type="button" class="gl-ri" data-place="${p.id}" aria-haspopup="true" aria-expanded="false" aria-controls="gl-subjects">${placeIcon(p)}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></button>`
+    : `<a class="gl-ri" href="${p.href}" data-place="${p.id}">${placeIcon(p)}<span class="gl-tip">${p.label}</span><span class="gl-rl">${p.label}</span></a>`).join("") +
     `<button type="button" class="gl-ri gl-more" hidden aria-haspopup="true" aria-expanded="false" aria-controls="gl-morepop" aria-label="More">${ic(ICON.more)}<span class="gl-tip">More</span><span class="gl-rl">More</span></button>` +
     `<i class="gl-rsep" aria-hidden="true"></i><button type="button" class="gl-ri" data-g-install hidden aria-label="Install Orbit as an app">${ic(ICON.install)}<span class="gl-tip">Install app</span><span class="gl-rl">Install</span></button><button type="button" class="gl-ri" data-g-settings aria-label="Settings">${ic(ICON.settings)}<span class="gl-tip">Settings</span><span class="gl-rl">Settings</span></button>`;
   // Your choice of items, in your order (Settings → Sidebar)
@@ -160,7 +161,7 @@
     if (open) morePop.innerHTML = [...rail.querySelectorAll(":scope > .gl-over:not([hidden])")].map(el => {
       const p = ALL.find(x => x.id === el.dataset.place);
       const cur = el.getAttribute("aria-current") || el.classList.contains("on");
-      return `<button type="button" data-more="${p.id}"${cur ? ' aria-current="true"' : ""}>${ic(ICON[p.icon || p.id])}<span>${esc(p.label)}</span></button>`;
+      return `<button type="button" data-more="${p.id}"${cur ? ' aria-current="true"' : ""}>${placeIcon(p)}<span>${esc(p.label)}</span></button>`;
     }).join("");
     morePop.hidden = !open;
     more.setAttribute("aria-expanded", String(open));
@@ -454,20 +455,32 @@
     dashboard.insertAdjacentHTML("beforeend",orbitDesk.overview());
     orbitDesk.arrange(dashboard);
     arrangeWidgets(box);
-    fitPages();
   }
 
+  let editingWidgets=false;
   function arrangeWidgets(box){
     let layout={order:["Week","Exam","Calendar","Stats"],small:[]};
     try{Object.assign(layout,JSON.parse(localStorage.getItem("orbit-layout")||"{}"));}catch{}
     const col=box.querySelector(".gl-col");
+    const edit=document.createElement("button");
+    edit.className="gl-chip widget-edit";
+    col.prepend(edit);
+    function setEditing(value){
+      editingWidgets=value;
+      col.classList.toggle("editing-widgets",value);
+      edit.setAttribute("aria-pressed",String(value));
+      edit.textContent=value?"Done":"Edit widgets";
+      col.querySelectorAll(".widget-tools").forEach(el=>el.parentElement.draggable=value);
+    }
+    edit.onclick=()=>setEditing(!editingWidgets);
+    setEditing(editingWidgets);
     const save=()=>{localStorage.setItem("orbit-layout",JSON.stringify(layout));drawP2();};
     const cards=layout.order.map(k=>col.querySelector('[data-card="'+k+'"]')).filter(el=>el && !el.hidden);
     let dragging;
     cards.forEach((card,i)=>{
       const id=card.dataset.card, compact=layout.small.includes(id);
       const wrap=document.createElement("div");
-      wrap.draggable=true;
+      wrap.draggable=editingWidgets;
       card.draggable=false;
       card.classList.toggle("widget-small",compact);
       wrap.append(card);
@@ -515,21 +528,8 @@
       </div>
       <div class="gl-card glass gl-subs"><div class="gl-row"><p class="gl-k">Topic confidence and latest grade</p><a class="gl-link" href="#grades">Add a result</a></div>${rows}</div>`;
     document.getElementById("gl-grades").replaceChildren(box.querySelector(".gl-subs"));
-    fitPages();
   }
 
-  function fitPages(){
-    for(const panel of pager.querySelectorAll(".gl-page:not(.gl-p1)")){
-      if(panel.classList.contains("gl-p2"))continue;
-      const css=getComputedStyle(panel), content=panel.lastElementChild;
-      const room=panel.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
-      const head=panel.firstElementChild;
-      const height=room-head.offsetHeight-parseFloat(getComputedStyle(head).marginBottom);
-      content.style.zoom="";
-      if(height>0 && content.offsetHeight>height)content.style.zoom=height/content.offsetHeight;
-    }
-  }
-  new ResizeObserver(fitPages).observe(pager);
   let drawT = 0;
   function drawHome() {
     if (here() !== "home") return;
@@ -722,7 +722,7 @@
     const row = (id, i, list) => {
       const p = ALL.find(x => x.id === id), on = railCfg.on.includes(id);
       return `<li class="gl-rc-row${on ? " on" : ""}" data-rc="${id}">
-        <span class="gl-rc-ic" aria-hidden="true">${ic(ICON[p.icon || p.id])}</span>
+        <span class="gl-rc-ic" aria-hidden="true">${placeIcon(p)}</span>
         <span class="gl-rc-t"><b>${esc(p.label)}</b><small>${esc(p.note || NOTE[p.id] || "")}</small></span>
         ${on ? `<button type="button" class="gl-rc-mv" data-rc-move="-1" aria-label="Move ${esc(p.label)} up"${i === 0 ? " disabled" : ""}>${ic(ICON.up)}</button><button type="button" class="gl-rc-mv" data-rc-move="1" aria-label="Move ${esc(p.label)} down"${i === list.length - 1 ? " disabled" : ""}>${ic(ICON.down)}</button>` : ""}
         <button type="button" class="gl-rc-sw" role="switch" aria-checked="${on}" aria-label="Show ${esc(p.label)} on the sidebar"><i></i></button>
@@ -793,25 +793,6 @@
     const ob = new MutationObserver(() => { if (railSettings()) ob.disconnect(); });
     ob.observe(body, { childList: true, subtree: true });
   }
-
-  /* ---------- A light that follows the pointer across glass ---------- */
-  let lit = null, litRaf = 0, px = 0, py = 0;
-  document.addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse" || reduce()) return;
-    px = e.clientX; py = e.clientY;
-    const card = e.target.closest && e.target.closest(".glass, .gl-card, .gl-rail, .gl-dock, .gl-pop");
-    if (lit && lit !== card) lit.classList.remove("gl-lit");
-    lit = card;
-    if (!card || litRaf) return;
-    litRaf = requestAnimationFrame(() => {
-      litRaf = 0;
-      if (!lit) return;
-      const r = lit.getBoundingClientRect();
-      lit.style.setProperty("--mx", (px - r.left) + "px");
-      lit.style.setProperty("--my", (py - r.top) + "px");
-      lit.classList.add("gl-lit");
-    });
-  }, { passive: true });
 
   addEventListener("hashchange", () => requestAnimationFrame(sync));
   sync();

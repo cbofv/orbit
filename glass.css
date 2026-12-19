@@ -19,16 +19,16 @@
 /* ---------- Colours, type and surfaces ---------- */
 [data-ui="glass"]:root[data-palette] {
   color-scheme: light;
-  --bg: #f3f3f5; --ink: #0b0b0c; --ink-soft: rgba(11,11,12,.66); --ink-faint: rgba(11,11,12,.46);
+  --bg: #f3f3f5; --ink: #0b0b0c; --ink-soft: rgba(11,11,12,.66); --ink-faint: rgba(11,11,12,.62);
   --line: rgba(0,0,0,.07); --glass: rgba(255,255,255,.6); --glass-edge: rgba(0,0,0,.07); --glass-highlight: transparent;
   --glow: transparent; --orb: transparent; --scrim: rgba(235,235,238,.55);
   --acc: #0b0b0c; --acc2: #3a3a3e; --acc-ink: #fff; --grad: #0b0b0c; --acc-glow: transparent; --acc-soft: rgba(0,0,0,.06);
   --g-glass: rgba(255,255,255,.58); --g-glass-hi: rgba(255,255,255,.78); --g-solid: rgba(255,255,255,.9);
   --g-edge: rgba(0,0,0,.07); --g-edge-hi: rgba(0,0,0,.13);
   --g-shine: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.4);
-  --g-drop: 0 1px 2px rgba(0,0,0,.04), 0 18px 44px -18px rgba(20,20,30,.16);
-  --g-lift: 0 1px 2px rgba(0,0,0,.05), 0 28px 60px -22px rgba(20,20,30,.24);
-  --g-black: linear-gradient(180deg, #2b2b2f 0%, #0b0b0c 100%);
+  --g-drop: 0 1px 2px rgba(0,0,0,.04), 0 4px 12px -6px rgba(20,20,30,.09);
+  --g-lift: 0 1px 2px rgba(0,0,0,.05), 0 6px 16px -6px rgba(20,20,30,.14);
+  --g-black: #171719;
   --g-blur: blur(30px) saturate(180%);
   --g-ease: cubic-bezier(.22, 1, .36, 1);
   --g-rail: 0px;
@@ -51,26 +51,12 @@
 [data-ui="glass"]:root[data-palette] ::-webkit-scrollbar-thumb { background: #cfcfd4; border-radius: 10px; border: 2px solid #f3f3f5; }
 [data-ui="glass"]:root[data-palette] #o ::selection { background: rgba(0,0,0,.12); color: #000; }
 
-/* ---------- The liquid background: white and pale grey light, drifting ---------- */
+/* ---------- Static backdrop ---------- */
 .gl-bg { display: none; }
 [data-ui="glass"] .gl-bg {
   display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   background: linear-gradient(160deg, #fbfbfc 0%, #f1f1f3 45%, #e9e9ec 100%);
 }
-[data-ui="glass"] .gl-bg i { position: absolute; border-radius: 50%; will-change: transform; }
-[data-ui="glass"] .gl-bg .b1 { width: 60vmax; height: 60vmax; left: -18vmax; top: -24vmax; background: radial-gradient(circle, rgba(255,255,255,1), rgba(255,255,255,0) 62%); animation: gl-drift1 40s ease-in-out infinite alternate; }
-[data-ui="glass"] .gl-bg .b2 { width: 70vmax; height: 70vmax; right: -26vmax; bottom: -32vmax; background: radial-gradient(circle, rgba(196,196,204,.55), rgba(196,196,204,0) 62%); animation: gl-drift2 52s ease-in-out infinite alternate; }
-[data-ui="glass"] .gl-bg .b3 { width: 38vmax; height: 38vmax; left: 52%; top: -6%; background: radial-gradient(circle, rgba(210,210,218,.45), rgba(210,210,218,0) 64%); animation: gl-drift3 36s ease-in-out infinite alternate; }
-[data-ui="glass"] .gl-bg .b4 { width: 46vmax; height: 46vmax; left: 4%; bottom: -24vmax; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,255,255,0) 64%); animation: gl-drift2 58s ease-in-out infinite alternate-reverse; }
-[data-ui="glass"] .gl-grain {
-  position: absolute; inset: -50%; opacity: .035; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-@keyframes gl-drift1 { to { transform: translate3d(20vmax, 14vmax, 0) scale(1.15); } }
-@keyframes gl-drift2 { to { transform: translate3d(-16vmax, -12vmax, 0) scale(.9); } }
-@keyframes gl-drift3 { 0% { transform: translate3d(-10vmax, 0, 0); } 100% { transform: translate3d(12vmax, 18vmax, 0) scale(1.3); } }
-[data-ui="glass"].reduce-motion .gl-bg i { animation: none; }
-
 /* ---------- Glass cards on every page ---------- */
 [data-ui="glass"]:root[data-palette] #o main .glass,
 [data-ui="glass"] #o :is(.gl-card, .gl-hero, .gl-w) {
@@ -82,10 +68,6 @@
 [data-ui="glass"]:root[data-palette] #o main :is(a.glass, button.glass):hover,
 [data-ui="glass"] #o :is(a.gl-card, button.gl-card):hover {
   transform: translateY(-2px); background-color: var(--g-glass-hi); border-color: var(--g-edge-hi); box-shadow: var(--g-shine), var(--g-lift);
-}
-/* A soft light that follows the pointer (glass.js sets --mx and --my) */
-[data-ui="glass"]:root[data-palette] #o :is(.gl-lit, main .glass.gl-lit) {
-  background-image: radial-gradient(280px circle at var(--mx) var(--my), rgba(255,255,255,.9), rgba(255,255,255,0) 70%);
 }
 [data-ui="glass"].reduce-motion #o :is(.glass, .gl-card) { transition: none; transform: none !important; }
 [data-ui="glass"] #o main :is(.tc, .sl-form, .sl-hist, .day-panel, .cal-grid, .week, .chart) { border-color: var(--g-edge); }
@@ -109,10 +91,10 @@
 /* ---------- Buttons, tabs, chips, fields ---------- */
 [data-ui="glass"]:root[data-palette] #o :is(.primary, button.primary, a.primary, .gl-go) {
   background: var(--g-black); color: #fff; border: 0; border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 10px 24px -10px rgba(0,0,0,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 4px rgba(0,0,0,.08);
   transition: box-shadow .3s var(--g-ease), transform .2s var(--g-ease);
 }
-[data-ui="glass"]:root[data-palette] #o :is(.primary, button.primary, a.primary, .gl-go):hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 16px 32px -12px rgba(0,0,0,.6); }
+[data-ui="glass"]:root[data-palette] #o :is(.primary, button.primary, a.primary, .gl-go):hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 8px rgba(0,0,0,.12); }
 [data-ui="glass"]:root[data-palette] #o :is(.primary, button.primary, a.primary, .gl-go):active { transform: scale(.97); }
 /* Segmented controls: a pale grey track, the chosen one in white */
 [data-ui="glass"]:root[data-palette] #o :is(.seg, .o-ptabs, .gx-tabs, .vt-subtabs) { background: rgba(0,0,0,.05); border: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.03); }
@@ -815,8 +797,8 @@
 #o #view-vault .vt-gen-make > summary { min-height:44px; padding:0 20px; background:#18233b; color:white }
 #o #view-vault .vt-gen-make[open] > summary { background:color-mix(in srgb,var(--paper-tone) 12%,white); color:#18233b }
 
-/* Each dashboard page has a single viewport of content. */
-[data-ui="glass"] #o .gl-page:not(.gl-p1) { overflow:hidden }
+/* Keep dashboard text at the chosen size on shorter screens. */
+[data-ui="glass"] #o .gl-page:not(.gl-p1) { overflow-x:hidden; overflow-y:auto; overscroll-behavior-y:contain }
 [data-ui="glass"] #o .gl-page > * { flex-shrink:0 }
 [data-ui="glass"] #o .gl-page :is(#gl-today,#gl-focus,#gl-prog,#gl-grades) { display:block; width:100%; max-width:820px }
 [data-ui="glass"] #o :is(#gl-today,#gl-prog) > .gl-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:12px }
@@ -829,7 +811,7 @@
 #o #gl-focus .gl-hero { padding:clamp(18px,3vw,34px) }
 #o #gl-prog .gl-card { min-height:245px }
 @media(max-width:760px){
-  [data-ui="glass"] #o #gl-today > .gl-col { grid-template-columns:1fr; gap:6px }
+  [data-ui="glass"] #o :is(#gl-today,#gl-prog) > .gl-col { grid-template-columns:1fr; gap:6px }
   #o #gl-today .gl-card { padding:10px 14px }
   #o #gl-today .widget-tools { margin:0 }
   #o #gl-today .widget-tools button { padding:4px 10px }

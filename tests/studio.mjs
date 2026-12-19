@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 export async function studioTour(page) {
   page.setDefaultTimeout(15000);
   await page.click(".gl-dots [data-page='2']");
+  await page.click(".widget-edit");
   await page.waitForSelector('[aria-label="Move Week down"]');
   const second=await page.locator('#gl-today [data-card]:visible').nth(1).getAttribute('data-card');
   await page.click('[aria-label="Move Week down"]');
@@ -11,7 +12,7 @@ export async function studioTour(page) {
   await page.click('.gl-rail [data-place=studio]');
   await page.waitForSelector('#studio #st-topic');
   assert.equal(await page.locator('#studio nav, #studio [data-tab], #studio [data-do=blurt]').count(),0);
-  await page.waitForSelector('#st-quiz details');
+  await page.waitForSelector('#st-quiz details',{state:'attached'});
   const input=page.locator('#st-topic');
   await input.click();
   await input.fill('zzzznotfound');
@@ -19,7 +20,7 @@ export async function studioTour(page) {
   await input.fill('maths order operations');
   await input.press('Enter');
   await page.waitForFunction(()=>document.querySelector('#st-current')?.textContent==="Order of operations",null,{timeout:5000});
-  await page.fill('[aria-label="Tutor question"]','Draft');
+  await page.fill('[aria-label="Ask Mr Orbit"]','Draft');
   await input.click();
   await input.fill('Macbeth');
   const first = await input.getAttribute('aria-activedescendant');
@@ -28,14 +29,17 @@ export async function studioTour(page) {
   await input.press('ArrowUp');
   assert.equal(await input.getAttribute('aria-activedescendant'), first);
   await input.press('Escape');
-  assert.equal(await page.inputValue('[aria-label="Tutor question"]'),'Draft');
+  assert.equal(await page.inputValue('[aria-label="Ask Mr Orbit"]'),'Draft');
   await input.click();
   await input.fill('macbeth act 2');
   await page.locator('#st-matches [role=option]').first().click();
-  await page.waitForSelector('#st-quiz details');
+  await page.waitForSelector('#st-quiz details',{state:'attached'});
   assert.equal(await page.innerText('#st-current'),'Act 2');
   await page.click('#studio [data-do=hint]');
   assert.match(await page.innerText('#st-chat'),/Hint ·/);
+  assert.equal(await page.innerText("#studio .mr-name"),"Mr Orbit");
+  assert.ok(await page.locator("#studio .mr-logo").evaluate(img=>img.naturalWidth===192));
+  await page.click("#mr-practice > summary");
   await page.fill('[aria-label="Practice response"]','A sample answer.');
   await page.click('[data-do=mark]');
   assert.match(await page.innerText('#st-mark'),/Keyword check/);

@@ -41,14 +41,14 @@ html[data-sky=Midnight][data-ui=glass]:root[data-palette] {
 html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o {
  --o-surface:#192740; --o-raised:#22304e; --o-hover:#ffffff16; --o-sunken:#080e1e; --o-active:#344464; --o-border:#ffffff26; --o-tile:#243451; --o-tile-ink:white;
 }
-html[data-sky=Midnight] #o :is(.gl-bg i,.topbar::before){display:none}
+html[data-sky=Midnight] #o .topbar::before{display:none}
 html[data-sky=Midnight] #o #studio button[aria-pressed=true]{background:#4765a6}
 html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.glass,.gl-w,.gl-card,.gl-hero,.chip,.input,.gl-chip,.gl-ghost,.gl-pop,.gl-side .gl-search,.gl-tabs,.o-spot-box,.vt-filter button,.vt-search,.vt-shead select,.vt-paper,.vt-gen,.vt-pnum,.gl-sf-row button,.gl-steps>div,.gl-dots,.pref-group,.vt-gen-make summary,.note-sec,.sr,.ft-sheet) { background:#192740!important; color:var(--ink)!important; border-color:var(--line)!important }
 html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.chip,.gl-chip,.vt-filter button)[aria-pressed=true], html[data-sky=Midnight] #o :is(.primary,.gl-go) { background:#415f9b!important; color:white!important }
-html[data-sky=Midnight] #o .gl-mark {border-color:white}
+#o .studio-icon { border-radius:6px; flex:none }
 html[data-sky=Midnight] #o .gl-bg {background:radial-gradient(ellipse at 15% 10%,#202f57,transparent 62%),#080f20}
 html[data-sky=Aurora] #o .gl-bg { background:radial-gradient(ellipse at top,#c6d5fe,transparent 80%),#bcf6df }
-html[data-sky=Midnight] #o .gl-bg > * { opacity:.09 }
+
 html:is([data-sky=Midnight],[data-sky=Aurora]) #o .gl-bg::after { content:""; position:absolute; inset:0; background-image:radial-gradient(#ffffffaa 1px,transparent 1.4px),radial-gradient(#ffffff66 1px,transparent 1.4px); background-size:99px 79px,157px 131px; animation:st-drift 95s linear infinite }
 @keyframes st-drift { to {background-position:99px 79px,157px 131px} }
 html.reduce-motion #o .gl-bg::after {animation:none!important}
@@ -104,3 +104,28 @@ html[data-sky=Midnight] #o .gl-sf-row {mask-image:none}
 #st-chat { max-height:35vh; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere }
 #session-root img,#session-root svg { max-width:100% }
 @media(max-width:680px){.session-fields { grid-template-columns:1fr } #session-root button { margin:3px }}
+
+/* Show layout controls only while arranging widgets. */
+#o #gl-today .widget-edit { grid-column:1/-1; justify-self:end }
+#o #gl-today .gl-col:not(.editing-widgets) :is(.gl-edit,.widget-tools) { display:none }
+
+#o .mr-name { display:inline-flex; align-items:center; gap:10px; color:inherit }
+#o .mr-logo { flex:none; border-radius:10px }
+#o #view-studio:not([hidden]) { max-width:920px; margin-inline:auto }
+#view-studio #studio article, #o #session-root { border:1px solid var(--line); box-shadow:none; border-radius:18px }
+#view-studio #studio textarea { min-height:78px }
+#studio .mr-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px }
+#studio .mr-actions button { margin:0; border-radius:11px; min-height:42px }
+#studio [data-do=clear] { background:transparent; border-color:transparent; color:var(--ink-soft); margin-left:auto }
+#studio .mr-extra { border-top:1px solid var(--line); padding:4px 0 }
+#studio .mr-extra > summary { padding:10px 0; font-size:.95rem }
+#studio #st-feedback { font-size:.85rem }
+#studio #st-chat:empty { display:none }
+#studio #st-chat p { color:var(--ink); margin-bottom:0 }
+#studio #st-history { margin:0 0 8px }
+#studio [hidden] { display:none!important }
+@media(max-width:600px){
+  #studio .mr-actions button { flex:1 1 auto; min-height:44px }
+  #studio #st-sub { width:100% }
+  #studio :is(textarea,select) { font-size:1rem }
+}

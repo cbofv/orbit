@@ -1822,7 +1822,7 @@ function renderSubjectDetail(def, animate) {
     <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
     <div class="review-title"><h1 class="page-title">${esc(s.name)}</h1>${window.orbitReview?.(s,r,matches[0]?.date)||""}</div>
     ${window.orbitDesk?.pin(s.key,"Pin topic")||""}
-    <button class="chip" data-tutor="${esc(s.key)}">Tutor</button>
+    <button class="chip" data-tutor="${esc(s.key)}"><img class="mr-logo" width="22" height="22" alt="" src="icon-192.png?v=o6"> Ask Mr Orbit</button>
     ${videoBtn("sub", s)}
     <div class="field"><span>How confident are you?</span>
       <div class="chips rag">${["red", "amber", "green"].map(k => `<button type="button" class="chip" data-set="${k}" aria-pressed="${r === k}"><i class="dot ${k}"></i>${RAG_LABEL[k]}</button>`).join("")}</div>
@@ -6658,11 +6658,13 @@ document.body.insertAdjacentHTML('beforeend', `
       <button type="button" class="mode-card" data-start="cards"><b>Review</b><span>Recall the answer, check it and retry misses</span></button>
       <button type="button" class="mode-card" data-start="quiz"><b>Quiz</b><span>A scored set of questions</span></button>
     </div>
+    <details class="study-options"><summary>Review and quiz settings</summary>
     <div class="field"><span>Review</span><div class="chips" data-optk="pool"><button type="button" class="chip sm" data-optv="due">Due and new</button><button type="button" class="chip sm" data-optv="learn">Not mastered yet</button><button type="button" class="chip sm" data-optv="all">Everything</button></div></div>
     <div class="field"><span>Order</span><div class="chips" data-optk="order"><button type="button" class="chip sm" data-optv="shuffle">Shuffled</button><button type="button" class="chip sm" data-optv="ordered">In order</button></div></div>
     <div class="field"><span>Quiz answers</span><div class="chips" data-optk="think"><button type="button" class="chip sm" data-optv="off">Show straight away</button><button type="button" class="chip sm" data-optv="on">Think first</button></div></div>
-    <p class="sheet-note">Think first hides the four answers until you’ve said yours in your head. Recalling it yourself, then checking, makes it stick better than spotting it.</p>
+    <p class="sheet-note">Think first hides the choices until you’re ready.</p>
     <div class="field"><span>Quiz length</span><div class="chips" data-optk="len"><button type="button" class="chip sm" data-optv="10">10</button><button type="button" class="chip sm" data-optv="20">20</button><button type="button" class="chip sm" data-optv="40">40</button><button type="button" class="chip sm" data-optv="all">All</button></div></div>
+    </details>
   </div>
 </div>
 <div class="study" id="study" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Study session">
@@ -6682,6 +6684,9 @@ const isTouch = () => matchMedia('(hover: none)').matches;
 /* ---------- Launch sheet ---------- */
 let sheetKey = null, sheetFocus = null;
 function renderOpts() {
+  const pool = {due:"Due and new",learn:"Not mastered yet",all:"All cards"};
+  document.querySelector('#sheet [data-start="cards"] span').textContent = pool[studyOpts.pool] + " · retry misses";
+  document.querySelector('#sheet [data-start="quiz"] span').textContent = (studyOpts.len === "all" ? "All" : studyOpts.len) + " questions · multiple choice";
   document.querySelectorAll('#sheet [data-optk]').forEach(g => g.querySelectorAll('[data-optv]').forEach(b => b.setAttribute('aria-pressed', String(studyOpts[g.dataset.optk] === b.dataset.optv))));
 }
 function openLauncher(key, mode) {
@@ -9142,7 +9147,7 @@ const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function buildSearch() {
   const commands = window.orbitCommands || [];
-  const ix = commands.map(title => ({ kind: "Tool", title, meta: "Orbit Studio", text: "", command: title }));
+  const ix = commands.map(title => ({ kind: "Tool", title, meta: "Orbit Studio", text: title === "Mr Orbit" ? "tutor hints explain" : "study session", command: title }));
   ix.push({kind:"Page",title:"Settings",meta:"Preferences appearance themes revision mode daily goal",text:"",tab:"settings"});
   prefsEl.querySelectorAll(".pref-group > h3").forEach(h=>{
     const title=h.textContent.trim();
@@ -9187,7 +9192,7 @@ function runSearch(raw) {
       else { ok = false; break; }
     }
     if (!ok) continue;
-    if (e.nT === q) score += 25;
+    if (e.nT === q || (e.command === "Mr Orbit" && q === "tutor")) score += 25;
     if (e.kind === "Page" || e.kind === "Subject") score += 6;
     if (e.kind === "Topic") score += 1;
     out.push({ e, score });
@@ -10133,8 +10138,8 @@ renderPapers();
   const LOOP = [["Pick", "A red or amber topic, soonest exam first."], ["Blurt", "Notes closed. Write everything you know."], ["Check", "Fill the gaps in a different colour."], ["Questions", "Exam questions, no notes. Mark strictly."], ["Rate and log", "Red, amber or green. Mistakes become flashcards."]];
   const STUCK = [
     ["Don’t know what to revise", "Start with your reds in the subject whose exam is soonest.", "exams"],
-    ["Don’t understand a topic", "Read the note, then ask your tutor to explain it a different way.", "tutors"],
-    ["Stuck on a question", "Ask your tutor for a hint, not the answer.", "tutors"],
+    ["Don’t understand a topic", "Read the note, then ask Mr Orbit to explain it a different way.", "tutors"],
+    ["Stuck on a question", "Ask Mr Orbit for a hint.", "tutors"],
     ["Only 15 minutes", "Flashcards due today, then blurt one small subtopic.", "cards"],
     ["Can’t focus", "Phone in another room. One task, 25 minutes.", "focus"],
   ];
@@ -10144,13 +10149,13 @@ renderPapers();
   const T_RULES = [
     ["Answer first, then ask", "Write your own answer before you ask for a model one."],
     ["Hints, not answers", "Say “hint mode: next step only”. You learn more by getting there yourself."],
-    ["Give it the mark scheme", "Paste the question, your answer and the mark scheme for an honest mark."],
+    ["Check your work", "Compare your answer with each marking point in Practice."],
     ["Check what it says", "It can be wrong. If it disagrees with the notes or the mark scheme, trust those."],
   ];
   const T_USES = [
-    ["Mark my answer", "Mark this against the AQA mark scheme. Give me the mark, what I missed and one change to go up a band:\n[paste question, answer and mark scheme]"],
+    ["Key points", "What should I remember about [topic]?"],
     ["Explain it differently", "I don’t get [topic]. Explain it a different way to my notes, with an example, then check I’ve understood with 3 questions."],
-    ["Quiz me", "Quiz me on [topic], one question at a time, AQA style. Keep score and tell me what to revise at the end."],
+    ["Find an example", "Give me an example of [topic]."],
     ["Turn mistakes into flashcards", "Here are my mistakes from [paper]. Make 1–3 flashcards for each that test exactly what I got wrong:\n[paste mistakes]"],
   ];
 
@@ -10191,7 +10196,7 @@ renderPapers();
         <ol class="gx-flow">${LOOP.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol>
         <div class="gx-goes">${btn('data-go="cards"', "Flashcards due")}${btn('data-tab="subjects"', "Your subjects")}</div></section>
       <section class="gx-sec"><h2>Stuck?</h2>
-        <ul class="gx-stuck">${STUCK.map(([t, d, k]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span>${k === "tutors" ? btn('data-tab="tutors"', "Tutors", "gx-link") : place(k)}</li>`).join("")}</ul>
+        <ul class="gx-stuck">${STUCK.map(([t, d, k]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span>${k === "tutors" ? btn('data-tab="tutors"', "Mr Orbit", "gx-link") : place(k)}</li>`).join("")}</ul>
         <p class="gx-note">${esc(SKIP)}</p></section>`,
 
     subjects: () => {
@@ -10203,17 +10208,17 @@ renderPapers();
           ${exams(d)}
           <section class="gx-sec"><h3>What earns marks</h3><ul class="gx-marks">${s.marks.map(m => `<li>${esc(m)}</li>`).join("")}</ul></section>
           <section class="gx-sec"><h3>Each week</h3><ol class="gx-steps">${s.loop.map(([t, k]) => `<li><span>${esc(t)}</span>${place(k, ui.sub)}</li>`).join("")}</ol></section>
-          <section class="gx-sec gx-tutor"><div class="gx-th"><div><h3>${esc(d.title)} Tutor</h3><p>Prompts for your Personalised Tutor in this subject. Copy one and paste it into the tutor.</p></div></div>
+          <section class="gx-sec gx-tutor"><div class="gx-th"><div><h3>${esc(d.title)} prompts</h3><p>Copy a prompt and choose a topic in <a href="#studio">Mr Orbit</a>.</p></div></div>
             <ul class="gx-prompts">${s.prompts.map(p => prompt(p)).join("")}</ul></section>
           <section class="gx-sec"><h3>Watch out for</h3><ul class="gx-traps">${s.traps.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>
         </article>`;
     },
 
     tutors: () => `
-      <p class="gx-lede">A Claude chatbot for each subject, set up for your AQA course. Use them to explain, quiz and mark, not to do the work for you.</p>
-      <section class="gx-sec"><h2>Use them well</h2>
+      <p class="gx-lede"><a class="mr-name" href="#studio"><img class="mr-logo" src="icon-192.png?v=o6" width="40" height="40" alt="">Ask Mr Orbit</a> Choose a topic for explanations, hints and practice.</p>
+      <section class="gx-sec"><h2>Getting started</h2>
         <ol class="gx-rules gx-rules4">${T_RULES.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
-      <section class="gx-sec"><h2>Prompts that work</h2><p class="gx-sub">These work in any tutor. Each subject page has prompts made for that subject.</p>
+      <section class="gx-sec"><h2>Prompts that work</h2><p class="gx-sub">Replace the brackets with your topic.</p>
         <ul class="gx-prompts">${T_USES.map(([t, p]) => prompt(p, t)).join("")}</ul></section>`,
 
     exam: () => `
