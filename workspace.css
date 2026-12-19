@@ -99,3 +99,46 @@
 @media(min-width:1420px){
   #o #gl-focus .gl-steps { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
+
+/* Keep navigation anchored to the viewport edges on desktop. */
+@media (min-width:900px) {
+  [data-ui=glass] #o :is(.gl-side,.gl-tools:not([hidden])) {
+    top:0; bottom:0; transform:none; animation:none; padding:14px 0;
+    background:var(--g-glass); backdrop-filter:var(--g-blur);
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  [data-ui=glass] #o .gl-side { left:0; width:var(--g-rail); border-right:1px solid var(--line) }
+  [data-ui=glass] #o .gl-tools:not([hidden]) { right:0; width:76px; border-left:1px solid var(--line) }
+  [data-ui=glass] #o :is(.gl-side,.gl-tools) :is(.gl-rail,.gl-trail,.gl-search,.desk-collapse) {
+    border:0!important; background:transparent!important; box-shadow:none!important;
+    backdrop-filter:none; padding:0; border-radius:10px;
+  }
+  [data-ui=glass] #o .gl-side .gl-search { flex:none; border-bottom:1px solid var(--line)!important }
+  [data-ui=glass] #o .gl-side .desk-collapse { margin-top:auto; flex:none }
+  [data-ui=glass] #o :is(.gl-side,.gl-tools) .gl-ri { border-radius:11px; box-shadow:none }
+  [data-ui=glass] #o .gl-trail .gl-ri { height:clamp(28px,4.8vh,46px) }
+  [data-ui=glass] #o .gl-trail .gl-ri:first-child .gl-tip { top:65% }
+}
+#o .subject-progress > summary { cursor:pointer; padding:10px 0; color:var(--ink-soft) }
+#o .subject-progress { margin-bottom:16px }
+[data-ui=glass] #o :is(.desk-box,#gl-focus .gl-hero) {
+  border-radius:16px; border:1px solid var(--line); box-shadow:none;
+}
+#o #gl-focus .gl-steps { display:flex; flex-direction:column; gap:0 }
+#o #gl-focus .gl-steps > div {
+  display:flex; flex-direction:row-reverse; align-items:center; justify-content:space-between;
+  padding:10px 0; border-top:1px solid var(--line); background:none; border-radius:0;
+}
+#o #gl-focus .gl-steps b { margin:0 }
+#o #gl-focus .gl-acts .gl-go { order:-1; box-shadow:none }
+#o #gl-focus .gl-acts .gl-ghost, #o #gl-focus [data-open-coach] {
+  background:none; border:none; box-shadow:none; padding:4px; font-size:.9rem;
+}
+#o .recall { margin-top:24px; text-align:center }
+#o .recall p { margin:0 0 20px; line-height:1.5 }
+#o .recall .recall-answer { border-top:1px solid var(--line); padding-top:22px; font-size:1.35rem; overflow-wrap:anywhere }
+#o .recall [data-act] { min-width:110px; margin:4px }
+#o .recall-choices { margin:12px auto; text-align:left; max-width:38rem; line-height:1.45 }
+#o .recall-choices summary { cursor:pointer; color:var(--ink-soft); font-size:.9rem }
+#o .recall-choices ol { padding-left:24px; list-style:upper-alpha }
+#o .recall-choices li { margin:6px 0 }

@@ -437,20 +437,25 @@ await check("Review: a question opens, a miss comes back later in the session, a
     startStudy("subject:bio", "cards", "all");
     await new Promise(r => setTimeout(r, 200));
     const q = S.qs[0], t = quizText(q.card, q);
-    const ask = document.querySelector("#st-body .qz-ask").textContent, opts = [...document.querySelectorAll("#st-body .opt-text")].map(o => o.textContent);
-    const shown = ask.replace(/\s+/g, " ").trim() === t.ask && opts.join("|") === q.options.join("|");
-    const flip = !!document.querySelector("#study .card3d, #study .tilt, [data-act='flip']");
+    const ask = document.querySelector("#st-body .qz-ask").textContent;
     const n = S.qs.length, id = q.card.id;
-    document.querySelector(`#st-body .opt[data-opt="${(q.correct + 1) % 4}"]`).click();
-    const fb = !document.getElementById("st-fb").hidden && /Not quite/.test(document.getElementById("st-fb").textContent);
+    if (document.querySelector('.recall-answer, #st-body .opt')) throw Error("Answer visible before recall");
+    document.querySelector('#st-body [data-act="reveal"]').click();
+    const shown = ask.replace(/\s+/g, " ").trim() === t.ask &&
+      document.querySelector('.recall-answer').textContent === q.options[q.correct];
+    document.querySelector('#st-body [data-act="skip"]').click();
+    const fb = !$('st-fb').hidden && isDueCard(q.card);
     const back = S.qs.length === n + 1 && S.qs.slice(1).some(x => x.card.id === id && x.again);
     document.querySelector("#st-fb [data-act='next']").click();
     const moved = S.i === 1 && document.getElementById("st-fb").hidden;
     closeStudy();
-    return { shown, flip, fb, back, moved, ask, main: t.ask };
+    setBox(q.card,true);
+    setBox(q.card,true);
+    if(boxOf(q.card)!==1 || cardDue(q.card)!==addDays(todayISO(),1)) throw Error("Early practice advanced schedule");
+    return { shown, fb, back, moved, ask, main: t.ask };
   });
   if (!r.shown) throw new Error("Review shows " + r.ask + " instead of " + r.main);
-  if (r.flip) throw new Error("The flip card is still there");
+
   if (!r.fb) throw new Error("No feedback bar after a wrong answer");
   if (!r.back) throw new Error("A missed question doesn't come back later in the session");
   if (!r.moved) throw new Error("Continue didn't move on to the next question");
@@ -791,7 +796,7 @@ await check("Dashboard, subject tools, pins and flashcard search", async()=>{
   const {ctx,pg}=await glassContext({viewport:{width:1440,height:900}});
   pg.setDefaultTimeout(12000);
   try {
-    await pg.waitForSelector("#gl-focus .desk-heat");
+    await pg.waitForSelector("#gl-focus .weekly-details summary");
     for(const width of [1440,390,1280]){
       await pg.setViewportSize({width,height:850});
       const overflow=await pg.locator(".gl-p2").evaluate(x=>x.scrollWidth-x.clientWidth);
@@ -801,6 +806,7 @@ await check("Dashboard, subject tools, pins and flashcard search", async()=>{
     await pg.selectOption('[aria-label="Position of Quick access"]',"0");
     await pg.waitForSelector('.desk-centre .desk-box:has-text("Quick access")');
     await pg.click(".desk-edit summary");
+    await pg.click(".weekly-details summary");
     await pg.click('[data-desk-goal="60"]');
     await pg.waitForFunction(()=>settings.goalMins===660);
     await pg.click(".desk-collapse");
@@ -808,6 +814,7 @@ await check("Dashboard, subject tools, pins and flashcard search", async()=>{
     await pg.click(".desk-collapse");
     await pg.evaluate(()=>location.hash=SUBJECTS.find(d=>d.id==="bio").view);
     await pg.click('.subject-view:visible [data-save-topic="fav:bio"]');
+    await pg.click('.subject-view:visible .subject-progress > summary');
     await pg.click('.subject-view:visible .desk-box summary');
     await pg.locator('.subject-view:visible [data-note-key]').first().click();
     await pg.click('.sub-detail:visible [data-save-topic]');
@@ -815,7 +822,7 @@ await check("Dashboard, subject tools, pins and flashcard search", async()=>{
     await pg.waitForSelector("#gl-focus .desk-box a.chip");
     await pg.click("[data-open-coach]");
     await pg.click("#coach [data-dashboard]");
-    await pg.waitForSelector("#gl-focus .desk-heat");
+    await pg.waitForSelector("#gl-focus .weekly-details summary");
     await pg.keyboard.press("Control+k");
     await pg.fill("#nav-q","Biology flashcards");
     await pg.waitForSelector(".sr-kind:text-is('Deck')");

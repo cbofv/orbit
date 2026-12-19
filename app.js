@@ -6655,12 +6655,12 @@ document.body.insertAdjacentHTML('beforeend', `
     <h2 id="sheet-title"></h2>
     <div id="sheet-stats"></div>
     <div class="sheet-modes">
-      <button type="button" class="mode-card" data-start="cards"><b>Review</b><span>Questions that are due. Misses come back until you get them</span></button>
+      <button type="button" class="mode-card" data-start="cards"><b>Review</b><span>Recall the answer, check it and retry misses</span></button>
       <button type="button" class="mode-card" data-start="quiz"><b>Quiz</b><span>A scored set of questions</span></button>
     </div>
     <div class="field"><span>Review</span><div class="chips" data-optk="pool"><button type="button" class="chip sm" data-optv="due">Due and new</button><button type="button" class="chip sm" data-optv="learn">Not mastered yet</button><button type="button" class="chip sm" data-optv="all">Everything</button></div></div>
     <div class="field"><span>Order</span><div class="chips" data-optk="order"><button type="button" class="chip sm" data-optv="shuffle">Shuffled</button><button type="button" class="chip sm" data-optv="ordered">In order</button></div></div>
-    <div class="field"><span>Answers</span><div class="chips" data-optk="think"><button type="button" class="chip sm" data-optv="off">Show straight away</button><button type="button" class="chip sm" data-optv="on">Think first</button></div></div>
+    <div class="field"><span>Quiz answers</span><div class="chips" data-optk="think"><button type="button" class="chip sm" data-optv="off">Show straight away</button><button type="button" class="chip sm" data-optv="on">Think first</button></div></div>
     <p class="sheet-note">Think first hides the four answers until you’ve said yours in your head. Recalling it yourself, then checking, makes it stick better than spotting it.</p>
     <div class="field"><span>Quiz length</span><div class="chips" data-optk="len"><button type="button" class="chip sm" data-optv="10">10</button><button type="button" class="chip sm" data-optv="20">20</button><button type="button" class="chip sm" data-optv="40">40</button><button type="button" class="chip sm" data-optv="all">All</button></div></div>
   </div>
@@ -6765,9 +6765,10 @@ function startStudy(key, mode, poolOverride) {
   const views = deckViews(key);
   if (!views.every(notesReady)) { toast('Getting the cards ready…'); return loadNotes(views).then(() => startStudy(key, mode, poolOverride)); }
   const all = deckCards(key);
-  let cards = mode === 'quiz' ? all : reviewPool(all, poolOverride || studyOpts.pool);
+  const pool = poolOverride || studyOpts.pool;
+  let cards = mode === 'quiz' ? all : reviewPool(all, pool);
   if (!cards.length && all.length) { toast('All caught up here. Nothing is due, so here’s a mixed set instead.'); cards = shuffle(all).slice(0, 20); }
-  if (studyOpts.order === 'shuffle' || mode === 'quiz') cards = shuffle(cards);
+  if (mode === 'quiz' || (pool !== 'due' && studyOpts.order === 'shuffle')) cards = shuffle(cards);
   if (mode === 'quiz') { const want = studyOpts.len === 'all' ? Infinity : +studyOpts.len; cards = cards.slice(0, want === Infinity ? cards.length : want + 5); }
   let qs = buildQs(cards);
   if (mode === 'quiz' && studyOpts.len !== 'all') qs = qs.slice(0, +studyOpts.len);
@@ -6826,6 +6827,14 @@ function setProgress() {
   $('st-count').textContent = S.mode === 'quiz' ? `${Math.min(S.i + 1, S.total)} / ${S.total}` : `${S.cleared} / ${S.total}`;
   $('st-bar').style.width = (done / S.total * 100) + '%';
 }
+// Some prompts only make sense alongside their alternatives.
+function recallChoices(q) {
+  if (!q) return '';
+  const required = /\b(of these|of the following|which (one|option|statement|pair|answer|list|combination)|choose|select)\b/i.test(q.ask);
+  return `<details class="recall-choices"${required ? ' open' : ''}>
+    <summary>Choices</summary><ol type="A">${q.options.map(o => `<li>${esc(o)}</li>`).join('')}</ol>
+  </details>`;
+}
 function renderQ(enter) {
   const q = S.qs[S.i];
   if (!q) { endSession(); return; }
@@ -6834,22 +6843,37 @@ function renderQ(enter) {
   setProgress();
   const c = q.card, long = (q.panel || '').length > 160;
   /* Think first: say the answer in your head, then see the options */
-  const think = studyOpts.think === 'on';
+  const think = S.mode === 'cards' || studyOpts.think === 'on';
   S.hidden = think;
   $('st-body').innerHTML = `<div class="qz${enter && !reduceMotion ? ' in' : ''}" id="qcard">
       <p class="qz-ctx">${q.again ? '<span class="qz-again">Again</span>' : ''}${esc(quizCtx(c))}</p>
       <h2 class="qz-ask">${askHTML(q)}</h2>
       ${q.panel ? `<blockquote class="qz-panel${q.quote ? ' is-quote' : ''}${long ? ' is-long' : ''}">${esc(q.panel)}</blockquote>` : ''}
-      ${think ? '<button type="button" class="primary qz-reveal" data-act="reveal">Show the answers</button>' : ''}
+      ${S.mode === 'cards' ? `<div class="recall">
+        ${recallChoices(q)}
+        <p>Say your answer before checking.</p>
+        <button type="button" class="primary qz-reveal" data-act="reveal">Show answer</button>
+      </div>` : `      ${think ? '<button type="button" class="primary qz-reveal" data-act="reveal">Show the answers</button>' : ''}
       <div class="opts${think ? ' is-hidden' : ''}" role="group" aria-label="Answers"${think ? ' hidden' : ''}>${q.options.map((o, i) => `<button type="button" class="opt" data-opt="${i}" style="--i:${i}"><span class="opt-key">${'ABCD'[i]}</span><span class="opt-text">${esc(o)}</span>${q.say === 'answer' ? `<span class="say opt-say" data-say="${esc(o)}" data-lang="es-ES" role="button" tabindex="-1" aria-label="Hear it in Spanish">${ST_ICO.say}</span>` : ''}<i class="opt-mark" aria-hidden="true"></i></button>`).join('')}</div>
       <div class="qz-foot"><button type="button" class="qz-skip" data-act="skip">I don’t know</button></div>
+`}
     </div>`;
-  $('st-hint').innerHTML = isTouch() ? '' : (think ? '<kbd>Space</kbd> show answers ' : '') + '<kbd>1</kbd>–<kbd>4</kbd> answer <kbd>0</kbd> don’t know <kbd>Enter</kbd> continue <kbd>Esc</kbd> end';
+  $('st-hint').innerHTML = isTouch() ? '' : S.mode === 'cards' ? '<kbd>Space</kbd> show answer' : (think ? '<kbd>Space</kbd> show answers ' : '') + '<kbd>1</kbd>–<kbd>4</kbd> answer <kbd>0</kbd> don’t know <kbd>Enter</kbd> continue <kbd>Esc</kbd> end';
   $('st-body').scrollTop = 0;
 }
 function revealOpts() {
   if (!S || !S.hidden) return;
   S.hidden = false;
+  if (S.mode === 'cards') {
+    const q = S.qs[S.i];
+    const panel = document.querySelector('#st-body .recall');
+    panel.innerHTML = `<p class="recall-answer" aria-live="polite">${esc(q.options[q.correct])}${q.say === "answer" ? sayBtn(q.options[q.correct]) : ""}</p>
+      <div><button class="chip" data-act="skip">Again</button>
+      <button class="primary" data-act="remembered">Got it</button></div>`;
+    panel.querySelector('button').focus();
+    $('st-hint').innerHTML = isTouch() ? '' : '<kbd>1</kbd> Again &nbsp; <kbd>2</kbd> Got it';
+    return;
+  }
   const o = document.querySelector('#st-body .opts'), b = document.querySelector('#st-body .qz-reveal');
   if (o) { o.hidden = false; o.classList.remove('is-hidden'); }
   if (b) b.remove();
@@ -6858,6 +6882,9 @@ function revealOpts() {
 function answer(i) {
   if (!S || S.answered || S.ended) return;
   if (S.hidden && i !== -1) return;
+  if (S.hidden) revealOpts();
+  document.querySelectorAll('#st-body .recall [data-act]').forEach(b => b.remove());
+  $('st-hint').innerHTML = isTouch() ? '' : '<kbd>Enter</kbd> continue';
   S.hidden = false;
   const q = S.qs[S.i];
   if (i !== -1 && (i < 0 || i >= q.options.length)) return;
@@ -6870,7 +6897,6 @@ function answer(i) {
     S.streak++; S.best = Math.max(S.best, S.streak);
     if (!q.again) S.score++;
     S.cleared++;
-    const r = btns[i].getBoundingClientRect(); burst(r.left + 30, r.top + r.height / 2, stColor('--st-ok'));
   } else {
     S.streak = 0;
     if (!S.missed.has(q.card.id)) { S.missed.add(q.card.id); S.wrong.push(q); }
@@ -6879,12 +6905,14 @@ function answer(i) {
   }
   setProgress();
   const fb = $('st-fb'), ans = q.options[q.correct];
-  const title = right ? (S.streak >= 3 ? `Correct · ${S.streak} in a row` : 'Correct') : i === -1 ? 'Here’s the answer' : 'Not quite';
-  const more = S.mode === 'cards' && !right ? '<p class="fb-more">It’ll come back in a moment.</p>' : '';
+  const title = S.mode === 'cards'
+    ? right ? 'Next review · ' + cardDue(q.card) : 'Try again this session'
+    : right ? (S.streak >= 3 ? `Correct · ${S.streak} in a row` : 'Correct') : i === -1 ? 'Here’s the answer' : 'Not quite';
+
   fb.className = 'st-fb ' + (right ? 'good' : 'bad');
   fb.innerHTML = `<div class="fb-in">
       <span class="fb-ico">${right ? ST_ICO.got : ST_ICO.cross}</span>
-      <div class="fb-text"><b>${title}</b>${right ? '' : `<p>The answer is <strong>${esc(ans)}</strong></p>`}${q.why ? `<p class="fb-why">${esc(q.why)}</p>` : ''}${more}</div>
+      <div class="fb-text"><b>${title}</b>${right || S.mode === 'cards' ? '' : `<p>The answer is <strong>${esc(ans)}</strong></p>`}${q.why ? `<p class="fb-why">${esc(q.why)}</p>` : ''}</div>
       <button type="button" class="primary fb-next" data-act="next">${S.i + 1 < S.qs.length ? 'Continue' : 'See results'}${ST_ICO.next}</button>
     </div>`;
   fb.hidden = false;
@@ -6935,6 +6963,7 @@ function doAct(act) {
   if (!S && act !== 'close') return;
   switch (act) {
     case 'close': closeStudy(); break;
+    case 'remembered': answer(S.qs[S.i].correct); break;
     case 'skip': answer(-1); break;
     case 'reveal': revealOpts(); break;
     case 'next': nextQ(); break;
@@ -6966,12 +6995,18 @@ document.addEventListener('keydown', e => {
     if (k === 'Enter' && !e.target.closest('button')) { e.preventDefault(); const p = document.querySelector('#st-body .result-actions .primary'); if (p) p.click(); }
     return;
   }
+  if (e.target.closest('summary, [data-say], [data-act="close"]') && (k === ' ' || k === 'Enter')) return;
+  if (e.repeat) { e.preventDefault(); return; }
   if (!S.answered && S.hidden) {
     if (k === ' ' || k === 'Enter') { e.preventDefault(); revealOpts(); }
     else if (k === '0' || k === '?') { e.preventDefault(); answer(-1); }
     return;
   }
   if (!S.answered) {
+    if (S.mode === 'cards') {
+      if (k === '1' || k === '2') { e.preventDefault(); doAct(k === '1' ? 'skip' : 'remembered'); }
+      return;
+    }
     const m = /^[1-4]$/.test(k) ? +k - 1 : /^[a-d]$/i.test(k) && !e.metaKey && !e.ctrlKey ? 'abcd'.indexOf(k.toLowerCase()) : -2;
     if (m >= 0) { e.preventDefault(); answer(m); }
     else if (k === '0' || k === '?') { e.preventDefault(); answer(-1); }
@@ -7004,6 +7039,8 @@ function srsStats(cards) {
   return o;
 }
 function setBox(card, right) {
+  // Extra practice before the due date cannot promote a card.
+  if (right && cardDue(card) > todayISO()) return;
   const b = right ? Math.min(5, boxOf(card) + 1) : 0;
   syl.cards[card.id] = b;
   syl.srs[card.id] = addDays(todayISO(), right ? SRS_GAP[b] : 0);
@@ -7014,9 +7051,12 @@ function setBox(card, right) {
 function reviewPool(cards, pool) {
   if (pool === "learn") { const l = cards.filter(c => boxOf(c) < 3); return l.length ? l : cards; }
   if (pool !== "due") return cards;
-  const due = shuffle(cards.filter(c => isDueCard(c))).sort((a, b) => cardDue(a).localeCompare(cardDue(b)));
-  const fresh = cards.filter(isNewCard).slice(0, NEW_PER_SESSION);
-  return due.concat(fresh);
+  const due = cards.filter(c => isDueCard(c));
+  const queue = studyOpts.order === 'shuffle' ? shuffle(due) : due;
+  queue.sort((a, b) => cardDue(a).localeCompare(cardDue(b)));
+  const fresh = cards.filter(isNewCard);
+  const ordered = studyOpts.order === 'shuffle' ? shuffle(fresh) : fresh;
+  return queue.concat(ordered.slice(0, NEW_PER_SESSION));
 }
 
 
@@ -9292,7 +9332,6 @@ function renderCardsPane(def) {
         </div>
       </div>
     </div>
-    <div class="fc-how"><span><b>1</b> Answer what’s due every day</span><span><b>2</b> Right answers come back later: 1, 3, 7, 14, then 30 days</span><span><b>3</b> Misses come back in the same session</span></div>
     <section class="fc-build">
       <div class="fc-build-head">
         <div><h2>Choose what to study</h2><p>Tick whole topics, sections or single subtopics, then review or quiz just those.</p></div>

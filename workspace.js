@@ -24,12 +24,21 @@ window.orbitDesk = (() => {
       <div class="desk-trend" aria-label="Recent quiz scores, oldest first">${results.slice(0,10).reverse().map(({r,score})=>`<i title="${esc(r.t)} · ${score}%" style="height:${Math.max(3,score)}%"></i>`).join("")}</div>
       ${results.slice(0,3).map(({r,score})=>`<div class="desk-line"><span>${esc(r.t)}</span><b>${score}%</b></div>`).join("")}`;
   }
+  // Notes can finish loading while the student is exploring progress.
+  const expanded = new Set();
+  document.addEventListener("toggle", e => {
+    const id = e.target.dataset?.progressId;
+    if (id) e.target.open ? expanded.add(id) : expanded.delete(id);
+  }, true);
+  function disclosure(id) {
+    return `data-progress-id="${esc(id)}" ${expanded.has(id) ? "open" : ""}`;
+  }
   function subject(def) {
     const c=ragCounts(def.subs), next=EXAMS.find(e=>e.subject===def.subject && e.end>new Date());
     const marks=window.orbitPracticeMarks?.()||new Map();
     const groups=["red","amber","","green"].map(r=>{
       const rows=def.subs.filter(s=>(syl.ratings[s.key]||"")===r);
-      return rows.length?`<details><summary>${RAG_LABEL[r]} · ${rows.length}</summary>${rows.map(s=>{
+      return rows.length?`<details ${disclosure(def.id+"-"+r)}><summary>${RAG_LABEL[r]} · ${rows.length}</summary>${rows.map(s=>{
         const result=marks.get(s.key);
         return link(s)+(result?`<small>Practice · ${result.got}/${result.total} marks in 28 days</small>${bar(result.got,result.total)}`:"");
       }).join("")}</details>`:"";
@@ -39,12 +48,12 @@ window.orbitDesk = (() => {
       <button class="chip sm" data-desk-seg="practice">Questions</button>
       ${def.noCards?"":'<button class="chip sm" data-desk-seg="cards">Flashcards</button>'}
       <a class="chip sm" href="#vault">Past papers</a></nav>
-      <div class="desk-grid">
+      <details class="subject-progress" ${disclosure(def.id)}><summary>Progress · ${c.rated} of ${c.total} topics rated</summary><div class="desk-grid">
       ${box("Paper confidence",`<strong>${c.score}%</strong> · ${c.rated} of ${c.total} rated
         ${def.papers.map(p=>{const x=ragCounts(p.topics.flatMap(t=>t.subs));return `<div class="desk-line"><span>${esc(p.title)}</span><b>${x.score}%</b></div>${bar(x.score)}`;}).join("")}`)}
       ${box("Topics by confidence",groups)}
       ${box("Practice results",report(def))}
-      </div>${next?`<p>Next exam · ${esc(next.paper)} · ${esc(next.date)}</p>`:""}`;
+      </div></details>${next?`<p>Next exam · ${esc(next.paper)} · ${esc(next.date)}</p>`:""}`;
   }
   function overview() {
     const t=todayISO(), week=thisWeek().map(iso), total=week.reduce((n,d)=>n+minutesOn(d),0);
@@ -74,11 +83,11 @@ window.orbitDesk = (() => {
       </div><div class="desk-stack">
       ${box("Weekly report",`<strong>${total} min</strong> / ${settings.goalMins} min ${bar(total,settings.goalMins)}
         <p>Today · ${minutesOn(t)} of ${daily} min</p>${bar(minutesOn(t),daily)}
-        <p>Last week · ${previous} min<br>Best day · ${Math.max(0,...days.values())} min · ${streak} day streak</p>
+        <details class="weekly-details"><summary>History and goals</summary><p>Last week · ${previous} min<br>Best day · ${Math.max(0,...days.values())} min · ${streak} day streak</p>
         <div class="desk-heat">${dates.map(d=>`<i title="${d} · ${days.get(d)||0} min" style="opacity:${.1+.9*Math.min(1,(days.get(d)||0)/daily)}"></i>`).join("")}</div>
         <small>Last 56 days · intensity tracks daily progress</small>
         <nav class="desk-actions"><button class="chip sm" data-desk-goal="-60" aria-label="Lower weekly goal by one hour">−1h</button>
-          <button class="chip sm" data-desk-goal="60" aria-label="Raise weekly goal by one hour">+1h</button><a href="#settings">Daily goal</a></nav>`)}
+          <button class="chip sm" data-desk-goal="60" aria-label="Raise weekly goal by one hour">+1h</button><a href="#settings">Daily goal</a></nav></details>`)}
       ${box("Upcoming exams",next.map(e=>{
         const d=SUBJECTS.find(x=>x.subject===e.subject);
         return `<a class="desk-link" href="#${d?.view||'exams'}"><b>${esc(e.subject)} · ${daysBetween(t,e.date)} days</b><small>${esc(e.paper)} · ${d?ragCounts(d.subs).score+"% confidence":e.date}</small></a>`;
@@ -112,7 +121,7 @@ window.orbitDesk = (() => {
     centre.className="desk-stack desk-centre";
     hero.replaceWith(centre);
     centre.append(hero);
-    hero.insertAdjacentHTML("beforeend",'<div class="desk-actions"><button class="chip" data-open-coach>Open Revision Mode</button><small>Choose a subject, topic and activity</small></div>');
+    hero.insertAdjacentHTML("beforeend",'<div class="desk-actions"><button class="chip" data-open-coach>Revision mode</button></div>');
     const stacks=[...dashboard.querySelectorAll(".desk-stack")];
     const cards=[...dashboard.querySelectorAll(".desk-box")];
     const activity=cards.find(card=>card.querySelector("h3").textContent==="Recent activity");
@@ -122,7 +131,10 @@ window.orbitDesk = (() => {
     try {config=JSON.parse(localStorage.getItem("orbit-dashboard")||"{}")||{};} catch {}
     for(const card of cards) {
       const entry=config[title(card)];
-      if(!entry)continue;
+      if(!entry){
+        card.hidden = ["Focus next","Recent activity"].includes(title(card));
+        continue;
+      }
       card.hidden=!!entry.hidden;
       stacks[entry.column]?.append(card);
     }

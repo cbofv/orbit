@@ -130,6 +130,7 @@
     else {
       const recall=name==="Flashcards";
       const cards=recall?buildCards().filter(c=>c.subKeys.includes(s.key)):[];
+      cards.sort((a,b) => (cardDue(a)||todayISO()).localeCompare(cardDue(b)||todayISO()));
       if(recall && !cards.length){
         const notes=document.createElement("div");
         notes.innerHTML=plainNotes(s);
@@ -145,11 +146,21 @@
         const card=cards[j],q=bank[j];
         const prompt=card?esc(card.front):q?q.q:"Write three ideas you remember about "+esc(s.name)+".";
         const answer=card?esc(card.back+" "+card.why):q?q.ms.join("<br>"):plainNotes(s);
+        const graded=card && card.id;
         const count=cards.length||bank.length||1;
-        box.innerHTML=`<small>${j+1} / ${count} · Try from memory</small><div>${prompt}</div>
+        box.innerHTML=`<small>${j+1} / ${count} · Try from memory</small><div>${prompt}</div>${graded?recallChoices(makeQuestion(card)):""}
         <textarea rows="${recall?2:5}" aria-label="Your answer"></textarea>
         <details><summary>${recall?"Reveal answer":"Check against "+(q?"mark scheme":"notes")}</summary>${answer}
-        <p>Cover the answer and retry anything you missed.</p>${count>1?button("more",j+1<count?"Another":"Repeat set"):""}</details>`;
+        <p>Cover the answer and retry anything you missed.</p>${graded?button("again","Again")+button("got","Got it"):count>1?button("more",j+1<count?"Another":"Repeat set"):""}</details>`;
+        if(graded){
+          for(const b of box.querySelectorAll("[data-run]")) b.onclick=()=>{
+            const right=b.dataset.run==="got";
+            setBox(card,right);
+            if(!right)cards.splice(Math.min(j+4,count),0,card);
+            if(++j<cards.length)draw();
+            else box.textContent="Set complete. Move on when ready.";
+          };
+        }
         const more=box.querySelector("button[data-run=more]");
         if(more)more.onclick=()=>{j=(j+1)%count;draw();};
       }
