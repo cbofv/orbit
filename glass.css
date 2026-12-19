@@ -163,7 +163,7 @@
 }
 [data-ui="glass"] #o .gl-mark {
   flex: none; width: 36px; height: 36px; border-radius: 9px;
-  background: white url("icon-192.png?v=o4") center / contain no-repeat;
+  background: white url("icon-192.png?v=o5") center / contain no-repeat;
 }
 [data-ui="glass"] #o .topbar > .dock {
   height: 44px; padding: 0 5px; gap: 2px; border-radius: 999px; box-sizing: border-box; display: flex; align-items: center; pointer-events: auto;

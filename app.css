@@ -1311,7 +1311,7 @@ body { font-size: 1.02rem; letter-spacing: .005em; }
 
 /* Brand mark */
 .drawer-title { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
-.brand-mark { width: 18px; height: 18px; border-radius: 5px; flex: none; background: white url("icon-192.png?v=o4") center / contain no-repeat; }
+.brand-mark { width: 18px; height: 18px; border-radius: 5px; flex: none; background: white url("icon-192.png?v=o5") center / contain no-repeat; }
 
 /* Sidebar dock: icons with labels */
 .drawer nav a { display: flex; align-items: center; gap: 12px; font-family: var(--body); font-weight: 600; font-size: .96rem; border-radius: 12px; }
