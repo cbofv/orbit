@@ -137,7 +137,6 @@
 #o .drawer-title { font: 600 .98rem var(--body); letter-spacing: -.01em; gap: 9px; }
 #o .brand-mark {
   width: 22px; height: 22px; border-radius: 6px; transform: none; box-shadow: none; flex: none;
-  background: radial-gradient(circle closest-side, transparent 41%, var(--bg) 43% 61%, transparent 63%) var(--ink);
 }
 
 #o .nav-search { margin: 0 0 14px; }
