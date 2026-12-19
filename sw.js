@@ -6,21 +6,21 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-a03ead13";
+const CACHE = "orbit-70f7c0fe";
 const SHELL = [
   "./",
   "index.html",
   "login.html",
   "welcome.html",
   "config.js",
-  "icon-192.png?v=o5",
-  "apple-touch-icon.png?v=o5",
-  "icon-512.png?v=o5",
-  "icon-maskable-512.png?v=o5",
-  "manifest.webmanifest?v=o5",
+  "icon-192.png?v=o6",
+  "apple-touch-icon.png?v=o6",
+  "icon-512.png?v=o6",
+  "icon-maskable-512.png?v=o6",
+  "manifest.webmanifest?v=o6",
   "account.css?v=f863a7c262",
   "account.js?v=74d34a0ba2",
-  "app.css?v=3cefbd3f68",
+  "app.css?v=176c756780",
   "app.js?v=03f78976d0",
   "coach.css?v=8d6c3433e2",
   "coach.js?v=2cd4a3baa6",
@@ -28,7 +28,7 @@ const SHELL = [
   "fonts.css?v=c199887188",
   "fun.css?v=88d80007f4",
   "fun.js?v=f1b240feb6",
-  "glass.css?v=b37a2554c2",
+  "glass.css?v=0b9ba37b45",
   "glass.js?v=ca3994d602",
   "home-orbit.js?v=8b6d94f269",
   "labels.js?v=07435b2bc8",
