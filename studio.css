@@ -33,30 +33,61 @@
  #o .vt-rv.glass:not(:has(.vt-rv-one)) :is(.vt-rv-top,.vt-rv-fb) { grid-column:1 }
 }
 @media(max-width:899px){#o #exit-quiet { top:calc(12px + env(safe-area-inset-top)); right:64px; padding:10px 12px }}
+/* Midnight uses solid neutral surfaces and inverted controls. */
 html[data-sky=Midnight][data-ui=glass]:root[data-palette] {
- color-scheme:dark; --bg:#0b1326; --ink:#f5f7ff; --ink-soft:#c5cde5; --ink-faint:#a7b5d2; --acc:#a5bfff; --acc-soft:#263655;
- --glass:#192641; --line:#ffffff21; --glass-edge:#ffffff26; --g-edge:#ffffff21; --g-edge-hi:#ffffff40;
- --g-solid:#192740; --g-glass:#15233bee; --g-glass-hi:#243452; --g-shine:inset 0 1px #ffffff0d; --solar-look:night; background:var(--bg)
+  color-scheme:dark;
+  --bg:#000; --ink:#fff; --ink-soft:#ccc; --ink-faint:#aaa;
+  --acc:#fff; --acc2:#ddd; --acc-ink:#000; --acc-soft:#242424; --grad:#fff;
+  --glass:#101010; --line:#303030; --glass-edge:var(--line);
+  --g-edge:var(--line); --g-edge-hi:#555; --g-solid:#181818;
+  --g-glass:#101010; --g-glass-hi:#202020; --g-black:#fff;
+  --g-shine:0 0 transparent; --g-drop:0 0 transparent; --g-lift:0 0 transparent; --scrim:#000b;
+  background:var(--bg); scrollbar-color:#555 #000;
 }
 html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o {
- --o-surface:#192740; --o-raised:#22304e; --o-hover:#ffffff16; --o-sunken:#080e1e; --o-active:#344464; --o-border:#ffffff26; --o-tile:#243451; --o-tile-ink:white;
+  --o-surface:#111; --o-raised:#191919; --o-hover:#242424; --o-sunken:#080808;
+  --o-active:#333; --o-border:var(--line); --o-border-strong:#555;
+  --o-tile:#202020; --o-tile-ink:white;
 }
-html[data-sky=Midnight] #o .topbar::before{display:none}
-html[data-sky=Midnight] #o #studio button[aria-pressed=true]{background:#4765a6}
-html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.glass,.gl-w,.gl-card,.gl-hero,.chip,.input,.gl-chip,.gl-ghost,.gl-pop,.gl-side .gl-search,.gl-tabs,.o-spot-box,.vt-filter button,.vt-search,.vt-shead select,.vt-paper,.vt-gen,.vt-pnum,.gl-sf-row button,.gl-steps>div,.gl-dots,.pref-group,.vt-gen-make summary,.note-sec,.sr,.ft-sheet) { background:#192740!important; color:var(--ink)!important; border-color:var(--line)!important }
-html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.chip,.gl-chip,.vt-filter button)[aria-pressed=true], html[data-sky=Midnight] #o :is(.primary,.gl-go) { background:#415f9b!important; color:white!important }
+html[data-sky=Midnight] #o .topbar::before { display:none }
+html[data-sky=Midnight] #o .gl-bg { background:#000 }
+html[data-sky=Midnight] #o .gl-p1 #today-grid .solar {
+  background:#050505; filter:grayscale(1); box-shadow:0 0 0 1px var(--line);
+}
+html[data-sky=Midnight] #o .gl-dots i { background:#666 }
+html[data-sky=Midnight] #o .gl-dots [aria-selected=true] i { background:white }
+html[data-sky=Midnight] #o .gl-rsep { background:var(--line) }
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(
+  .glass,.gl-w,.gl-card,.gl-hero,.chip,.input,.gl-chip,.gl-ghost,.gl-pop,.gl-search,.gl-tabs,
+  .o-spot-box,.vt-filter button,.vt-search,.vt-shead select,.vt-paper,.vt-gen,.vt-pnum,
+  .gl-sf-row button,.gl-dots,.pref-group,.vt-gen-make summary,.note-sec,.sr,.ft-sheet,
+  .gl-rail,.gl-trail,.gl-morepop,.gl-tfab,.seg,.sheet,.gl-tip,textarea,select,input:is([type=text],[type=number],[type=date],[type=time],[type=search]),.mode-card
+) { background:var(--g-solid)!important; color:var(--ink)!important; border-color:var(--line)!important }
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(
+  main .glass,.gl-card,.gl-hero,.pref-group,.gl-rail,.gl-trail,.gl-side .gl-search,.gl-steps>div
+) { background:var(--g-glass)!important }
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(
+  .gl-ri,.gl-tabs a,.gl-sf-row b,.sub-link,.gl-steps b,.gl-steps span,.o-ptabs a,
+  .vt-subtabs button,.seg button,.ft-dial b,.gl-h1,.gl-h2,.gl-morepop button
+) { color:var(--ink)!important }
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(
+  .chip,.gl-chip,.gl-ri,.gl-tabs a,.sr,.gl-card,.gl-search,.vt-filter button
+):is(:hover,:focus-visible,.active) { background:var(--o-hover)!important }
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(
+  .chip[aria-selected=true],.chip[aria-pressed=true],.gl-chip[aria-pressed=true],.vt-filter button[aria-pressed=true],
+  .primary,.gl-go,.gl-ri[aria-current],.gl-ri.on,.seg button[aria-selected=true],
+  .gl-tabs a[aria-current],.vt-subtabs button[aria-selected=true],.o-ptabs a[aria-selected=true],#studio-tabs a[aria-current=page],
+  #studio button:is([aria-pressed=true],[data-do=ask],:hover),#session-root footer button,
+  #session-root [aria-pressed=true],.gl-morepop button[aria-current]
+) { background:#fff!important; color:#000!important; box-shadow:none }
+html[data-sky=Midnight] #o .gl-sf-row { mask-image:none }
 #o .studio-icon { border-radius:6px; flex:none }
-html[data-sky=Midnight] #o .gl-bg {background:radial-gradient(ellipse at 15% 10%,#202f57,transparent 62%),#080f20}
 html[data-sky=Aurora] #o .gl-bg { background:radial-gradient(ellipse at top,#c6d5fe,transparent 80%),#bcf6df }
 
-html:is([data-sky=Midnight],[data-sky=Aurora]) #o .gl-bg::after { content:""; position:absolute; inset:0; background-image:radial-gradient(#ffffffaa 1px,transparent 1.4px),radial-gradient(#ffffff66 1px,transparent 1.4px); background-size:99px 79px,157px 131px; animation:st-drift 95s linear infinite }
+html[data-sky=Aurora] #o .gl-bg::after { content:""; position:absolute; inset:0; background-image:radial-gradient(#ffffffaa 1px,transparent 1.4px),radial-gradient(#ffffff66 1px,transparent 1.4px); background-size:99px 79px,157px 131px; animation:st-drift 95s linear infinite }
 @keyframes st-drift { to {background-position:99px 79px,157px 131px} }
 html.reduce-motion #o .gl-bg::after {animation:none!important}
 @media(prefers-reduced-motion:reduce){#o .gl-bg::after{animation:none!important}}
-html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o .topbar::before { background:linear-gradient(#0b1326,transparent) }
-html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.gl-ri,.gl-tabs a,.gl-sf-row button,.gl-sf-row b,.sub-link,.gl-ghost,.gl-steps b,.gl-steps span,.o-ptabs a,.vt-subtabs button,.seg button,.ft-dial b,.gl-h1,.gl-h2) {color:var(--ink)!important}
-html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o :is(.gl-ri[aria-current],.seg button[aria-selected=true],.gl-tabs a[aria-current],.o-ptabs a[aria-selected=true]) {background:#415f9b!important}
-html[data-sky=Midnight] #o .gl-sf-row {mask-image:none}
 #o .topbar:has(#ft-pill:not([hidden])) #exit-quiet { right:130px }
 #o #studio svg { max-height:210px; width:100% }
 
@@ -128,4 +159,20 @@ html[data-sky=Midnight] #o .gl-sf-row {mask-image:none}
   #studio .mr-actions button { flex:1 1 auto; min-height:44px }
   #studio #st-sub { width:100% }
   #studio :is(textarea,select) { font-size:1rem }
+}
+html[data-sky=Midnight][data-ui=glass]:root[data-palette] #o ::selection { background:#fff; color:#000 }
+html[data-sky=Midnight] #o :is(.sheet-scrim,.o-spot-scrim) { background:#000b }
+html[data-sky=Midnight] #o :is(textarea,input)::placeholder { color:#aaa; opacity:1 }
+html[data-sky=Midnight] #o #view-vault .library-cover {
+  background:var(--g-glass); border:1px solid var(--line); box-shadow:none;
+}
+html[data-sky=Midnight] #o .library-cover::before { content:none }
+html[data-sky=Midnight] #o :is(.library-cover p,.library-stats) { color:var(--ink-soft) }
+html[data-sky=Midnight] #o .library-ring { background:conic-gradient(white var(--progress),#333 0) }
+html[data-sky=Midnight] #o .library-ring b { background:var(--bg) }
+html[data-sky=Midnight] #o #vt-list .vt-paper.glass {
+  background:var(--g-glass)!important; border-color:var(--line)!important; box-shadow:none!important;
+}
+html[data-sky=Midnight] #o #vt-list .vt-paper.glass:is(:hover,:focus-visible) {
+  background:var(--o-hover)!important; border-color:var(--o-border-strong)!important;
 }
