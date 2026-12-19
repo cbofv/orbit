@@ -103,7 +103,8 @@
 /* Keep navigation anchored to the viewport edges on desktop. */
 @media (min-width:900px) {
   [data-ui=glass] #o :is(.gl-side,.gl-tools:not([hidden])) {
-    top:0; bottom:0; transform:none; animation:none; padding:14px 0;
+    top:var(--o-safe-top); bottom:env(safe-area-inset-bottom, 0px);
+    transform:none; animation:none; padding:14px 0;
     background:var(--g-glass); backdrop-filter:var(--g-blur);
     display:flex; flex-direction:column; align-items:center; gap:12px;
   }
@@ -142,3 +143,12 @@
 #o .recall-choices summary { cursor:pointer; color:var(--ink-soft); font-size:.9rem }
 #o .recall-choices ol { padding-left:24px; list-style:upper-alpha }
 #o .recall-choices li { margin:6px 0 }
+
+
+/* Keep page titles below the fixed brand and navigation. */
+:root[data-ui=glass]:not([data-device=phone]) #o:not([data-view=home]) main {
+  padding-top:calc(var(--o-head) + 20px);
+}
+:root[data-ui=glass]:not([data-device=phone]) #o .gl-page {
+  padding-top:calc(var(--o-safe-top) + var(--o-head) + 28px);
+}

@@ -27,8 +27,8 @@ ASSETS = ["workspace.js", "workspace.css", "coach.js", "coach.css", "fonts.css",
 ASSETS += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "notes").glob("*.js"))
 PAGES = ["index.html", "login.html"]
 # Not fingerprinted: config.js (you edit it by hand) and the icons.
-PLAIN = ["./", "index.html", "login.html", "welcome.html", "config.js", "icon.svg", "icon-192.png",
-         "icon-512.png", "manifest.webmanifest"]
+PLAIN = ["./", "index.html", "login.html", "welcome.html", "config.js", "icon-192.png?v=o3", "apple-touch-icon.png?v=o3",
+         "icon-512.png?v=o3", "icon-maskable-512.png?v=o3", "manifest.webmanifest?v=o3"]
 
 def code(name):
     return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:10]

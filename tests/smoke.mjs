@@ -792,6 +792,32 @@ await check("Studio, Today widgets, timed hand-in, bookmarks and full notes", as
   try { await studioTour(pg); } finally { await ctx.close(); }
 });
 import { coachTour } from "./coach.mjs";
+await check("Installed tablet header clears the status area and page content", async () => {
+  const {ctx,pg}=await glassContext({viewport:{width:1194,height:834}});
+  try {
+    // Simulate the inset reserved by standalone WebKit, including the blur.
+    await pg.addStyleTag({content:":root { --o-safe-top:64px!important; padding-top:64px!important }"});
+    for(const width of [1194,834]){
+      await pg.setViewportSize({width,height:width===834?1194:834});
+      const logo=await pg.locator(".gl-brand").boundingBox();
+      const heading=await pg.locator(".gl-p2 .gl-head").boundingBox();
+      if(logo.y<64 || heading.y<logo.y+logo.height+16) throw Error("Header collision at "+width);
+      if((await pg.locator(".gl-search").boundingBox()).y<64) throw Error("Search under status area");
+    }
+    await pg.setViewportSize({width:1024,height:768});
+    await pg.evaluate(()=>location.hash="biology");
+    for(const selector of [".gl-side",".gl-tools"]){
+      await pg.waitForSelector(selector);
+      if((await pg.locator(selector).boundingBox()).y<64) throw Error(selector+" under status area");
+    }
+    await pg.evaluate(()=>location.hash="plan");
+    await pg.waitForSelector(".gl-tabs");
+    const tabs=await pg.locator(".gl-tabs").boundingBox();
+    const logo=await pg.locator(".gl-brand").boundingBox();
+    if(tabs.y<64 || tabs.x<logo.x+logo.width+16) throw Error("Tabs overlap header");
+  } finally { await ctx.close(); }
+});
+
 await check("Dashboard, subject tools, pins and flashcard search", async()=>{
   const {ctx,pg}=await glassContext({viewport:{width:1440,height:900}});
   pg.setDefaultTimeout(12000);

@@ -161,8 +161,10 @@
   display: flex; align-items: center; gap: 10px; height: 42px; margin-left: calc(var(--g-rail) - 6px); pointer-events: auto;
   font: 700 1.2rem/1 var(--display); letter-spacing: -.04em; color: var(--ink); text-decoration: none;
 }
-[data-ui="glass"] #o .gl-mark { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0b0b0c; box-sizing: border-box; }
-[data-ui="glass"] #o .gl-mark::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #0b0b0c; top: -4px; right: -4px; box-shadow: 0 0 0 2px #f3f3f5; }
+[data-ui="glass"] #o .gl-mark {
+  flex: none; width: 36px; height: 36px; border-radius: 9px;
+  background: white url("icon-192.png?v=o3") center / contain no-repeat;
+}
 [data-ui="glass"] #o .topbar > .dock {
   height: 44px; padding: 0 5px; gap: 2px; border-radius: 999px; box-sizing: border-box; display: flex; align-items: center; pointer-events: auto;
   background: var(--g-glass); border: 1px solid var(--g-edge); box-shadow: var(--g-shine), var(--g-drop);
@@ -228,7 +230,8 @@
 
 /* ---------- Tabs at the top ---------- */
 [data-ui="glass"] #o .gl-tabs:not([hidden]) {
-  display: flex; position: fixed; z-index: 35; top: calc(env(safe-area-inset-top, 0px) + 18px); left: 50%; transform: translateX(-50%);
+  display: flex; position: fixed; z-index: 35; top: calc(var(--o-safe-top) + 8px); left: 50%; transform: translateX(-50%);
+  max-width: calc(100vw - 2 * (var(--g-rail) + 190px)); overflow-x: auto; scrollbar-width: none;
   height: 44px; padding: 4px; gap: 2px; border-radius: 999px; box-sizing: border-box;
   background: var(--g-glass); border: 1px solid var(--g-edge); box-shadow: var(--g-shine), var(--g-drop);
   backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur);
@@ -279,7 +282,7 @@
 [data-ui="glass"] #o .gl-page {
   flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center; overflow: hidden;
-  padding: calc(env(safe-area-inset-top, 0px) + 80px) 40px calc(env(safe-area-inset-bottom, 0px) + 136px) calc(var(--g-rail) + 40px);
+  padding: calc(var(--o-safe-top) + 80px) 40px calc(env(safe-area-inset-bottom, 0px) + 136px) calc(var(--g-rail) + 40px);
 }
 [data-ui="glass"] #o .gl-page:not(.gl-p1) { overflow-y: auto; }
 [data-ui="glass"] #o .gl-page:not(.gl-p1) > :first-child { margin-top: auto; }
@@ -396,7 +399,7 @@
   [data-ui="glass"] #o .gl-tabs:not([hidden]) { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; }
   [data-ui="glass"] #o main { padding-bottom: 110px; }
   [data-ui="glass"].gl-has-tabs #o main { padding-bottom: 160px; }
-  [data-ui="glass"] #o .gl-page { padding: calc(env(safe-area-inset-top, 0px) + 72px) 16px calc(env(safe-area-inset-bottom, 0px) + 124px); }
+  [data-ui="glass"] #o .gl-page { padding: calc(var(--o-safe-top) + 72px) 16px calc(env(safe-area-inset-bottom, 0px) + 124px); }
   [data-ui="glass"] #o .gl-p1 #today-grid .solar { border-radius: 26px; }
   [data-ui="glass"] #o .gl-w { display: none; }
   [data-ui="glass"] #o .gl-steps { grid-template-columns: minmax(0, 1fr); }
@@ -625,20 +628,20 @@
   [data-ui="glass"] #o .subject-view { padding-bottom: 70px; }
   /* Search: a round button in the top-right corner */
   [data-ui="glass"] #o .gl-side { display: contents; }
-  [data-ui="glass"] #o .gl-search { display: grid; position: fixed; z-index: 46; top: calc(env(safe-area-inset-top, 0px) + 8px); right: 12px; width: 44px; height: 44px; }
+  [data-ui="glass"] #o .gl-search { display: grid; position: fixed; z-index: 46; top: calc(var(--o-safe-top) + 8px); right: 12px; width: 44px; height: 44px; }
   [data-ui="glass"] #o .gl-search .gl-tip { display: none; }
 }
 
 /* ---------- An open subtopic on a computer: the topic list floats beside the rail ---------- */
 @media (min-width: 900px) {
   [data-ui="glass"] #o .subject-view.split > .s-tnav {
-    left: 100px; top: calc(env(safe-area-inset-top, 0px) + 76px); bottom: 18px; border-radius: 26px; overflow: hidden;
+    left: 100px; top: calc(var(--o-safe-top) + 76px); bottom: 18px; border-radius: 26px; overflow: hidden;
     background: var(--g-glass); border: 1px solid var(--g-edge); box-shadow: var(--g-shine), var(--g-lift);
     backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
   [data-ui="glass"]:root.notes-full #o .subject-view.split > .s-tnav { transform: translateX(calc(-100% - 120px)); }
   [data-ui="glass"] #o main > .subject-view.split:not([hidden]) { margin-left: calc(var(--o-tnav-w) + 24px); }
   [data-ui="glass"]:root.notes-full #o main > .subject-view.split:not([hidden]) { margin-left: 0; }
-  [data-ui="glass"] #o .tn-show { left: 100px; top: calc(env(safe-area-inset-top, 0px) + 76px); background: var(--g-solid); border: 1px solid var(--g-edge); color: var(--ink); box-shadow: var(--g-shine), var(--g-lift); }
+  [data-ui="glass"] #o .tn-show { left: 100px; top: calc(var(--o-safe-top) + 76px); background: var(--g-solid); border: 1px solid var(--g-edge); color: var(--ink); box-shadow: var(--g-shine), var(--g-lift); }
   [data-ui="glass"] #o .s-tnav :is(.tn-head, .tn-top) { border-color: var(--g-edge); }
 }
 /* Key terms in notes were white (from the dark Original look): black in Glass. */

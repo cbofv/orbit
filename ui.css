@@ -662,7 +662,7 @@
    them is plain header colour: blurring a flat colour changes nothing. */
 @media (display-mode: standalone) {
   @supports (-webkit-touch-callout: none) {
-    :root:not([data-device="phone"]) { --o-safe-top: calc(env(safe-area-inset-top, 0px) + 40px); padding-top: var(--o-safe-top); scroll-padding-top: var(--o-safe-top); }
+    :root:not([data-device="phone"]) { --o-safe-top: max(64px, calc(env(safe-area-inset-top, 0px) + 40px)); padding-top: var(--o-safe-top); scroll-padding-top: var(--o-safe-top); }
   }
 }
 
