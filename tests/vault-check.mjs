@@ -1,26 +1,4 @@
-/* Orbit: opens every Vault paper and the Check papers page (run: node tests/vault-check.mjs). */
-/* Orbit: quick check for notes/*.js (run: node tests/notes-check.mjs).
-   Every extra note must belong to a real subtopic, and pages must load without errors.
-   Shares its set-up with the smoke tests below. */
-/* (set-up copied from smoke.mjs)
-
-     npm install        (once)
-     npm test
-
-   Serves the site from this folder and opens it in Chromium, signed in as a
-   test student. Supabase is replaced by a small fake that keeps data in memory,
-   so nothing touches a real account. Checks:
-     1. Every tab opens without a script error, on a computer and on a phone.
-     2. A change saves, with a version number.
-     3. Offline: the change waits on the device, "Offline" shows, and it saves
-        once the connection comes back.
-     4. Two devices: a save made elsewhere in the meantime is merged, not lost.
-     5. update() changes only the fields it names.
-     6. The Vault: a written answer asks the student to mark it themselves.
-     7. Nothing is sent anywhere but this site and Supabase.
-     8. Saving still works on a database that hasn't been updated yet.
-     9. Psychology Named Studies open and save.
-    10. The Vault: questions to redo, grades over time, automatic ratings and examiner reports. */
+/* Verify every official question paper and mark scheme in a phone-sized browser. */
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -122,29 +100,40 @@ const until = async (fn, what, ms = 8000) => { const end = Date.now() + ms; for 
 const db = (fnBody, arg) => page.evaluate(async ([src, a]) => { const db = await window.orbitStore.use("db"); const uid = (await (await window.orbitStore.use("user")).id()); return new Function("db", "uid", "arg", `return (async () => { ${src} })()`)(db, uid, a); }, [fnBody, arg]);
 
 
-// Exercise the shipped app with both the JSON server and the private library down.
-await context.route("**/vault/**/*.json", route => route.abort());
+// Check the published past paper catalogue with private uploads unavailable.
 await context.route(SB + "/rest/v1/vault_papers**", route => route.abort());
-const papers = JSON.parse(fs.readFileSync(path.join(ROOT, "vault/index.json"), "utf8")).papers;
-if (!papers.length) throw Error("Empty public library");
+await context.route("https://cdn.sanity.io/**", route=>route.fulfill({body:"PDF fixture",contentType:"text/html"}));
 await page.goto(SITE + "index.html#vault");
-for (const {id,subject,format,parts} of papers) {
-  await page.locator(`#view-vault [data-vsub="${subject}"]`).click({timeout:6000});
-  await page.locator(`#vt-list a[href="#vault/paper/${id}"]`).click({timeout:6000});
-  if (format === "speaking") {
-    await page.waitForSelector(".vt-spk-card", {timeout:5000});
-  } else {
-    await page.click('#view-vault [data-vt="start"]', {timeout:5000});
-    await page.waitForSelector(".vt-part", {timeout:5000});
-    const count = await page.locator(".vt-part").count();
-    if (count !== parts.length) throw Error(id + " missing questions " + count + "/" + parts.length);
+page.setDefaultTimeout(6000);
+await page.waitForFunction(()=>orbitVault.mode()!=="loading");
+const catalog = await page.evaluate(()=>window.orbitAQA);
+const seen = new Set();
+for (const [subject,course] of Object.entries(catalog)) {
+  await page.evaluate(s=>document.querySelector('#view-vault [data-vsub="'+s+'"]').click(),subject);
+  await page.waitForFunction(s=>document.querySelector(".aqa-list h2")?.textContent===s,subject);
+  for (const series of new Set(course.papers.map(p=>p.series))) {
+    if (series==="Specimen") throw Error("Specimen in past papers");
+    await page.selectOption(".aqa-list select",series);
+    const rows = course.papers.filter(p=>p.series===series);
+    if(await page.locator(".aqa-answer").count()!==rows.length)throw Error(subject+" "+series+" missing papers "+await page.locator(".aqa-list").innerText()+" "+errors.join(" "));
+    for(const [i,p] of rows.entries()){
+      const link=page.locator(".aqa-answer").nth(i);
+      const href=await link.getAttribute("href");
+      if(seen.has(href))throw Error("Duplicate paper "+href);
+      seen.add(href);
+      await link.evaluate(el=>el.click());
+      await page.waitForSelector(".aqa-book textarea");
+      if(await page.getAttribute(".aqa-book iframe","src")!==p.qp)throw Error("Incorrect PDF");
+      await page.locator('[data-resource="ms"]').evaluate(el=>el.click());
+      if(await page.getAttribute(".aqa-book iframe","src")!==p.ms)throw Error("Incorrect mark scheme");
+      await page.evaluate(()=>location.hash="vault");
+      await page.waitForSelector(".aqa-list");
+    }
   }
-  console.log("Opened",id);
-  await page.evaluate(()=>location.hash="vault");
+  console.log(subject,course.papers.length);
 }
-await page.evaluate(()=>location.hash="vault/check");
-await page.waitForFunction(n=>document.querySelectorAll(".vt-check-row").length===n,papers.length);
-console.log("Topic checks",await page.locator('.vt-check-row[data-ok="true"]').count());
+if (!seen.size || await page.locator('.vt-gen, #vt-list a[href*="orbit-"]').count())throw Error("Wrong catalogue");
 if (errors.length) throw Error(errors.join(" | "));
+console.log(seen.size,"answer booklets checked");
 await browser.close();
 server.close();

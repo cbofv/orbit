@@ -325,7 +325,7 @@
     const ids = Object.keys(S.attempts).filter(id => keep(id, S.attempts[id]));
     if (!ids.length) return 0;
     // Drop an open copy without saving it, so it can't write the attempt back
-    if (A && ids.includes(A.id)) { clearTimeout(SAVE.attempt); SAVE.ink.forEach(t => clearTimeout(t)); SAVE.ink.clear(); A.inks.forEach(x => x.destroy()); A = null; }
+    if (A && ids.includes(A.id)) { clearTimeout(SAVE.attempt); SAVE.ink.forEach(t => clearTimeout(t)); SAVE.ink.clear(); A.inks.forEach(x => x?.destroy()); A = null; }
     let inks = [];
     if (S.mode === "db" && S.db) { try { inks = (await S.db.collection(`${S.base}/ink`).get()).docs.map(d => d.id); } catch (e) {} }
     else { try { inks = Object.keys(localStorage).filter(k => k.startsWith("orbit-vault-ink:")).map(k => k.slice(18)); } catch (e) {} }
@@ -378,6 +378,7 @@
   function parse() {
     const parts = (location.hash || "").slice(1).split("/");
     if (parts[0] !== "vault") return null;
+    if (parts[1] === "aqa") return {page:"aqa",id:parts[2]};
     if (parts[1] === "paper" && parts[2]) return { page: parts[3] === "answer" ? "answer" : parts[3] === "review" ? "review" : "paper", id: decodeURIComponent(parts[2]), part: parts[4] ? decodeURIComponent(parts[4]) : null };
     if (parts[1] === "check") return { page: "check" };
     if (parts[1] === "admin") return { page: "admin" };
@@ -401,6 +402,7 @@
     const fresh = key !== lastRoute;
     lastRoute = key;
     if (!V.index) loadIndex();
+    if (r.page === "aqa") return renderBooklet(r);
     if (r.id && !isVirtualId(r.id) && !meta(r.id) && (V.directory.has(r.id) || !V.publicPending)) {
       return waitForPaper(r);
     }
@@ -439,7 +441,7 @@
   }
   const TABS = `<div class="o-ptabs" role="tablist" aria-label="The Vault"><a href="#vault" role="tab" aria-selected="CUR1">Past papers</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
   function catalogueStatus() {
-    if (V.indexLoading) return '<p class="vt-res" role="status">Checking for private papers…</p>';
+    if (V.indexLoading) return '<p class="vt-res" role="status">Checking for uploaded past papers…</p>';
     const messages = [];
     if (V.privateErr === "locked") messages.push("Private papers need access from the site administrator.");
     else if (V.privateErr === "setup") messages.push("Private paper storage needs setting up.");
@@ -452,7 +454,7 @@
     if (!messages.length) return "";
     return `<p role="status" class="vt-res">${messages.join(" ")} <button type="button" class="chip sm" data-vt="retry">Try again</button></p>`;
   }
-  const head = (showStatus=true) => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Type or handwrite your answers, then mark each question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${showStatus ? catalogueStatus() : ""}`;
+  const head = (showStatus=true) => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Choose a series, answer the paper and check your work against the mark scheme.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${showStatus ? catalogueStatus() : ""}`;
   const skeleton = () => head() + `<div class="vt-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
 
   /* ---------- browse ---------- */
@@ -489,6 +491,79 @@
   // Independent of account sync. Keep the chosen series when the Vault refreshes.
   const official = window.orbitAQA || {};
   const seriesChoice = new Map();
+  // Keep the board's PDFs on its server. Only a student's own work goes into attempts.
+  const boardPapers = new Map();
+  const boardId = p => "aqa-" + p.qp.split("/").pop().split(".")[0];
+  for (const [subject, course] of Object.entries(official)) {
+    for (const p of course.papers) if (p.qp) boardPapers.set(boardId(p), { ...p, subject });
+  }
+  function bookletRow() {
+    const id = String(A.d.parts.length + 1);
+    const a = answerOf(id);
+    const part = {id, label:"Question " + id, type:"extended", lines:6, topics:[]};
+    A.d.parts.push(part);
+    const list = view.querySelector(".aqa-answers");
+    list.insertAdjacentHTML("beforeend", `<article class="vt-part glass" id="vt-p-${id}" data-part="${id}">
+      <label>Question <input class="input" data-entry="number" maxlength="24" value="${H(a.number ?? id)}" aria-label="Question number"></label>
+      ${answerHTML(part,a)}
+      <label>Self-mark <input class="input" type="number" min="0" step="1" data-entry="points" value="${H(a.points ?? "")}" aria-label="Marks awarded">
+      / <input class="input" type="number" min="1" step="1" data-entry="possible" value="${H(a.possible ?? "")}" aria-label="Marks available"></label>
+    </article>`);
+    if ((a.mode || defaultMode(part)) === "ink") mountInk(id);
+    return list.lastElementChild;
+  }
+  function bookletScore() {
+    let total = 0, earned = 0;
+    for (const a of Object.values(A.att.answers)) {
+      if (!a.possible && !a.points) continue;
+      if (!a.points || !a.possible) continue;
+      if (!Number.isInteger(+a.points) || !Number.isInteger(+a.possible) || +a.points < 0 || +a.points > +a.possible || +a.possible < 1) {
+        view.querySelector(".aqa-score").textContent = "Check your marks";
+        return;
+      }
+      total += +a.possible;
+      earned += +a.points;
+    }
+    view.querySelector(".aqa-score").textContent = total ? `${earned} / ${total} marked` : "";
+  }
+  function renderBooklet(r) {
+    if (A?.id === r.id && view.querySelector(".aqa-book")) return;
+    if (A) closeAnswer();
+    const paper = boardPapers.get(r.id);
+    if (!paper) { view.innerHTML = backHTML() + "<p>Paper unavailable.</p>"; return; }
+    if (S.mode === "loading") { view.innerHTML = backHTML() + '<p role="status">Checking saved answers…</p>'; return; }
+    ui.subject = paper.subject;
+    seriesChoice.set(ui.subject,paper.series);
+    const title = [paper.subject, paper.title, paper.series].join(" · ");
+    crumbs(r,title);
+    const att = S.attempts[r.id] ? JSON.parse(JSON.stringify(S.attempts[r.id])) :
+      {paperId:r.id, status:"in-progress", startedAt:Date.now(), answers:{}};
+    A = {id:r.id, d:{id:r.id, subject:paper.subject, parts:[], booklet:true}, att, inks:new Map()};
+    const resources = [["qp","Paper"],["ms","Mark scheme"],["extra","Insert"]].filter(([k])=>paper[k]);
+    view.innerHTML = backHTML() + `<h2>${H(title)}</h2><div class="aqa-book">
+      <section><div class="aqa-tools">${resources.map(([k,label])=>`<button type="button" class="chip sm" data-resource="${k}" aria-pressed="${k==="qp"}">${label}</button>`).join("")}
+      <a target="_blank" rel="noopener noreferrer" href="${H(paper.qp)}">Open PDF ↗</a></div>
+      <iframe title="AQA exam resource" referrerpolicy="no-referrer" src="${H(paper.qp)}"></iframe></section>
+      <section><div class="aqa-tools"><b>Answers</b><span id="vt-save" role="status"></span><b class="aqa-score"></b></div>
+      <div class="aqa-answers"></div><button class="primary" data-add-answer>+ Add question</button></section></div>`;
+    const count = Object.keys(att.answers).length || 1;
+    for (let i=0;i<count;i++) bookletRow();
+    view.querySelectorAll(".vt-ta").forEach(grow);
+    bookletScore();
+    setSaveState();
+    view.querySelector("[data-add-answer]").onclick = () => {
+      const row = bookletRow();
+      touched(row.dataset.part);
+      row.querySelector("input").focus();
+    };
+    const tools = view.querySelector(".aqa-tools");
+    tools.onclick = e => {
+      const key = e.target.dataset.resource;
+      if (!key) return;
+      tools.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.target)));
+      tools.querySelector("a").href = view.querySelector("iframe").src = paper[key];
+    };
+  }
   function officialPapers(subject) {
     const course = official[subject];
     if (!course) return "";
@@ -497,11 +572,11 @@
     const link = (url,label) => url ? `<a href="${H(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>` : "";
     return `<section class="aqa-list desk-box glass" aria-label="AQA resources">
       <header><div><small>AQA ${course.spec}${course.higher?" · Higher":""}</small>
-      <h2>${H(subject)}${subject==="Spanish"?" · Specimen papers":""}</h2></div>
+      <h2>${H(subject)}</h2></div>
       ${series.length>1?`<select class="input" aria-label="AQA exam series" data-series>${series.map(x=>`<option ${x===active?"selected":""}>${x}</option>`).join("")}</select>`:""}</header>
       ${course.papers.filter(p=>p.series===active).map(p=>`<div class="aqa-row"><b>${H(p.title)}</b>
-        <div>${link(p.qp,p.title==="Speaking"?"Teacher booklet":"Question paper")}${link(p.ms,"Mark scheme")}
-        ${link(p.extra,subject!=="Spanish"?"Insert":p.title==="Listening"?"Transcript":"Commentary")}${link(p.audio,"Audio")}</div></div>`).join("")}
+        <div><a class="aqa-answer" href="#vault/aqa/${boardId(p)}">${S.attempts[boardId(p)] ? "Continue" : "Answer paper"} →</a>${link(p.qp,"Question paper")}${link(p.ms,"Mark scheme")}
+        ${link(p.extra,"Insert")}</div></div>`).join("")}
       </section>`;
   }
   view.addEventListener("change",e=>{
@@ -513,7 +588,7 @@
   const VORDER = "orbit-vault-order";
   function vaultSubjects(all) {
     const saved = readLS(VORDER, []), pos = s => { const i = saved.indexOf(s); return i < 0 ? 100 + subjectOrder(s) : i; };
-    return [...new Set(all.map(m => m.subject).concat(Object.keys(official),Object.values(makers()).map(x => x.subject)))].sort((a, b) => pos(a) - pos(b));
+    return [...new Set(all.map(m => m.subject).concat(Object.keys(official)))].sort((a, b) => pos(a) - pos(b));
   }
   function subTabsHTML(subjects) {
     return `<nav class="seg vt-subtabs" aria-label="Subjects" title="Drag to rearrange">${subjects.map(s => `<button type="button" data-seg="${H(s)}" data-vsub="${H(s)}" aria-selected="${s === ui.subject}">${H(s)}</button>`).join("")}</nav>`;
@@ -538,12 +613,12 @@
     const pct = mine.length ? Math.round(100 * done.length / mine.length) : 0;
     view.style.setProperty("--paper-tone", subjectColour(sub));
     const shortcuts = [...V.directory.values()].filter(m=>m.subject===sub && !meta(m.id));
-    const pdfOpen = view.querySelector(".vt-pdf")?.open;
+
     view.innerHTML = head(false) + subTabsHTML(subjects) + `
       <header class="library-cover" ${!mine.length && official[sub] ? "hidden" : ""}>
         <div class="library-ring" ${mine.length ? "" : "hidden"} style="--progress:${pct}%" aria-label="${pct}% complete"><b>${pct}%</b></div>
         <div><small>${mine.length ? "Past papers" : "Paper studio"}</small><h2>${H(sub)}</h2>
-          <p>${mine.length ? done.length + " of " + mine.length + " complete" : makerFor(sub) ? "Build your own practice paper" : "No papers yet"}</p></div>
+          <p>${mine.length ? done.length + " of " + mine.length + " complete" : "No papers yet"}</p></div>
         <div class="library-stats" ${mine.length ? "" : "hidden"}><div><b>${going}</b>In progress</div><div><b>${avg === null ? "—" : avg + "%"}</b>Average mark</div></div>
       </header>
       ${continueHTML()}
@@ -562,17 +637,15 @@
         <select data-f="challenge" aria-label="Estimated difficulty by marks"><option value="">All difficulty estimates</option>${["Short","Standard","Extended"].map((x,i)=>`<option value="${x}" ${ui.challenge===x?"selected":""}>${x} · ${["1–2","3–4","5+"][i]} marks</option>`).join("")}</select>
         <select data-f="saved" aria-label="Bookmarks"><option value="">All questions</option><option value="yes" ${ui.saved?"selected":""}>Bookmarked</option></select></div>` : ""}
       ${redoHTML()}
-      ${mine.length || (!official[sub] && !makerFor(sub)) ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
+      ${mine.length || !official[sub] ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
+      ${officialPapers(sub)}
       ${catalogueStatus()}
-      ${official[sub] ? `<details class="vt-pdf" ${pdfOpen ? "open" : ""}><summary>AQA PDFs and mark schemes</summary>${officialPapers(sub)}</details>` : ""}
-      ${genHTML()}
       ${gradesHTML()}
       ${practiseHTML()}
       ${progressHTML(done.length, going)}
       <p class="vt-foot">${autoRate() ? "Your topic ratings update from your results (<a href=\"#settings\">Settings</a>). " : ""}Every paper is marked against its mark scheme. <a class="vt-adm-link" href="#vault/admin" hidden>Manage papers</a></p>`;
     checkAdmin().then(ok => { view.querySelectorAll(".vt-adm-link").forEach(l => { l.hidden = !ok; }); });
     crumbs(r);
-    mountGen();
     if (window.orbitFitTabs) window.orbitFitTabs();
   }
 
@@ -915,7 +988,7 @@
   function closeAnswer() {
     if (stopTimer(false)) saveSoon();
     flushAll();
-    A.inks.forEach(x => x.destroy());
+    A.inks.forEach(x => x?.destroy());
     A = null;
   }
   async function mountInk(pid) {
@@ -1573,7 +1646,6 @@
      (diagrams, fractions). Parts from anywhere else never are. */
   const isGenId = id => /^gen--(ma|fm)--/.test(id || "");
   const makers = () => window.orbitPaperMaker || {};
-  const makerFor = sub => Object.entries(makers()).find(([, x]) => x.subject === sub);
   const GEN = new WeakSet();
   function buildGen(id) {
     if (V.papers.has(id)) return V.papers.get(id);
@@ -1605,35 +1677,6 @@
   /* Trusted text for made papers, plain text for everything else */
   const partText = p => GEN.has(p) ? p.genQ : fmt(p.text);
   const genScheme = p => `<p class="vt-k">Method</p><ol class="vt-ms-points">${p.genW.map(x => `<li>${x}</li>`).join("")}</ol><p><b>Answer:</b> ${p.genA}</p><p class="vt-ms-guide">A mark for each correct step, up to ${p.marks}. The right answer from correct working gets full marks.</p>`;
-  function genHTML() {
-    const mk = makerFor(ui.subject);
-    if (!mk || ui.q) return "";
-    // Papers you've made, plus any you've started or finished (in case the list is behind)
-    const seen = new Map();
-    (S.prefs.gen || []).forEach(x => seen.set(x.id, x.at));
-    Object.entries(S.attempts).forEach(([id, att]) => { if (isGenId(id) && !seen.has(id)) seen.set(id, att.startedAt || att.updatedAt || Date.now()); });
-    const mine = [...seen].map(([id, at]) => ({ id, at })).filter(x => x.id.startsWith(`gen--${mk[0]}--`)).sort((a, b) => b.at - a.at).slice(0, 12)
-      .map(x => ({ x, d: buildGen(x.id) })).filter(y => y.d);
-    const rows = mine.map(({ x, d }) => {
-      const m = meta(d.id), st = statusOf(m);
-      return `<a class="vt-paper glass" href="#vault/paper/${encodeURIComponent(d.id)}/${st.key === "done" ? "review" : "answer"}" data-s="${st.key}">
-        <span class="vt-pnum">${new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
-        <span class="vt-pmain"><b>${H(d.title)}</b><small>${H([mins(d.minutes), `${d.totalMarks} marks`, `${d.parts.length} questions`].join(" · "))}</small></span>
-        <span class="vt-pside">${statusPill(st)}${st.key === "going" || st.key === "done" ? `<span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span>` : ""}</span>
-        ${CHEV}
-      </a>`;
-    }).join("");
-    return `<section class="vt-gen" aria-label="Practice papers">
-      <div class="vt-gen-h"><h3>Practice papers</h3><p class="vt-note">Choose your topics and work from easier questions to harder ones. Type or write your answers, then check the mark scheme.</p></div>
-      ${rows ? `<div class="vt-gen-list">${rows}</div>` : ""}
-      <details class="vt-gen-make"${ui.genOpen || !rows ? " open" : ""}><summary>${rows ? "Make another paper" : "Make a paper"}</summary><div class="vt-gen-host" data-maker="${mk[0]}"></div></details>
-    </section>`;
-  }
-  function mountGen() {
-    const host = view.querySelector(".vt-gen-host");
-    if (host) { makers()[host.dataset.maker].mount(host); host.closest("details").addEventListener("toggle", e => { ui.genOpen = e.target.open; }); }
-  }
-
   /* ---------- questions to redo: every part you lost marks on, from every paper ----------
      A part leaves the list once you get full marks on it again (here, in topic practice or
      in a later sitting of its paper). The set for a round is kept in prefs.redoSets so it
@@ -2101,7 +2144,11 @@
     if (A && t.closest(".vt-part")) {
       if (A.att.status === "completed") return;
       const partEl = t.closest(".vt-part"), pid = partEl.dataset.part;
-      if (t.classList.contains("vt-ta")) {
+      if (A.d.booklet && t.dataset.entry) {
+        answerOf(pid)[t.dataset.entry] = t.value;
+        bookletScore();
+        touched(pid);
+      } else if (t.classList.contains("vt-ta")) {
         answerOf(pid).text = t.value; grow(t);
         const wc = partEl.querySelector(".vt-wc"); if (wc) { const n = words(t.value); wc.textContent = `${n} ${n === 1 ? "word" : "words"}`; }
         touched(pid);

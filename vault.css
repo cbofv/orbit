@@ -579,12 +579,23 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 #o .aqa-row a { color:var(--ink); text-decoration:underline; text-underline-offset:4px; font-size:.92rem; padding-block:6px }
 #o #view-vault .library-cover[hidden] { display:none!important }
 
-.vt-pdf { margin: 20px 0; }
-.vt-pdf > summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
 .vt-open { font-size: .9rem; color: var(--paper-tone); }
 @media (max-width: 700px) {
   .vt-open { grid-column: 2; grid-row: 1; font-size: .8rem; }
 }
 @media (max-width: 760px) {
   #o #vt-list .vt-open { grid-area: 3/1/4/-1; }
+}
+#o .aqa-row a.aqa-answer { font-weight:650; text-decoration:none; color:var(--paper-tone) }
+.aqa-book { display:grid; grid-template-columns:1.15fr 1fr; gap:20px; align-items:start }
+.aqa-book > section { min-width:0 }
+.aqa-book > section:first-child { position:sticky; top:80px; background:var(--bg); z-index:2 }
+.aqa-book iframe { width:100%; height:68vh; border:1px solid var(--line); border-radius:12px; background:white }
+.aqa-tools,.aqa-book label { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0; font-size:.9rem }
+.aqa-book .vt-part { padding:16px; margin-bottom:14px }
+#o .aqa-book input.input { width:5.5em }
+@media(max-width:850px) {
+  .aqa-book { grid-template-columns:100%; gap:6px }
+  .aqa-book > section:first-child { position:static }
+  .aqa-book iframe { height:42vh }
 }

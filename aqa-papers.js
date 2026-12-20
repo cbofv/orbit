@@ -593,38 +593,5 @@ window.orbitAQA = {
       }
     ],
     "higher": false
-  },
-  "Spanish": {
-    "spec": "8692",
-    "papers": [
-      {
-        "series": "Specimen",
-        "title": "Listening",
-        "qp": "https://cdn.sanity.io/files/p28bar15/green/fb3d8bd71b7c5e29026ed3aa8e65e3a14ecf6955.pdf",
-        "ms": "https://cdn.sanity.io/files/p28bar15/green/7c5ec8c146fe31542b3e65d1982d6f11d134a595.pdf",
-        "extra": "https://cdn.sanity.io/files/p28bar15/green/ddd863c4600363c6dc09b92e8eb0ba98ba554279.pdf",
-        "audio": "https://cdn.sanity.io/files/p28bar15/green/408fcb3c19fda32f2fd6c32a7f60b417ec8b3415.mp3"
-      },
-      {
-        "series": "Specimen",
-        "title": "Speaking",
-        "qp": "https://cdn.sanity.io/files/p28bar15/green/b0709cc9eef440ea6cb598e912d7ff3f6a7f086a.pdf",
-        "ms": "https://cdn.sanity.io/files/p28bar15/green/938cfffe44db40dae07228568b7a43a3bf7d0467.pdf",
-        "extra": "https://cdn.sanity.io/files/p28bar15/green/143a8dec9dde0e8bb617d594bde6593bfc24a34f.pdf"
-      },
-      {
-        "series": "Specimen",
-        "title": "Reading",
-        "qp": "https://cdn.sanity.io/files/p28bar15/green/df62ffcf300b1c4f6c22ecc448652126c5cc5147.pdf",
-        "ms": "https://cdn.sanity.io/files/p28bar15/green/1d0b186b16c08895545d61d23977af9bfc3fc8e8.pdf"
-      },
-      {
-        "series": "Specimen",
-        "title": "Writing",
-        "qp": "https://cdn.sanity.io/files/p28bar15/green/5854a78651c8069ace2ff18ef36efa1284c0c07d.pdf",
-        "ms": "https://cdn.sanity.io/files/p28bar15/green/056d1c1cbe41a97b0693360e9630855d25e089a7.pdf"
-      }
-    ],
-    "higher": true
   }
 };
