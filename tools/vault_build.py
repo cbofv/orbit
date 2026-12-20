@@ -21,7 +21,7 @@ from fractions import Fraction
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAPERS = ROOT / "vault" / "papers"
 INDEX = ROOT / "vault" / "index.json"
-# Examples are test fixtures only.
+# Orbit-authored papers are available even when the private library is offline.
 EXAMPLES = ROOT / "vault" / "examples"
 EXAMPLES_INDEX = EXAMPLES / "index.json"
 
@@ -313,6 +313,8 @@ def main():
 
 def build(papers_dir, index_path):
     files = sorted(papers_dir.glob("*/*.json"))
+    if papers_dir == PAPERS:
+        files += sorted(EXAMPLES.glob("*/*.json"))
     out, bad, ids = [], 0, set()
     for f in files:
         d, errs = check_paper(f)

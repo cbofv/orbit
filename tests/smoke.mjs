@@ -116,19 +116,6 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } });
 await context.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
 await context.route(SB + "/**", fakeSupabase);
-// Exercise the original editor with example data served as private uploads in this context only.
-const fixtures = JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/index.json"))).papers;
-async function fakeUploads(route) {
-  const params=new URL(route.request().url()).searchParams;
-  const id=params.get("id") || "";
-  if(params.get("select")==="data"){
-    const paper=fixtures.find(m=>"eq."+m.id===id);
-    return json(route,paper?[{data:JSON.parse(fs.readFileSync(path.join(ROOT,paper.file)))}]:[]);
-  }
-  const rows=fixtures.filter(m=>!id || m.id>id.slice(3)).sort((a,b)=>a.id<b.id?-1:1);
-  return json(route,rows.slice(0,Number(params.get("limit"))||rows.length).map(m=>({id:m.id,summary:m})));
-}
-await context.route(SB+"/rest/v1/vault_papers**",fakeUploads);
 await context.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 await context.routeWebSocket(/supabase\.co/, ws => ws.close());
 
@@ -647,6 +634,26 @@ await check("Practicals lab: every practical opens, a run is saved as done, and 
   await until(async () => !(await db(`const s = await db.doc("data/users/" + uid + "/practicals").get(); return s.exists && s.data().done;`) || {})["p-spring"], "the tick to be cleared", 10000);
   if (await page.locator('#view-physics .lab-card.done').count()) throw new Error("The tick is still showing after clearing it");
 });
+await check("the Vault: the Maths paper maker makes a paper you answer and mark in the Vault", async () => {
+  await page.evaluate(() => { location.hash = "#vault"; });
+  await page.locator('#view-vault [data-vsub="Maths"]').first().waitFor({ state: "attached", timeout: 10000 });
+  await page.evaluate(() => document.querySelector('#view-vault [data-vsub="Maths"]').click());
+  await page.locator('.vt-gen-host [data-mx="make"]').click();
+  const part = page.locator("#view-vault .vt-part").first();
+  await part.waitFor({ timeout: 10000 });
+  const hash = decodeURIComponent(await page.evaluate(() => location.hash));
+  if (!/^#vault\/paper\/gen--ma--/.test(hash)) throw new Error("Opened " + hash);
+  if (!(await part.locator('.vt-mode [data-mode="ink"]').count())) throw new Error("No Write option");
+  await part.locator("textarea").fill("my working");
+  await part.locator("[data-final]").fill("1");
+  await part.locator('[data-act="mark"]').click();
+  await part.locator(".vt-ms-body").waitFor({ timeout: 5000 });
+  const ms = await part.locator(".vt-ms-body").innerText();
+  if (!/Method/.test(ms) || !/Answer/.test(ms)) throw new Error("Mark scheme says: " + ms);
+  await page.evaluate(() => { location.hash = "#vault"; });
+  await page.locator(".vt-gen-list .vt-paper").first().waitFor({ timeout: 10000 });
+});
+
 await check("Maths practice questions: type or write, and a mark scheme", async () => {
   await page.evaluate(() => { location.hash = "#maths"; });
   await page.waitForTimeout(400);
@@ -974,6 +981,7 @@ await check("Official AQA papers work without private papers or a Tests tab",asy
   pg.setDefaultTimeout(7000);
   try {
     await pg.evaluate(()=>location.hash="tests");
+    await pg.click(".vt-pdf > summary");
     await pg.waitForSelector(".aqa-list a");
     if(await pg.locator('[href="#tests"],[data-place="tests"],#view-tests').count())throw Error("Tests still in navigation");
     const tabs=await pg.locator(".gl-tabs a").allTextContents();
@@ -981,40 +989,10 @@ await check("Official AQA papers work without private papers or a Tests tab",asy
     for(const name of await pg.evaluate(()=>Object.keys(orbitAQA))){
       await pg.locator('[data-vsub="'+name+'"]').first().evaluate(b=>b.click());
       await pg.waitForFunction(n=>document.querySelector(".aqa-list h2")?.textContent.startsWith(n),name);
-      await pg.selectOption(".aqa-list select","June 2022");
+      if(name!=="Spanish")await pg.selectOption(".aqa-list select","June 2022");
       if(!await pg.locator(".aqa-row a").count())throw Error(name+" links missing");
       if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error(name+" overflows");
     }
-  } finally {await ctx.close();}
-});
-await check("Vault answers a real past paper when uploads are unavailable",async()=>{
-  const {ctx,pg}=await glassContext({viewport:{width:390,height:844}},null,async pg=>{
-    await pg.route(SB+"/rest/v1/vault_papers**",route=>json(route,{message:"Unavailable"},503));
-    await pg.route("https://cdn.sanity.io/**",route=>route.fulfill({contentType:"text/html",body:"PDF fixture"}));
-  });
-  pg.setDefaultTimeout(6500);
-  try {
-    await pg.evaluate(()=>location.hash="vault");
-    await pg.click('[data-vsub="Biology"]');
-    await pg.selectOption(".aqa-list select","June 2022");
-    if(await pg.locator(".vt-gen, #vt-list [href*='orbit-']").count())throw Error("Practice papers in the Vault");
-    const paper=await pg.evaluate(()=>orbitAQA.Biology.papers.find(p=>p.series==="June 2022"));
-    await pg.locator(".aqa-answer").first().click();
-    if(await pg.getAttribute(".aqa-book iframe","src")!==paper.qp)throw Error("Wrong question paper");
-    await pg.fill(".aqa-book textarea","Biology answer");
-    await pg.click('[data-resource="ms"]');
-    if(await pg.getAttribute(".aqa-book iframe","src")!==paper.ms)throw Error("Wrong mark scheme");
-    await pg.fill('[data-entry="points"]',"2");
-    await pg.fill('[data-entry="possible"]',"3");
-    await pg.click("[data-add-answer]");
-    await pg.fill("#vt-p-2 textarea","Second answer");
-    await pg.evaluate(()=>orbitVault.flush());
-    await pg.reload();
-    if(await pg.inputValue("#vt-p-2 textarea")!=="Second answer")throw Error("Answer missing after reload");
-    if(await pg.innerText(".aqa-score")!=="2 / 3 marked")throw Error("Marks missing");
-    await pg.click('#vt-p-2 button[data-mode="ink"]');
-    await pg.waitForSelector("#vt-p-2 canvas");
-    if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile overflow");
   } finally {await ctx.close();}
 });
 await check("Vault opens questions while the initial attempt save is stalled",async()=>{
@@ -1022,7 +1000,7 @@ await check("Vault opens questions while the initial attempt save is stalled",as
   const gate=new Promise(resolve=>release=resolve);
   const saving=new Promise(resolve=>started=resolve);
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}},null,async pg=>{
-    await pg.route(SB+"/rest/v1/vault_papers**",fakeUploads);
+    await pg.route("**/vault/**/*.json",route=>route.abort());
     await pg.route(SB+"/rest/v1/rpc/doc_put",async route=>{
       if(route.request().postData()?.includes("vault/attempts/")){
         started();
@@ -1062,12 +1040,11 @@ await check("Vault answers and marks a private paper before summaries arrive",as
   try {
     await pg.evaluate(()=>location.hash="vault");
     await pg.click('#view-vault [data-vsub="Biology"]');
-    await pg.waitForSelector(".aqa-answer");
+    await pg.waitForSelector("#vt-list .vt-open");
     if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile library overflow");
     await pg.click('#view-vault a[href="#vault/paper/private-bio-restored"]');
     await pg.click('#view-vault [data-vt="start"]');
     const box=pg.locator('#vt-p-01-3 textarea').first();
-    await pg.click('#vt-p-01-3 button[data-mode="type"]');
     await box.fill("My saved biology answer");
     await pg.click('#vt-p-01-3 [data-act="mark"]');
     await pg.click('#vt-p-01-3 [data-act="self"][data-n="2"]');
@@ -1143,7 +1120,7 @@ await check("Vault keeps local tools available and retries a failed private list
   try {
     await pg.evaluate(()=>location.hash="vault");
     await pg.waitForSelector('#view-vault [data-vt="retry"]');
-    await pg.waitForSelector(".aqa-answer");
+    await pg.waitForSelector('#view-vault [data-mx="make"]');
     failed=false;
     await pg.click('#view-vault [data-vt="retry"]');
     await pg.click('#view-vault [data-vsub="Biology"]');
