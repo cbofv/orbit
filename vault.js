@@ -77,18 +77,57 @@
       })]);
     } finally { clearTimeout(timer); }
   }
-  async function loadPrivateList() {
-    const sb = sbc();
-    if (!sb || !window.orbitAuth.me) return { papers: [] };
-    await window.orbitAuth.me();
-    const { data, error } = await sb.from("vault_papers").select("id, summary");
-    if (error) return { error: /does not exist|schema cache/i.test(error.message || "") ? "setup" : "error" };
-    if (!data?.length) {
-      const access = await sb.rpc("can_read_vault");
-      if (access.error) return { error:"error" };
-      return { papers: [], error: access.data === false ? "locked" : null };
+  // The summary includes every question. Read a few papers at a time in
+  // primary-key order, with a fresh deadline for each batch.
+  function privateFailure({status,error}) {
+    if (status===401 || /JWT/i.test(error?.message)) return "session";
+    if (status===403 || error?.code==="42501") return "locked";
+    if (error?.code==="57014" || status===408 || status===504) return "timeout";
+    if (/does not exist|schema cache/i.test(error?.message)) return "setup";
+    if (status===0) return "network";
+    if (status===429 || status>=500) return "busy";
+    return "error";
+  }
+  async function privateBatch(sb, after, size) {
+    const controller = new AbortController();
+    try {
+      let query = sb.from("vault_papers").select("id,summary").order("id").limit(size);
+      if (after) query = query.gt("id",after);
+      const response = await bounded(query.abortSignal(controller.signal),45000);
+      if (response.error) return {error:privateFailure(response)};
+      return {rows:response.data || []};
+    } catch (error) {
+      controller.abort();
+      return {error:error.message==="Vault request timed out" ? "timeout" : "network"};
     }
-    return { papers: data.map(r => ({ ...r.summary, id:r.id, private:true, file:"" })) };
+  }
+  async function loadPrivateList(publish) {
+    const sb = sbc();
+    if (!sb || !window.orbitAuth.me) return "session";
+    try { await bounded(window.orbitAuth.me(),30000); }
+    catch { return "session"; }
+    let after = null, size = 10;
+    while (true) {
+      let result = await privateBatch(sb,after,size);
+      if (["timeout","busy","network"].includes(result.error) && navigator.onLine) {
+        size = 3;
+        await new Promise(resolve=>setTimeout(resolve,1000));
+        result = await privateBatch(sb,after,size);
+      }
+      if (result.error) return result.error;
+      const rows = result.rows;
+      if (!rows.length && !after) {
+        const access = await bounded(sb.rpc("can_read_vault"),10000);
+        if (access.error) return privateFailure(access);
+        return access.data===false ? "locked" : null;
+      }
+      if (!rows.length) return null;
+      const last = rows[rows.length-1].id;
+      if (!last || last===after) return "error";
+      if (!publish(rows.map(r=>({...r.summary,id:r.id,private:true,file:""})))) return null;
+      if (rows.length<size) return null;
+      after = last;
+    }
   }
   async function loadPublicList() {
     const res = await fetch("vault/index.json", { cache:"no-cache" });
@@ -102,12 +141,9 @@
     V.index = [];
     V.privateErr = V.indexErr = null;
     const entries = new Map();
-    async function collect(source, isPrivate) {
-      const result = await bounded(source).catch(() => ({error:"error"}));
-      if (V.indexLoading !== pending) return;
-      if (isPrivate) V.privateErr = result.error;
-      else if (result.error) V.indexErr = result.error;
-      for (const m of result.papers || []) {
+    function publish(papers,isPrivate) {
+      if (V.indexLoading !== pending) return false;
+      for (const m of papers) {
         if (!m?.id || !m.subject || !Array.isArray(m.parts) || m.parts.some(p=>p?.id == null)) {
           V.indexErr = "invalid";
           continue;
@@ -118,9 +154,15 @@
       }
       V.index = [...entries.values()].sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
       const route = parse();
-      if (result.papers?.length && route && (route.page==="home" || (!A && meta(route.id)))) render();
+      if (papers.length && route && (route.page==="home" || (!A && meta(route.id)))) render();
+      return true;
     }
-    const pending = Promise.all([collect(loadPublicList(),false),collect(loadPrivateList(),true)])
+    const publicList = bounded(loadPublicList()).then(({papers})=>publish(papers,false))
+      .catch(()=>{ if (V.indexLoading===pending) V.indexErr="error"; });
+    const privateList = loadPrivateList(rows=>publish(rows,true))
+      .catch(error=>error.message==="Vault request timed out"?"timeout":"error")
+      .then(error=>{ if (V.indexLoading===pending) V.privateErr=error; });
+    const pending = Promise.all([publicList,privateList])
       .then(() => V.index)
       .finally(() => { if (V.indexLoading === pending) V.indexLoading = null; });
     V.indexLoading = pending;
@@ -148,7 +190,7 @@
     if (!m) return Promise.resolve(null);
     const p = bounded(m.private
       ? sbc().from("vault_papers").select("data").eq("id", id).maybeSingle().then(({ data, error }) => { if (error || !data) throw new Error("not found"); return data.data; })
-      : fetch(m.file, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))
+      : fetch(m.file, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), m.private ? 45000 : 15000)
       .then(d => { prepare(d); V.papers.set(id, d); V.loading.delete(id); return d; })
       .catch(e => { V.loading.delete(id); throw e; });
     V.loading.set(id, p);
@@ -367,11 +409,15 @@
   }
   const TABS = `<div class="o-ptabs" role="tablist" aria-label="The Vault"><a href="#vault" role="tab" aria-selected="CUR1">Past papers</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
   function catalogueStatus() {
-    if (V.indexLoading) return '<p class="vt-res" role="status">Checking for past papers…</p>';
+    if (V.indexLoading) return `<p class="vt-res" role="status">${V.index.length ? V.index.length+" papers loaded · Checking for more…" : "Checking for past papers…"}</p>`;
     const messages = [];
     if (V.privateErr === "locked") messages.push("Private papers need access from the site administrator.");
     else if (V.privateErr === "setup") messages.push("Private paper storage needs setting up.");
-    else if (V.privateErr) messages.push("Couldn’t load your private papers.");
+    else if (V.privateErr === "session") messages.push("Couldn’t confirm your session. Sign in again to see your papers.");
+    else if (V.privateErr === "network") messages.push("Couldn’t reach the private library. Check your connection.");
+    else if (V.privateErr === "timeout") messages.push("The private library took too long to respond.");
+    else if (V.privateErr === "busy") messages.push("The private library is busy. Try again shortly.");
+    else if (V.privateErr) messages.push("Couldn’t load the private paper list.");
     if (V.indexErr) messages.push(V.indexErr === "invalid" ? "Some paper details are incomplete." : "Couldn’t load the public paper list.");
     if (!messages.length) return "";
     return `<p role="status" class="vt-res">${messages.join(" ")} <button type="button" class="chip sm" data-vt="retry">Try again</button></p>`;

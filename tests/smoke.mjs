@@ -1003,6 +1003,30 @@ await check("Vault opens private papers with missing tags while the public list 
     await pg.waitForSelector("#view-vault .vt-part");
   } finally {release();await ctx.close();}
 });
+await check("Vault keeps slow private batches, retries a database timeout and offers earlier papers immediately",async()=>{
+  const summary=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/index.json"))).papers.find(m=>m.id==="orbit-bio-p1h-a");
+  const rows=Array.from({length:11},(_,i)=>({id:"bio-"+String(i).padStart(2,"0"),summary}));
+  const calls=[];
+  const {ctx,pg}=await glassContext({viewport:{width:1280,height:900}},null,async pg=>{
+    await pg.route("**/vault/index.json",route=>json(route,{papers:[]}));
+    await pg.route(SB+"/rest/v1/vault_papers**",async route=>{
+      const params=new URL(route.request().url()).searchParams;
+      calls.push([params.get("id"),params.get("limit")]);
+      if(calls.length===1)return json(route,rows.slice(0,10));
+      if(calls.length===2)return json(route,{code:"57014",message:"statement timeout"},400);
+      await new Promise(resolve=>setTimeout(resolve,16000));
+      return json(route,rows.slice(10));
+    });
+  });
+  try {
+    await pg.evaluate(()=>location.hash="vault");
+    await pg.waitForSelector('#view-vault a[href="#vault/paper/bio-00"]',{timeout:6500});
+    if(!await pg.isVisible('#view-vault [role=status]'))throw Error("Initial results unavailable while loading");
+    await pg.waitForSelector('#view-vault a[href="#vault/paper/bio-10"]',{timeout:25000});
+    if(JSON.stringify(calls)!==JSON.stringify([[null,"10"],["gt.bio-09","10"],["gt.bio-09","3"]]))throw Error(JSON.stringify(calls));
+    if(await pg.locator("#view-vault .vt-paper-wrap").count()!==11)throw Error("Lost or duplicated papers");
+  } finally {await ctx.close();}
+});
 await check("Vault keeps local tools available and retries a failed private list",async()=>{
   let failed=true;
   const summary=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/index.json"))).papers.find(m=>m.id==="orbit-bio-p1h-a");
