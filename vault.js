@@ -397,19 +397,18 @@
     if (r.page === "paper") return renderPaper(r, fresh);
     if (r.page === "check") return renderCheck(r);
     if (r.page === "admin") return renderAdmin(r);
-    // Don't replace a saved subject with Maths while only local tools are ready.
-    const subject = ui.subject, year = ui.year;
+    const year = ui.year;
     try { renderHome(r, fresh); }
     catch (error) {
       console.error("Vault library", error);
       view.innerHTML = head() + `<p role="alert">Couldn’t display the full library. <button class="chip" data-vt="retry">Try again</button></p>
         <div class="desk-stack">${V.index.map(m => `<a class="desk-link" href="#vault/paper/${encodeURIComponent(m.id)}">${H(m.subject)} · ${H(m.paper)} · ${H(m.series)}</a>`).join("")}</div>`;
     }
-    if (V.indexLoading && !V.index.length) Object.assign(ui,{subject,year});
+    if (V.indexLoading && !V.index.length) ui.year = year;
   }
   const TABS = `<div class="o-ptabs" role="tablist" aria-label="The Vault"><a href="#vault" role="tab" aria-selected="CUR1">Past papers</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
   function catalogueStatus() {
-    if (V.indexLoading) return `<p class="vt-res" role="status">${V.index.length ? V.index.length+" papers loaded · Checking for more…" : "Checking for past papers…"}</p>`;
+    if (V.indexLoading) return '<p class="vt-res" role="status">Checking for private papers…</p>';
     const messages = [];
     if (V.privateErr === "locked") messages.push("Private papers need access from the site administrator.");
     else if (V.privateErr === "setup") messages.push("Private paper storage needs setting up.");
@@ -422,7 +421,7 @@
     if (!messages.length) return "";
     return `<p role="status" class="vt-res">${messages.join(" ")} <button type="button" class="chip sm" data-vt="retry">Try again</button></p>`;
   }
-  const head = () => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${catalogueStatus()}`;
+  const head = (showStatus=true) => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Open official AQA papers and mark schemes in a new tab.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${showStatus ? catalogueStatus() : ""}`;
   const skeleton = () => head() + `<div class="vt-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
 
   /* ---------- browse ---------- */
@@ -456,10 +455,34 @@
 
   /* ---------- the Vault home: one subject at a time, like a subject page ----------
      The subjects are tabs in the top bar, in the order you drag them into (saved on this device). */
+  // Independent of account sync. Keep the chosen series when the Vault refreshes.
+  const official = window.orbitAQA || {};
+  const seriesChoice = new Map();
+  function officialPapers(subject) {
+    const course = official[subject];
+    if (!course) return "";
+    const series = [...new Set(course.papers.map(p=>p.series))];
+    const active = seriesChoice.get(subject) || series[0];
+    const link = (url,label) => url ? `<a href="${H(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>` : "";
+    return `<section class="aqa-list desk-box glass" aria-label="AQA resources">
+      <header><div><small>AQA ${course.spec}${course.higher?" · Higher":""}</small>
+      <h2>${H(subject)}${subject==="Spanish"?" · Specimen papers":""}</h2></div>
+      ${series.length>1?`<select class="input" aria-label="AQA exam series" data-series>${series.map(x=>`<option ${x===active?"selected":""}>${x}</option>`).join("")}</select>`:""}</header>
+      ${course.papers.filter(p=>p.series===active).map(p=>`<div class="aqa-row"><b>${H(p.title)}</b>
+        <div>${link(p.qp,p.title==="Speaking"?"Teacher booklet":"Question paper")}${link(p.ms,"Mark scheme")}
+        ${link(p.extra,subject!=="Spanish"?"Insert":p.title==="Listening"?"Transcript":"Commentary")}${link(p.audio,"Audio")}</div></div>`).join("")}
+      </section>`;
+  }
+  view.addEventListener("change",e=>{
+    if (!e.target.matches("[data-series]")) return;
+    seriesChoice.set(ui.subject,e.target.value);
+    e.target.closest(".aqa-list").outerHTML=officialPapers(ui.subject);
+    view.querySelector("[data-series]").focus({preventScroll:true});
+  });
   const VORDER = "orbit-vault-order";
   function vaultSubjects(all) {
     const saved = readLS(VORDER, []), pos = s => { const i = saved.indexOf(s); return i < 0 ? 100 + subjectOrder(s) : i; };
-    return [...new Set(all.map(m => m.subject).concat(Object.values(makers()).map(x => x.subject)))].sort((a, b) => pos(a) - pos(b));
+    return [...new Set(all.map(m => m.subject).concat(Object.keys(official),Object.values(makers()).map(x => x.subject)))].sort((a, b) => pos(a) - pos(b));
   }
   function subTabsHTML(subjects) {
     return `<nav class="seg vt-subtabs" aria-label="Subjects" title="Drag to rearrange">${subjects.map(s => `<button type="button" data-seg="${H(s)}" data-vsub="${H(s)}" aria-selected="${s === ui.subject}">${H(s)}</button>`).join("")}</nav>`;
@@ -467,7 +490,7 @@
   function renderHome(r, fresh) {
     const all = V.index.filter(listed);
     const subjects = vaultSubjects(all);
-    if (!subjects.includes(ui.subject)) ui.subject = subjects.find(s => all.some(m => m.subject === s)) || subjects[0] || "all";
+    if (!subjects.includes(ui.subject)) ui.subject = subjects.find(s => all.some(m => m.subject === s)) || (subjects.includes("Maths") ? "Maths" : subjects[0]) || "all";
     ui.board = ui.tier = "all";
     if (!all.length && !subjects.length) {
       view.innerHTML = head() + `<div class="o-empty"><b>No papers yet</b><p>Past papers appear here once they’ve been uploaded on Manage papers.</p><a class="primary o-empty-go vt-adm-link" href="#vault/admin" hidden>Manage papers</a></div>`;
@@ -483,8 +506,8 @@
     const found = search(pool.filter(m => ui.status === "all" || statusOf(m).key === ui.status), ui.q);
     const pct = mine.length ? Math.round(100 * done.length / mine.length) : 0;
     view.style.setProperty("--paper-tone", subjectColour(sub));
-    view.innerHTML = head() + subTabsHTML(subjects) + `
-      <header class="library-cover">
+    view.innerHTML = head(false) + subTabsHTML(subjects) + officialPapers(sub) + catalogueStatus() + `
+      <header class="library-cover" ${!mine.length && official[sub] ? "hidden" : ""}>
         <div class="library-ring" ${mine.length ? "" : "hidden"} style="--progress:${pct}%" aria-label="${pct}% complete"><b>${pct}%</b></div>
         <div><small>${mine.length ? "Past papers" : "Paper studio"}</small><h2>${H(sub)}</h2>
           <p>${mine.length ? done.length + " of " + mine.length + " complete" : makerFor(sub) ? "Build your own practice paper" : "No papers yet"}</p></div>
@@ -505,7 +528,7 @@
         <select data-f="challenge" aria-label="Estimated difficulty by marks"><option value="">All difficulty estimates</option>${["Short","Standard","Extended"].map((x,i)=>`<option value="${x}" ${ui.challenge===x?"selected":""}>${x} · ${["1–2","3–4","5+"][i]} marks</option>`).join("")}</select>
         <select data-f="saved" aria-label="Bookmarks"><option value="">All questions</option><option value="yes" ${ui.saved?"selected":""}>Bookmarked</option></select></div>` : ""}
       ${redoHTML()}
-      ${mine.length || !makerFor(sub) ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
+      ${mine.length || (!official[sub] && !makerFor(sub)) ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
       ${genHTML()}
       ${gradesHTML()}
       ${practiseHTML()}

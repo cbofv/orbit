@@ -24,7 +24,7 @@
     13. Krillion: every answer matches itself, each prompt has one gem, and answers can be reported.
     14. Practicals lab: every practical opens; a run fills the table and graph and is saved as done;
         the Physics tab shows it and ↺ clears the tick.
-    15. Tests: the speaking test opens from the Tests page and the Spanish Speaking tab, saves typed answers
+    15. Tests: the speaking test opens from the Spanish Speaking tab, saves typed answers
         and lists them at the end.
     16. Glass, the one look: the side rail, the group tabs, the three Home pages with their dots, the
         Subjects panel and every place open without a script error, on a computer and on a phone; a subject
@@ -576,12 +576,10 @@ await check("Study log: log a session and it shows in the history", async () => 
   await page.locator('#log-list .entry:has-text("Smoke test topic") .del').click({ force: true });
 });
 
-await check("Tests: the speaking test opens from its Practice button, a typed answer saves and the answers show at the end", async () => {
-  await page.evaluate(() => { localStorage.removeItem("orbit-tests-v1"); location.hash = "#tests"; });
-  const card = page.locator('#view-tests .tst-card[data-test="sp-speaking-dec-2026"]');
-  await card.waitFor({ timeout: 5000 });
-  if (!(await card.textContent()).includes("December 2026 Speaking Test")) throw new Error("test card has no title");
-  await card.locator("[data-tst-practice]").first().click();
+await check("Spanish speaking practice saves typed answers and offers review", async () => {
+  await page.evaluate(()=>{location.hash="spanish";});
+  await page.locator('.gl-trail [data-tool="speaking"]').click();
+  await page.locator('#view-spanish [data-tst-practice="sp-speaking-dec-2026"]').click();
   await page.locator("#tst .tst-input").waitFor({ timeout: 5000 });
   const n = await page.evaluate(() => window.orbitTests.TESTS[0].qs.length);
   await page.locator("#tst [data-tact=save]").click();
@@ -597,11 +595,8 @@ await check("Tests: the speaking test opens from its Practice button, a typed an
   const sum = await page.locator("#tst .tst-sum").textContent();
   if (!sum.includes("Vivo en un pueblo pequeño á") || !sum.includes(`1/${n}`)) throw new Error("the summary doesn't show the answer");
   await page.keyboard.press("Escape");
-  await page.locator('#view-tests [data-tst-review]').waitFor({ timeout: 3000 });
-  await page.evaluate(() => { location.hash = "#spanish"; });
-  await page.locator('.gl-trail [data-tool="speaking"]').click();
-  await page.locator('#view-spanish [data-tst-practice="sp-speaking-dec-2026"]').click();
-  await page.locator("#tst .tst-input").waitFor({ timeout: 5000 });
+  await page.locator('#view-spanish [data-tst-review]').click();
+  await page.locator("#tst .tst-sum").waitFor({ timeout:3000 });
   await page.keyboard.press("Escape");
 });
 
@@ -977,6 +972,27 @@ await check("Timetable shows today's workload and returns from later weeks", asy
 await check("Revision Mode offers choices, marks, resumes, finishes and restores Home", async () => {
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
   try { await coachTour(pg); } finally { await ctx.close(); }
+});
+await check("Official AQA papers work without private papers or a Tests tab",async()=>{
+  const {ctx,pg}=await glassContext({viewport:{width:390,height:844}},null,async pg=>{
+    await pg.route("**/vault/index.json",route=>json(route,{papers:[]}));
+    await pg.route(SB+"/rest/v1/vault_papers**",route=>json(route,{message:"No access"},403));
+  });
+  pg.setDefaultTimeout(7000);
+  try {
+    await pg.evaluate(()=>location.hash="tests");
+    await pg.waitForSelector(".aqa-list a");
+    if(await pg.locator('[href="#tests"],[data-place="tests"],#view-tests').count())throw Error("Tests still in navigation");
+    const tabs=await pg.locator(".gl-tabs a").allTextContents();
+    if(tabs.join(",")!=="Practice,Past papers")throw Error(tabs.join(","));
+    for(const name of await pg.evaluate(()=>Object.keys(orbitAQA))){
+      await pg.locator('[data-vsub="'+name+'"]').first().evaluate(b=>b.click());
+      await pg.waitForFunction(n=>document.querySelector(".aqa-list h2")?.textContent.startsWith(n),name);
+      if(name!=="Spanish")await pg.selectOption(".aqa-list select","June 2022");
+      if(!await pg.locator(".aqa-row a").count())throw Error(name+" links missing");
+      if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error(name+" overflows");
+    }
+  } finally {await ctx.close();}
 });
 await check("Vault opens private papers with missing tags while the public list stalls",async()=>{
   const paper=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/biology/orbit-bio-p1h-a.json")));

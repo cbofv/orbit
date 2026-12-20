@@ -569,3 +569,12 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 .vt-spk-teacher > summary, .vt-spk-guide > summary { cursor: pointer; font-weight: 600; font-size: .92rem; padding: 6px 0; }
 .vt-spk-guide { margin-top: 26px; padding: 14px 20px; border-radius: 18px; }
 @media (max-width: 760px) { .vt-spk-card { padding: 14px; } }
+
+#o #view-vault .aqa-list { margin:16px 0 24px }
+#o #view-vault .aqa-list header, #o .aqa-row { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:10px 18px; padding:14px 0 }
+#o .aqa-list h2 { margin:3px 0 0; font:600 1.4rem var(--display); letter-spacing:-.025em }
+#o .aqa-list select { width:auto; max-width:100% }
+#o .aqa-row { border-top:1px solid var(--line) }
+#o .aqa-row > div { display:flex; flex-wrap:wrap; gap:6px 18px }
+#o .aqa-row a { color:var(--ink); text-decoration:underline; text-underline-offset:4px; font-size:.92rem; padding-block:6px }
+#o #view-vault .library-cover[hidden] { display:none!important }

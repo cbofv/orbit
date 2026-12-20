@@ -6,11 +6,10 @@ const TABS = [
   { id: "exams", label: "Exams" },
   { id: "practice", label: "Practice" },
   { id: "readiness", label: "Readiness" },
-  { id: "tests", label: "Tests" },
   { id: "plan", label: "Revision timetable" },
   { id: "grades",   label: "Grades" },
   { id: "past-papers", label: "The Vault" },
-  { id: "vault", label: "The Vault" },
+  { id: "vault", label: "Past papers" },
   { id: "study-log", label: "Study log" },
   { id: "quests", label: "Quests" },
   { id: "guide", label: "The Guide" },
@@ -109,7 +108,7 @@ document.addEventListener("keydown", e => {
 nav.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
 
 function route() {
-  const legacy = { "#studio": "#tutor", "#studio/sessions": "#sessions", "#studio/appearance": "#settings" };
+  const legacy = { "#tests": "#vault", "#studio": "#tutor", "#studio/sessions": "#sessions", "#studio/appearance": "#settings" };
   if (legacy[location.hash]) history.replaceState(history.state, "", legacy[location.hash]);
   const want = (location.hash || "#home").slice(1).split("/")[0]; // "#vault/paper/x" opens the Vault tab
   const id = TABS.some(t => t.id === want) ? want : "home";

@@ -1,5 +1,5 @@
 /* Orbit: Tests.
-   The Tests page lists practice tests. Each test is a set of questions answered by
+   Each speaking test is a set of questions answered by
    typing, one at a time, on the same full-screen layout as the flashcards. Answers
    aren't marked: after each one you get a short tip on what a strong answer has,
    and at the end you can read back everything you wrote.
@@ -8,8 +8,6 @@
    Add a test with one entry in TESTS below. */
 (function () {
   "use strict";
-  const view = document.getElementById("view-tests");
-  if (!view) return;
   const H = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const rm = () => (typeof reduceMotion !== "undefined" && reduceMotion) || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const touch = () => matchMedia("(hover: none)").matches;
@@ -60,7 +58,7 @@
     return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 7 ? `${d} days ago` : new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   };
 
-  /* ---------- The Tests page ---------- */
+  /* ---------- Speaking practice ---------- */
   const ICO = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>',
     chev: '<svg class="tst-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
@@ -70,46 +68,16 @@
     next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>',
     say: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>'
   };
-  const sicon = s => (window.orbitSubjectIcon ? window.orbitSubjectIcon(s) : "");
-  function renderPage() {
-    store = load();
-    view.innerHTML = `<div class="page-head"><p class="eyebrow">Practice</p><h1 class="page-title">Tests</h1><p class="page-sub">Practise for upcoming tests. Type your answers one question at a time. They aren’t marked: you get a tip after each one and can read them all back at the end.</p></div>
-      <div class="tst-list">${TESTS.map(t => {
-        const r = store[t.id] || {}, drafted = Object.values(r.draft || {}).filter(v => String(v).trim()).length;
-        const status = drafted ? `${drafted} of ${t.qs.length} answered so far` : r.at ? `Last practised ${ago(r.at)} · ${r.done}/${t.qs.length} answered` : "Not practised yet";
-        return `<article class="tst-card glass" data-test="${H(t.id)}">
-          <div class="tst-top">
-            <span class="tst-subj">${sicon(t.subject)}${H(t.subject)}</span>
-            <span class="tst-tag">${ICO.type}Typed answers</span>
-          </div>
-          <h2>${H(t.title)}</h2>
-          <p class="tst-blurb">${H(t.blurb)}</p>
-          <p class="tst-meta">${t.qs.length} questions · not marked · <span>${H(status)}</span></p>
-          <div class="tst-acts">
-            <button type="button" class="primary" data-tst-practice="${H(t.id)}">${ICO.play}${drafted ? "Carry on" : "Practice"}</button>
-            ${drafted ? `<button type="button" class="chip" data-tst-practice="${H(t.id)}" data-fresh="1">Start again</button>` : ""}
-            ${r.last ? `<button type="button" class="chip" data-tst-review="${H(t.id)}">Read my last answers</button>` : ""}
-          </div>
-          <details class="tst-qs"><summary>See the questions${ICO.chev}</summary>
-            <ol>${t.qs.map(q => `<li><span lang="${H(t.lang)}">${H(q.q)}</span><small>${H(q.en)}</small></li>`).join("")}</ol>
-          </details>
-        </article>`;
-      }).join("")}</div>`;
-  }
-  view.addEventListener("click", e => {
+  document.addEventListener("click", e => {
     const r = e.target.closest("[data-tst-review]");
-    if (r) { showReview(r.dataset.tstReview); }
+    if (r) showReview(r.dataset.tstReview);
   });
-  /* Practice buttons work from anywhere (the Tests page, the Spanish Speaking tab) */
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-tst-practice]");
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     start(b.dataset.tstPractice, !!b.dataset.fresh);
   }, true);
-  window.addEventListener("hashchange", () => { if (location.hash.slice(1).split("/")[0] === "tests") renderPage(); });
-  renderPage();
-
   /* ---------- The session ---------- */
   document.body.insertAdjacentHTML("beforeend", `<div class="study tst-study" id="tst" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Test practice">
     <div class="study-top">
@@ -145,7 +113,7 @@
     if (T && !T.ended) keepDraft();
     ov.hidden = true; document.body.classList.remove("studying");
     $r("fb").hidden = true; T = null;
-    if (!view.hidden) renderPage();
+    document.querySelectorAll("[data-tst-review]").forEach(b=>b.hidden=!store[b.dataset.tstReview]?.last);
     if (back && document.contains(back)) back.focus({ preventScroll: true });
   }
   const box = () => ov.querySelector(".tst-input");
@@ -279,5 +247,5 @@
   }, true);
 
   /* For other code and the smoke tests */
-  window.orbitTests = { TESTS, start, renderPage };
+  window.orbitTests = { TESTS, start, hasAnswers:id=>!!store[id]?.last };
 })();
