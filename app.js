@@ -12,7 +12,8 @@ const TABS = [
   { id: "study-log", label: "Study log" },
   { id: "quests", label: "Quests" },
   { id: "guide", label: "The Guide" },
-  { id: "studio", label: "Orbit Studio" },
+  { id: "tutor", label: "Tutor" },
+  { id: "sessions", label: "Sessions" },
   { id: "settings", label: "Settings" },
   { id: "practicals", label: "Practicals lab", noDock: true }, // reached from each science's Practicals lab tab
   { id: "games", label: "Games" },
@@ -46,7 +47,8 @@ const NAV_ICONS = {
   orbit: '<path d="M12 21v-6"/><circle cx="12" cy="9.5" r="5.5"/><circle cx="10" cy="9" r=".9"/><circle cx="14" cy="11" r=".9"/><path d="M8 21h8"/>',
   quests: '<path d="M6 21V4"/><path d="M6 4.5c4-2.5 7 2.5 12 0v8.5c-5 2.5-8-2.5-12 0"/>',
   guide: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
-  studio: '<path d="M12 2Q12 12 22 12Q12 12 12 22Q12 12 2 12Q12 12 12 2Z"/>',
+  sessions: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
+  tutor: '<path d="M12 2Q12 12 22 12Q12 12 12 22Q12 12 2 12Q12 12 12 2Z"/>',
   "english-lit": '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
   "religious-studies": '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
   psychology: '<path d="M12 5.5a3.5 3.5 0 0 0-6.4 1.9A3.3 3.3 0 0 0 5 13.6a3.4 3.4 0 0 0 4 4.4 3 3 0 0 0 3 1.5V5.5zM12 5.5a3.5 3.5 0 0 1 6.4 1.9 3.3 3.3 0 0 1 .6 6.2 3.4 3.4 0 0 1-4 4.4 3 3 0 0 1-3 1.5"/>',
@@ -105,6 +107,8 @@ document.addEventListener("keydown", e => {
 nav.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
 
 function route() {
+  const legacy = { "#studio": "#tutor", "#studio/sessions": "#sessions", "#studio/appearance": "#settings" };
+  if (legacy[location.hash]) history.replaceState(history.state, "", legacy[location.hash]);
   const want = (location.hash || "#home").slice(1).split("/")[0]; // "#vault/paper/x" opens the Vault tab
   const id = TABS.some(t => t.id === want) ? want : "home";
   TABS.forEach(t => { const v = document.getElementById("view-" + t.id); if (v) v.hidden = t.id !== id; });
@@ -1822,6 +1826,7 @@ function renderSubjectDetail(def, animate) {
     <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
     <div class="review-title"><h1 class="page-title">${esc(s.name)}</h1>${window.orbitReview?.(s,r,matches[0]?.date)||""}</div>
     ${window.orbitDesk?.pin(s.key,"Pin topic")||""}
+    <button type="button" class="chip" data-revise="${esc(s.key)}">Start session</button>
     <button class="chip" data-tutor="${esc(s.key)}"><img class="mr-logo" width="22" height="22" alt="" src="icon-192.png?v=o6"> Ask Mr Orbit</button>
     ${videoBtn("sub", s)}
     <div class="field"><span>How confident are you?</span>
@@ -9147,7 +9152,7 @@ const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function buildSearch() {
   const commands = window.orbitCommands || [];
-  const ix = commands.map(title => ({ kind: "Tool", title, meta: "Orbit Studio", text: title === "Mr Orbit" ? "tutor hints explain" : "study session", command: title }));
+  const ix = commands.map(title => ({ kind: "Tool", title, meta: "Study tool", text: title === "Mr Orbit" ? "tutor hints explain" : "study session", command: title }));
   ix.push({kind:"Page",title:"Settings",meta:"Preferences appearance themes revision mode daily goal",text:"",tab:"settings"});
   prefsEl.querySelectorAll(".pref-group > h3").forEach(h=>{
     const title=h.textContent.trim();
@@ -10208,14 +10213,14 @@ renderPapers();
           ${exams(d)}
           <section class="gx-sec"><h3>What earns marks</h3><ul class="gx-marks">${s.marks.map(m => `<li>${esc(m)}</li>`).join("")}</ul></section>
           <section class="gx-sec"><h3>Each week</h3><ol class="gx-steps">${s.loop.map(([t, k]) => `<li><span>${esc(t)}</span>${place(k, ui.sub)}</li>`).join("")}</ol></section>
-          <section class="gx-sec gx-tutor"><div class="gx-th"><div><h3>${esc(d.title)} prompts</h3><p>Copy a prompt and choose a topic in <a href="#studio">Mr Orbit</a>.</p></div></div>
+          <section class="gx-sec gx-tutor"><div class="gx-th"><div><h3>${esc(d.title)} prompts</h3><p>Copy a prompt and choose a topic in <a href="#tutor">Mr Orbit</a>.</p></div></div>
             <ul class="gx-prompts">${s.prompts.map(p => prompt(p)).join("")}</ul></section>
           <section class="gx-sec"><h3>Watch out for</h3><ul class="gx-traps">${s.traps.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>
         </article>`;
     },
 
     tutors: () => `
-      <p class="gx-lede"><a class="mr-name" href="#studio"><img class="mr-logo" src="icon-192.png?v=o6" width="40" height="40" alt="">Ask Mr Orbit</a> Choose a topic for explanations, hints and practice.</p>
+      <p class="gx-lede"><a class="mr-name" href="#tutor"><img class="mr-logo" src="icon-192.png?v=o6" width="40" height="40" alt="">Ask Mr Orbit</a> Choose a topic for explanations, hints and practice.</p>
       <section class="gx-sec"><h2>Getting started</h2>
         <ol class="gx-rules gx-rules4">${T_RULES.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
       <section class="gx-sec"><h2>Prompts that work</h2><p class="gx-sub">Replace the brackets with your topic.</p>

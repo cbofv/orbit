@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-5931ee85";
+const CACHE = "orbit-aed12ed8";
 const SHELL = [
   "./",
   "index.html",
@@ -21,7 +21,7 @@ const SHELL = [
   "account.css?v=f863a7c262",
   "account.js?v=74d34a0ba2",
   "app.css?v=176c756780",
-  "app.js?v=34e8d29582",
+  "app.js?v=e2ad00e5cb",
   "coach.css?v=8d6c3433e2",
   "coach.js?v=2cd4a3baa6",
   "fc.css?v=373c2b61a0",
@@ -29,7 +29,7 @@ const SHELL = [
   "fun.css?v=88d80007f4",
   "fun.js?v=f1b240feb6",
   "glass.css?v=7b99cba3ab",
-  "glass.js?v=32044ed891",
+  "glass.js?v=419213b588",
   "home-orbit.js?v=8b6d94f269",
   "labels.js?v=07435b2bc8",
   "labs.js?v=43df7a5617",
@@ -40,7 +40,7 @@ const SHELL = [
   "phone.css?v=db75d7ee12",
   "phone.js?v=d0b9d5e490",
   "plan.css?v=bf7770de08",
-  "plan.js?v=72e876f366",
+  "plan.js?v=a1ded364a9",
   "practice.css?v=5cbe55869c",
   "practice.js?v=6f4926bff4",
   "prefs.css?v=0cc2f942e4",
@@ -53,13 +53,13 @@ const SHELL = [
   "revision-data.js?v=cb36d088e4",
   "revision.css?v=617b926ecb",
   "revision.js?v=cb3fcc7714",
-  "sessions.js?v=7fe32720d1",
+  "sessions.js?v=e681823ca0",
   "spanish-data.js?v=29e02a1a8d",
   "spanish-verbs.js?v=e1cfb091c1",
   "spanish.css?v=55ab4688ed",
   "spanish.js?v=c768bf1c5e",
-  "studio.css?v=28473d14dc",
-  "studio.js?v=37deb75250",
+  "studio.css?v=f74bb3bcb3",
+  "studio.js?v=579393507d",
   "study.css?v=d56be139cc",
   "supabase.js?v=59d39487c3",
   "tests.css?v=f70bb11f24",
@@ -71,7 +71,7 @@ const SHELL = [
   "vault.css?v=d5eb802830",
   "vault.js?v=8895d81e60",
   "workspace.css?v=858934b7d0",
-  "workspace.js?v=3ce9726e5d"
+  "workspace.js?v=d3bb0563a2"
 ];
 /* stamp:end */
 

@@ -76,7 +76,7 @@ window.orbitDesk = (() => {
     const items=window.orbitUpcoming?.().filter(x=>x.id.startsWith(t+"|")) || [];
     return `<div class="desk-stack">
       ${box("Today’s plan",`${items.length?items.map(x=>`<button class="desk-link" data-slot-id="${esc(x.id)}"><b>${esc(x.topic)}</b><small>${esc(x.title)} · ${x.min} min</small></button>`).join(""):empty("M5 7H27V27H5Z M5 13H27 M10 4V9 M22 4V9 M11 20L15 23L21 17","No upcoming sessions today. Pick a time or start when you’re ready.")}
-        <nav class="desk-actions"><a href="#plan">Timetable →</a><a href="#studio/sessions">Build a session</a></nav>`)}
+        <nav class="desk-actions"><a href="#plan">Timetable →</a><a href="#sessions">Build a session</a></nav>`)}
       ${last?box("Continue reading",link(last)):""}
       ${box("Quick access",saved||empty("M16 3L20 12L30 13L22 20L24 29L16 24L8 29L10 20L2 13L12 12Z","Star a subject or pin a topic to keep it here."))}
       ${box("Focus next",weak.map(({s})=>link(s)).join(""))}

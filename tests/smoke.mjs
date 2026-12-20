@@ -699,7 +699,12 @@ async function glassTour(pg) {
   const places = await pg.$$eval(".gl-rail a[data-place]:not([hidden])", as => as.map(a => a.dataset.place));
   if (places.length < 4) throw new Error("Only " + places.length + " places on the rail");
   for (const id of places) {
-    await pg.click(`.gl-rail a[data-place="${id}"]`);
+    const link = pg.locator(`.gl-rail a[data-place="${id}"]`);
+    if (await link.isVisible()) await link.click();
+    else {
+      await pg.click(".gl-rail .gl-more");
+      await pg.click(`#gl-morepop [data-more="${id}"]`);
+    }
     await until(() => pg.evaluate(id => document.querySelector(`.gl-rail a[data-place="${id}"]`).getAttribute("aria-current") === "page", id), "the " + id + " place");
     for (const view of await pg.$$eval(".gl-tabs:not([hidden]) a[href^='#']", as => as.map(a => a.getAttribute("href").slice(1)))) {
       await pg.click(`.gl-tabs a[href="#${view}"]`);
@@ -761,14 +766,14 @@ await check("Glass: the rail, group tabs, Home pages, Subjects panel and every p
   await pg.click('#pp-sec-rail [data-rc="plan"] [data-rc-move="1"]');
   await pg.click('#pp-sec-rail [data-rc="guide"] .gl-rc-sw');
   const railNow = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
-  if (railNow !== "home,subjects,plan,exams,progress,studio,guide") throw new Error("The sidebar after changes: " + railNow);
+  if (railNow !== "home,subjects,plan,exams,progress,tutor,sessions,guide") throw new Error("The sidebar after changes: " + railNow);
   // No limit: everything can go on
   for (let b; (b = await pg.$('#pp-sec-rail .gl-rc-sw[aria-checked="false"]'));) await b.click();
   const railAll = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.length);
   if (railAll !== await pg.$$eval(".gl-rail > [data-place]", as => as.length)) throw new Error("Not everything could go on the sidebar: " + railAll);
   await pg.click("#pp-sec-rail [data-rc-reset]");
   const railBack = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
-  if (railBack !== "home,plan,subjects,exams,progress,studio") throw new Error("The sidebar after reset: " + railBack);
+  if (railBack !== "home,plan,subjects,exams,progress,tutor,sessions") throw new Error("The sidebar after reset: " + railBack);
   await ctx.close();
 });
 await check("someone who had chosen the old Original look gets Glass, and the old settings are tidied away", async () => {
@@ -787,7 +792,7 @@ await check("Glass on a phone: the bottom bar, Home pages and every place open",
 });
 
 import { studioTour } from "./studio.mjs";
-await check("Studio, Today widgets, timed hand-in, bookmarks and full notes", async () => {
+await check("Tutor, Sessions, Today widgets, timed hand-in, bookmarks and full notes", async () => {
   const {ctx,pg}=await glassContext({viewport:{width:1280,height:900}});
   try { await studioTour(pg); } finally { await ctx.close(); }
 });

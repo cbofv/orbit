@@ -71,7 +71,8 @@
       tabs: [["exams", "Exam dates"], ["tests", "Tests"], ["vault", "Past papers", ["vault", "past-papers"]]] },
     { id: "progress", label: "Progress", href: "#grades", views: ["grades", "quests"],
       tabs: [["grades", "Grades"], ["quests", "Quests"]] },
-    { id: "studio", label: "Orbit Studio", icon: "studio", href: "#studio", views: ["studio"], note: "Ask Mr Orbit or build a session" }
+    { id: "tutor", label: "Tutor", icon: "tutor", href: "#tutor", views: ["tutor"], note: "Ask Mr Orbit" },
+    { id: "sessions", label: "Sessions", icon: "focus", href: "#sessions", views: ["sessions"], note: "Build a study session" }
   ];
   /* Shortcuts you can add to the sidebar in Settings: one page each */
   const EXTRAS = [
@@ -95,7 +96,12 @@
     let c;
     try { c = JSON.parse(localStorage.getItem(RAIL_KEY) || "null"); } catch (e) { c = null; }
     if (!c || !Array.isArray(c.order) || !Array.isArray(c.on)) return d;
-    if (!c.order.includes("studio")) c.on.push("studio");
+    if (!c.order.includes("tutor")) {
+      if (!c.order.includes("studio")) c.on.push("studio");
+      const expand = id => id === "studio" ? ["tutor", "sessions"] : [id];
+      c.order = c.order.flatMap(expand);
+      c.on = c.on.flatMap(expand);
+    }
     const known = new Set(d.order);
     const order = c.order.filter(id => known.has(id));
     d.order.forEach(id => { if (!order.includes(id)) order.push(id); });
@@ -122,7 +128,7 @@
   if (topbar) topbar.insertAdjacentHTML("afterbegin", '<a class="gl-brand" href="#home" aria-label="Orbit, home"><i class="gl-mark" aria-hidden="true"></i>Orbit</a>');
 
   /* ---------- Left rail ---------- */
-  const placeIcon = p => p.id === "studio"
+  const placeIcon = p => p.id === "tutor"
     ? '<img src="icon-192.png?v=o6" alt="" width="26" height="26" class="studio-icon">'
     : ic(ICON[p.icon || p.id]);
   const rail = document.createElement("nav");

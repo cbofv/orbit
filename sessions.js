@@ -1,7 +1,67 @@
 // Keep the dashboard preview and the guided session on the same schedule.
 (() => {
   const root=document.getElementById("session-root");
-  const route="#studio/sessions";
+  const route="#sessions";
+  const panel=document.getElementById("rs-panel");
+  const focus=document.getElementById("rs-focus");
+  const full=document.getElementById("rs-full");
+  let native=false;
+  function leaveFocus(){
+    if(!focus.open)return;
+    focus.close();
+    focus.before(panel);
+    full.textContent="Full screen";
+    full.setAttribute("aria-pressed","false");
+    if(native && document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    native=false;
+    full.focus({preventScroll:true});
+  }
+  full.onclick=()=>{
+    if(focus.open)return leaveFocus();
+    focus.append(panel);
+    focus.showModal();
+    full.textContent="Exit full screen";
+    full.setAttribute("aria-pressed","true");
+    full.focus();
+    // The modal also works on phones without the Fullscreen API.
+    if(document.fullscreenEnabled && !document.fullscreenElement){
+      document.documentElement.requestFullscreen().then(()=>{
+        native=true;
+        if(!focus.open)document.exitFullscreen().catch(()=>{});
+      }).catch(()=>{});
+    }
+  };
+  focus.oncancel=e=>{e.preventDefault();leaveFocus();};
+  document.addEventListener("fullscreenchange",()=>{
+    if(native && !document.fullscreenElement)leaveFocus();
+  });
+  function syncSessions(){
+    if(document.body.dataset.view==="sessions")return mount();
+    leaveFocus();
+    if(run?.start){stop();$("#rs-pause").textContent="Resume";}
+  }
+  addEventListener("hashchange",syncSessions);
+  function marks(q){
+    return (q.est?"Estimated · ":"")+q.m+(q.m===1?" mark":" marks");
+  }
+  function scheme(q,s){
+    const notes=document.createElement("div");
+    notes.innerHTML=plainNotes(s);
+    const words=text=>new Set(text.toLowerCase().match(/[\p{L}]{4,}/gu)||[]);
+    const terms=words(stripHTML(q.ms.join(" ")+" "+q.q));
+    const excerpts=[...notes.querySelectorAll(".note-sum, .note-points li, .mx-steps li, .g9 p")]
+      .map(node=>node.textContent.trim()).filter(Boolean)
+      .map(text=>({text,score:[...words(text)].filter(w=>terms.has(w)).length}))
+      .sort((a,b)=>b.score-a.score);
+    const points=q.ms.flatMap(line=>/^marks? for:?\s/i.test(line) && !line.includes("<")
+      ? line.replace(/^marks? for:?\s*/i,"").split(/;\s+/).filter(Boolean) : [line]);
+    return `<div class="rs-scheme"><strong>${marks(q)}</strong> ${esc(q.note||"")}
+      <p>${points.length===q.m?"Check for one distinct idea per mark.":"Use these criteria together. A point may cover more than one mark."}</p>
+      <ol>${points.map(line=>`<li>${line}</li>`).join("")}</ol>
+      ${excerpts.length?`<aside><b>From your notes · ${esc(s.name)}</b><p>${esc(excerpts[0].text)}</p></aside>`:""}
+      <details><summary>Read subtopic notes</summary>${plainNotes(s)}</details></div>`;
+  }
+
   const $=sel=>root.querySelector(sel);
   const button=(id,text)=>'<button type="button" data-run="'+id+'">'+esc(text)+'</button>';
   const option=(id,text)=>'<option value="'+esc(String(id))+'">'+esc(text)+'</option>';
@@ -23,7 +83,7 @@
     if(location.hash===route) mount();
     else location.hash=route;
   }
-  window.orbitSessions={open,mount,split};
+  window.orbitSessions={open,mount,split,marks,scheme};
   document.addEventListener("click",e=>{
     const key=e.target.closest("[data-revise]")?.dataset.revise;
     if(key)open(orbitUpcoming().find(x=>x.key===key)||{key,min:25});
@@ -144,13 +204,21 @@
       let j=0;
       function draw(){
         const card=cards[j],q=bank[j];
-        const prompt=card?esc(card.front):q?q.q:"Write three ideas you remember about "+esc(s.name)+".";
-        const answer=card?esc(card.back+" "+card.why):q?q.ms.join("<br>"):plainNotes(s);
+        if(!card && !q){
+          const notes=document.createElement("div");
+          notes.innerHTML=plainNotes(s);
+          const ideas=[...notes.querySelectorAll(".note-points li, .mx-steps li")].slice(0,3);
+          const ms=(ideas.length?ideas:[notes.querySelector(".note-sum")||notes]).map(n=>esc(n.textContent.trim()));
+          bank.push({q:"Recall "+ms.length+" key "+(ms.length===1?"point":"points")+" about "+esc(s.name)+".",ms,m:ms.length,est:true});
+          return draw();
+        }
+        const prompt=card?esc(card.front):q.q;
+        const answer=card?esc(card.back+" "+card.why):scheme(q,s);
         const graded=card && card.id;
         const count=cards.length||bank.length||1;
-        box.innerHTML=`<small>${j+1} / ${count} · Try from memory</small><div>${prompt}</div>${graded?recallChoices(makeQuestion(card)):""}
+        box.innerHTML=`<small>${j+1} / ${count} · Try from memory ${q?`<strong class="rs-marks">${marks(q)}</strong>`:""}</small><div>${prompt}</div>${graded?recallChoices(makeQuestion(card)):""}
         <textarea rows="${recall?2:5}" aria-label="Your answer"></textarea>
-        <details><summary>${recall?"Reveal answer":"Check against "+(q?"mark scheme":"notes")}</summary>${answer}
+        <details><summary>${recall?"Reveal answer":"Check mark scheme"}</summary>${answer}
         <p>Cover the answer and retry anything you missed.</p>${graded?button("again","Again")+button("got","Got it"):count>1?button("more",j+1<count?"Another":"Repeat set"):""}</details>`;
         if(graded){
           for(const b of box.querySelectorAll("[data-run]")) b.onclick=()=>{
@@ -167,7 +235,8 @@
       draw();
     }
     root.scrollIntoView({block:"start"});
-    resume();
+    if(document.body.dataset.view==="sessions")resume();
+    else $("#rs-pause").textContent="Resume";
   }
   root.addEventListener("click",async e=>{
     const b=e.target.closest("[data-run]"),k=b?.dataset.run;
@@ -191,7 +260,7 @@
       b.disabled=true;
       try{
         if(minutes)await addSession({date:todayISO(),subject,topic:topics.map(s=>s.name).join(", ")||item.topic,
-          minutes,rag:topics.length===1?ratings[topics[0].key]||"":"",note:"Orbit Studio",createdAt:Date.now(),planId:item?.id||""});
+          minutes,rag:topics.length===1?ratings[topics[0].key]||"":"",note:"Guided session",createdAt:Date.now(),planId:item?.id||""});
       }catch{
         run.saving=false;b.disabled=false;toast("Couldn’t log your session. Try again.");return;
       }
@@ -202,4 +271,5 @@
       $("button").onclick=mount;
     }
   });
+  syncSessions();
 })();

@@ -579,7 +579,7 @@
     if(studied && (!last || studied>last)) last=studied;
     const date=slot?slot.id.slice(0,10):last?dayStr(addDays(atDay(last),GAP[r])):today;
     const label=date<today?"Overdue":date===today?"Today":shortDay(atDay(date));
-    return `<button class="review-due" data-revise="${H(s.key)}"><b>${slot?"Planned":"Review"} · ${label}${slot?" at "+hhmm(slot.at):""}</b><small>${last?"Last studied "+shortDay(atDay(last)):"No session logged"} · Start →</small></button>`;
+    return `<div class="review-due"><b>${slot?"Planned":"Review"} · ${label}${slot?" at "+hhmm(slot.at):""}</b><small>${last?"Last studied "+shortDay(atDay(last)):"No session logged"}</small></div>`;
   };
   window.orbitPlanRefresh = () => { if (shown()) render(); };
   window.orbitPlanICS = scope => icsText(scope || "all").text; // for tests

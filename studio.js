@@ -1,8 +1,8 @@
-// Orbit Studio and the focused tutor share the same topic and notes.
+// Tutor and the focused tutor share the same topic and notes.
 (() => {
   window.orbitCommands = ["Mr Orbit","Sessions"];
   SEARCH_IX = null;
-  const page=document.getElementById("view-studio");
+  const page=document.getElementById("view-tutor");
   const dlg=document.getElementById("studio");
   const modal=document.createElement("dialog");
   modal.id="topic-tutor";
@@ -34,14 +34,14 @@
     } else {
       if(modal.open) modal.close();
       page.append(dlg);
-      if(document.body.dataset.view!=="studio"){
-        location.hash="studio";
+      if(document.body.dataset.view!=="tutor"){
+        location.hash="tutor";
         return;
       }
     }
     draw(focused);
   }
-  window.orbitStudio = command => { location.hash=command==="Sessions"?"studio/sessions":"studio"; };
+  window.orbitStudio = command => { location.hash=command==="Sessions"?"sessions":"tutor"; };
   document.addEventListener("click",e=>{
     const s = subByKey(e.target.closest("[data-tutor]")?.dataset.tutor);
     if (s) openTutor(s.topic.def.id,s.key,true);
@@ -255,8 +255,8 @@
     question=pool[Math.round((pool.length-1)*level/2)];
     dlg.querySelector("#mr-practice").hidden=!question;
     if(!question)return;
-    dlg.querySelector("#st-quiz").innerHTML=`<h3>Practice · ${question.m} marks</h3>${question.q}
-      <textarea aria-label="Practice response" rows="3"></textarea>${btn("mark","Check keywords")}<div id="st-mark" role="status"></div><details><summary>Check your answer</summary>${question.ms.join("<br>")}<p>How did you do?</p>${btn("wrong","Try easier")}${btn("right","Try harder")}</details>`;
+    dlg.querySelector("#st-quiz").innerHTML=`<h3>Practice · ${orbitSessions.marks(question)}</h3>${question.q}
+      <textarea aria-label="Practice response" rows="3"></textarea>${btn("mark","Check keywords")}<div id="st-mark" role="status"></div><details><summary>Check your answer</summary>${orbitSessions.scheme(question,sub)}<p>How did you do?</p>${btn("wrong","Try easier")}${btn("right","Try harder")}</details>`;
   }
   dlg.addEventListener("keydown",e=>{
     if(e.target.matches('textarea[aria-label="Ask Mr Orbit"]') && e.key==="Enter" && !e.shiftKey && !e.isComposing){
@@ -294,21 +294,12 @@
   };
   function syncPage(){
     if(modal.open)modal.close();
-    if(location.hash==="#studio/appearance"){
-      location.replace("#settings");
-      return;
-    }
-    if(document.body.dataset.view!=="studio"){
+    if(document.body.dataset.view!=="tutor"){
       generation++;
       dlg.replaceChildren();
       return;
     }
     page.append(dlg);
-    const sessions=location.hash==="#studio/sessions";
-    document.querySelectorAll("#studio-tabs a").forEach((a,i)=>a.setAttribute("aria-current",!!i===sessions?"page":"false"));
-    dlg.hidden=sessions;
-    document.getElementById("session-root").hidden=!sessions;
-    if(sessions){generation++;orbitSessions.mount();return;}
     def ||= SUBJECTS[0];
     sub ||= ranked()[0]?.s || def.subs[0];
     draw();

@@ -415,13 +415,13 @@ shown on the site, but the smoke tests use them (`vault/examples/index.json`).
 | `tests/smoke.mjs`, `package.json` | The smoke tests (see Checks and tests) |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push |
 
-## Orbit Studio
+## Tutor and Sessions
 
-Open **Orbit Studio** in the sidebar or search for **Tutor** with Ctrl+K or ⌘K. Search across subjects or browse topics in the selected subject. The Tutor button on a notes page opens a focused question box for that subtopic.
+Open **Tutor** in the sidebar or search for **Tutor** with Ctrl+K or ⌘K. Search across subjects or browse topics in the selected subject. The Tutor button on a notes page opens a focused question box for that subtopic.
 
 - **Tutor** searches the selected notes. Browsers with an available built-in LanguageModel can generate explanations on the device. Orbit sends no tutor prompts to an external service. Check generated explanations against the notes. Adaptive practice starts from recent marks and lets you adjust the challenge after checking your work.
 - **Saved chats** keep the last 20 exchanges per topic on this device, grouped by subject and account. Clear chat removes the selected conversation. Examiner feedback highlights shared terms for self-checking against the scheme. It cannot assign a reliable grade.
-- **Sessions** builds a timed walkthrough from an upcoming plan item, a subject mix or a single topic. Set 5–180 minutes. Red topics start with notes, unrated topics with recall and green topics prioritise questions. The final review lets you change your rating. The timer pauses at the end of each step and waits for you to move on. Finish logs elapsed study time rounded to the nearest minute. Keep the tab open during a session.
+- **Sessions** builds a timed walkthrough from an upcoming plan item, a subject mix or a single topic. Set 5–180 minutes. Red topics start with notes, unrated topics with recall and green topics prioritise questions. The final review lets you change your rating. The timer pauses at the end of each step and waits for you to move on. Finish logs elapsed study time rounded to the nearest minute. Use Full screen to hide navigation and Esc to return. Start session on a subtopic opens the builder with that topic selected.
 - **Home** has five pages. Swipe sideways, use the arrow keys or choose a dot to switch between Orbit, Today, Overview, Progress and Subjects.
 - **Settings → Appearance** controls the wallpaper, distraction-free study and rating colours. Select **Show navigation** to leave distraction-free study.
 
