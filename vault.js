@@ -68,36 +68,76 @@
      privately in Supabase (vault_papers), which only admins and their friends can read. */
   const sbc = () => window.orbitAuth && window.orbitAuth.client;
   const sortKey = m => [m.subject, m.board, m.tier || "", String(9999 - (m.year || 0)), m.series, String(m.paperNum || 0).padStart(3, "0"), m.id].join("\u0001");
+  // A stalled account or network request must not block the other catalogue.
+  async function bounded(request, ms=15000) {
+    let timer;
+    try {
+      return await Promise.race([request, new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Vault request timed out")), ms);
+      })]);
+    } finally { clearTimeout(timer); }
+  }
   async function loadPrivateList() {
     const sb = sbc();
-    if (!sb || !window.orbitAuth.me) return [];
-    await Promise.race([window.orbitAuth.me(), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
+    if (!sb || !window.orbitAuth.me) return { papers: [] };
+    await window.orbitAuth.me();
     const { data, error } = await sb.from("vault_papers").select("id, summary");
-    if (error) { V.privateErr = /does not exist|schema cache/i.test(error.message || "") ? "setup" : "error"; return []; }
-    V.privateErr = null;
-    /* Only admins and their friends can read uploaded papers: say why the list is empty */
-    if (!(data || []).length) {
-      const r = await sb.rpc("can_read_vault").then(x => x, () => ({}));
-      if (r && r.data === false) V.privateErr = "locked";
+    if (error) return { error: /does not exist|schema cache/i.test(error.message || "") ? "setup" : "error" };
+    if (!data?.length) {
+      const access = await sb.rpc("can_read_vault");
+      if (access.error) return { error:"error" };
+      return { papers: [], error: access.data === false ? "locked" : null };
     }
-    return (data || []).map(r => ({ ...r.summary, id: r.id, private: true, file: "" }));
+    return { papers: data.map(r => ({ ...r.summary, id:r.id, private:true, file:"" })) };
+  }
+  async function loadPublicList() {
+    const res = await fetch("vault/index.json", { cache:"no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const { papers } = await res.json();
+    if (!Array.isArray(papers)) throw new Error("Invalid paper catalogue");
+    return { papers };
   }
   function loadIndex() {
-    if (V.index || V.indexLoading) return V.indexLoading || Promise.resolve(V.index);
-    V.indexLoading = fetch("vault/index.json", { cache: "no-cache" })
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(async j => {
-        let priv = [];
-        try { priv = await loadPrivateList(); } catch (e) { V.privateErr = "error"; }
-        const ids = new Set(priv.map(m => m.id));
-        V.index = [...(j.papers || []).filter(m => !ids.has(m.id)), ...priv].sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1);
-        V.indexErr = null; V.indexLoading = null;
-        return V.index;
-      })
-      .catch(() => { V.indexErr = "Couldn’t load the list of papers. Check your connection and try again."; V.indexLoading = null; return null; });
-    return V.indexLoading;
+    if (V.indexLoading || V.index) return V.indexLoading || Promise.resolve(V.index);
+    V.index = [];
+    V.privateErr = V.indexErr = null;
+    const entries = new Map();
+    async function collect(source, isPrivate) {
+      const result = await bounded(source).catch(() => ({error:"error"}));
+      if (V.indexLoading !== pending) return;
+      if (isPrivate) V.privateErr = result.error;
+      else if (result.error) V.indexErr = result.error;
+      for (const m of result.papers || []) {
+        if (!m?.id || !m.subject || !Array.isArray(m.parts) || m.parts.some(p=>p?.id == null)) {
+          V.indexErr = "invalid";
+          continue;
+        }
+        // Some earlier uploads have untagged questions. They are still answerable.
+        for (const p of m.parts) if (!Array.isArray(p.topics)) p.topics = [];
+        if (isPrivate || !entries.has(m.id)) entries.set(m.id,m);
+      }
+      V.index = [...entries.values()].sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
+      const route = parse();
+      if (result.papers?.length && route && (route.page==="home" || (!A && meta(route.id)))) render();
+    }
+    const pending = Promise.all([collect(loadPublicList(),false),collect(loadPrivateList(),true)])
+      .then(() => V.index)
+      .finally(() => { if (V.indexLoading === pending) V.indexLoading = null; });
+    V.indexLoading = pending;
+    return pending;
   }
-  function reloadIndex() { V.index = null; V.indexLoading = null; V.papers.forEach((d, id) => { if (!isVirtualId(id)) V.papers.delete(id); }); V.virtual.clear(); return loadIndex(); }
+  function reloadIndex() {
+    V.index = V.indexLoading = null;
+    // Keep generated papers and their metadata together across catalogue retries.
+    for (const id of V.papers.keys()) {
+      if (!isGenId(id) && id !== A?.id) {
+        V.papers.delete(id);
+        V.virtual.delete(id);
+        redoReady.delete(id);
+      }
+    }
+    return loadIndex();
+  }
   const meta = id => (V.index || []).find(p => p.id === id) || V.virtual.get(id);
   const listed = () => true;
   const backHTML = () => `<a class="vt-back" href="#vault">${ICON.back}The Vault</a>`;
@@ -106,7 +146,7 @@
     if (V.loading.has(id)) return V.loading.get(id);
     const m = meta(id);
     if (!m) return Promise.resolve(null);
-    const p = (m.private
+    const p = bounded(m.private
       ? sbc().from("vault_papers").select("data").eq("id", id).maybeSingle().then(({ data, error }) => { if (error || !data) throw new Error("not found"); return data.data; })
       : fetch(m.file, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))
       .then(d => { prepare(d); V.papers.set(id, d); V.loading.delete(id); return d; })
@@ -137,7 +177,7 @@
   /* Flat list of markable parts, each knowing its question */
   function prepare(d) {
     d.parts = [];
-    d.questions.forEach(q => q.parts.forEach((p, i) => { p.q = q; p.first = i === 0; d.parts.push(p); }));
+    d.questions.forEach(q => q.parts.forEach((p, i) => { if (!Array.isArray(p.topics)) p.topics = []; p.q = q; p.first = i === 0; d.parts.push(p); }));
   }
 
   /* ---------- saved progress ---------- */
@@ -286,8 +326,15 @@
     const key = location.hash;
     const fresh = key !== lastRoute;
     lastRoute = key;
-    if (!V.index && !V.indexErr) { view.innerHTML = skeleton(); loadIndex().then(render); return; }
-    if (V.indexErr) { view.innerHTML = head() + `<p class="empty">${H(V.indexErr)} <button type="button" class="chip sm" data-vt="retry">Try again</button></p>`; crumbs(r); return; }
+    if (!V.index) loadIndex();
+    if (V.indexLoading && r.id && !isGenId(r.id) && !meta(r.id)) {
+      view.innerHTML = skeleton();
+      return;
+    }
+    if (!V.indexLoading && r.id && !meta(r.id) && !isVirtualId(r.id) && (V.privateErr || V.indexErr)) {
+      view.innerHTML = backHTML(r.id) + head();
+      return;
+    }
     if (r.redo && !redoReady.has(r.id)) {
       if (S.mode === "loading") { view.innerHTML = skeleton(); return; }
       view.innerHTML = skeleton();
@@ -308,10 +355,28 @@
     if (r.page === "paper") return renderPaper(r, fresh);
     if (r.page === "check") return renderCheck(r);
     if (r.page === "admin") return renderAdmin(r);
-    renderHome(r, fresh);
+    // Don't replace a saved subject with Maths while only local tools are ready.
+    const subject = ui.subject, year = ui.year;
+    try { renderHome(r, fresh); }
+    catch (error) {
+      console.error("Vault library", error);
+      view.innerHTML = head() + `<p role="alert">Couldn’t display the full library. <button class="chip" data-vt="retry">Try again</button></p>
+        <div class="desk-stack">${V.index.map(m => `<a class="desk-link" href="#vault/paper/${encodeURIComponent(m.id)}">${H(m.subject)} · ${H(m.paper)} · ${H(m.series)}</a>`).join("")}</div>`;
+    }
+    if (V.indexLoading && !V.index.length) Object.assign(ui,{subject,year});
   }
   const TABS = `<div class="o-ptabs" role="tablist" aria-label="The Vault"><a href="#vault" role="tab" aria-selected="CUR1">Past papers</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
-  const head = () => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${V.privateErr === "locked" ? `<p class="vt-res">Private papers need access from the site administrator.</p>` : ""}`;
+  function catalogueStatus() {
+    if (V.indexLoading) return '<p class="vt-res" role="status">Checking for past papers…</p>';
+    const messages = [];
+    if (V.privateErr === "locked") messages.push("Private papers need access from the site administrator.");
+    else if (V.privateErr === "setup") messages.push("Private paper storage needs setting up.");
+    else if (V.privateErr) messages.push("Couldn’t load your private papers.");
+    if (V.indexErr) messages.push(V.indexErr === "invalid" ? "Some paper details are incomplete." : "Couldn’t load the public paper list.");
+    if (!messages.length) return "";
+    return `<p role="status" class="vt-res">${messages.join(" ")} <button type="button" class="chip sm" data-vt="retry">Try again</button></p>`;
+  }
+  const head = () => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Past papers you answer here, marked question by question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${catalogueStatus()}`;
   const skeleton = () => head() + `<div class="vt-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
 
   /* ---------- browse ---------- */
@@ -356,7 +421,7 @@
   function renderHome(r, fresh) {
     const all = V.index.filter(listed);
     const subjects = vaultSubjects(all);
-    if (!subjects.includes(ui.subject)) ui.subject = subjects[0] || "all";
+    if (!subjects.includes(ui.subject)) ui.subject = subjects.find(s => all.some(m => m.subject === s)) || subjects[0] || "all";
     ui.board = ui.tier = "all";
     if (!all.length && !subjects.length) {
       view.innerHTML = head() + `<div class="o-empty"><b>No papers yet</b><p>Past papers appear here once they’ve been uploaded on Manage papers.</p><a class="primary o-empty-go vt-adm-link" href="#vault/admin" hidden>Manage papers</a></div>`;
@@ -671,7 +736,7 @@
   function waitForPaper(r, then) {
     view.innerHTML = `${backHTML(r.id)}<div class="vt-skel" aria-hidden="true"><i></i><i></i></div>`;
     loadPaper(r.id).then(() => { if (parse()?.id === r.id) render(); })
-      .catch(() => { if (parse()?.id === r.id) view.innerHTML = `${backHTML(r.id)}<p class="empty">Couldn’t load this paper. Check your connection and try again.</p>`; });
+      .catch(() => { if (parse()?.id === r.id) view.innerHTML = `${backHTML(r.id)}<p class="empty">Couldn’t load this paper. <button class="chip sm" data-vt="retry-paper">Try again</button></p>`; });
   }
 
   /* ---------- answering ----------
@@ -1616,6 +1681,7 @@
      public repository. Files come from tools/vault_build.py --bundle (or single papers). */
   const ADM = { checked: false, admin: false, staged: [], busy: false };
   async function checkAdmin() {
+    if (S.mode === "loading") return false;
     if (ADM.checked) return ADM.admin;
     ADM.checked = true;
     const sb = sbc();
@@ -1840,7 +1906,8 @@
       const act = b.dataset.vt;
       if (act === "clear") { ui.q = ""; render(); document.getElementById("vt-q")?.focus(); }
       if (act === "reset") { Object.assign(ui, { saved:"", marks:"", challenge:"", status: "all", year: "all", tier: "all", board: "all", q: "" }); saveUI(); render(); }
-      if (act === "retry") { V.indexErr = null; render(); }
+      if (act === "retry") { reloadIndex().then(render); render(); }
+      if (act === "retry-paper") render();
       if (act === "start") startPaper(parse().id);
       if (act === "jump") { const n = document.getElementById("vt-jump"); n.hidden = !n.hidden; b.setAttribute("aria-expanded", String(!n.hidden)); const t = document.getElementById("vt-timerpanel"); if (t && !n.hidden) { t.hidden = true; view.querySelector('[data-vt="timer"]')?.setAttribute("aria-expanded", "false"); } }
       if (act === "timer") { const t = document.getElementById("vt-timerpanel"); t.hidden = !t.hidden; b.setAttribute("aria-expanded", String(!t.hidden)); renderTimer(); const n = document.getElementById("vt-jump"); if (n && !t.hidden) { n.hidden = true; view.querySelector('[data-vt="jump"]')?.setAttribute("aria-expanded", "false"); } }

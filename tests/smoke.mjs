@@ -978,6 +978,49 @@ await check("Revision Mode offers choices, marks, resumes, finishes and restores
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
   try { await coachTour(pg); } finally { await ctx.close(); }
 });
+await check("Vault opens private papers with missing tags while the public list stalls",async()=>{
+  const paper=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/biology/orbit-bio-p1h-a.json")));
+  const summary=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/index.json"))).papers.find(m=>m.id===paper.id);
+  delete summary.parts[0].topics;
+  delete paper.questions[0].parts[0].topics;
+  let release;
+  const gate=new Promise(resolve=>release=resolve);
+  const {ctx,pg}=await glassContext({viewport:{width:390,height:844}},null,async pg=>{
+    await pg.route("**/vault/index.json",async route=>{await gate;await route.continue();});
+    await pg.route(SB+"/rest/v1/vault_papers**",route=>{
+      const select=new URL(route.request().url()).searchParams.get("select");
+      return json(route,select==="data"?[{data:paper}]:[{id:paper.id,summary}]);
+    });
+  });
+  pg.setDefaultTimeout(6500);
+  try {
+    await pg.evaluate(()=>location.hash="vault");
+    await pg.click('#view-vault [data-vsub="Biology"]');
+    await pg.click('#view-vault a[href="#vault/paper/orbit-bio-p1h-a"]');
+    await pg.waitForSelector('#view-vault [data-vt="start"]');
+    release();
+    await pg.click('#view-vault [data-vt="start"]');
+    await pg.waitForSelector("#view-vault .vt-part");
+  } finally {release();await ctx.close();}
+});
+await check("Vault keeps local tools available and retries a failed private list",async()=>{
+  let failed=true;
+  const summary=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/index.json"))).papers.find(m=>m.id==="orbit-bio-p1h-a");
+  const {ctx,pg}=await glassContext({viewport:{width:1280,height:900}},null,async pg=>{
+    await pg.route("**/vault/index.json",route=>json(route,{papers:[]}));
+    await pg.route(SB+"/rest/v1/vault_papers**",route=>failed?json(route,{message:"Temporarily unavailable"},400):json(route,[{id:summary.id,summary}]));
+  });
+  pg.setDefaultTimeout(8000);
+  try {
+    await pg.evaluate(()=>location.hash="vault");
+    await pg.waitForSelector('#view-vault [data-vt="retry"]');
+    await pg.waitForSelector('#view-vault [data-mx="make"]');
+    failed=false;
+    await pg.click('#view-vault [data-vt="retry"]');
+    await pg.click('#view-vault [data-vsub="Biology"]');
+    await pg.waitForSelector('#view-vault a[href="#vault/paper/orbit-bio-p1h-a"]');
+  } finally {await ctx.close();}
+});
 await check("Practice works while the paper catalogue is stalled",async()=>{
   let release;
   const gate=new Promise(resolve=>release=resolve);
