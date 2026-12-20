@@ -82,6 +82,7 @@ deletes anyone's work. Until you do, the site still works, it just saves the old
 - **Offline:** changes are kept on the device and sent as soon as the connection is back, even if the
   tab was closed in between. A small pill in the corner says **Offline · 3 changes waiting** while
   that's happening, then **All changes saved**. Signing out while changes are still waiting asks first.
+- If a save stalls for eight seconds, Orbit keeps the pending changes on this device and retries automatically. Keep the tab open if you see a storage warning.
 - **Two devices at once:** every saved item has a version number. If a phone and an iPad change the
   same thing, the second save sees the first and the two are merged: changes to different parts are
   both kept, and only if both changed the very same thing does the later one win. A message says

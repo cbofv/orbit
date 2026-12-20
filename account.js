@@ -174,7 +174,20 @@
   const waiters = new Map(); // full path -> [{ resolve, reject }]
   let seq = 0, online = navigator.onLine, epoch = 0, queueReady = null;
   const opKey = path => `${uid}|${path}`;
-  const store = op => { const { path, t, data, base, baseData, seq: s } = op; IDB.put("ops", opKey(path), { path, t, data, base, baseData, seq: s, uid }); };
+  function store(op) {
+    const { path, t, data, base, baseData, seq } = op;
+    op.persisted = IDB.put("ops", opKey(path), { path, t, data, base, baseData, seq, uid });
+  }
+  function acknowledgeLocal(op) {
+    // Reloaded entries are already durable and have no waiting callers.
+    if (!op.persisted) return;
+    const through = op.seq;
+    op.persisted.then(() => {
+      const error = IDB.ok ? null : new Error("Device storage unavailable. Keep this page open.");
+      settle(op.path, error, through);
+      if (error) setStatus();
+    });
+  }
 
   function loadQueue() {
     return IDB.entries("ops").then(list => {
@@ -217,27 +230,33 @@
   }
 
   /* Sends one change. Returns the account's new { v, data } for that document. */
-  async function send(op) {
+  async function send(op, signal) {
+    const request = async query => {
+      const response = await query.abortSignal(signal);
+      if (signal.aborted) throw signal.reason;
+      return check(response);
+    };
     const r = rel(op.path);
     if (op.t === "del") {
-      await check(await sb.from("docs").delete().eq("user_id", uid).eq("path", r));
+      await request(sb.from("docs").delete().eq("user_id", uid).eq("path", r));
       return { v: 0, data: undefined };
     }
     if (legacy) {
       let data = op.data;
       if (op.t === "merge") { const cur = await fetchDoc(op.path); data = { ...(cur.data || {}), ...op.data }; }
-      await check(await sb.from("docs").upsert({ user_id: uid, path: r, data, updated_at: new Date().toISOString() }, { onConflict: "user_id,path" }));
+      await request(sb.from("docs").upsert({ user_id: uid, path: r, data, updated_at: new Date().toISOString() }, { onConflict: "user_id,path" }));
       return { v: 0, data };
     }
     if (op.t === "merge") {
-      const res = await check(await sb.rpc("doc_merge", { p_path: r, p_patch: op.data }));
+      const res = await request(sb.rpc("doc_merge", { p_path: r, p_patch: op.data }));
       return { v: res.version, data: res.data };
     }
     let data = op.data, base = op.base, merged = false;
     for (let i = 0; i < 5; i++) {
-      const res = await check(await sb.rpc("doc_put", { p_path: r, p_data: data, p_base: base === undefined ? null : base }));
+      const res = await request(sb.rpc("doc_put", { p_path: r, p_data: data, p_base: base === undefined ? null : base }));
+      if (signal.aborted) throw signal.reason;
       if (res.ok) {
-        if (merged) { applyLocal(op.path, { t: "put", data }); say("Merged with changes from your other device."); }
+        if (merged && ops.get(op.path) === op) { applyLocal(op.path, { t: "put", data }); say("Merged with changes from your other device."); }
         return { v: res.version, data };
       }
       // Another device saved first: merge, then try again on top of its version
@@ -248,44 +267,82 @@
     throw new Error("This changed on another device at the same time. Try again.");
   }
 
+  // Bound the entire operation, including auth refresh and legacy reads.
+  // Aborted writes stay in IndexedDB and retry with the same document ID.
+  async function sendWithDeadline(op) {
+    const controller = new AbortController();
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(Object.assign(new Error("Sync timed out"), { net: true }));
+        controller.abort();
+      }, 8000);
+    });
+    try {
+      return await Promise.race([withLegacy(() => send(op, controller.signal)), timeout]);
+    } finally { clearTimeout(timer); }
+  }
+
+  const rejected = new Set();
   let flushing = null, retryTimer = 0, retryWait = 4000;
   function flush() {
     if (!uid) return Promise.resolve();
-    if (!flushing) flushing = run().finally(() => { flushing = null; setStatus(); });
+    if (!flushing) flushing = run().finally(() => {
+      flushing = null;
+      setStatus();
+      // A write can arrive after the last waiter resolves but before finally runs.
+      if (ops.size && !retryTimer) flush();
+    });
     return flushing;
   }
-  function settle(path, err) {
-    const w = waiters.get(path) || [];
-    waiters.delete(path);
-    w.forEach(x => (err ? x.reject(err) : x.resolve()));
+  function settle(path, err, through = Infinity) {
+    const pending = [];
+    for (const w of waiters.get(path) || []) {
+      if (w.seq > through) pending.push(w);
+      else if (err) w.reject(err);
+      else w.resolve();
+    }
+    if (pending.length) waiters.set(path, pending);
+    else waiters.delete(path);
   }
   async function run() {
     clearTimeout(retryTimer);
+    retryTimer = 0;
     for (;;) {
       const op = [...ops.values()].sort((a, b) => a.seq - b.seq)[0];
       if (!op) { retryWait = 4000; return; }
       setStatus(true);
       let res;
-      try { res = await withLegacy(() => send(op)); }
+      try { res = await sendWithDeadline(op); }
       catch (e) {
         if (e.net) {
           // Offline or the server is unreachable: keep the queue and try again later
           online = false;
-          waiters.forEach((_, p) => settle(p));
+          ops.forEach(acknowledgeLocal);
+          // Retry other documents first so a single stuck upload cannot starve them.
+          if (ops.get(op.path) === op && ops.size > 1) {
+            op.seq = ++seq;
+            store(op);
+          }
           retryTimer = setTimeout(flush, retryWait);
           retryWait = Math.min(retryWait * 2, 60000);
           return;
         }
+        // An older request must never erase edits made while it was in flight.
+        if (ops.get(op.path) !== op) { settle(op.path, e, op.seq); continue; }
         // The account refused this change: drop it and show what the account holds
+        rejected.add(op.path);
         ops.delete(op.path); IDB.del("ops", opKey(op.path));
         settle(op.path, e);
         subs.forEach(s => refresh(s, true));
         continue;
       }
+      rejected.delete(op.path);
       online = true; epoch++;
       known.set(op.path, { v: res.v, data: res.data });
+      settle(op.path, null, op.seq);
       const now = ops.get(op.path);
-      if (now === op || (now && now.seq === op.seq)) { ops.delete(op.path); IDB.del("ops", opKey(op.path)); settle(op.path); }
+      if (now === op || (now && now.seq === op.seq)) { ops.delete(op.path); IDB.del("ops", opKey(op.path)); }
       else if (now) { now.base = res.v; now.baseData = res.data; store(now); } // a newer change is waiting on top of this one
     }
   }
@@ -305,19 +362,27 @@
       document.body.appendChild(pill);
     }
     clearTimeout(pillTimer);
+    if (!n && rejected.size) {
+      pill.hidden = false;
+      pill.dataset.s = "error";
+      pill.textContent = "Account rejected a change · Try saving it again";
+      return;
+    }
     if (state === "saved") {
-      if (!pill.hidden && pill.dataset.s !== "saved") { pill.dataset.s = "saved"; pill.textContent = "All changes saved"; pillTimer = setTimeout(() => { pill.hidden = true; }, 1800); }
+      if (!pill.hidden) { pill.dataset.s = "saved"; pill.textContent = "All changes saved"; pillTimer = setTimeout(() => { pill.hidden = true; }, 1800); }
       return;
     }
     // Only show "Saving…" if it takes a moment, so quick saves don't flash
     const show = () => {
       pill.dataset.s = state;
-      pill.textContent = state === "offline" ? `Offline · ${n} ${n === 1 ? "change" : "changes"} waiting` : "Saving…";
+      pill.textContent = state === "offline"
+        ? !IDB.ok ? "Not saved · Keep this page open" : `Offline · ${n} ${n === 1 ? "change" : "changes"} waiting · Retrying automatically`
+        : "Saving…";
       pill.hidden = false;
     };
     if (state === "offline" || !pill.hidden) show(); else pillTimer = setTimeout(() => { if (ops.size) show(); }, sending ? 900 : 1500);
   }
-  window.orbitSync = { state: () => ({ waiting: ops.size, online }), flush };
+  window.orbitSync = { state: () => ({ waiting: ops.size, online, failed: rejected.size, storage: IDB.ok }), flush };
   addEventListener("beforeunload", e => { if (ops.size && !IDB.ok) { e.preventDefault(); e.returnValue = ""; } });
 
   /* ---------- live-ish document store ---------- */
@@ -385,10 +450,11 @@
     await queueReady;
     const op = { t, data: data === undefined ? undefined : clone(data) };
     applyLocal(path, op);
-    enqueue(path, op);
-    const done = new Promise((resolve, reject) => { const w = waiters.get(path) || []; w.push({ resolve, reject }); waiters.set(path, w); });
+    const queued = enqueue(path, op);
+    const done = new Promise((resolve, reject) => { const w = waiters.get(path) || []; w.push({ resolve, reject, seq: queued.seq }); waiters.set(path, w); });
     setStatus();
-    flush();
+    if (!online) acknowledgeLocal(queued);
+    if (!retryTimer) flush();
     return done;
   }
   const newId = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join("");
@@ -477,6 +543,7 @@
   const longDate = iso => { try { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } };
   function syncText() {
     const st = window.orbitSync ? window.orbitSync.state() : { waiting: 0, online: true };
+    if (st.failed) return "Some changes were rejected. Try saving them again.";
     return st.waiting ? `${st.waiting} ${st.waiting === 1 ? "change" : "changes"} waiting to sync${st.online ? "…" : " (offline)"}` : "Everything is saved to your account";
   }
   function panelHTML(me) {

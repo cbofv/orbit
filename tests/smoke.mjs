@@ -217,6 +217,58 @@ await check("update() changes only the fields it names", async () => {
   if (now.keep !== "yes" || now.n !== 2) throw new Error("Got " + JSON.stringify(now));
 });
 
+await check("a stalled save releases controls, retains newer edits and retries", async () => {
+  const url = SB + "/rest/v1/rpc/doc_put";
+  let release;
+  const blocked = new Promise(resolve => { release = resolve; });
+  const hang = async route => {
+    if (route.request().postDataJSON()?.p_path !== "stalled") return route.fallback();
+    await blocked;
+    await route.abort().catch(() => {});
+  };
+  await page.route(url, hang);
+  try {
+    await db(`const ref = db.doc("data/users/" + uid + "/stalled");
+      window.firstWrite = ref.set({ n: 1 }).then(() => window.released = true);`);
+    await until(() => page.isVisible(".sync-pill[data-s=saving]"), "Saving indicator");
+    await db(`db.doc("data/users/" + uid + "/stalled").set({ n: 2 }).then(() => window.secondReleased = true);`);
+    await until(() => page.evaluate(() => window.released && window.secondReleased), "controls released", 11000);
+    if (!await page.isVisible(".sync-pill[data-s=offline]")) throw new Error("No retry status");
+    await db(`await db.doc("data/users/" + uid + "/other").set({ value: 3 });`);
+  } finally {
+    release();
+    await page.unroute(url, hang);
+  }
+  await page.evaluate(() => window.orbitSync.flush());
+  if (docs.get("stalled")?.data.n !== 2 || docs.get("other")?.data.value !== 3) throw new Error("Edits missing after recovery");
+  await until(() => page.evaluate(() => !window.orbitSync.state().waiting), "empty queue");
+});
+
+await check("an older rejected request cannot discard a newer answer", async () => {
+  const url = SB + "/rest/v1/rpc/doc_put";
+  let release, started = false;
+  const blocked = new Promise(resolve => { release = resolve; });
+  const rejectOld = async route => {
+    if (route.request().postDataJSON()?.p_data?.answer !== "old") return route.fallback();
+    started = true;
+    await blocked;
+    return json(route, { message: "Rejected" }, 400);
+  };
+  await page.route(url, rejectOld);
+  try {
+    await db(`window.ref = db.doc("data/users/" + uid + "/answers");
+      window.rejectedOld = ref.set({answer:"old"}).then(() => false, () => true);`);
+    await until(() => started, "first answer to start saving");
+    await page.evaluate(() => { window.latest = window.ref.set({answer:"new"}); });
+    release();
+    const rejected = await page.evaluate(async () => { await window.latest; return window.rejectedOld; });
+    if (!rejected || docs.get("answers")?.data.answer !== "new") throw new Error("Lost the newer answer");
+  } finally {
+    release();
+    await page.unroute(url, rejectOld);
+  }
+});
+
 await check("the Vault asks the student to mark a written answer", async () => {
   await page.evaluate(() => { location.hash = "#vault/paper/orbit-bio-p1h-a/answer"; });
   const box = page.locator("#vt-p-01-3 textarea").first();
