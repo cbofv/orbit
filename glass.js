@@ -63,14 +63,14 @@
 
   /* ---------- Places ---------- */
   const PLACES = [
-    { id: "home", label: "Home", href: "#home", views: ["home"] },
-    { id: "plan", label: "Plan", href: "#plan", views: ["plan", "calendar", "study-log"],
-      tabs: [["plan", "Timetable"], ["calendar", "Calendar"], ["study-log", "Study log"]] },
+    { id: "home", label: "Today", href: "#home", views: ["home"] },
+    { id: "plan", label: "Plan", href: "#plan", views: ["plan", "calendar", "study-log", "exams"],
+      tabs: [["plan", "Timetable"], ["calendar", "Calendar"], ["exams", "Exam dates"], ["study-log", "Study log"]] },
     { id: "subjects", label: "Subjects", panel: true, views: () => subjectViews().concat(["guide", "games", "practicals"]) },
-    { id: "exams", label: "Exams", href: "#exams", views: ["exams", "tests", "vault", "past-papers"],
-      tabs: [["exams", "Exam dates"], ["tests", "Tests"], ["vault", "Past papers", ["vault", "past-papers"]]] },
-    { id: "progress", label: "Progress", href: "#grades", views: ["grades", "quests"],
-      tabs: [["grades", "Grades"], ["quests", "Quests"]] },
+    { id: "exams", label: "Practice", href: "#practice", views: ["practice", "tests", "vault", "past-papers"],
+      tabs: [["practice", "Practice"], ["tests", "Tests"], ["vault", "Past papers", ["vault", "past-papers"]]] },
+    { id: "progress", label: "Progress", href: "#readiness", views: ["readiness", "grades", "quests"],
+      tabs: [["readiness", "Readiness"], ["grades", "Grades"], ["quests", "Quests"]] },
     { id: "tutor", label: "Tutor", icon: "tutor", href: "#tutor", views: ["tutor"], note: "Ask Mr Orbit" },
     { id: "sessions", label: "Sessions", icon: "focus", href: "#sessions", views: ["sessions"], note: "Build a study session" }
   ];
@@ -86,11 +86,11 @@
     { id: "focus", label: "Focus timer", action: "focus", views: [], icon: "focus", note: "Start a timed study session" },
     { id: "due", label: "Flashcards due", action: "cards", views: [], icon: "cards", note: "Review the cards due today" }
   ];
-  const NOTE = { home: "Today and your solar system", plan: "Timetable, Calendar, Study log", subjects: "Every subject, the Guide and Games", exams: "Exam dates, Tests, Past papers", progress: "Grades and Quests" };
+  const NOTE = { home: "Today and your solar system", plan: "Timetable, Calendar, Study log", subjects: "Every subject, the Guide and Games", exams: "Questions, mistakes and past papers", progress: "Readiness, grades and quests" };
   const ALL = PLACES.concat(EXTRAS);
   const PHONE_FIT = 6; // a phone's bottom bar fits six; past that, the first five and a More button
   const RAIL_KEY = "orbit-glass-rail";
-  const RAIL_DEFAULT = () => ({ order: ALL.map(p => p.id), on: PLACES.map(p => p.id), names: "off" });
+  const RAIL_DEFAULT = () => ({ order: ["home","subjects","exams","plan","progress",...ALL.slice(5).map(p => p.id)], on: ["home","subjects","exams","plan","progress"], names: "off" });
   function readRail() {
     const d = RAIL_DEFAULT();
     let c;
@@ -129,7 +129,7 @@
 
   /* ---------- Left rail ---------- */
   const placeIcon = p => p.id === "tutor"
-    ? '<img src="icon-192.png?v=o6" alt="" width="26" height="26" class="studio-icon">'
+    ? '<img src="icon-192.png?v=o6" alt="" width="26" height="26" class="studio-icon"><svg class="tutor-bubble" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>'
     : ic(ICON[p.icon || p.id]);
   const rail = document.createElement("nav");
   rail.className = "gl-rail"; rail.setAttribute("aria-label", "Main");
@@ -313,6 +313,7 @@
   dots.innerHTML = PAGES.map((n, i) => `<button type="button" role="tab" aria-label="${n}" title="${n}" data-page="${i}"><i></i></button>`).join("");
   let page = 1;
   try { page = Math.min(PAGES.length-1, Math.max(0, +(sessionStorage.getItem("orbit-g-page") ?? 1))); } catch (e) {}
+  rail.querySelector('[data-place="home"]').addEventListener("click",()=>goPage(1,false));
   function markDots() {
     dots.querySelectorAll("[data-page]").forEach(b => b.setAttribute("aria-selected", String(+b.dataset.page === page)));
     pager.querySelectorAll(".gl-page").forEach((s, i) => { s.inert = i !== page; });
@@ -364,8 +365,9 @@
   function suggestion() {
     const picks = reviseNext(6, duration);
     if (picks.length) {
-      const { s, def, misses, due, gap, seen, days, quiz } = picks[pickAt % picks.length];
+      const { s, def, misses, due, gap, seen, days, quiz, review } = picks[pickAt % picks.length];
       const why = [];
+      if (review) why.push("Mistake review due");
       if (syl.ratings[s.key]) why.push("Rated " + RAG_LABEL[syl.ratings[s.key]].toLowerCase());
       if (quiz != null) why.push(quiz + "% in recent practice");
       if (misses) why.push(misses + (misses === 1 ? " missed answer" : " missed answers"));
@@ -374,7 +376,7 @@
       if (days <= 7) why.push("exam season priority");
       if (days != null) why.push(days === 0 ? "exam today" : "exam in " + days + (days === 1 ? " day" : " days"));
       why.push(seen ? "last revised " + relDay(seen).toLowerCase() : "no session logged yet");
-      return { key: s.key, subject: def.subject || def.title, title: s.name, sub: def.title + " · " + s.topic.name, why: why.join(" · "), n: picks.length };
+      return { key: s.key, review, subject: def.subject || def.title, title: s.name, sub: def.title + " · " + s.topic.name, why: why.join(" · "), n: picks.length };
     }
     // Nothing rated yet: the subject with the nearest exam
     const ex = typeof nextExam === "function" ? nextExam() : null;
@@ -433,10 +435,10 @@
     const confidence = subject && ragCounts(subsOf(subject));
     box.innerHTML = `
       <div class="gl-hero glass" style="--tone:#727782">
-        <div class="gl-row"><p class="gl-k">Orbit suggests</p>${sg && sg.n > 1 ? `<button type="button" class="gl-chip" data-g-other>Something else</button>` : ""}</div>
+        <div class="gl-row"><p class="gl-k">Suggested revision</p>${sg && sg.n > 1 ? `<button type="button" class="gl-chip" data-g-other>Something else</button>` : ""}</div>
         ${sg ? `<h2 class="gl-h2">${esc(sg.title)}</h2><p class="gl-s">${esc(sg.sub)}</p><p class="gl-why">${esc(sg.why)}</p>
-          ${sg.view ? "" : `<div class="gl-steps">${orbitSessions.split(sg.key,duration).map(([name,n])=>`<div><small>${n} min</small><b>${name}</b></div>`).join("")}</div>`}
-          <div class="gl-row gl-acts"><button type="button" class="gl-chip" data-duration>${duration === 25 ? "I have 10 minutes" : "Use 25 minutes"}</button><button type="button" class="gl-go" data-g-start>${sg.view ? "Rate topics" : "Start · " + duration + " min"}</button>${sg.key ? `<button type="button" class="gl-ghost" data-g-notes>Just the notes</button>` : ""}</div>`
+          ${sg.view ? "" : `<details class="session-steps" ${document.querySelector("#gl-focus .session-steps")?.open ? "open" : ""}><summary>Session breakdown</summary><div class="gl-steps">${orbitSessions.split(sg.key,duration).map(([name,n])=>`<div><small>${n} min</small><b>${name}</b></div>`).join("")}</div></details>`}
+          <div class="gl-row gl-acts"><button type="button" class="gl-chip" data-duration ${sg.view ? "hidden" : ""}>${duration === 25 ? "I have 10 minutes" : "Use 25 minutes"}</button><button type="button" class="gl-go" data-g-start>${sg.view ? "Rate topics" : "Start · " + duration + " min"}</button>${sg.review ? '<a class="gl-link" href="#practice">Review mistakes</a>' : ""}${sg.key ? `<button type="button" class="gl-ghost" data-g-notes>Just the notes</button>` : ""}</div>`
         : `<p class="gl-s">Nothing to suggest yet.</p>`}
       </div>
       <div class="gl-col">

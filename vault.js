@@ -151,6 +151,7 @@
     S.mode = "local";
     S.attempts = readLS(LS_ATT, {});
     S.prefs = readLS(LS_PREFS, {});
+    document.dispatchEvent(new Event("orbit:history"));
     syncRateButtons();
     render();
   }
@@ -174,6 +175,7 @@
         /* While a paper is open for answering, its working copy wins and the page isn't redrawn */
         if (A) S.attempts[A.id] = A.att;
         if (A && !first) return;
+        document.dispatchEvent(new Event("orbit:history"));
         render();
       }, () => { clearTimeout(fallback); S.col = null; useLocal(); });
     } catch (e) { clearTimeout(fallback); useLocal(); }
@@ -1323,7 +1325,7 @@
         <span class="vt-tp-name">${x.t ? H(x.t.name) : H(x.key)}<small>${x.got}/${x.marked || x.max} marks</small></span>
         <span class="vt-bar" aria-hidden="true"><i style="width:${pct || 0}%" data-r="${sug || ""}"></i></span>
         <b class="vt-tp-pct">${pct === null ? "–" : pct + "%"}</b>
-        <span class="vt-tp-acts">${sug && x.t ? (cur === sug ? `<span class="vt-rated" title="Your rating"><i class="dot ${sug}"></i>${RAG_NAME[sug]}</span>` : `<button type="button" class="chip sm" data-vt="rate" data-key="${H(x.key)}" data-r="${sug}" title="${cur ? `Currently ${RAG_NAME[cur]}` : "Not rated yet"}"><i class="dot ${sug}"></i>Rate “${RAG_NAME[sug]}”</button>`) : ""}${n > (d.virtual ? 9e9 : 0) && x.t ? `<a class="chip sm" href="#vault/topic/${encodeURIComponent(x.key)}" title="Every question on this subtopic">Practise · ${n}</a>` : ""}</span>
+        <span class="vt-tp-acts">${x.t ? `<button class="chip sm" data-note-key="${H(x.key)}">Notes</button>` : ""}${sug && x.t ? (cur === sug ? `<span class="vt-rated" title="Your rating"><i class="dot ${sug}"></i>${RAG_NAME[sug]}</span>` : `<button type="button" class="chip sm" data-vt="rate" data-key="${H(x.key)}" data-r="${sug}" title="${cur ? `Currently ${RAG_NAME[cur]}` : "Not rated yet"}"><i class="dot ${sug}"></i>Rate “${RAG_NAME[sug]}”</button>`) : ""}${n > (d.virtual ? 9e9 : 0) && x.t ? `<a class="chip sm" href="#vault/topic/${encodeURIComponent(x.key)}" title="Every question on this subtopic">Practise · ${n}</a>` : ""}</span>
       </li>`;
     };
     return `<section class="vt-topics glass" aria-label="Results by topic">
@@ -1952,5 +1954,5 @@
   initStore();
 
   /* For later stages and for testing */
-  window.orbitVault = { loadIndex, loadPaper, statusOf: id => meta(id) && statusOf(meta(id)), attempts: () => S.attempts, topics, flush: flushAll, open: () => A, mode: () => S.mode, test: { toNumber, ruleMark, applyReport, normLabel, redoHits } };
+  window.orbitVault = { missed: () => redoHits("all"), loadIndex, loadPaper, statusOf: id => meta(id) && statusOf(meta(id)), attempts: () => S.attempts, topics, flush: flushAll, open: () => A, mode: () => S.mode, test: { toNumber, ruleMark, applyReport, normLabel, redoHits } };
 })();

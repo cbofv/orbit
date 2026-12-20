@@ -167,3 +167,21 @@
 #o .study-options { margin-top:16px; border-top:1px solid var(--line) }
 #o .study-options summary { padding:14px 0; cursor:pointer; font-weight:600 }
 #o [data-tutor] .mr-logo { vertical-align:middle; border-radius:5px; margin-right:4px }
+
+#o .session-steps { margin-top:16px; font-size:.9rem; color:var(--ink-soft) }
+#o .session-steps summary { cursor:pointer }
+#o #gl-focus .session-steps .gl-steps { margin-top:8px }
+
+#o .revision-hub { max-width:1120px; margin-inline:auto; line-height:1.55 }
+#o .review-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:var(--desk-gap) }
+#o .revision-hub article { padding-block:10px; border-top:1px solid var(--line) }
+#o .revision-hub article .desk-link { border:none }
+#o .revision-hub label { display:block; margin-top:12px; font-size:.9rem }
+#o .revision-hub select { width:100%; display:block; margin-top:5px; text-overflow:ellipsis }
+#o .revision-hub summary, #o .review-card summary { font-weight:550; cursor:pointer }
+#o .review-card { color:var(--ink); background:var(--g-solid); width:min(85vw,480px); padding:24px; border:1px solid var(--line); border-radius:20px; line-height:1.55 }
+#o .review-card::backdrop { background:#13172666 }
+#o .review-card form { text-align:right }
+#o .review-card details { margin-bottom:20px }
+#o.quiet-study :is(.gl-trail,.gl-brand,.desk-collapse) { display:none!important }
+@media(max-width:760px) { #o .review-grid { grid-template-columns:minmax(0,1fr) } }

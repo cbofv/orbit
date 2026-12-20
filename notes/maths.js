@@ -150,6 +150,7 @@
       tip: 'Squaring a number in prime-factor form doubles every power: (2³ × 5)² = 2⁶ × 5².',
     },
     'HCF and LCM': {
+      tip: 'For two positive integers, HCF × LCM equals their product. If the HCF is 6, the LCM is 180 and one number is 30, the other is 36. Check both factors: the product test alone does not guarantee the stated HCF.',
       s: 'Highest common factor and lowest common multiple.',
       steps: [
         'Write both numbers as products of primes (or use a Venn diagram)',
@@ -1266,6 +1267,7 @@
       tip: 'A line going down from left to right has a negative gradient.',
     },
     'Equation of a line': {
+      tip: 'A line perpendicular to one with gradient 2/3 has gradient −3/2. Through (4, −1) it is y + 1 = −3/2(x − 4). Check the point before expanding. A line perpendicular to a horizontal line is vertical, so use x = constant.',
       s: 'Finding y = mx + c from given information.',
       steps: [
         'Find the gradient m (from two points if needed)',
@@ -1517,6 +1519,7 @@
 
   add('mrat', {
     'Simplifying ratios': {
+      tip: 'To combine A:B = 3:4 with B:C = 6:5, match B using the LCM of 4 and 6. This gives 9:12:10. If the total is 155, divide by 31 parts before multiplying by each share.',
       s: 'Write ratios in their simplest whole-number form.',
       steps: [
         'Make the units the same',
@@ -1724,6 +1727,7 @@
       tip: 'A rise then fall of the same % does NOT return to the start: multiply the multipliers.',
     },
     'Percentage change': {
+      tip: 'A 20% fall needs a 25% rise to reverse it. Solve 0.8 × k = 1 to get k = 1.25. For a fall of p%, the required multiplier is 100/(100 − p), provided p is below 100.',
       s: 'How much something has changed as a percentage.',
       steps: [
         'Find the change (increase or decrease)',
@@ -2024,6 +2028,7 @@
       tip: 'Leave every arc showing. Construction marks earn the marks.',
     },
     'Loci': {
+      tip: 'Closer to A than B means the A side of the perpendicular bisector, excluding the line. Within 4 cm of A means inside the circle. Shade only the overlap and leave construction arcs visible.',
       s: 'A locus is the set of points that follow a rule.',
       steps: [
         'Fixed distance from a point: circle',
@@ -2045,6 +2050,7 @@
       ],
     },
     'Plans and elevations': {
+      tip: 'A plan gives occupied positions, not stack heights. To minimise cubes, place a tall stack where it satisfies both a front and side maximum. To maximise, each occupied square can be as tall as the smaller of its two corresponding maxima.',
       s: '2D views of 3D shapes.',
       steps: [
         'Plan: view from above',
@@ -2578,6 +2584,7 @@
 
   add('mvec', {
     'Column vectors': {
+      tip: 'To prove points A, B and C are collinear, show AB and AC as vectors with a common origin and one a scalar multiple of the other. If AC = 1.5 AB, then B lies between A and C and AB:BC = 2:1.',
       s: 'Vectors have size and direction.',
       steps: [
         'Add or subtract the top numbers and the bottom numbers',
@@ -2655,6 +2662,7 @@
       tip: 'Give answers as fractions, decimals or percentages, never as “2 out of 5” or a ratio.',
     },
     'Relative frequency and expected outcomes': {
+      tip: 'Pool counts before dividing. For 3 successes in 10 and 18 in 90, the combined estimate is 21/100, not the mean of 30% and 20%. Over 500 comparable trials expect 105 successes, with sampling variation.',
       s: 'Estimating probability from experiments.',
       steps: [
         'Relative frequency = frequency ÷ number of trials',

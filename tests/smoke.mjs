@@ -818,14 +818,14 @@ await check("Glass: the rail, group tabs, Home pages, Subjects panel and every p
   await pg.click('#pp-sec-rail [data-rc="plan"] [data-rc-move="1"]');
   await pg.click('#pp-sec-rail [data-rc="guide"] .gl-rc-sw');
   const railNow = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
-  if (railNow !== "home,subjects,plan,exams,progress,tutor,sessions,guide") throw new Error("The sidebar after changes: " + railNow);
+  if (railNow !== "home,subjects,exams,progress,plan,guide") throw new Error("The sidebar after changes: " + railNow);
   // No limit: everything can go on
   for (let b; (b = await pg.$('#pp-sec-rail .gl-rc-sw[aria-checked="false"]'));) await b.click();
   const railAll = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.length);
   if (railAll !== await pg.$$eval(".gl-rail > [data-place]", as => as.length)) throw new Error("Not everything could go on the sidebar: " + railAll);
   await pg.click("#pp-sec-rail [data-rc-reset]");
   const railBack = await pg.$$eval(".gl-rail > [data-place]:not([hidden])", as => as.map(a => a.dataset.place).join(","));
-  if (railBack !== "home,plan,subjects,exams,progress,tutor,sessions") throw new Error("The sidebar after reset: " + railBack);
+  if (railBack !== "home,subjects,exams,plan,progress") throw new Error("The sidebar after reset: " + railBack);
   await ctx.close();
 });
 await check("someone who had chosen the old Original look gets Glass, and the old settings are tidied away", async () => {
@@ -873,6 +873,22 @@ await check("Installed tablet header clears the status area and page content", a
     const logo=await pg.locator(".gl-brand").boundingBox();
     if(tabs.y<64 || tabs.x<logo.x+logo.width+16) throw Error("Tabs overlap header");
   } finally { await ctx.close(); }
+});
+
+await check("Revision shortcuts and persistent logo setting", async()=>{
+  const {ctx,pg}=await glassContext({viewport:{width:1280,height:850}});
+  pg.setDefaultTimeout(6000);
+  try {
+    await pg.waitForSelector('#gl-focus [data-g-cards]');
+    await pg.waitForSelector('#gl-focus a[href="#practice"]');
+    await pg.evaluate(()=>location.hash="settings");
+    await pg.click('[data-pref="logo"][data-val="off"]');
+    await pg.waitForSelector(".gl-brand",{state:"hidden"});
+    await pg.reload();
+    await pg.waitForSelector('html[data-logo="off"]');
+    await pg.click('[data-pref="logo"][data-val="on"]');
+    await pg.waitForSelector(".gl-brand");
+  } finally {await ctx.close();}
 });
 
 await check("Dashboard, subject tools, pins and flashcard search", async()=>{
@@ -960,6 +976,41 @@ await check("Timetable shows today's workload and returns from later weeks", asy
 await check("Revision Mode offers choices, marks, resumes, finishes and restores Home", async () => {
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
   try { await coachTour(pg); } finally { await ctx.close(); }
+});
+await check("Practice reviews, topic search and readiness", async()=>{
+  const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
+  pg.setDefaultTimeout(12000);
+  try {
+    await pg.evaluate(()=>location.hash="practice/bio");
+    await pg.waitForSelector("[data-start] [data-review]");
+    const audit=await pg.evaluate(()=>{
+      const rows=SUBJECTS.map(d=>{
+        const notes=d.subs.map(orbitPractice.notesOf);
+        return [d.title,d.subs.length,notes.filter(Boolean).length,notes.filter(n=>n?.g9 || n?.tip).length,d.subs.filter(s=>orbitPractice.fullBank(s,1).length).length];
+      });
+      const attempt=(day,g)=>({at:+new Date(2026,0,day),qs:[{s:"s",i:"test",g,m:2}]});
+      const history=[attempt(1,0),attempt(1,2),attempt(2,2),attempt(5,2)];
+      if(orbitReviews.schedule(history)[0]?.due!=="2026-01-12" || orbitReviews.schedule([...history,attempt(12,2)]).length)throw Error("Review intervals");
+      const index=buildSearch();
+      if(!index.some(x=>x.question) || !index.some(x=>x.card))throw Error("Question search");
+      return rows;
+    });
+    console.log("Topic audit (total, notes, Grade 9 guidance, practice)",audit);
+    if(audit.some(([,n,notes,tips,questions])=>n!==notes || n!==questions || n!==tips))throw Error("Incomplete topic resources");
+    if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Practice overflow");
+    await pg.click("#view-practice [data-quiet]");
+    await pg.waitForSelector("#exit-quiet");
+    if(await pg.isVisible(".gl-rail"))throw Error("Focus mode did not hide navigation");
+    await pg.click("#exit-quiet");
+    await pg.click("[data-start] [data-review]");
+    await pg.click("[data-pq-show]:visible");
+    await pg.click('[data-pq-mark="0"]:visible');
+    await pg.click('.pq-run a[href="#practice"]:visible, .pq-go a[href="#practice"]:visible');
+    await pg.waitForSelector("#view-practice article [data-review]");
+    await pg.evaluate(()=>location.hash="readiness");
+    await pg.waitForSelector("#view-readiness progress");
+    if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Readiness overflow");
+  } finally {await ctx.close();}
 });
 await browser.close();
 server.close();

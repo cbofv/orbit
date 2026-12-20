@@ -363,10 +363,11 @@
       <div class="pq-bar"><button type="button" class="chip sm" data-pq-back>← All practice</button><div class="pq-bt"><b>${H(r.title)}</b><span>Finished</span></div></div>
       <div class="pq-sum glass">
         ${tt ? `<div class="pq-big ${ragOf(p)}"><b>${p}%</b><span>${tg} / ${tt} marks</span></div>
-        <p>${p >= 80 ? "Excellent. You’re exam-ready on this." : p >= 50 ? "Good progress. Redo the questions you dropped marks on, then try again." : "Go back over the notes for this, then have another go."}${skipped ? ` <span class="muted">${skipped} skipped.</span>` : ""}</p>` : `<p>You didn’t mark any questions this time.</p>`}
-        ${r.by.length ? `<table class="pq-tab"><thead><tr><th>Subtopic</th><th>Marks</th><th></th></tr></thead><tbody>${r.by.map(b => { const bp = pct(b.g, b.t); return `<tr><td>${H(b.sub.name)}</td><td>${b.g} / ${b.t}</td><td><span class="pq-best ${ragOf(bp)}">${bp}%</span></td></tr>`; }).join("")}</tbody></table>` : ""}
+        <p>${p >= 80 ? "Strong result. Check it again with an unfamiliar question." : p >= 50 ? "Good progress. Redo the questions you dropped marks on, then try again." : "Go back over the notes for this, then have another go."}${skipped ? ` <span class="muted">${skipped} skipped.</span>` : ""}</p>` : `<p>You didn’t mark any questions this time.</p>`}
+        ${r.by.length ? `<table class="pq-tab"><thead><tr><th>Subtopic</th><th>Marks</th><th></th></tr></thead><tbody>${r.by.map(b => { const bp = pct(b.g, b.t); return `<tr><td><button class="chip sm" data-note-key="${H(b.sub.key)}">${H(b.sub.name)} · Notes</button></td><td>${b.g} / ${b.t}</td><td><span class="pq-best ${ragOf(bp)}">${bp}%</span></td></tr>`; }).join("")}</tbody></table>` : ""}
         <div class="pq-go">
           ${r.by.length ? `<button type="button" class="primary" data-pq-rate>${r.by.length === 1 ? `Rate this “${RAGL[ragOf(p)]}”` : "Update my ratings from this"}</button>` : ""}
+          ${dropped ? '<a class="chip" href="#practice">Review schedule</a>' : ""}
           ${dropped ? `<button type="button" class="chip" data-pq-again="dropped">Redo the ${dropped} I dropped marks on</button>` : ""}
           <button type="button" class="chip" data-pq-again="all">${r.qs.some(q => q.kind === "gen") ? "Try again with new questions" : "Try again"}</button>
         </div>
@@ -525,8 +526,26 @@
   SUBJECTS.forEach(def => { (window.orbitPanes[def.id] = window.orbitPanes[def.id] || {}).practice = draw; });
   // The tab may already be open (e.g. a page reload while it was selected)
   SUBJECTS.forEach(def => { if (def.ui && def.ui.seg === "practice" && def.el && def.el.panes.practice) draw(def.el.panes.practice, def); });
+  doc.on && doc.on(() => document.dispatchEvent(new Event("orbit:history")));
   doc.on && doc.on(() => SUBJECTS.forEach(def => { const p = def.el && def.el.panes.practice; if (p && !p.hidden && !st(def).run) draw(p, def); }));
 
   /* For the tests and for anything else that wants the bank */
-  window.orbitPractice = { bankFor, fullBank, runs, derived, count: def => def.subs.reduce((a, s) => a + bankFor(s).length + genCount(s), 0) };
+  function review(key, id, mode) {
+    const sub = subByKey(key);
+    if (!sub) return;
+    const def = sub.topic.def, current = st(def).run;
+    if (current && !current.done && !confirm("Replace your unfinished quiz in "+def.title+"?")) return;
+    const bank = fullBank(sub);
+    const matches = bank.filter(q=>mode==="stretch" ? q.lv===5 || q.kind==="nine" :
+      mode==="generated" ? q.kind==="gen" : mode==="another" ? q.id!==id : q.id && q.id===id);
+    const question = shuffle(matches.length ? matches : bank)[0];
+    if (!question) return goToSub(key);
+    startRun(def, sub.name, "sub", [question], { subKey:key });
+    location.hash = def.view;
+    route();
+    closeSubjectDetail(def);
+    setSeg(def,"practice");
+    redraw(def.el.panes.practice,def,true);
+  }
+  window.orbitPractice = { review, notesOf, bankFor, fullBank, runs, derived, count: def => def.subs.reduce((a, s) => a + bankFor(s).length + genCount(s), 0) };
 })();

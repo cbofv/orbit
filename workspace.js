@@ -7,7 +7,6 @@ window.orbitDesk = (() => {
   const pin = (id,label) => `<button class="chip sm" data-save-topic="${esc(id)}" aria-pressed="${has(id)}">${has(id)?"★":"☆"} ${label}</button>`;
   const bar = (value,max=100) => `<progress aria-label="Progress" max="${max}" value="${value}"></progress>`;
   const link = s => `<button class="desk-link" data-note-key="${esc(s.key)}"><b>${esc(s.name)}</b><small>${esc(s.topic.def.title)} · ${esc(s.topic.name)}</small></button>`;
-  const empty = (path,message) => `<div class="desk-empty"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="${path}"/></svg><p>${message}</p></div>`;
   const box = (label,body) => `<section class="desk-box glass"><h3>${label}</h3>${body}</section>`;
 
   function report(def) {
@@ -75,10 +74,14 @@ window.orbitDesk = (() => {
     }).join("");
     const items=window.orbitUpcoming?.().filter(x=>x.id.startsWith(t+"|")) || [];
     return `<div class="desk-stack">
-      ${box("Today’s plan",`${items.length?items.map(x=>`<button class="desk-link" data-slot-id="${esc(x.id)}"><b>${esc(x.topic)}</b><small>${esc(x.title)} · ${x.min} min</small></button>`).join(""):empty("M5 7H27V27H5Z M5 13H27 M10 4V9 M22 4V9 M11 20L15 23L21 17","No upcoming sessions today. Pick a time or start when you’re ready.")}
+      ${box("Today’s plan",`${items.map(x=>`<button class="desk-link" data-slot-id="${esc(x.id)}"><b>${esc(x.topic)}</b><small>${esc(x.title)} · ${x.min} min</small></button>`).join("")}
         <nav class="desk-actions"><a href="#plan">Timetable →</a><a href="#sessions">Build a session</a></nav>`)}
       ${last?box("Continue reading",link(last)):""}
-      ${box("Quick access",saved||empty("M16 3L20 12L30 13L22 20L24 29L16 24L8 29L10 20L2 13L12 12Z","Star a subject or pin a topic to keep it here."))}
+      ${box("Quick access",`<nav class="desk-actions" aria-label="Revision tools">
+        <button type="button" class="chip" data-g-cards>Review flashcards</button>
+        <a class="chip" href="#vault">Past papers</a>
+        <a class="chip" href="#practice">Mistake bank</a>
+      </nav>${saved}`)}
       ${box("Focus next",weak.map(({s})=>link(s)).join(""))}
       </div><div class="desk-stack">
       ${box("Weekly report",`<strong>${total} min</strong> / ${settings.goalMins} min ${bar(total,settings.goalMins)}
@@ -88,10 +91,10 @@ window.orbitDesk = (() => {
         <small>Last 56 days · intensity tracks daily progress</small>
         <nav class="desk-actions"><button class="chip sm" data-desk-goal="-60" aria-label="Lower weekly goal by one hour">−1h</button>
           <button class="chip sm" data-desk-goal="60" aria-label="Raise weekly goal by one hour">+1h</button><a href="#settings">Daily goal</a></nav></details>`)}
-      ${box("Upcoming exams",next.map(e=>{
+      ${next.length ? box("Upcoming exams",next.map(e=>{
         const d=SUBJECTS.find(x=>x.subject===e.subject);
         return `<a class="desk-link" href="#${d?.view||'exams'}"><b>${esc(e.subject)} · ${daysBetween(t,e.date)} days</b><small>${esc(e.paper)} · ${d?ragCounts(d.subs).score+"% confidence":e.date}</small></a>`;
-      }).join("")||'<a href="#calendar">Open calendar</a>')}
+      }).join("")) : ""}
       ${box("Recent activity",logs.slice(0,3).map(s=>`<a class="desk-link" href="#study-log"><b>${esc(s.topic||s.subject)}</b><small>${esc(s.date)} · ${s.minutes} min</small></a>`).join("")||'<a href="#study-log">Log your first session →</a>')}
       </div>`;
   }

@@ -4,6 +4,8 @@ const TABS = [
   { id: "home",     label: "Home" },
   { id: "calendar", label: "Calendar" },
   { id: "exams", label: "Exams" },
+  { id: "practice", label: "Practice" },
+  { id: "readiness", label: "Readiness" },
   { id: "tests", label: "Tests" },
   { id: "plan", label: "Revision timetable" },
   { id: "grades",   label: "Grades" },
@@ -9033,6 +9035,7 @@ function reviseNext(n, minutes = 25) {
       evidence.set(key, a);
     }
   }
+  const reviews = window.orbitReviews?.queue() || new Map();
   const marks = window.orbitPracticeMarks?.() || new Map();
   const gaps = new Map(DATA.subjects.map(sub => {
     const grade = latestFor(sub)?.grade, target = targetFor(sub);
@@ -9046,11 +9049,12 @@ function reviseNext(n, minutes = 25) {
     const quiz = result ? Math.round(100 * result.got / result.total) : null;
     // Cap each signal so a single large deck cannot dominate the queue.
     const confidence = { red: 6, amber: 4, green: 0 }[syl.ratings[s.key]] ?? 1;
-    const score = confidence + (days <= 7 ? 6 : 0) + (quiz == null ? 0 : (75 - quiz) / 20) + (days <= 14 ? 4 : days <= 45 ? 2 : 0)
+    const review = reviews.get(s.key)?.due <= today;
+    const score = (review ? 14 : 0) + confidence + (days <= 7 ? 6 : 0) + (quiz == null ? 0 : (75 - quiz) / 20) + (days <= 14 ? 4 : days <= 45 ? 2 : 0)
       + Math.min(4, misses * 1.5) + Math.min(3, due * (minutes <= 10 ? 1 : .4))
       + Math.min(2, gap) + (seen ? Math.min(2, daysBetween(seen, today) / 7) : 1)
       - (seen === today ? 5 : 0) + dayHash(s.key + today) * .4;
-    return { s, def, score, misses, due, gap, seen, days, quiz };
+    return { s, def, score, review, misses, due, gap, seen, days, quiz };
   }).sort((a, b) => b.score - a.score).slice(0, n);
 }
 function todayISO() { return iso(new Date()); }
@@ -9163,6 +9167,21 @@ function buildSearch() {
     ix.push({kind:"Deck",title:def.title+" flashcards",meta:"cards recall",text:"",deck:def.view});
     for (const s of def.subs) ix.push({kind:"Deck",title:s.name+" flashcards",sub:def.title,meta:s.topic.name,text:"",deck:def.view,focusKey:s.key});
   }
+  for (const [title,code,...notes] of window.orbitReviews?.options || []) {
+    ix.push({kind:"Topic",title,meta:"Geography AQA "+code,text:notes.join(" "),tab:"practice/geo/"+code});
+  }
+  ix.push({kind:"Page",title:"Mistake bank",meta:"review missed questions exam technique",text:"",tab:"practice"});
+  if (allNotesReady() && window.orbitPractice) {
+    for (const s of ALL_SUBS) {
+      for (const q of orbitPractice.bankFor(s)) ix.push({
+        kind:"Question", title:stripHTML(q.q), sub:s.topic.def.title+" · "+s.name,
+        meta:"practice "+s.topic.name, text:"", question:q.id, key:s.key
+      });
+    }
+    for (const c of buildCards()) ix.push({
+      kind:"Flashcard", title:c.front, sub:c.ctx+" · "+c.prompt, meta:"recall", text:c.back, card:c.id
+    });
+  }
   ix.push(...(window.orbitPaperSearch || []));
   TABS.filter(t => !t.group).forEach(t => ix.push({ kind: "Page", title: t.label, meta: "", text: "", tab: t.id }));
   SUBJECTS.forEach(def => {
@@ -9248,6 +9267,14 @@ function openHit(e) {
     qInput.blur();document.body.classList.remove("o-spot-open");
     location.hash="settings";route();
     requestAnimationFrame(()=>e.setting.scrollIntoView({block:"center"}));
+    return;
+  }
+  if (e?.question || e?.card) {
+    qInput.blur();
+    document.body.classList.remove("o-spot-open");
+    if (e.question) return orbitPractice.review(e.key,e.question);
+    const card = buildCards().find(c=>c.id===e.card);
+    if (card) orbitReviews.flashcard(card);
     return;
   }
   if (e?.deck) {

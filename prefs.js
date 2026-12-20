@@ -19,9 +19,9 @@
   function loadFont() {}
 
   /* ---------- the extra settings ---------- */
-  const DEFAULTS = { revisionMode: "off", revisionMinutes: "20", sky: "Day", density:"spacious", dailyGoal:"auto", quiet: "off", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
+  const DEFAULTS = { logo: "on", revisionMode: "off", revisionMinutes: "20", sky: "Day", density:"spacious", dailyGoal:"auto", quiet: "off", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", start: "home", keys: "on" };
   // Saved as <html data-*> so the styles can follow them (left off when default)
-  const ATTRS = { bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
+  const ATTRS = { logo: "on", bold: "off", leading: "normal", contrast: "standard", rag: "classic", celebrate: "on", keys: "on" };
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   // Settings from the old Original look and its dock are gone: tidy them out of saved settings once
   try { const p = read(); if (["ui", "dockopen", "dockshow", "docknames", "dockv"].some(k => k in p)) { ["ui", "dockopen", "dockshow", "docknames", "dockv"].forEach(k => delete p[k]); localStorage.setItem(KEY, JSON.stringify(p)); } } catch (e) {}
@@ -112,6 +112,7 @@
     document.body.appendChild(restore);
     add(group("Rating colours", `${chips("rag", [["classic", "Red, amber, green"], ["cb", "Colour-blind safe"], ["mono", "Shades of one colour"]])}<div class="pp-ragdemo"><span><i class="dot red"></i>Struggled</span><span><i class="dot amber"></i>Getting there</span><span><i class="dot green"></i>Confident</span></div>`, "Colour-blind safe uses orange, yellow and blue."));
     gMotion?.insertAdjacentHTML("afterend", group("Celebrations", chips("celebrate", [["on", "On"], ["off", "Off"]]), "Confetti when you finish quests or find a Golden Apple."));
+    add(group("Orbit logo", chips("logo", [["on","On"],["off","Off"]]), "Show Orbit branding in the header, on Home and in the tutor."));
     add(group("Revision Mode", chips("revisionMode", [["off","Off"],["on","On"]]) + '<a class="chip" href="#home">Open Home</a>', "Show Today’s Revision on Home. Progress stays on this device."));
     add(group("Daily revision time", chips("revisionMinutes", [10,20,30,45,60].map(n => [String(n), n + " min"])), "Default session length, including breaks. You can change it before starting."));
     add(group("Start page", chips("start", PAGES), "Where Orbit opens when you visit the site."));
@@ -145,7 +146,7 @@
     // Sections, each a grid of cards
     const SECTIONS = [
       ["acct", "You", ["Account"]],
-      ["look", "Appearance", ["Wallpaper", "Spacing", "Distraction-free study", "Rating colours"]],
+      ["look", "Appearance", ["Orbit logo", "Wallpaper", "Spacing", "Distraction-free study", "Rating colours"]],
       ["reading", "Reading", ["Font", "Text size", "Line spacing", "Contrast"]],
       ["motion", "Motion", ["Motion", "Celebrations"]],
       ["general", "General", ["Revision Mode", "Daily goal", "Daily revision time", "Start page", "Keyboard shortcuts", "Ratings from the Vault", "Reset"]],

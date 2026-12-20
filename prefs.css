@@ -128,3 +128,7 @@
   
   
   
+
+#o .tutor-bubble { display:none !important }
+:root[data-logo="off"] #o :is(.gl-brand,.wordmark,.brand-mark,.o-pt-brand,.mr-logo,.studio-icon) { display:none !important }
+:root[data-logo="off"] #o .tutor-bubble { display:block !important }

@@ -9,7 +9,8 @@ export async function studioTour(page) {
   await page.click('[aria-label="Move Week down"]');
   assert.equal(await page.locator('#gl-today [data-card]:visible').first().getAttribute('data-card'),second);
   await page.click('[aria-label="Move Week up"]');
-  await page.click('.gl-rail [data-place=tutor]');
+  await page.click('.gl-rail [data-place=exams]');
+  await page.click('#view-practice a[href="#tutor"]');
   await page.waitForSelector('#studio #st-topic');
   assert.equal(await page.locator('#studio nav, #studio [data-tab], #studio [data-do=blurt]').count(),0);
   await page.waitForSelector('#st-quiz details',{state:'attached'});
@@ -43,7 +44,8 @@ export async function studioTour(page) {
   await page.fill('[aria-label="Practice response"]','A sample answer.');
   await page.click('[data-do=mark]');
   assert.match(await page.innerText('#st-mark'),/Keyword check/);
-  await page.click('.gl-rail [data-place=sessions]');
+  await page.click('.gl-rail [data-place=exams]');
+  await page.click('#view-practice a[href="#sessions"]');
   await page.selectOption('#rs-source','maths');
   await page.fill('#rs-min','25');
   assert.equal(await page.locator('#rs-preview section').count(),2);
@@ -80,7 +82,8 @@ export async function studioTour(page) {
   await page.click('[data-run=amber]');
   await page.click('[data-run=next]');
   await page.waitForSelector('#session-root [data-run=new]');
-  await page.click('.gl-rail [data-place=tutor]');
+  await page.click('.gl-rail [data-place=exams]');
+  await page.click('#view-practice a[href="#tutor"]');
   await page.waitForSelector('#st-chat b');
   await page.click('[data-do=clear]');
   assert.equal(await page.innerText('#st-chat'),'');
