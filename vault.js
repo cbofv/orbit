@@ -1162,8 +1162,8 @@
   function resultHTML(p, a) {
     const done = A.att.status === "completed";
     const m = a.mark, stale = m && !fresh(a);
-    if (a.markError) return `<div class="vt-res vt-res-err"><p>${H(SELF_ASK)}</p>${selfMarkHTML(p)}${msHTML(p)}</div>`;
-    if (!m) return isAnswered(a) && !done ? `<div class="vt-markbar"><button type="button" class="primary sm vt-mark-btn" data-act="mark">Submit</button></div>` : "";
+    if (a.markError) return `<div class="vt-res vt-res-err"><p>${H(SELF_ASK)}</p>${msHTML(p)}${selfMarkHTML(p)}</div>`;
+    if (!m) return isAnswered(a) && !done ? `<div class="vt-markbar"><button type="button" class="primary sm vt-mark-btn" data-act="mark">Show mark scheme</button></div>` : "";
     const pct = m.max ? m.awarded / m.max : 0, tone = pct >= .999 ? "full" : pct > 0 ? "part" : "none";
     const hit = (m.points || []).filter(x => x.hit), miss = (m.points || []).filter(x => !x.hit);
     return `<div class="vt-res" data-tone="${tone}">

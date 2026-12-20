@@ -442,8 +442,9 @@
 #o #view-vault .vt-q { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 18px 0 8px; overflow: visible; backdrop-filter: none; -webkit-backdrop-filter: none; }
 #o #view-vault .vt-q + .vt-q, #o #view-vault .vt-source + .vt-q { margin-top: 18px; }
 #o #view-vault .vt-stem { padding: 8px 0 4px; }
-#o #view-vault .vt-part { padding-left: 0; padding-right: 0; }
-#o #view-vault .vt-part + .vt-part, #o #view-vault .vt-stem + .vt-part { border-top: 0; margin-top: 10px; }
+/* Each question is one card: question, answer box, mark scheme and your mark together */
+#o #view-vault .vt-part { padding: 18px 20px 16px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 3%, transparent); }
+#o #view-vault .vt-part + .vt-part, #o #view-vault .vt-stem + .vt-part { border-top: 0; margin-top: 12px; }
 #o #view-vault .vt-qn { font-weight: 700; color: var(--ink); }
 #o #view-vault .vt-marks { border: 0; padding: 0; font-variant-numeric: tabular-nums; }
 #o #view-vault .vt-marks::before { content: "["; } #o #view-vault .vt-marks::after { content: "]"; }
