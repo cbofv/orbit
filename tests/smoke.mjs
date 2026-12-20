@@ -726,7 +726,7 @@ await check("on a phone, every tab opens without a script error", async () => {
   await phone.close();
 });
 
-async function glassContext(opts, prefs) {
+async function glassContext(opts, prefs, beforeLoad) {
   const ctx = await browser.newContext({ serviceWorkers: "block", ...opts });
   if (prefs) await ctx.addInitScript(p => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("orbit-prefs", p); } }, JSON.stringify(prefs));
   await ctx.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
@@ -735,6 +735,7 @@ async function glassContext(opts, prefs) {
   await ctx.routeWebSocket(/supabase\.co/, ws => ws.close());
   const pg = await ctx.newPage();
   pg.on("pageerror", e => errors.push(String(e && e.stack || e)));
+  if(beforeLoad) await beforeLoad(pg);
   await pg.goto(SITE + "index.html");
   await pg.waitForFunction(() => document.documentElement.dataset.ui === "glass" && document.querySelector(".gl-rail") && document.querySelector(".gl-pager"), null, { timeout: 15000 });
   return { ctx, pg };
@@ -977,12 +978,39 @@ await check("Revision Mode offers choices, marks, resumes, finishes and restores
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
   try { await coachTour(pg); } finally { await ctx.close(); }
 });
+await check("Practice works while the paper catalogue is stalled",async()=>{
+  let release;
+  const gate=new Promise(resolve=>release=resolve);
+  const {ctx,pg}=await glassContext({viewport:{width:1280,height:900}},null,
+    pg=>pg.route("**/vault/index.json",async route=>{await gate; await route.continue();}));
+  pg.setDefaultTimeout(10000);
+  try {
+    await pg.click('.gl-rail [data-place="exams"]');
+    await pg.waitForSelector("#view-practice [data-course]",{timeout:3500});
+    await pg.selectOption("#view-practice [data-course]","bio");
+    await pg.waitForSelector("#view-practice [data-start] [data-review]",{timeout:8000});
+    await pg.waitForSelector("#view-practice [data-history] >> text=Checking past papers");
+    release();
+    await pg.waitForSelector("#view-practice [data-history] a[href^='#vault']");
+    if(await pg.inputValue("#view-practice [data-course]")!=="bio")throw Error("Lost subject after sync");
+    await pg.click("#view-practice [data-start] [data-review]");
+    await pg.waitForSelector("#view-biology [data-pq-show]");
+    await pg.evaluate(()=>{
+      orbitVault.loadIndex=()=>new Promise(()=>{});
+      location.hash="practice/chem";
+    });
+    await pg.waitForSelector("#view-practice [data-start] [data-review]");
+    await pg.click("#view-practice [data-start] [data-review]");
+    await pg.waitForSelector("#view-chemistry [data-pq-show]");
+  } finally {release();await ctx.close();}
+});
 await check("Practice reviews, topic search and readiness", async()=>{
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
   pg.setDefaultTimeout(12000);
   try {
     await pg.evaluate(()=>location.hash="practice/bio");
     await pg.waitForSelector("[data-start] [data-review]");
+    await pg.evaluate(()=>orbitNotes.all());
     const audit=await pg.evaluate(()=>{
       const rows=SUBJECTS.map(d=>{
         const notes=d.subs.map(orbitPractice.notesOf);

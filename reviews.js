@@ -2,10 +2,10 @@
 window.orbitReviews = (() => {
   function schedule(runs) {
     const pending = new Map();
-    for (const run of runs.filter(r=>r.c!==false).sort((a,b)=>a.at-b.at)) {
+    for (const run of runs.filter(r=>r && Array.isArray(r.qs) && Number.isFinite(r.at) && r.c!==false).sort((a,b)=>a.at-b.at)) {
       const day = iso(new Date(run.at));
       for (const q of run.qs) {
-        if (q.g == null || !q.m) continue;
+        if (!q || q.g == null || !q.m) continue;
         // Generated numbers change each time. Review that skill with a fresh problem.
         const id = q.i || "generated:"+q.s;
         const old = pending.get(id);
@@ -76,14 +76,14 @@ window.orbitReviews = (() => {
         <b>Strategies</b><p>${response}</p><b>${prompt}</b>
         <details><summary>Compare your answer</summary><p>${answer}</p></details></details>`).join("")}</details>`;
   }
-  function practice(index) {
+  function historyHTML(index) {
     const rows = schedule(orbitPractice.runs());
     const due = rows.filter(r=>r.due<=todayISO()).length;
-    const misses = orbitVault.missed();
+    const misses = index ? orbitVault.missed() : [];
     const renderRow = row => {
       const s = subByKey(row.key);
       if (!s) return "";
-      const q = orbitPractice.bankFor(s).find(x=>x.id===row.id);
+      const q = notesReady(s.topic.def.view) && orbitPractice.bankFor(s).find(x=>x.id===row.id);
       return `<article>${topic(s,(row.due<=todayISO()?"Due now":"Due "+row.due)+" · "+row.stage+"/3 checks")}
         ${q?`<p>${esc(stripHTML(q.q))}</p>`:""}
         <nav class="desk-actions">${tryButton(s,row.id,q?"Retry":"Fresh question",row.id?"":"generated")}${q && orbitPractice.bankFor(s).length>1?tryButton(s,q.id,"Similar practice","another"):""}</nav></article>`;
@@ -97,18 +97,20 @@ window.orbitReviews = (() => {
       return `<article><b>${esc(hit.m.subject)} · ${esc(hit.m.paper)} · ${esc(hit.pid)}</b>
         <p>${hit.lost} marks to recover</p>${s?topic(s,"Past paper")+tryButton(s):""}</article>`;
     }).join("");
-    return `<header class="page-head"><h1 class="page-title">Practice</h1>
-      <nav class="desk-actions"><a class="chip" href="#vault">Past papers</a><a class="chip" href="#sessions">Build a session</a>
-      <a class="chip" href="#tutor">Ask the tutor</a><button class="chip" data-quiet>Focus mode</button></nav></header>
-      <div class="review-grid"><div class="desk-stack">
-      ${box("Mistake bank · "+due+" due",`<p>Missed quiz questions return tomorrow. Get full marks on the due date or later to advance to a 3-day gap, then a 7-day gap. Early practice is optional.</p>
+    return `${box("Mistake bank · "+due+" due",`<p>Missed quiz questions return tomorrow. Get full marks on the due date or later to advance to a 3-day gap, then a 7-day gap. Early practice is optional.</p>
         ${rows.length ? rows.slice(0,5).map(renderRow).join("") : "<p>No quiz reviews scheduled. Mark a topic question to get started.</p>"}
         ${rows.length>5?`<details><summary>All other reviews (${rows.length-5})</summary>${rows.slice(5).map(renderRow).join("")}</details>`:""}`)}
       ${cards?box("Flashcard mistakes",`<p>Get each one right twice in a row.</p><nav class="desk-actions">${cards}</nav>`):""}
-      ${box("Paper corrections",!index?"<p>Paper catalogue unavailable. Open Past papers to retry.</p>":papers?
+      ${box("Paper corrections",index===undefined?"<p>Checking past papers… You can practise a topic while they load.</p>":!index?"<p>Paper catalogue unavailable. Open Past papers to retry.</p>":papers?
         `<a class="chip" href="#vault/redo">Retry missed questions · ${misses.length}</a><details><summary>Topics to revisit</summary>${papers}</details>`:
-        '<p>No outstanding corrections from completed papers.</p><a href="#vault">Open the Vault</a>')}
-      </div><div class="desk-stack">
+        '<p>No outstanding corrections from completed papers.</p><a href="#vault">Open the Vault</a>')}`;
+  }
+
+  function practice() {
+    return `<header class="page-head"><h1 class="page-title">Practice</h1>
+      <nav class="desk-actions"><a class="chip" href="#vault">Past papers</a><a class="chip" href="#sessions">Build a session</a>
+      <a class="chip" href="#tutor">Ask the tutor</a><button class="chip" data-quiet>Focus mode</button></nav></header>
+      <div class="review-grid"><div class="desk-stack" data-history></div><div class="desk-stack">
       ${box("Topic practice",`<label>Subject<select class="input" data-course>${SUBJECTS.map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join("")}</select></label>
         <label>Topic<select class="input" data-topic></select></label><nav class="desk-actions" data-start></nav><div data-tip></div>${optionalNotes()}`)}
       ${box("Exam technique",technique.map(([title,body])=>`<details><summary>${title}</summary><p>${body}</p></details>`).join(""))}
@@ -159,7 +161,26 @@ window.orbitReviews = (() => {
     };
     select.onchange=()=>{
       const s=subByKey(select.value);
+      const view=s.topic.def.view;
+      if (!notesReady(view)) {
+        el.querySelector("[data-tip]").textContent="";
+        el.querySelector("[data-start]").innerHTML='<span role="status">Loading questions…</span>';
+        const slow=setTimeout(()=>{
+          if (select.isConnected && select.value===s.key && !notesReady(view))
+            el.querySelector("[data-start]").innerHTML='<p>Questions are taking longer than usual. Try another subject or reload.</p><button class="chip" data-reload>Reload</button>';
+        },12000);
+        orbitNotes.load([view]).then(()=>{
+          clearTimeout(slow);
+          if (select.isConnected && select.value===s.key) select.onchange();
+        });
+        return;
+      }
       const n=orbitPractice.notesOf(s);
+      if (!n) {
+        el.querySelector("[data-tip]").textContent="";
+        el.querySelector("[data-start]").innerHTML='<p>These notes could not load. Check your connection and reload.</p><button class="chip" data-reload>Reload</button>';
+        return;
+      }
       const tip=n?.g9 || n?.tip;
       el.querySelector("[data-tip]").innerHTML=tip ? `<details><summary>Grade 9 insight</summary><p>${tip}</p></details>` : "";
       const stretch=orbitPractice.fullBank(s,1).some(q=>q.lv===5 || q.kind==="nine");
@@ -168,22 +189,62 @@ window.orbitReviews = (() => {
     course.onchange();
   }
 
-  let serial=0;
-  async function render() {
-    const ticket=++serial, view=document.body.dataset.view;
-    if (!["practice","readiness"].includes(view)) return;
-    const el=document.getElementById("view-"+view);
-    el.innerHTML='<p role="status">Loading revision history…</p>';
-    const [index]=await Promise.all([orbitVault.loadIndex().catch(()=>null),orbitNotes.all()]);
-    if (ticket!==serial) return;
-    el.innerHTML=view==="practice"?practice(index):readiness(index);
-    if (view==="practice") picker(el);
+  // Practice must remain usable before the private catalogue or other subjects arrive.
+  let catalogue;
+  function refreshHistory() {
+    const view=document.body.dataset.view;
+    if (view==="practice") {
+      const history=document.querySelector("#view-practice [data-history]");
+      if (!history) return;
+      try { history.innerHTML=historyHTML(catalogue); }
+      catch (error) {
+        console.error("Practice history",error);
+        history.innerHTML=box("Mistake bank","Your history could not load. You can still practise a topic.");
+      }
+    } else if (view==="readiness") {
+      document.getElementById("view-readiness").innerHTML=readiness(catalogue);
+    }
   }
+
+  function updatePapers() {
+    orbitVault.loadIndex().then(index=>{
+      catalogue=index;
+      refreshHistory();
+      if (document.body.dataset.view==="home") document.dispatchEvent(new Event("orbit-planets"));
+    });
+  }
+
+  function render() {
+    const view=document.body.dataset.view;
+    if (!["practice","readiness"].includes(view)) return;
+    if (view==="practice") {
+      const el=document.getElementById("view-practice");
+      el.innerHTML=practice();
+      picker(el);
+      // Load only subjects with saved mistakes as well as the current selection.
+      const views=schedule(orbitPractice.runs()).map(row=>subByKey(row.key)?.topic.def.view).filter(Boolean);
+      if (Object.keys(syl.miss||{}).length) orbitNotes.all();
+      else if (views.length) orbitNotes.load(views);
+    }
+    refreshHistory();
+    updatePapers();
+  }
+  document.addEventListener("orbit:notes",()=>{
+    if (document.body.dataset.view==="practice") refreshHistory();
+  });
   document.addEventListener("click",e=>{
     const b=e.target.closest("button");
     if (!b) return;
     if (b.dataset.retryCards) startStudy(b.dataset.retryCards,"quiz","all");
-    if (b.dataset.review) orbitPractice.review(b.dataset.review,b.dataset.question,b.dataset.mode);
+    if (b.hasAttribute("data-reload")) location.reload();
+    if (b.dataset.review && b.closest("#view-practice")) {
+      const s=subByKey(b.dataset.review);
+      const route=location.hash;
+      if (s) orbitNotes.load([s.topic.def.view]).then(()=>{
+        if (location.hash===route && document.body.dataset.view==="practice")
+          orbitPractice.review(s.key,b.dataset.question,b.dataset.mode);
+      });
+    }
     if (b.hasAttribute("data-quiet")) document.querySelector('[data-pref="quiet"][data-val="on"]').click();
   });
   function flashcard(card) {
@@ -197,10 +258,10 @@ window.orbitReviews = (() => {
     document.body.append(dlg);
     dlg.showModal();
   }
-  document.addEventListener("orbit:history",async()=>{
-    if (Object.values(orbitVault.attempts()).some(a=>a.status==="completed")) await orbitVault.loadIndex();
+  document.addEventListener("orbit:history",()=>{
+    refreshHistory();
     if (document.body.dataset.view==="home") document.dispatchEvent(new Event("orbit-planets"));
-    else if (document.body.dataset.view==="readiness" || (document.body.dataset.view==="practice" && !document.querySelector("[data-course]:focus"))) render();
+    if (Object.values(orbitVault.attempts()).some(a=>a?.status==="completed")) updatePapers();
   });
   addEventListener("hashchange",render);
   setTimeout(render,0);
