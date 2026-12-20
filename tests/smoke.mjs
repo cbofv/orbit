@@ -974,6 +974,7 @@ await check("Revision Mode offers choices, marks, resumes, finishes and restores
 });
 await check("Official AQA papers work without private papers or a Tests tab",async()=>{
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}},null,async pg=>{
+    await pg.route("**/vault-public.js*",route=>route.abort());
     await pg.route("**/vault/index.json",route=>json(route,{papers:[]}));
     await pg.route(SB+"/rest/v1/vault_papers**",route=>json(route,{message:"No access"},403));
   });
@@ -993,6 +994,31 @@ await check("Official AQA papers work without private papers or a Tests tab",asy
       if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error(name+" overflows");
     }
   } finally {await ctx.close();}
+});
+await check("Vault opens questions while the initial attempt save is stalled",async()=>{
+  let release, started;
+  const gate=new Promise(resolve=>release=resolve);
+  const saving=new Promise(resolve=>started=resolve);
+  const {ctx,pg}=await glassContext({viewport:{width:390,height:844}},null,async pg=>{
+    await pg.route("**/vault/**/*.json",route=>route.abort());
+    await pg.route(SB+"/rest/v1/rpc/doc_put",async route=>{
+      if(route.request().postData()?.includes("vault/attempts/")){
+        started();
+        await gate;
+      }
+      return route.fallback();
+    });
+  });
+  pg.setDefaultTimeout(5000);
+  try {
+    await pg.evaluate(()=>location.hash="vault/paper/orbit-chem-p2h-a");
+    await pg.click('#view-vault [data-vt="start"]');
+    await pg.waitForSelector("#view-vault .vt-part");
+    if(!await Promise.race([saving.then(()=>true),new Promise(r=>setTimeout(()=>r(false),3000))]))throw Error("Expected a queued save");
+    await pg.waitForSelector('#vt-save[data-s="saving"]');
+    release();
+    await pg.waitForSelector('#vt-save[data-s="saved"]');
+  } finally {release();await ctx.close();}
 });
 await check("Vault answers and marks a private paper before summaries arrive",async()=>{
   const paper=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/biology/orbit-bio-p1h-a.json")));
@@ -1038,6 +1064,7 @@ await check("Vault opens private papers with missing tags while the public list 
   let release;
   const gate=new Promise(resolve=>release=resolve);
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}},null,async pg=>{
+    await pg.route("**/vault-public.js*",route=>route.abort());
     await pg.route("**/vault/index.json",async route=>{await gate;await route.continue();});
     await pg.route(SB+"/rest/v1/vault_papers**",route=>{
       const select=new URL(route.request().url()).searchParams.get("select");
@@ -1060,6 +1087,7 @@ await check("Vault keeps slow private batches, retries a database timeout and of
   const rows=Array.from({length:11},(_,i)=>({id:"bio-"+String(i).padStart(2,"0"),summary}));
   const calls=[];
   const {ctx,pg}=await glassContext({viewport:{width:1280,height:900}},null,async pg=>{
+    await pg.route("**/vault-public.js*",route=>route.abort());
     await pg.route("**/vault/index.json",route=>json(route,{papers:[]}));
     await pg.route(SB+"/rest/v1/vault_papers**",async route=>{
       const params=new URL(route.request().url()).searchParams;
@@ -1084,6 +1112,7 @@ await check("Vault keeps local tools available and retries a failed private list
   let failed=true;
   const summary=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/index.json"))).papers.find(m=>m.id==="orbit-bio-p1h-a");
   const {ctx,pg}=await glassContext({viewport:{width:1280,height:900}},null,async pg=>{
+    await pg.route("**/vault-public.js*",route=>route.abort());
     await pg.route("**/vault/index.json",route=>json(route,{papers:[]}));
     await pg.route(SB+"/rest/v1/vault_papers**",route=>failed?json(route,{message:"Temporarily unavailable"},400):json(route,[{id:summary.id,summary}]));
   });
@@ -1102,7 +1131,10 @@ await check("Practice works while the paper catalogue is stalled",async()=>{
   let release;
   const gate=new Promise(resolve=>release=resolve);
   const {ctx,pg}=await glassContext({viewport:{width:1280,height:900}},null,
-    pg=>pg.route("**/vault/index.json",async route=>{await gate; await route.continue();}));
+    async pg=>{
+      await pg.route("**/vault-public.js*",route=>route.abort());
+      await pg.route("**/vault/index.json",async route=>{await gate; await route.continue();});
+    });
   pg.setDefaultTimeout(10000);
   try {
     await pg.click('.gl-rail [data-place="exams"]');

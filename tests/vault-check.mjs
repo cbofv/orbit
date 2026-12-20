@@ -101,8 +101,8 @@ async function fakeSupabase(route) {
 const session = () => ({ access_token: "test-token", refresh_token: "test-refresh", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24, user: USER });
 
 /* ---------- running the checks ---------- */
-const browser = await chromium.launch();
-const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } });
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
 await context.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
 await context.route(SB + "/**", fakeSupabase);
 await context.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -122,14 +122,29 @@ const until = async (fn, what, ms = 8000) => { const end = Date.now() + ms; for 
 const db = (fnBody, arg) => page.evaluate(async ([src, a]) => { const db = await window.orbitStore.use("db"); const uid = (await (await window.orbitStore.use("user")).id()); return new Function("db", "uid", "arg", `return (async () => { ${src} })()`)(db, uid, a); }, [fnBody, arg]);
 
 
-const ids = JSON.parse(fs.readFileSync(path.join(ROOT, "vault/index.json"), "utf8")).papers.map(p => p.id);
-for (const id of ids) {
-  await page.goto(SITE + "index.html#vault/paper/" + id + "/answer");
-  await page.waitForSelector(".vt-part", { timeout: 15000 });
-  const n = await page.locator(".vt-part").count();
-  console.log(id, n, "parts");
+// Exercise the shipped app with both the JSON server and the private library down.
+await context.route("**/vault/**/*.json", route => route.abort());
+await context.route(SB + "/rest/v1/vault_papers**", route => route.abort());
+const papers = JSON.parse(fs.readFileSync(path.join(ROOT, "vault/index.json"), "utf8")).papers;
+if (!papers.length) throw Error("Empty public library");
+await page.goto(SITE + "index.html#vault");
+for (const {id,subject,format,parts} of papers) {
+  await page.locator(`#view-vault [data-vsub="${subject}"]`).click({timeout:6000});
+  await page.locator(`#vt-list a[href="#vault/paper/${id}"]`).click({timeout:6000});
+  if (format === "speaking") {
+    await page.waitForSelector(".vt-spk-card", {timeout:5000});
+  } else {
+    await page.click('#view-vault [data-vt="start"]', {timeout:5000});
+    await page.waitForSelector(".vt-part", {timeout:5000});
+    const count = await page.locator(".vt-part").count();
+    if (count !== parts.length) throw Error(id + " missing questions " + count + "/" + parts.length);
+  }
+  console.log("Opened",id);
+  await page.evaluate(()=>location.hash="vault");
 }
-await page.goto(SITE + "index.html#vault/check"); await page.waitForTimeout(2500);
-console.log((await page.locator("#view-vault").innerText()).slice(0, 400).replace(/\n+/g, " | "));
-console.log(errors.length ? "ERRORS " + errors.join(" | ") : "no errors");
-await browser.close(); server.close();
+await page.evaluate(()=>location.hash="vault/check");
+await page.waitForFunction(n=>document.querySelectorAll(".vt-check-row").length===n,papers.length);
+console.log("Topic checks",await page.locator('.vt-check-row[data-ok="true"]').count());
+if (errors.length) throw Error(errors.join(" | "));
+await browser.close();
+server.close();

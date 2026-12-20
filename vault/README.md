@@ -5,9 +5,10 @@ or changing one, run:
 
 ```
 python3 tools/vault_build.py
+python3 tools/stamp.py
 ```
 
-It checks every paper and rebuilds `vault/index.json`, the list the site reads. Then open
+It checks every paper and rebuilds `vault/index.json`, the fallback list, and `vault-public.js`, the public papers bundled with the app. Keep private uploads in Supabase. Then open
 **The Vault → Check papers** (`#vault/check`) on the site to confirm every topic tag matches
 a real subtopic. It suggests the right tag if one is misspelt.
 

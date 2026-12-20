@@ -139,6 +139,7 @@
     }
   }
   async function loadPublicList() {
+    if (window.orbitPublicVault) return window.orbitPublicVault;
     const res = await fetch("vault/index.json", { cache:"no-cache" });
     if (!res.ok) throw new Error(res.status);
     const { papers } = await res.json();
@@ -209,8 +210,10 @@
     const publish = V.publish;
     const privatePaper = !m || m.private;
     if (privatePaper && !sbc()) return Promise.reject(new Error("Session unavailable"));
+    const bundled = !privatePaper && window.orbitPublicVault?.files[m.file];
     const p = bounded(privatePaper
       ? sbc().from("vault_papers").select("data").eq("id", id).maybeSingle().then(({ data, error }) => { if (error || !data) throw new Error("not found"); return data.data; })
+      : bundled ? JSON.parse(JSON.stringify(bundled))
       : fetch(m.file, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), privatePaper ? 45000 : 15000)
       .then(d => {
         if (privatePaper && !meta(id)) {
@@ -850,7 +853,7 @@
   function setSaveState() {
     const el = document.getElementById("vt-save");
     if (!el) return;
-    const pending = SAVE.attempt || SAVE.ink.size;
+    const pending = SAVE.attempt || SAVE.ink.size || A?.writing;
     const s = SAVE.failed ? "error" : pending ? "saving" : "saved";
     el.dataset.s = s;
     const q = window.orbitSync && window.orbitSync.state();
@@ -871,9 +874,22 @@
   async function flushAttempt() {
     clearTimeout(SAVE.attempt); SAVE.attempt = 0;
     if (!A) return;
-    try { await saveAttempt(A.id, A.att); SAVE.failed = false; }
-    catch (e) { SAVE.failed = true; SAVE.attempt = setTimeout(flushAttempt, 5000); }
+    const current = A;
+    current.writing = (current.writing || 0) + 1;
     setSaveState();
+    try {
+      await saveAttempt(current.id, current.att);
+      if (A === current) SAVE.failed = false;
+    } catch (e) {
+      if (A === current) {
+        SAVE.failed = true;
+        clearTimeout(SAVE.attempt);
+        SAVE.attempt = setTimeout(flushAttempt, 5000);
+      }
+    } finally {
+      current.writing--;
+      setSaveState();
+    }
   }
   function inkChanged(pid, api) {
     const a = answerOf(pid);
@@ -992,6 +1008,8 @@
     view.querySelectorAll(".vt-ta").forEach(grow);
     d.parts.forEach(p => { if (p.type !== "mcq" && (A.att.answers[p.id]?.mode || defaultMode(p)) === "ink") mountInk(p.id); });
     updateProgress(); setSaveState(); renderTimer();
+    // Start only after existing attempts have loaded. Never block the editor on a write.
+    if (!saved) flushAttempt();
     if (r.part) requestAnimationFrame(() => scrollToPart(r.part));
   }
   function grow(ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }
@@ -2112,10 +2130,8 @@
   /* Re-fit answer boxes when the iPad rotates */
   addEventListener("resize", () => { if (A) view.querySelectorAll(".vt-ta").forEach(grow); });
 
-  async function startPaper(id) {
-    const m = meta(id);
-    if (!m) return;
-    if (!S.attempts[id]) { try { await saveAttempt(id, { paperId: id, status: "in-progress", startedAt: Date.now(), answers: {}, total: m.totalMarks }); } catch (e) { say("Couldn’t save to your account. Your answers will save once you’re back online."); } }
+  function startPaper(id) {
+    if (!meta(id)) return;
     location.hash = `#vault/paper/${encodeURIComponent(id)}/${S.attempts[id] && S.attempts[id].status === "completed" ? "review" : "answer"}`;
   }
 
