@@ -578,3 +578,13 @@ a.chip.vt-sublink { display: inline-flex; align-items: center; gap: 8px; margin:
 #o .aqa-row > div { display:flex; flex-wrap:wrap; gap:6px 18px }
 #o .aqa-row a { color:var(--ink); text-decoration:underline; text-underline-offset:4px; font-size:.92rem; padding-block:6px }
 #o #view-vault .library-cover[hidden] { display:none!important }
+
+.vt-pdf { margin: 20px 0; }
+.vt-pdf > summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+.vt-open { font-size: .9rem; color: var(--paper-tone); }
+@media (max-width: 700px) {
+  .vt-open { grid-column: 2; grid-row: 1; font-size: .8rem; }
+}
+@media (max-width: 760px) {
+  #o #vt-list .vt-open { grid-area: 3/1/4/-1; }
+}

@@ -11,7 +11,7 @@ It checks every paper and rebuilds `vault/index.json`, the list the site reads. 
 **The Vault → Check papers** (`#vault/check`) on the site to confirm every topic tag matches
 a real subtopic. It suggests the right tag if one is misspelt.
 
-The `orbit-…` papers in `vault/examples/` are worked examples of every feature (not shown on the site). Copy one as a starting point.
+The `orbit-…` papers in `vault/examples/` are worked examples of every feature and appear as interactive practice on the site. Copy one as a starting point.
 
 ## A paper
 

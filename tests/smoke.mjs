@@ -49,8 +49,7 @@ const USER = { id: UID, aud: "authenticated", role: "authenticated", email: "stu
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
-  // The site's own catalogue holds only privately uploaded papers; tests use the worked examples
-  const pn = u.pathname === "/vault/index.json" ? "/vault/examples/index.json" : u.pathname;
+  const pn = u.pathname;
   let f = path.join(ROOT, decodeURIComponent(pn));
   if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
@@ -981,6 +980,7 @@ await check("Official AQA papers work without private papers or a Tests tab",asy
   pg.setDefaultTimeout(7000);
   try {
     await pg.evaluate(()=>location.hash="tests");
+    await pg.click(".vt-pdf > summary");
     await pg.waitForSelector(".aqa-list a");
     if(await pg.locator('[href="#tests"],[data-place="tests"],#view-tests').count())throw Error("Tests still in navigation");
     const tabs=await pg.locator(".gl-tabs a").allTextContents();
@@ -994,9 +994,45 @@ await check("Official AQA papers work without private papers or a Tests tab",asy
     }
   } finally {await ctx.close();}
 });
+await check("Vault answers and marks a private paper before summaries arrive",async()=>{
+  const paper=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/biology/orbit-bio-p1h-a.json")));
+  paper.id="private-bio-restored";
+  paper.series="June 2024";
+  let release;
+  const gate=new Promise(resolve=>release=resolve);
+  const {ctx,pg}=await glassContext({viewport:{width:390,height:844}},null,async pg=>{
+    await pg.route(SB+"/rest/v1/vault_papers**",async route=>{
+      const params=new URL(route.request().url()).searchParams;
+      const select=params.get("select");
+      if(select.includes("subject:"))return json(route,[{id:paper.id,subject:paper.subject,paper:paper.paper,series:paper.series}]);
+      if(select==="data" && params.get("id")==="eq."+paper.id)return json(route,[{data:paper}]);
+      await gate;
+      return json(route,[]);
+    });
+  });
+  pg.setDefaultTimeout(7000);
+  try {
+    await pg.evaluate(()=>location.hash="vault");
+    await pg.click('#view-vault [data-vsub="Biology"]');
+    await pg.waitForSelector("#vt-list .vt-open");
+    if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile library overflow");
+    await pg.click('#view-vault a[href="#vault/paper/private-bio-restored"]');
+    await pg.click('#view-vault [data-vt="start"]');
+    const box=pg.locator('#vt-p-01-3 textarea').first();
+    await box.fill("My saved biology answer");
+    await pg.click('#vt-p-01-3 [data-act="mark"]');
+    await pg.click('#vt-p-01-3 [data-act="self"][data-n="2"]');
+    await pg.evaluate(()=>orbitVault.flush());
+    release();
+    await pg.reload();
+    await pg.waitForSelector("#vt-p-01-3 .vt-score");
+    if(await box.inputValue()!=="My saved biology answer")throw Error("Answer missing after reload");
+  } finally {release();await ctx.close();}
+});
 await check("Vault opens private papers with missing tags while the public list stalls",async()=>{
   const paper=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/biology/orbit-bio-p1h-a.json")));
   const summary=JSON.parse(fs.readFileSync(path.join(ROOT,"vault/examples/index.json"))).papers.find(m=>m.id===paper.id);
+  paper.id=summary.id="private-bio-untagged";
   delete summary.parts[0].topics;
   delete paper.questions[0].parts[0].topics;
   let release;
@@ -1012,7 +1048,7 @@ await check("Vault opens private papers with missing tags while the public list 
   try {
     await pg.evaluate(()=>location.hash="vault");
     await pg.click('#view-vault [data-vsub="Biology"]');
-    await pg.click('#view-vault a[href="#vault/paper/orbit-bio-p1h-a"]');
+    await pg.click('#view-vault a[href="#vault/paper/private-bio-untagged"]');
     await pg.waitForSelector('#view-vault [data-vt="start"]');
     release();
     await pg.click('#view-vault [data-vt="start"]');
@@ -1027,6 +1063,7 @@ await check("Vault keeps slow private batches, retries a database timeout and of
     await pg.route("**/vault/index.json",route=>json(route,{papers:[]}));
     await pg.route(SB+"/rest/v1/vault_papers**",async route=>{
       const params=new URL(route.request().url()).searchParams;
+      if(params.get("select").includes("subject:"))return json(route,[]);
       calls.push([params.get("id"),params.get("limit")]);
       if(calls.length===1)return json(route,rows.slice(0,10));
       if(calls.length===2)return json(route,{code:"57014",message:"statement timeout"},400);

@@ -101,11 +101,20 @@
       return {error:error.message==="Vault request timed out" ? "timeout" : "network"};
     }
   }
-  async function loadPrivateList(publish) {
+  // A small directory keeps individual papers accessible during a slow question index download.
+  async function loadDirectory(sb, directory) {
+    const query = sb.from("vault_papers").select("id,subject:summary->>subject,paper:summary->>paper,series:summary->>series").order("id");
+    const {data,error} = await bounded(query,15000);
+    if (error || V.directory !== directory) return;
+    for (const row of data || []) if (row.id && row.subject) directory.set(row.id,row);
+    if (directory.size && parse()?.page === "home") render();
+  }
+  async function loadPrivateList(publish, directory) {
     const sb = sbc();
     if (!sb || !window.orbitAuth.me) return "session";
     try { await bounded(window.orbitAuth.me(),30000); }
     catch { return "session"; }
+    loadDirectory(sb,directory).catch(()=>{}); // Optional shortcut, full list reports failures.
     let after = null, size = 10;
     while (true) {
       let result = await privateBatch(sb,after,size);
@@ -141,8 +150,12 @@
     V.index = [];
     V.privateErr = V.indexErr = null;
     const entries = new Map();
-    function publish(papers,isPrivate) {
-      if (V.indexLoading !== pending) return false;
+    V.directory = new Map();
+    V.publish = publish;
+    function publish(papers,isPrivate,notify=true) {
+      if (V.publish !== publish) return false;
+      const route = parse();
+      const waiting = route?.id && !meta(route.id);
       for (const m of papers) {
         if (!m?.id || !m.subject || !Array.isArray(m.parts) || m.parts.some(p=>p?.id == null)) {
           V.indexErr = "invalid";
@@ -153,13 +166,19 @@
         if (isPrivate || !entries.has(m.id)) entries.set(m.id,m);
       }
       V.index = [...entries.values()].sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
-      const route = parse();
-      if (papers.length && route && (route.page==="home" || (!A && meta(route.id)))) render();
+      if (notify && papers.length && route && (route.page==="home" || (waiting && meta(route.id)))) render();
       return true;
     }
+    V.publicPending = true;
     const publicList = bounded(loadPublicList()).then(({papers})=>publish(papers,false))
-      .catch(()=>{ if (V.indexLoading===pending) V.indexErr="error"; });
-    const privateList = loadPrivateList(rows=>publish(rows,true))
+      .catch(()=>{ if (V.indexLoading===pending) V.indexErr="error"; })
+      .finally(()=>{
+        if (V.publish !== publish) return;
+        V.publicPending = false;
+        const id = parse()?.id;
+        if (id && !meta(id) && !isVirtualId(id)) render();
+      });
+    const privateList = loadPrivateList(rows=>publish(rows,true),V.directory)
       .catch(error=>error.message==="Vault request timed out"?"timeout":"error")
       .then(error=>{ if (V.indexLoading===pending) V.privateErr=error; });
     const pending = Promise.all([publicList,privateList])
@@ -187,11 +206,21 @@
     if (V.papers.has(id)) return Promise.resolve(V.papers.get(id));
     if (V.loading.has(id)) return V.loading.get(id);
     const m = meta(id);
-    if (!m) return Promise.resolve(null);
-    const p = bounded(m.private
+    const publish = V.publish;
+    const privatePaper = !m || m.private;
+    if (privatePaper && !sbc()) return Promise.reject(new Error("Session unavailable"));
+    const p = bounded(privatePaper
       ? sbc().from("vault_papers").select("data").eq("id", id).maybeSingle().then(({ data, error }) => { if (error || !data) throw new Error("not found"); return data.data; })
-      : fetch(m.file, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), m.private ? 45000 : 15000)
-      .then(d => { prepare(d); V.papers.set(id, d); V.loading.delete(id); return d; })
+      : fetch(m.file, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), privatePaper ? 45000 : 15000)
+      .then(d => {
+        if (privatePaper && !meta(id)) {
+          if (!publish([{...summaryOf(d),id}],true,false) || !meta(id)) throw new Error("Missing paper details");
+        }
+        prepare(d);
+        V.papers.set(id, d);
+        V.loading.delete(id);
+        return d;
+      })
       .catch(e => { V.loading.delete(id); throw e; });
     V.loading.set(id, p);
     return p;
@@ -369,12 +398,11 @@
     const fresh = key !== lastRoute;
     lastRoute = key;
     if (!V.index) loadIndex();
+    if (r.id && !isVirtualId(r.id) && !meta(r.id) && (V.directory.has(r.id) || !V.publicPending)) {
+      return waitForPaper(r);
+    }
     if (V.indexLoading && r.id && !isGenId(r.id) && !meta(r.id)) {
       view.innerHTML = skeleton();
-      return;
-    }
-    if (!V.indexLoading && r.id && !meta(r.id) && !isVirtualId(r.id) && (V.privateErr || V.indexErr)) {
-      view.innerHTML = backHTML(r.id) + head();
       return;
     }
     if (r.redo && !redoReady.has(r.id)) {
@@ -421,7 +449,7 @@
     if (!messages.length) return "";
     return `<p role="status" class="vt-res">${messages.join(" ")} <button type="button" class="chip sm" data-vt="retry">Try again</button></p>`;
   }
-  const head = (showStatus=true) => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Open official AQA papers and mark schemes in a new tab.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${showStatus ? catalogueStatus() : ""}`;
+  const head = (showStatus=true) => `<div class="page-head"><h1 class="page-title">The Vault</h1><p class="page-sub">Type or handwrite your answers, then mark each question.</p></div>${TABS.replace("CUR1","true").replace("CUR2","false")}${showStatus ? catalogueStatus() : ""}`;
   const skeleton = () => head() + `<div class="vt-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
 
   /* ---------- browse ---------- */
@@ -489,7 +517,7 @@
   }
   function renderHome(r, fresh) {
     const all = V.index.filter(listed);
-    const subjects = vaultSubjects(all);
+    const subjects = vaultSubjects(all.concat([...V.directory.values()]));
     if (!subjects.includes(ui.subject)) ui.subject = subjects.find(s => all.some(m => m.subject === s)) || (subjects.includes("Maths") ? "Maths" : subjects[0]) || "all";
     ui.board = ui.tier = "all";
     if (!all.length && !subjects.length) {
@@ -506,7 +534,9 @@
     const found = search(pool.filter(m => ui.status === "all" || statusOf(m).key === ui.status), ui.q);
     const pct = mine.length ? Math.round(100 * done.length / mine.length) : 0;
     view.style.setProperty("--paper-tone", subjectColour(sub));
-    view.innerHTML = head(false) + subTabsHTML(subjects) + officialPapers(sub) + catalogueStatus() + `
+    const shortcuts = [...V.directory.values()].filter(m=>m.subject===sub && !meta(m.id));
+    const pdfOpen = view.querySelector(".vt-pdf")?.open;
+    view.innerHTML = head(false) + subTabsHTML(subjects) + `
       <header class="library-cover" ${!mine.length && official[sub] ? "hidden" : ""}>
         <div class="library-ring" ${mine.length ? "" : "hidden"} style="--progress:${pct}%" aria-label="${pct}% complete"><b>${pct}%</b></div>
         <div><small>${mine.length ? "Past papers" : "Paper studio"}</small><h2>${H(sub)}</h2>
@@ -514,8 +544,9 @@
         <div class="library-stats" ${mine.length ? "" : "hidden"}><div><b>${going}</b>In progress</div><div><b>${avg === null ? "—" : avg + "%"}</b>Average mark</div></div>
       </header>
       ${continueHTML()}
+      ${shortcuts.map(m=>`<a class="desk-link" href="#vault/paper/${encodeURIComponent(m.id)}">${H([m.series,m.paper || m.id].filter(Boolean).join(" · "))} · Open paper →</a>`).join("")}
       <div class="vt-shead" ${mine.length ? "" : "hidden"}>
-        <h2>Paper library</h2>
+        <h2>Interactive papers</h2>
         ${years.length > 1 ? `<select aria-label="Filter by year" data-f="year"><option value="all">All years</option>${years.map(y => `<option ${ui.year === y ? "selected" : ""}>${H(y)}</option>`).join("")}</select>` : ""}
         <div class="vt-search" role="search">${ICON.search}
           <input id="vt-q" type="search" placeholder="Find a paper or question" autocomplete="off" spellcheck="false" aria-label="Search ${H(sub)} papers" value="${H(ui.q)}">
@@ -529,6 +560,8 @@
         <select data-f="saved" aria-label="Bookmarks"><option value="">All questions</option><option value="yes" ${ui.saved?"selected":""}>Bookmarked</option></select></div>` : ""}
       ${redoHTML()}
       ${mine.length || (!official[sub] && !makerFor(sub)) ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
+      ${catalogueStatus()}
+      ${official[sub] ? `<details class="vt-pdf" ${pdfOpen ? "open" : ""}><summary>AQA PDFs and mark schemes</summary>${officialPapers(sub)}</details>` : ""}
       ${genHTML()}
       ${gradesHTML()}
       ${practiseHTML()}
@@ -604,6 +637,8 @@
     </section>`;
   }
   function listHTML(found) {
+    const uploads = found.filter(f=>f.m.private);
+    if (uploads.length && uploads.length < found.length) return listHTML(uploads) + listHTML(found.filter(f=>!f.m.private));
     if (!found.length) return ui.q || ui.saved || ui.marks || ui.challenge || ui.year !== "all" || ui.status !== "all"
       ? `<p class="empty">No papers match. <button type="button" class="chip sm" data-vt="reset">Show all</button></p>`
       : `<p class="empty">No ${H(ui.subject)} papers yet.</p>`;
@@ -636,7 +671,7 @@
         <span class="vt-pnum">${H(m.paper)}</span>
         <span class="vt-pmain"><b>${H(m.title)}</b><small>${facts.map(H).join(" · ")}</small></span>
         <span class="vt-pside">${statusPill(st)}${st.key === "going" || st.key === "done" ? `<span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span>` : ""}</span>
-        ${CHEV}
+        <strong class="vt-open">${isSpeaking(m) ? "View cards" : st.key === "done" ? "Review" : st.key === "going" ? "Continue" : "Answer paper"} →</strong>
       </a>
       ${hits ? `<div class="vt-hits"><p>${f.hits.length} matching ${f.hits.length === 1 ? "question" : "questions"}</p>${hits}</div>` : ""}
     </div>`;
@@ -2086,7 +2121,10 @@
 
   addEventListener("hashchange", () => { if (parse()) render(); else if (A) closeAnswer(); });
   if (parse()) render();
-  loadIndex().then(() => { if (parse()) render(); });
+  loadIndex().then(() => {
+    const route = parse();
+    if (route && (!route.id || isVirtualId(route.id))) render();
+  });
   initStore();
 
   /* For later stages and for testing */
