@@ -1581,13 +1581,117 @@ function quoteCard(q, i, showTopic) {
     </div></div></div></div>
   </div>`;
 }
+// Present existing note data without changing the source used by decks and blurting.
+function readingPoints(points) {
+  const items = points.map(text => {
+    const pair = text.match(/^<b>([^<>]+?):<\/b>\s*(.+)$/i);
+    return pair ? `<li class="reading-pair"><b>${pair[1]}</b><span>${pair[2]}</span></li>` : `<li>${text}</li>`;
+  });
+  return items.length ? `<ul class="note-points reading-list">${items.join("")}</ul>` : "";
+}
+
+function vocabulary(points) {
+  const pairs = points.map(x=>x.match(/^<b>([^<>]+?):<\/b>\s*(.+)$/i));
+  if (!pairs.length || !pairs.every(Boolean)) return "";
+  const example = pairs.find(([,word])=>/^(vivo |me gusta |voy |tengo |cuando |mi |en mi |suelo |ayer )/i.test(word) && word.split(" ").length>=5);
+  return `<section class="vocab-reader"><div class="word-tools"><h3>Key vocabulary</h3>
+    <button data-words="hide">Hide all</button><button data-words="show">Reveal all</button></div>
+    <table><thead><tr><th>Spanish</th><th>English</th></tr></thead><tbody>
+    ${pairs.map(([,word,meaning])=>`<tr><th scope="row"><span lang="es">${word}</span></th>
+      <td><button data-word aria-expanded="true"><span>${meaning}</span></button></td></tr>`).join("")}
+    </tbody></table>
+    ${example?`<aside class="reading-highlight"><b>Example sentence</b><p lang="es">${example[1]}</p>${example[2]}</aside>`:""}</section>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-words],[data-word]");
+  if(!b)return;
+  const buttons=b.dataset.words?b.closest(".vocab-reader").querySelectorAll("[data-word]"):[b];
+  for(const word of buttons){
+    const show=b.dataset.words?b.dataset.words==="show":word.getAttribute("aria-expanded")!=="true";
+    word.setAttribute("aria-expanded",String(show));
+    word.firstElementChild.hidden=!show;
+    if(show)word.removeAttribute("aria-label");
+    else word.setAttribute("aria-label","Reveal translation");
+  }
+});
+
+function readingSection(n,[heading,points]) {
+  const model=MODEL_HEADS.includes(heading);
+  const worked=/^Worked example/i.test(heading);
+  const content=(model?points.map(x=>`<blockquote class="model">${x}</blockquote>`).join(""):
+    worked?`<ol class="reading-work">${points.map(x=>`<li>${x}</li>`).join("")}</ol>`:readingPoints(points))+figHTML(n,heading);
+  if(model || /^(Exam.style|Test yourself|Check your|Practice question)/i.test(heading))
+    return `<details class="reading-fold"><summary>${heading}</summary>${content}</details>`;
+  return `<div class="note-sec"><h3>${heading}</h3>${content}</div>`;
+}
+
+function readingNotes(s,n,quotes) {
+  const {view}=s.topic.def;
+  const sections=n.more||[], points=n.p||[];
+  const cells=view==="biology" && s.name==="Animal and plant cells";
+  const kinetic=view==="physics" && s.name==="Kinetic energy";
+  const literature=view==="english-lit";
+  const vocab=view==="spanish" && s.topic.paper.id==="vocab" && !s.name.startsWith("Model answer") && vocabulary(points);
+  const headings={
+    biology:"Key concepts", chemistry:"Key concepts", physics:"Key principles",
+    geography:/case stud/i.test(s.group)?"Case study evidence":"Key features",
+    psychology:/studies/i.test(s.group)?"Study overview":"Key findings and ideas",
+    "religious-studies":"Key beliefs and arguments", "english-lit":"Key ideas", spanish:"Language notes"
+  };
+  const quote=quotes.find(q=>q.id==="mac08" && s.name==="Ambition") ||
+    quotes.find(q=>q.q && !q.mine && q.q.length<145 && q.tags[0]===s.name) ||
+    quotes.find(q=>q.q && !q.mine && q.q.length<145);
+  let html=`<p class="note-sum">${cells?n.s.split(". ")[0]+".":kinetic?"A moving object has energy in its kinetic store.":n.s}</p>`;
+  if((literature || view==="religious-studies") && quote){
+    const text=quote.id==="mac08" && s.name==="Ambition"?quote.q.split(" / ")[2]:quote.q;
+    html+=`<blockquote class="reading-highlight reading-quote">‘${esc(text)}’<cite>${esc(quote.where||quote.who||"")}</cite></blockquote>`;
+  }
+  const equation=["physics","chemistry"].includes(view) && points.map(x=>x.replace(/^<b>.*?<\/b>\s*/,"").split(/[,;]|\.\s/)[0])
+    .find(x=>/^[^=]{1,32} = [^=]+$/.test(x) && x.length<64 && !x.includes("<") && !/^\d/.test(x));
+  if(equation)html+=`<div class="reading-highlight reading-equation">${equation}</div>`;
+  html+=`<div class="reading-figures">${figHTML(n,"top")}</div>`;
+  const priority=sections.filter(([h])=>literature && /^(Where it appears|Ways to argue)$/.test(h));
+  if(cells){
+    html+="<h3>Shared structures</h3>"+readingPoints(points.slice(0,5))+
+      `<aside class="reading-highlight">${n.s.slice(n.s.indexOf(". ")+2)}</aside><h3>Plant cell structures</h3>`+readingPoints(points.slice(5));
+  }else if(kinetic){
+    html+=`<table class="reading-units"><caption>Symbols and units</caption><tbody>
+      <tr><th scope="row">Eₖ</th><td>Kinetic energy</td><td>Joules (J)</td></tr>
+      <tr><th scope="row">m</th><td>Mass</td><td>Kilograms (kg)</td></tr>
+      <tr><th scope="row">v</th><td>Speed</td><td>Metres per second (m/s)</td></tr></tbody></table>`;
+    const example=sections.find(([h])=>h==="Worked example");
+    if(example){
+      const [question,calculation,...extensions]=example[1];
+      html+='<h3>Worked example</h3><p>'+question+'</p>'+readingPoints([
+        "<b>Substitute:</b> Eₖ = 0.5 × 1200 × 15²",
+        "<b>Calculate:</b> Eₖ = 600 × 225",
+        "<b>Answer:</b> 135,000 J = 135 kJ"
+      ])+'<aside class="reading-highlight"><b>Common mistake</b><p>Square the speed before multiplying by the mass.</p></aside>';
+      html+='<details class="reading-fold"><summary>Full calculation and variations</summary>'+readingPoints([calculation,...extensions])+figHTML(n,example[0])+'</details>';
+    }
+    html+="<h3>Using mass and speed</h3>"+readingPoints(points.slice(2));
+  }else if(vocab)html+=vocab;
+  else if(points.length){
+    html+=priority.map(section=>readingSection(n,section)).join("");
+    const terms=points.filter(x=>/^<b>[^<]+:<\/b>/.test(x)).length;
+    const heading=terms===points.length && view==="spanish"?"Language patterns":
+      terms===points.length && ["psychology","geography","chemistry"].includes(view) && !/case stud|studies/i.test(s.group)?"Key terms":headings[view];
+    const core=`<h3>${heading||"Key points"}</h3>`+readingPoints(points);
+    html+=priority.length?`<details class="reading-fold"><summary>Key ideas</summary>${readingPoints(points)}</details>`:core;
+  }
+  html+=figHTML(n,"");
+  html+=sections.filter(section=>!(points.length && priority.includes(section)) && !(kinetic && section[0]==="Worked example"))
+    .map(section=>readingSection(n,section)).join("");
+  return html;
+}
+
 function notesHTML(s) {
   const def = s.topic.def;
   const n = (NOTES[s.topic.id] || {})[s.name];
   const qs = QUOTES.filter(q => q.t === s.topic.id && (s.name === def.allQuotesSub || q.tags.includes(s.name)));
   if (!n && !qs.length) return notesReady(def.view) ? '<p class="empty">Notes for this are on the way.</p>' : '<p class="empty notes-loading">Loading the notes…</p>';
   return '<div class="notes">' +
-    (n ? `<p class="note-sum">${n.s}</p>${pointsHTML(n)}${moreHTML(n)}${n.g9 ? `<div class="g9">${G9}<p>${n.g9}</p></div>` : ''}` : '') +
+    (n ? `${readingNotes(s,n,qs)}${n.g9 ? `<div class="g9">${G9}<p>${n.g9}</p></div>` : ''}` : '') +
     (qs.length ? `<p class="block-label q-label">${def.quoteTab} <span class="muted">· ${qs.length} · tap one to analyse</span></p><div class="qlist">${qs.map((q, i) => quoteCard(q, i, false)).join('')}</div>` : '') +
     '</div>';
 }
@@ -1827,18 +1931,26 @@ function renderSubjectDetail(def, animate) {
   const matches = subjSessions(def).filter(x => (x.topic || "").toLowerCase().includes(s.name.toLowerCase()))
     .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   def.el.detail.innerHTML = `<div class="sub-detail${animate && !reduceMotion ? " enter" : ""}">
-    <div class="sd-bar"><button type="button" class="chip back-btn" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${def.title}</button></div>
-    <p class="crumbs">${t.paper.num} · ${esc(t.name)} · ${esc(s.group)}</p>
-    <div class="review-title"><h1 class="page-title">${esc(s.name)}</h1>${window.orbitReview?.(s,r,matches[0]?.date)||""}</div>
-    ${window.orbitDesk?.pin(s.key,"Pin topic")||""}
+    <div class="reading-head">
+      <a href="#home"><i class="gl-mark"></i>Orbit</a>
+      <button data-back aria-label="Back to topics">←</button>
+      <span>${esc(def.title)}</span><span> /　${esc(t.name)}　/　${esc(s.name)}</span>
+      ${window.orbitDesk?.pin(s.key,"Pin topic")||""}
+    </div>
+    <div class="reading-actions"><button data-back>☷　Topics</button><button data-tutor="${esc(s.key)}"><i class="gl-mark"></i>Mr Orbit</button></div>
+    <p class="crumbs">${esc(t.name)}　/　${esc(s.group)}</p>
+    <h1 class="page-title">${esc(s.name)}</h1>
+    ${detailTools(def,s)}
+    ${def.detailBody && def.ui.blurtDetail !== s.key ? def.detailBody(s) : (def.ui.blurtDetail === s.key ? `<div class="bl-detail"><div class="bl-tools"><span class="muted">Blurting: tap a hidden line to reveal it</span><button type="button" class="chip sm" data-blall="1">Reveal all</button><button type="button" class="chip sm" data-blreset="1">Hide again</button></div>${blurtify(plainNotes(s)) || '<p class="empty">Notes for this are on the way.</p>'}</div>` : notesHTML(s))}
+    <div class="reading-review review-title">
+    ${window.orbitReview?.(s,r,matches[0]?.date)||""}
     <button type="button" class="chip" data-revise="${esc(s.key)}">Start session</button>
-    <button class="chip" data-tutor="${esc(s.key)}"><img class="mr-logo" width="22" height="22" alt="" src="icon-192.png?v=o6"> Ask Mr Orbit</button>
     ${videoBtn("sub", s)}
     <div class="field"><span>How confident are you?</span>
       <div class="chips rag">${["red", "amber", "green"].map(k => `<button type="button" class="chip" data-set="${k}" aria-pressed="${r === k}"><i class="dot ${k}"></i>${RAG_LABEL[k]}</button>`).join("")}</div>
     </div>
     ${typeof window.vaultTopicLink === "function" ? window.vaultTopicLink(s.key) : ""}
-    ${def.detailBody ? def.detailBody(s) : detailTools(def, s) + (def.ui.blurtDetail === s.key ? `<div class="bl-detail"><div class="bl-tools"><span class="muted">Blurting: tap a hidden line to reveal it</span><button type="button" class="chip sm" data-blall="1">Reveal all</button><button type="button" class="chip sm" data-blreset="1">Hide again</button></div>${blurtify(plainNotes(s)) || '<p class="empty">Notes for this are on the way.</p>'}</div>` : notesHTML(s))}
+    </div>
     <p class="block-label">Study logged</p>
     ${matches.length ? matches.map(x => `<div class="entry"><i class="dot ${x.rag || "none"}"></i><div class="main"><div class="topic">${esc(x.topic)}</div><div class="meta">${relDay(x.date)}</div></div><span class="dur">${fmtTime(x.minutes)}</span><span></span></div>`).join("") : `<p class="empty" style="margin-top:0">Nothing logged for this yet.</p>`}
     <button type="button" class="chip" data-logsub style="margin-top:14px">+ Log a session on this</button>
@@ -1911,6 +2023,7 @@ function closeSubjectDetail(def) {
   def.el.root.classList.remove('split');
   def.el.detail.hidden = true; def.el.main.hidden = false;
   if (def.el.tnav) def.el.tnav.hidden = true;
+  document.getElementById("topic-tutor")?.close();
   def.ui.detailKey = null; renderSubject(def);
   if (!was) scrollTo(0, def.ui.scroll);
   requestAnimationFrame(() => positionSeg(def));
@@ -4762,7 +4875,7 @@ function detailBody(s) {
       <div class="note-sec"><h3>${hasGen ? 'Method' : 'Key points'}</h3><ol class="mx-steps">${n.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
       ${n.facts ? `<div class="note-sec"><h3>Know these</h3><ul class="note-points">${n.facts.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
       ${figHTML(n, '')}
-      ${moreHTML(n)}
+      ${(n.more||[]).map(section=>readingSection(n,section)).join("")}
       ${n.tip ? `<div class="g9">${G9}<p>${n.tip}</p></div>` : ''}</div>`;
   }
   if (!hasGen) return h || '<p class="empty">Notes for this are on the way.</p>';
@@ -5934,7 +6047,7 @@ function detailBody(s) {
       <div class="note-sec"><h3>${hasGen ? 'Method' : 'Key points'}</h3><ol class="mx-steps">${n.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
       ${n.facts ? `<div class="note-sec"><h3>Know these</h3><ul class="note-points">${n.facts.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
       ${figHTML(n, '')}
-      ${moreHTML(n)}
+      ${(n.more||[]).map(section=>readingSection(n,section)).join("")}
       ${n.tip ? `<div class="g9">${G9}<p>${n.tip}</p></div>` : ''}</div>`;
   }
   if (!hasGen) return h || '<p class="empty">Notes for this are on the way.</p>';

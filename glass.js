@@ -717,6 +717,13 @@
         const label = SHORT[title] || title, on = t.hasAttribute("data-blurtdetail") && blurt;
         return btnHTML(`data-sd="${i}"`, SD_ICON[title] || ICON.notes, label, on, PHONE_SHORT[title]);
       }).join("");
+      const paper=box.querySelector(".vt-sublink");
+      const link=document.createElement("a");
+      link.className="reading-paper";
+      link.href=paper?.getAttribute("href") || "#vault";
+      link.textContent="Past papers";
+      const sheet=trail.querySelector('[aria-label="Sheet"]');
+      trail.insertBefore(link,sheet);
       cur = blurt ? ["Blurt", ICON.blurt] : ["Notes", ICON.notes];
     } else {
       // The subject's own tabs, nothing more

@@ -836,6 +836,41 @@ await check("Tutor, Sessions, Today widgets, timed hand-in, bookmarks and full n
   try { await studioTour(pg); } finally { await ctx.close(); }
 });
 import { coachTour } from "./coach.mjs";
+await check("Topic reader covers the syllabus, with mobile tabs and Spanish recall", async()=>{
+  const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
+  pg.setDefaultTimeout(8000);
+  try {
+    await pg.evaluate(async()=>{
+      await allNotes();
+      const block=document.createElement("div");
+      for(const d of SUBJECTS) for(const s of d.subs){
+        const note=(d.mxn||NOTES)[s.topic.id][s.name];
+        block.innerHTML=d.detailBody?d.detailBody(s):notesHTML(s);
+        if(!block.querySelector(".note-sum"))throw Error("No summary for "+s.key);
+        for(const [,id] of note.figs||[]){
+          if(window.NOTE_FIGS[id]&&!block.querySelector('[data-fig="'+id+'"]'))throw Error("Missing "+id+" in "+s.key);
+        }
+      }
+      goToSub(ALL_SUBS.find(s=>s.name==="Animal and plant cells").key);
+    });
+    await pg.waitForSelector('[data-fig="animal-cell"]');
+    const tabs=await pg.locator(".gl-trail").boundingBox();
+    const title=await pg.locator(".sub-detail:visible h1").boundingBox();
+    if(tabs.y+tabs.height>title.y)throw Error("Reading tabs obscure the topic");
+    await pg.click(".reading-actions [data-back]:visible");
+    await pg.waitForSelector(".gl-rail:visible");
+    await pg.setViewportSize({width:1280,height:900});
+    await pg.evaluate(()=>goToSub(ALL_SUBS.find(s=>s.name==="Home and town").key));
+    await pg.click('[data-words="hide"]');
+    await pg.locator("[data-word]").first().click();
+    if(await pg.locator('[data-word][aria-expanded=true]').count()!==1)throw Error("Single translation reveal failed");
+    await pg.click('[data-words="show"]');
+    if(await pg.locator('[data-word][aria-expanded=false]').count())throw Error("Reveal all failed");
+    await pg.click(".reading-actions [data-tutor]:visible");
+    await pg.waitForSelector("#topic-tutor textarea");
+    await pg.click("#topic-tutor [data-do=close]");
+  } finally {await ctx.close();}
+});
 await check("Installed tablet header clears the status area and page content", async () => {
   const {ctx,pg}=await glassContext({viewport:{width:1194,height:834}});
   try {

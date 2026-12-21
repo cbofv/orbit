@@ -67,7 +67,15 @@
       dlg.scrollTop=0;
       loadNotes([def.view]).then(()=>{
         if(token!==generation)return;
-        content().innerHTML=questionBox();renderChat();
+        content().innerHTML=questionBox();
+        const practice=orbitPractice.fullBank(sub).find(item=>item.q && !/<(img|svg|table)/i.test(item.q));
+        if(practice){
+          const prompt=stripHTML(practice.q).trim();
+          dlg.querySelector("#st-chat").insertAdjacentHTML("afterend",
+            `<section class="reading-try"><h3>Try it yourself</h3><p>${esc(prompt)}</p>
+            <button data-do="practice-hint" data-prompt="${esc(prompt)}">Show hint</button></section>`);
+        }
+        renderChat();
         dlg.querySelector("textarea").focus();
       });
       return;
@@ -216,13 +224,13 @@
   }
   const notes=()=>stripHTML(plainNotes(sub)).replace(/\s+/g," ");
   const terms=t=>new Set(t.toLowerCase().match(/[\p{L}\d]{4,}/gu)||[]);
-  async function explain(mode){
+  async function explain(mode,prompt=""){
     const field=dlg.querySelector("textarea"),output=dlg.querySelector("#st-feedback");
     if(output.ariaBusy==="true")return;
     const turns=history[sub.key]||[],previous=turns.at(-1);
     const text=({summary:"What matters most in "+sub.name+"?",example:"Show me an example of "+sub.name,
       simple:"Explain differently. "+(field.value.trim()||previous?.[0]||sub.name),
-      hint:"Hint only. "+(field.value.trim()||stripHTML(dlg.querySelector("#st-quiz")?question?.q||sub.name:sub.name))})[mode]||field.value.trim();
+      hint:"Hint only. "+(prompt||field.value.trim()||stripHTML(dlg.querySelector("#st-quiz")?question?.q||sub.name:sub.name))})[mode]||field.value.trim();
     if(!text){output.textContent="Write a question or pick a suggestion.";field.focus();return;}
     const token=generation;
     const words=terms(text+" "+(previous?.[0]||""));
@@ -274,6 +282,7 @@
   };
   dlg.onclick=e=>{
     const k=e.target.closest("button")?.dataset.do;
+    if(k==="practice-hint")return explain("hint",e.target.closest("button").dataset.prompt);
     if(k==="suggest"){
       const field=dlg.querySelector("textarea");
       field.value=e.target.closest("button").dataset.prompt;
