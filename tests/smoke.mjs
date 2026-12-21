@@ -857,6 +857,19 @@ await check("Topic reader covers the syllabus, with mobile tabs and Spanish reca
     const tabs=await pg.locator(".gl-trail").boundingBox();
     const title=await pg.locator(".sub-detail:visible h1").boundingBox();
     if(tabs.y+tabs.height>title.y)throw Error("Reading tabs obscure the topic");
+    for(const width of [320,390,768]){
+      await pg.setViewportSize({width,height:844});
+      await pg.click(".reading-more");
+      const sizes=await pg.locator("#reading-menu > *").evaluateAll(items=>items.map(x=>x.getBoundingClientRect().height));
+      if(sizes.length!==3 || sizes.some(n=>n<40))throw Error("Small study menu targets at "+width);
+      if(await pg.locator(".gl-trail").evaluate(el=>el.scrollWidth>el.clientWidth+1))throw Error("Tabs overflow at "+width);
+      await pg.keyboard.press("Escape");
+    }
+    await pg.click(".reading-more");
+    await pg.click('#reading-menu [aria-label="Blurt"]');
+    await pg.waitForSelector(".bl-detail:visible");
+    await pg.click('.gl-trail [data-sd="notes"]');
+    await pg.waitForSelector('[data-fig="animal-cell"]:visible');
     await pg.click(".reading-actions [data-back]:visible");
     await pg.waitForSelector(".gl-rail:visible");
     await pg.setViewportSize({width:1280,height:900});

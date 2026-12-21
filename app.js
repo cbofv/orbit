@@ -1933,12 +1933,12 @@ function renderSubjectDetail(def, animate) {
   def.el.detail.innerHTML = `<div class="sub-detail${animate && !reduceMotion ? " enter" : ""}">
     <div class="reading-head">
       <a href="#home"><i class="gl-mark"></i>Orbit</a>
-      <button data-back aria-label="Back to topics">←</button>
-      <span>${esc(def.title)}</span><span> /　${esc(t.name)}　/　${esc(s.name)}</span>
+      <button data-back aria-label="Back to topics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <span>${esc(def.title)}</span><span class="reading-path">${esc(t.name)}</span><span class="reading-path">${esc(s.name)}</span>
       ${window.orbitDesk?.pin(s.key,"Pin topic")||""}
     </div>
-    <div class="reading-actions"><button data-back>☷　Topics</button><button data-tutor="${esc(s.key)}"><i class="gl-mark"></i>Mr Orbit</button></div>
-    <p class="crumbs">${esc(t.name)}　/　${esc(s.group)}</p>
+    <div class="reading-actions"><button data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>Topics</button><button data-tutor="${esc(s.key)}"><i class="gl-mark"></i>Mr Orbit</button></div>
+    <p class="crumbs">${esc(t.name)}${t.name===s.group?"":`<span>/</span>${esc(s.group)}`}</p>
     <h1 class="page-title">${esc(s.name)}</h1>
     ${detailTools(def,s)}
     ${def.detailBody && def.ui.blurtDetail !== s.key ? def.detailBody(s) : (def.ui.blurtDetail === s.key ? `<div class="bl-detail"><div class="bl-tools"><span class="muted">Blurting: tap a hidden line to reveal it</span><button type="button" class="chip sm" data-blall="1">Reveal all</button><button type="button" class="chip sm" data-blreset="1">Hide again</button></div>${blurtify(plainNotes(s)) || '<p class="empty">Notes for this are on the way.</p>'}</div>` : notesHTML(s))}

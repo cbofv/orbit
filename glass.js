@@ -724,6 +724,24 @@
       link.textContent="Past papers";
       const sheet=trail.querySelector('[aria-label="Sheet"]');
       trail.insertBefore(link,sheet);
+      if (phoneMq.matches && "showPopover" in HTMLElement.prototype) {
+        // Keep the primary tools in one row, even on narrow screens.
+        const more=document.createElement("button");
+        more.type="button";
+        more.className="reading-more";
+        more.setAttribute("aria-label","More study tools");
+        more.innerHTML=ic(ICON.more);
+        const menu=document.createElement("div");
+        menu.id="reading-menu";
+        menu.setAttribute("popover","auto");
+        more.setAttribute("popovertarget",menu.id);
+        for(const item of [...trail.children]){
+          const tile=tiles[item.dataset.sd];
+          if(item===link || tile?.matches("[data-sheet],[data-blurtdetail]")) menu.append(item);
+        }
+        menu.addEventListener("click",()=>menu.hidePopover());
+        trail.append(more,menu);
+      }
       cur = blurt ? ["Blurt", ICON.blurt] : ["Notes", ICON.notes];
     } else {
       // The subject's own tabs, nothing more
@@ -762,7 +780,7 @@
   tfab.addEventListener("click", () => setToolsOpen(!tools.classList.contains("open")));
   document.addEventListener("pointerdown", e => { if (tools.classList.contains("open") && !tools.contains(e.target) && !tfab.contains(e.target)) setToolsOpen(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && tools.classList.contains("open")) { setToolsOpen(false); tfab.focus(); } });
-  phoneMq.addEventListener?.("change", () => setToolsOpen(false));
+  phoneMq.addEventListener?.("change", () => { setToolsOpen(false); drawTools(); });
   document.addEventListener("click", e => { if (e.target.closest(".subject-view")) requestAnimationFrame(drawTools); });
   // Opening or closing a subtopic swaps what the rail holds
   if (typeof SUBJECTS !== "undefined") {

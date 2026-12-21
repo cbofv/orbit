@@ -4,7 +4,7 @@ window.orbitDesk = (() => {
   let pins = [];
   try { pins = JSON.parse(localStorage.getItem(key) || "[]"); } catch {}
   const has = id => pins.includes(id);
-  const pin = (id,label) => `<button class="chip sm" data-save-topic="${esc(id)}" aria-pressed="${has(id)}">${has(id)?"★":"☆"} ${label}</button>`;
+  const pin = (id,label) => `<button class="chip sm" title="${esc(label)}" aria-label="${esc(label)}" data-save-topic="${esc(id)}" aria-pressed="${has(id)}">${has(id)?"★":"☆"} ${label}</button>`;
   const bar = (value,max=100) => `<progress aria-label="Progress" max="${max}" value="${value}"></progress>`;
   const link = s => `<button class="desk-link" data-note-key="${esc(s.key)}"><b>${esc(s.name)}</b><small>${esc(s.topic.def.title)} · ${esc(s.topic.name)}</small></button>`;
   const box = (label,body) => `<section class="desk-box glass"><h3>${label}</h3>${body}</section>`;
