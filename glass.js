@@ -82,7 +82,6 @@
     { id: "studylog", label: "Study log", href: "#study-log", views: ["study-log"], icon: "log", note: "Log and see your sessions" },
     { id: "vault", label: "Past papers", href: "#vault", views: ["vault", "past-papers"], icon: "papers", note: "The Vault" },
     { id: "quests", label: "Quests", href: "#quests", views: ["quests"], icon: "quests", note: "Goals and rewards" },
-    { id: "focus", label: "Focus timer", action: "focus", views: [], icon: "focus", note: "Start a timed study session" },
     { id: "due", label: "Flashcards due", action: "cards", views: [], icon: "cards", note: "Review the cards due today" }
   ];
   const NOTE = { home: "Today and your solar system", plan: "Timetable, Calendar, Study log", subjects: "Every subject, the Guide and Games", exams: "Questions, mistakes and past papers", progress: "Readiness, grades and quests" };
@@ -184,19 +183,13 @@
   rail.addEventListener("click", e => {
     const b = e.target.closest("[data-g-act]");
     if (!b) return;
-    if (b.dataset.gAct === "focus") { if (typeof openFocus === "function") openFocus(); }
-    else if (b.dataset.gAct === "cards") { if (typeof startStudy === "function") startStudy("all:", "cards", "due"); }
+    if (b.dataset.gAct === "cards") { if (typeof startStudy === "function") startStudy("all:", "cards", "due"); }
   });
   // The rail and, above it, a round search button share one column on the left
   const side = document.createElement("div");
   side.className = "gl-side";
   side.innerHTML = `<button type="button" class="gl-search" aria-label="Search (⌘K)">${ic(ICON.search)}<span class="gl-tip">Search (⌘K)</span></button>`;
   side.appendChild(rail);
-  const timer=document.createElement("button");
-  timer.className="day-timer";
-  timer.innerHTML=ic(ICON.focus)+"Focus timer";
-  timer.onclick=()=>document.getElementById("focus-btn").click();
-  rail.append(timer);
   topbar.querySelector(".gl-brand").insertAdjacentHTML("afterend",'<span class="day-date">'+new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+'</span>');
   const collapse=document.createElement("button");
   collapse.className="desk-collapse chip";
