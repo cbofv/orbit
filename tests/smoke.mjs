@@ -850,7 +850,7 @@ await check("Installed tablet header clears the status area and page content", a
     }
     await pg.setViewportSize({width:1024,height:768});
     await pg.evaluate(()=>location.hash="biology");
-    for(const selector of [".gl-side",".gl-tools"]){
+    for(const selector of [".gl-rail",".gl-tools"]){
       await pg.waitForSelector(selector);
       if((await pg.locator(selector).boundingBox()).y<64) throw Error(selector+" under status area");
     }
@@ -866,6 +866,7 @@ await check("Revision shortcuts and persistent logo setting", async()=>{
   const {ctx,pg}=await glassContext({viewport:{width:1280,height:850}});
   pg.setDefaultTimeout(6000);
   try {
+    await pg.click(".extra-day > summary");
     await pg.waitForSelector('#gl-focus [data-g-cards]');
     await pg.waitForSelector('#gl-focus a[href="#practice"]');
     await pg.evaluate(()=>location.hash="settings");
@@ -882,6 +883,8 @@ await check("Dashboard, subject tools, pins and flashcard search", async()=>{
   const {ctx,pg}=await glassContext({viewport:{width:1440,height:900}});
   pg.setDefaultTimeout(12000);
   try {
+    await pg.waitForSelector("#horizon .activity i");
+    await pg.click(".extra-day > summary");
     await pg.waitForSelector("#gl-focus .weekly-details summary");
     for(const width of [1440,390,1280]){
       await pg.setViewportSize({width,height:850});

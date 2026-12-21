@@ -1818,6 +1818,10 @@ function detailTools(def, s) {
 }
 function renderSubjectDetail(def, animate) {
   const s = def.subs.find(x => x.key === def.ui.detailKey); if (!s) return;
+  try {
+    const history = JSON.parse(localStorage.getItem("orbit-reading") || "[]");
+    localStorage.setItem("orbit-reading", JSON.stringify([s.key,...history.filter(k=>k!==s.key)].slice(0,4)));
+  } catch {}
   const t = s.topic, i = t.subs.indexOf(s), prev = t.subs[i - 1], next = t.subs[i + 1];
   const r = syl.ratings[s.key] || "";
   const matches = subjSessions(def).filter(x => (x.topic || "").toLowerCase().includes(s.name.toLowerCase()))

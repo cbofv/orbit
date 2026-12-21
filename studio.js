@@ -30,7 +30,8 @@
     if(focused){
       dlg.hidden=false;
       modal.append(dlg);
-      modal.showModal();
+      if (matchMedia("(min-width:900px)").matches) modal.show();
+      else modal.showModal();
     } else {
       if(modal.open) modal.close();
       page.append(dlg);
@@ -52,7 +53,10 @@
     dlg.replaceChildren();
     page.append(dlg);
   });
-  modal.addEventListener("keydown",e=>e.stopPropagation());
+  modal.addEventListener("keydown",e=>{
+    e.stopPropagation();
+    if(e.key==="Escape") modal.close();
+  });
   const content = () => dlg.querySelector("article");
   function draw(focused=false) {
     const token = ++generation;

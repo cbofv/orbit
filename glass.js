@@ -63,7 +63,7 @@
 
   /* ---------- Places ---------- */
   const PLACES = [
-    { id: "home", label: "Today", href: "#home", views: ["home"] },
+    { id: "home", label: "Home", href: "#home", views: ["home"] },
     { id: "plan", label: "Plan", href: "#plan", views: ["plan", "calendar", "study-log", "exams"],
       tabs: [["plan", "Timetable"], ["calendar", "Calendar"], ["exams", "Exam dates"], ["study-log", "Study log"]] },
     { id: "subjects", label: "Subjects", panel: true, views: () => subjectViews().concat(["guide", "games", "practicals"]) },
@@ -192,6 +192,12 @@
   side.className = "gl-side";
   side.innerHTML = `<button type="button" class="gl-search" aria-label="Search (⌘K)">${ic(ICON.search)}<span class="gl-tip">Search (⌘K)</span></button>`;
   side.appendChild(rail);
+  const timer=document.createElement("button");
+  timer.className="day-timer";
+  timer.innerHTML=ic(ICON.focus)+"Focus timer";
+  timer.onclick=()=>document.getElementById("focus-btn").click();
+  rail.append(timer);
+  topbar.querySelector(".gl-brand").insertAdjacentHTML("afterend",'<span class="day-date">'+new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+'</span>');
   const collapse=document.createElement("button");
   collapse.className="desk-collapse chip";
   function toggleRail(hidden) {
@@ -299,7 +305,7 @@
   const pager = document.createElement("div");
   pager.className = "gl-pager";
   pager.innerHTML = `<section class="gl-page gl-p1" aria-label="Orbit"></section>
-    <section class="gl-page gl-p2" aria-label="Today"><div class="gl-head"><p class="gl-eyebrow" id="gl-today-sub"></p><h1 class="gl-h1">Your day</h1></div><div class="gl-today" id="gl-focus"></div></section>
+    <section class="gl-page gl-p2" aria-label="Today"><div id="horizon"></div><details class="extra-day"><summary>More revision tools</summary><p id="gl-today-sub"></p><div class="gl-today" id="gl-focus"></div></details></section>
     <section class="gl-page" aria-label="Overview"><div class="gl-head"><h1 class="gl-h1">Overview</h1></div><div id="gl-today"></div></section>
     <section class="gl-page gl-p3" aria-label="Progress"><div class="gl-head"><p class="gl-eyebrow">Across all your subjects</p><h1 class="gl-h1">Progress</h1></div><div class="gl-prog" id="gl-prog"></div></section>
     <section class="gl-page" aria-label="Subjects"><div class="gl-head"><h1 class="gl-h1">Subjects</h1></div><div id="gl-grades"></div></section>`;
@@ -417,6 +423,57 @@
   }
 
   /* ---------- Page 2: Today ---------- */
+  let firstName = "";
+  window.orbitStore?.use("user").then(user=>user.name()).then(name=>{
+    firstName = name.trim().split(/\s+/)[0];
+    drawHome();
+  }).catch(()=>{});
+
+  function renderDay(now, date, sg) {
+    const slots = window.orbitUpcoming?.().filter(x=>x.id.startsWith(date+"|")) || [];
+    const minutes = slots.reduce((sum,x)=>sum+x.min,0);
+    const picks = reviseNext(4,duration);
+    const rows = slots.length ? slots : picks.slice(0,3).map(({s,def})=>({
+      title:def.title, topic:s.name, key:s.key, min:duration
+    }));
+    const totals = new Map();
+    store.sessions.forEach(s=>totals.set(s.date,(totals.get(s.date)||0)+s.minutes));
+    const week = thisWeek().map(iso);
+    const heat = week.map((day,i)=>{
+      const cells = Array.from({length:23},(_,j)=>{
+        const d=addDays(day,7*(j-22)), n=totals.get(d)||0;
+        return `<i title="${d} · ${n} min" style="--lit:${Math.min(100,n+30)}%" class="${n?'lit':d===date?'now':''}"></i>`;
+      }).join("");
+      return `<span>${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}</span>${cells}`;
+    }).join("");
+    let recent=[];
+    try { recent=JSON.parse(localStorage.getItem("orbit-reading")||"[]").map(subByKey).filter(Boolean); } catch {}
+    if(!recent.length && lastOpened()) recent=[subByKey(lastOpened().key)];
+    const materials=recent.length?recent:picks.map(x=>x.s);
+    const greeting=now.getHours()<12?"Good morning":now.getHours()<18?"Good afternoon":"Good evening";
+    document.getElementById("horizon").innerHTML=`
+      <header><h1 class="gl-head">${greeting}${firstName?", "+esc(firstName):""}</h1>
+      ${slots.length?slots.length+" session"+(slots.length===1?"":"s")+" left　·　"+minutes+" min":minsToday()+" min studied today"}</header>
+      <div class="daily">
+        <section><h2>Today’s plan <a href="#plan">Edit plan</a></h2>
+        ${!slots.length?"<p>Suggested revision</p>":""}
+        ${rows.map((x,i)=>`<article>
+          <time>${x.id?String(Math.floor(x.at/60)).padStart(2,"0")+":"+String(x.at%60).padStart(2,"0"):String(i+1).padStart(2,"0")}</time>
+          <div><button ${x.id?'data-slot-id="'+esc(x.id)+'"':'data-study="'+esc(x.key)+'"'}>${esc(x.topic)} ${!i?'<em>▷　Start</em>':""}</button>
+          <small>${esc(x.title)}　·　${x.min} min</small>
+          ${!i&&x.key?orbitSessions.split(x.key,x.min).map(([label,m])=>`<div class="stage">${label}<small>${m} min</small></div>`).join(""):""}</div></article>`).join("")}
+        ${!rows.length&&sg?'<button data-g-start>'+esc(sg.title)+'</button>':""}
+        <a href="#sessions">＋　Add session</a></section>
+        <section><h2>Study activity</h2><a class="activity" href="#study-log" aria-label="Study log, last 23 weeks">${heat}</a>
+        <h2>${recent.length?"Recent materials":"Suggested materials"}</h2>
+        ${materials.map(s=>`<button class="material" data-note-key="${esc(s.key)}">${ic('<path d="M5 3h9l5 5v13H5zM14 3v6h5"/>')}${esc(s.name)}<small>${esc(s.topic.def.title)}</small></button>`).join("")}
+        </section>
+      </div>`;
+  }
+  home.addEventListener("click",e=>{
+    const key=e.target.closest("[data-study]")?.dataset.study;
+    if(key) orbitSessions.open({key,min:duration});
+  });
   function drawP2() {
     const box = document.getElementById("gl-today");
     const now = new Date(), t = today();
@@ -461,6 +518,7 @@
     const dashboard=document.getElementById("gl-focus");
     dashboard.insertAdjacentHTML("beforeend",orbitDesk.overview());
     orbitDesk.arrange(dashboard);
+    renderDay(now,t,sg);
     arrangeWidgets(box);
   }
 

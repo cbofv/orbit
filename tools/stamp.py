@@ -27,7 +27,7 @@ ASSETS = ["vault-public.js", "aqa-papers.js", "reviews.js", "workspace.js", "wor
 ASSETS += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "notes").glob("*.js"))
 PAGES = ["index.html", "login.html"]
 # Not fingerprinted: config.js (you edit it by hand) and the icons.
-PLAIN = ["./", "index.html", "login.html", "welcome.html", "config.js", "icon-192.png?v=o6", "apple-touch-icon.png?v=o6",
+PLAIN = ["./", "horizon.webp", "index.html", "login.html", "welcome.html", "config.js", "icon-192.png?v=o6", "apple-touch-icon.png?v=o6",
          "icon-512.png?v=o6", "icon-maskable-512.png?v=o6", "manifest.webmanifest?v=o6"]
 
 def code(name):
