@@ -112,10 +112,14 @@ async function fakeSupabase(route) {
 const session = () => ({ access_token: "test-token", refresh_token: "test-refresh", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24, user: USER });
 
 /* ---------- running the checks ---------- */
+// The Orbit practice sets are no longer in the Vault; the tests still use them as its papers.
+const EXAMPLES = JSON.parse(fs.readFileSync(path.join(ROOT, "vault/examples/index.json"), "utf8")).papers;
+const PRACTICE_VAULT = "window.orbitPublicVault=" + JSON.stringify({ schema: 1, papers: EXAMPLES, files: Object.fromEntries(EXAMPLES.map(m => [m.file, JSON.parse(fs.readFileSync(path.join(ROOT, m.file), "utf8"))])) }) + ";";
+const practiceVault = route => route.fulfill({ contentType: "text/javascript", body: PRACTICE_VAULT });
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } });
 await context.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
-await context.route(SB + "/**", fakeSupabase);
+await context.route(SB + "/**", fakeSupabase); await context.route("**/vault-public.js*", practiceVault);
 await context.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 await context.routeWebSocket(/supabase\.co/, ws => ws.close());
 
@@ -634,24 +638,12 @@ await check("Practicals lab: every practical opens, a run is saved as done, and 
   await until(async () => !(await db(`const s = await db.doc("data/users/" + uid + "/practicals").get(); return s.exists && s.data().done;`) || {})["p-spring"], "the tick to be cleared", 10000);
   if (await page.locator('#view-physics .lab-card.done').count()) throw new Error("The tick is still showing after clearing it");
 });
-await check("the Vault: the Maths paper maker makes a paper you answer and mark in the Vault", async () => {
+await check("the Vault has no paper maker or Checking message", async () => {
   await page.evaluate(() => { location.hash = "#vault"; });
   await page.locator('#view-vault [data-vsub="Maths"]').first().waitFor({ state: "attached", timeout: 10000 });
   await page.evaluate(() => document.querySelector('#view-vault [data-vsub="Maths"]').click());
-  await page.locator('.vt-gen-host [data-mx="make"]').click();
-  const part = page.locator("#view-vault .vt-part").first();
-  await part.waitFor({ timeout: 10000 });
-  const hash = decodeURIComponent(await page.evaluate(() => location.hash));
-  if (!/^#vault\/paper\/gen--ma--/.test(hash)) throw new Error("Opened " + hash);
-  if (!(await part.locator('.vt-mode [data-mode="ink"]').count())) throw new Error("No Write option");
-  await part.locator("textarea").fill("my working");
-  await part.locator("[data-final]").fill("1");
-  await part.locator('[data-act="mark"]').click();
-  await part.locator(".vt-ms-body").waitFor({ timeout: 5000 });
-  const ms = await part.locator(".vt-ms-body").innerText();
-  if (!/Method/.test(ms) || !/Answer/.test(ms)) throw new Error("Mark scheme says: " + ms);
-  await page.evaluate(() => { location.hash = "#vault"; });
-  await page.locator(".vt-gen-list .vt-paper").first().waitFor({ timeout: 10000 });
+  if (await page.locator("#view-vault .vt-gen, #view-vault [data-mx]").count()) throw new Error("The paper maker is still in the Vault");
+  if (/Checking for/.test(await page.locator("#view-vault").innerText())) throw new Error("Checking message still shows");
 });
 
 await check("Maths practice questions: type or write, and a mark scheme", async () => {
@@ -704,7 +696,7 @@ await check("old Equation drill and Exam mixer data is cleared from this device 
 await check("on a phone, every tab opens without a script error", async () => {
   const phone = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
   await phone.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
-  await phone.route(SB + "/**", fakeSupabase);
+  await phone.route(SB + "/**", fakeSupabase); await phone.route("**/vault-public.js*", practiceVault);
   await phone.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await phone.routeWebSocket(/supabase\.co/, ws => ws.close());
   const pg = await phone.newPage();
@@ -724,7 +716,7 @@ async function glassContext(opts, prefs, beforeLoad) {
   const ctx = await browser.newContext({ serviceWorkers: "block", ...opts });
   if (prefs) await ctx.addInitScript(p => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("orbit-prefs", p); } }, JSON.stringify(prefs));
   await ctx.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, s); } catch (e) {} }, [`sb-${REF}-auth-token`, JSON.stringify(session())]);
-  await ctx.route(SB + "/**", fakeSupabase);
+  await ctx.route(SB + "/**", fakeSupabase); await ctx.route("**/vault-public.js*", practiceVault);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await ctx.routeWebSocket(/supabase\.co/, ws => ws.close());
   const pg = await ctx.newPage();
@@ -1102,7 +1094,7 @@ await check("Vault keeps slow private batches, retries a database timeout and of
   try {
     await pg.evaluate(()=>location.hash="vault");
     await pg.waitForSelector('#view-vault a[href="#vault/paper/bio-00"]',{timeout:6500});
-    if(!await pg.isVisible('#view-vault [role=status]'))throw Error("Initial results unavailable while loading");
+    if(/Checking for/.test(await pg.locator('#view-vault').innerText()))throw Error("Checking message still shows");
     await pg.waitForSelector('#view-vault a[href="#vault/paper/bio-10"]',{timeout:25000});
     if(JSON.stringify(calls)!==JSON.stringify([[null,"10"],["gt.bio-09","10"],["gt.bio-09","3"]]))throw Error(JSON.stringify(calls));
     if(await pg.locator("#view-vault .vt-paper-wrap").count()!==11)throw Error("Lost or duplicated papers");
@@ -1120,7 +1112,6 @@ await check("Vault keeps local tools available and retries a failed private list
   try {
     await pg.evaluate(()=>location.hash="vault");
     await pg.waitForSelector('#view-vault [data-vt="retry"]');
-    await pg.waitForSelector('#view-vault [data-mx="make"]');
     failed=false;
     await pg.click('#view-vault [data-vt="retry"]');
     await pg.click('#view-vault [data-vsub="Biology"]');

@@ -439,7 +439,6 @@
   }
   const TABS = `<div class="o-ptabs" role="tablist" aria-label="The Vault"><a href="#vault" role="tab" aria-selected="CUR1">Past papers</a><a href="#past-papers" role="tab" aria-selected="CUR2">Logged papers</a></div>`;
   function catalogueStatus() {
-    if (V.indexLoading) return '<p class="vt-res" role="status">Checking for private papers…</p>';
     const messages = [];
     if (V.privateErr === "locked") messages.push("Private papers need access from the site administrator.");
     else if (V.privateErr === "setup") messages.push("Private paper storage needs setting up.");
@@ -513,7 +512,7 @@
   const VORDER = "orbit-vault-order";
   function vaultSubjects(all) {
     const saved = readLS(VORDER, []), pos = s => { const i = saved.indexOf(s); return i < 0 ? 100 + subjectOrder(s) : i; };
-    return [...new Set(all.map(m => m.subject).concat(Object.keys(official),Object.values(makers()).map(x => x.subject)))].sort((a, b) => pos(a) - pos(b));
+    return [...new Set(all.map(m => m.subject).concat(Object.keys(official)))].sort((a, b) => pos(a) - pos(b));
   }
   function subTabsHTML(subjects) {
     return `<nav class="seg vt-subtabs" aria-label="Subjects" title="Drag to rearrange">${subjects.map(s => `<button type="button" data-seg="${H(s)}" data-vsub="${H(s)}" aria-selected="${s === ui.subject}">${H(s)}</button>`).join("")}</nav>`;
@@ -543,7 +542,7 @@
       <header class="library-cover" ${!mine.length && official[sub] ? "hidden" : ""}>
         <div class="library-ring" ${mine.length ? "" : "hidden"} style="--progress:${pct}%" aria-label="${pct}% complete"><b>${pct}%</b></div>
         <div><small>${mine.length ? "Past papers" : "Paper studio"}</small><h2>${H(sub)}</h2>
-          <p>${mine.length ? done.length + " of " + mine.length + " complete" : makerFor(sub) ? "Build your own practice paper" : "No papers yet"}</p></div>
+          <p>${mine.length ? done.length + " of " + mine.length + " complete" : "No papers yet"}</p></div>
         <div class="library-stats" ${mine.length ? "" : "hidden"}><div><b>${going}</b>In progress</div><div><b>${avg === null ? "—" : avg + "%"}</b>Average mark</div></div>
       </header>
       ${continueHTML()}
@@ -562,17 +561,15 @@
         <select data-f="challenge" aria-label="Estimated difficulty by marks"><option value="">All difficulty estimates</option>${["Short","Standard","Extended"].map((x,i)=>`<option value="${x}" ${ui.challenge===x?"selected":""}>${x} · ${["1–2","3–4","5+"][i]} marks</option>`).join("")}</select>
         <select data-f="saved" aria-label="Bookmarks"><option value="">All questions</option><option value="yes" ${ui.saved?"selected":""}>Bookmarked</option></select></div>` : ""}
       ${redoHTML()}
-      ${mine.length || (!official[sub] && !makerFor(sub)) ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
+      ${mine.length || !official[sub] ? `<div id="vt-list" aria-live="polite">${listHTML(found)}</div>` : ""}
       ${catalogueStatus()}
       ${official[sub] ? `<details class="vt-pdf" ${pdfOpen ? "open" : ""}><summary>AQA PDFs and mark schemes</summary>${officialPapers(sub)}</details>` : ""}
-      ${genHTML()}
       ${gradesHTML()}
       ${practiseHTML()}
       ${progressHTML(done.length, going)}
       <p class="vt-foot">${autoRate() ? "Your topic ratings update from your results (<a href=\"#settings\">Settings</a>). " : ""}Every paper is marked against its mark scheme. <a class="vt-adm-link" href="#vault/admin" hidden>Manage papers</a></p>`;
     checkAdmin().then(ok => { view.querySelectorAll(".vt-adm-link").forEach(l => { l.hidden = !ok; }); });
     crumbs(r);
-    mountGen();
     if (window.orbitFitTabs) window.orbitFitTabs();
   }
 
@@ -1573,7 +1570,6 @@
      (diagrams, fractions). Parts from anywhere else never are. */
   const isGenId = id => /^gen--(ma|fm)--/.test(id || "");
   const makers = () => window.orbitPaperMaker || {};
-  const makerFor = sub => Object.entries(makers()).find(([, x]) => x.subject === sub);
   const GEN = new WeakSet();
   function buildGen(id) {
     if (V.papers.has(id)) return V.papers.get(id);
@@ -1605,34 +1601,6 @@
   /* Trusted text for made papers, plain text for everything else */
   const partText = p => GEN.has(p) ? p.genQ : fmt(p.text);
   const genScheme = p => `<p class="vt-k">Method</p><ol class="vt-ms-points">${p.genW.map(x => `<li>${x}</li>`).join("")}</ol><p><b>Answer:</b> ${p.genA}</p><p class="vt-ms-guide">A mark for each correct step, up to ${p.marks}. The right answer from correct working gets full marks.</p>`;
-  function genHTML() {
-    const mk = makerFor(ui.subject);
-    if (!mk || ui.q) return "";
-    // Papers you've made, plus any you've started or finished (in case the list is behind)
-    const seen = new Map();
-    (S.prefs.gen || []).forEach(x => seen.set(x.id, x.at));
-    Object.entries(S.attempts).forEach(([id, att]) => { if (isGenId(id) && !seen.has(id)) seen.set(id, att.startedAt || att.updatedAt || Date.now()); });
-    const mine = [...seen].map(([id, at]) => ({ id, at })).filter(x => x.id.startsWith(`gen--${mk[0]}--`)).sort((a, b) => b.at - a.at).slice(0, 12)
-      .map(x => ({ x, d: buildGen(x.id) })).filter(y => y.d);
-    const rows = mine.map(({ x, d }) => {
-      const m = meta(d.id), st = statusOf(m);
-      return `<a class="vt-paper glass" href="#vault/paper/${encodeURIComponent(d.id)}/${st.key === "done" ? "review" : "answer"}" data-s="${st.key}">
-        <span class="vt-pnum">${new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
-        <span class="vt-pmain"><b>${H(d.title)}</b><small>${H([mins(d.minutes), `${d.totalMarks} marks`, `${d.parts.length} questions`].join(" · "))}</small></span>
-        <span class="vt-pside">${statusPill(st)}${st.key === "going" || st.key === "done" ? `<span class="vt-meter" aria-hidden="true"><i style="width:${st.pct}%"></i></span>` : ""}</span>
-        ${CHEV}
-      </a>`;
-    }).join("");
-    return `<section class="vt-gen" aria-label="Practice papers">
-      <div class="vt-gen-h"><h3>Practice papers</h3><p class="vt-note">Choose your topics and work from easier questions to harder ones. Type or write your answers, then check the mark scheme.</p></div>
-      ${rows ? `<div class="vt-gen-list">${rows}</div>` : ""}
-      <details class="vt-gen-make"${ui.genOpen || !rows ? " open" : ""}><summary>${rows ? "Make another paper" : "Make a paper"}</summary><div class="vt-gen-host" data-maker="${mk[0]}"></div></details>
-    </section>`;
-  }
-  function mountGen() {
-    const host = view.querySelector(".vt-gen-host");
-    if (host) { makers()[host.dataset.maker].mount(host); host.closest("details").addEventListener("toggle", e => { ui.genOpen = e.target.open; }); }
-  }
 
   /* ---------- questions to redo: every part you lost marks on, from every paper ----------
      A part leaves the list once you get full marks on it again (here, in topic practice or

@@ -378,7 +378,7 @@ every subtopic has at least four questions and every question belongs to a real 
 The Past papers tab reads official AQA links from `aqa-papers.js` without waiting for Supabase.
 The links come from the assessment resources for each specification and open AQA-hosted PDFs and audio.
 Spanish 8692 uses specimen materials. Interactive uploads stay private in Supabase (The Vault → Manage papers).
-Interactive Orbit practice papers in `vault/examples/<subject>/` are included in the public catalogue.
+The Orbit practice papers in `vault/examples/<subject>/` are test fixtures only; they are not shown in the Vault.
 The smoke tests use the same catalogue as the site. Official PDFs are in a separate expandable section.
 
 ## Files

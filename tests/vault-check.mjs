@@ -125,7 +125,9 @@ const db = (fnBody, arg) => page.evaluate(async ([src, a]) => { const db = await
 // Exercise the shipped app with both the JSON server and the private library down.
 await context.route("**/vault/**/*.json", route => route.abort());
 await context.route(SB + "/rest/v1/vault_papers**", route => route.abort());
-const papers = JSON.parse(fs.readFileSync(path.join(ROOT, "vault/index.json"), "utf8")).papers;
+// The Orbit practice sets are test fixtures now, served as the Vault's papers here.
+const papers = JSON.parse(fs.readFileSync(path.join(ROOT, "vault/examples/index.json"), "utf8")).papers;
+await context.route("**/vault-public.js*", route => route.fulfill({ contentType: "text/javascript", body: "window.orbitPublicVault=" + JSON.stringify({ schema: 1, papers, files: Object.fromEntries(papers.map(m => [m.file, JSON.parse(fs.readFileSync(path.join(ROOT, m.file), "utf8"))])) }) }));
 if (!papers.length) throw Error("Empty public library");
 await page.goto(SITE + "index.html#vault");
 for (const {id,subject,format,parts} of papers) {
