@@ -778,11 +778,11 @@ async function glassTour(pg) {
     const sw = await pg.$$eval(".gl-trail [data-sd]", bs => bs.map(b => b.getAttribute("aria-label")));
     if (sw.length < 3 || !sw.includes("Flashcards")) throw new Error("The subtopic tools show: " + sw.join(", "));
   }
-  // A game (Krillion) plays clear of the sidebar: beside it on a computer, above it on a phone
+  // Keep the game above the bottom navigation at both sizes
   await pg.evaluate(() => { location.hash = "#games/krillion"; });
   await pg.waitForFunction(() => { const st = document.querySelector(".gm-stage"); return st && !st.hidden; }, null, { timeout: 10000 });
   const clash = await pg.evaluate(() => { const a = document.querySelector(".gm-stage").getBoundingClientRect(), b = document.querySelector(".gl-rail").getBoundingClientRect(); return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; });
-  if (clash) throw new Error("The game sits under the sidebar");
+  if (clash) throw new Error("Navigation overlaps the game");
   await pg.evaluate(() => { location.hash = "#games"; });
   await pg.waitForFunction(() => document.querySelector(".gm-stage").hidden, null, { timeout: 5000 });
   // Search is a round button above the rail on a computer
@@ -836,6 +836,36 @@ await check("Tutor, Sessions, Today widgets, timed hand-in, bookmarks and full n
   try { await studioTour(pg); } finally { await ctx.close(); }
 });
 import { coachTour } from "./coach.mjs";
+await check("Study log, Vault, settings and subject controls fit narrow screens", async()=>{
+  const {ctx,pg}=await glassContext({viewport:{width:375,height:812}});
+  pg.setDefaultTimeout(8000);
+  try {
+    for(const width of [320,375,768,1024]){
+      await pg.setViewportSize({width,height:812});
+      for(const [id,selector] of [
+        ["study-log",".sl-field input, .sl-field select, .sl-save"],
+        ["vault","[data-vsub], .vt-open"],
+        ["settings",".acct-who, .gl-rc-t"],
+        ["biology",".gl-sf-row b"]
+      ]){
+        await pg.evaluate(v=>location.hash=v,id);
+        const view=pg.locator("#view-"+id+":visible");
+        await view.locator(selector).first().waitFor();
+        const clipped=await view.locator(selector).evaluateAll(nodes=>nodes.filter(el=>{
+          const r=el.getBoundingClientRect();
+          return r.width && (r.left < -1 || r.right>innerWidth+1 ||
+            (el.matches("b,[data-vsub],.acct-who,.gl-rc-t") && el.scrollWidth>el.clientWidth+1));
+        }).map(el=>el.className||el.id));
+        if(clipped.length)throw Error(id+" at "+width+"px clips "+clipped.join(", "));
+        if(width<900 && id==="study-log"){
+          const bar=await pg.locator(".gl-tabs").boundingBox();
+          const title=await view.locator("h1").boundingBox();
+          if(bar.y+bar.height>title.y)throw Error("Tabs cover the study log");
+        }
+      }
+    }
+  } finally {await ctx.close();}
+});
 await check("Topic reader covers the syllabus, with mobile tabs and Spanish recall", async()=>{
   const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
   pg.setDefaultTimeout(8000);

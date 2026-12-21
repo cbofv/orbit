@@ -23,7 +23,7 @@
   transition: transform .28s var(--o-ease), box-shadow .2s;
   will-change: transform;
 }
-:root[data-device="phone"] #o.o-head-away .topbar { transform: translateY(-100%); }
+:root[data-device="phone"]:not([data-ui="glass"]) #o.o-head-away .topbar { transform: translateY(-100%); }
 :root[data-device="phone"] #o :is(#menu-btn, #fs-btn, #prefs-btn, .o-crumbs, .dock > a[href="#home"]) { display: none; }
 :root[data-device="phone"] #o .dock { gap: 0; }
 :root[data-device="phone"] #o .dock .icon-btn { width: 40px; height: 40px; }

@@ -337,7 +337,8 @@
   pager.addEventListener("scroll", () => {
     clearTimeout(scrollT);
     scrollT = setTimeout(() => {
-      const i = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
+      if (!pager.clientWidth || here() !== "home") return;
+      const i = Math.round(pager.scrollLeft / pager.clientWidth);
       if (i !== page) { page = i; try { sessionStorage.setItem("orbit-g-page", String(page)); } catch (e) {} markDots(); drawHome(); }
     }, 90);
   }, { passive: true });

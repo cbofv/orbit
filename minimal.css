@@ -417,7 +417,7 @@
 #o .vt-paper-wrap { border-bottom: 1px solid var(--o-border); }
 #o .vt-paper-wrap:last-child { border-bottom: 0; }
 #o a.vt-paper, #o .vt-paper.glass {
-  display: grid; grid-template-columns: 92px minmax(0, 1fr) auto 16px; align-items: center; gap: 14px;
+  display: grid; grid-template-columns: 92px minmax(0, 1fr) auto auto; align-items: center; gap: 14px;
   padding: 12px 6px; margin: 0; border: 0 !important; border-radius: 10px; background: none !important; box-shadow: none !important; color: var(--ink); text-decoration: none;
 }
 #o a.vt-paper:hover { background: var(--o-hover) !important; }
@@ -908,7 +908,7 @@ html:has(body[data-view="home"]), body[data-view="home"] { overflow: hidden; ove
 #o .sl-label { margin-top: 4px; margin-bottom: 10px; }
 #o .sl-form { display: grid; gap: 20px; position: sticky; top: calc(var(--o-head) + var(--o-safe-top, env(safe-area-inset-top, 0px)) + 24px); }
 #o .sl-form > .sl-h { margin-bottom: -4px; }
-#o .sl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#o .sl-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 #o .sl-field { display: grid; gap: 8px; margin: 0; }
 #o .sl-field > span:first-child { color: var(--ink-soft); font-size: .84rem; font-weight: 500; letter-spacing: 0; text-transform: none; font-family: var(--body); }
 #o .sl-field .input { width: 100%; }
@@ -933,7 +933,7 @@ html:has(body[data-view="home"]), body[data-view="home"] { overflow: hidden; ove
 #o .sl-empty span { color: var(--ink-soft); font-size: .92rem; }
 #o #view-study-log .sync-note { margin: 28px 0 0; text-align: left; }
 @media (max-width: 960px) {
-  #o .sl-grid { grid-template-columns: 1fr; gap: 44px; }
+  #o .sl-grid { grid-template-columns: minmax(0,1fr); gap: 44px; }
   #o .sl-form { position: static; }
 }
 @media (max-width: 640px) {

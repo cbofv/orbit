@@ -587,7 +587,7 @@
       const moved = Math.abs(e.clientX - d.x0) + Math.abs(e.clientY - d.y0);
       if (!d.on) { if (d.touch) { if (moved > 8) { clearTimeout(d.timer); d = null; } return; } if (moved < 6) return; d.on = true; d.t.classList.add("dragging"); d.bar.classList.add("o-sorting"); }
       e.preventDefault();
-      const over = tabs(d.bar).find(x => { if (x === d.t) return false; const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
+      const over = tabs(d.bar).find(x => { if (x === d.t) return false; const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
       if (over) { const list = tabs(d.bar), after = list.indexOf(over) > list.indexOf(d.t); d.bar.insertBefore(d.t, after ? over.nextSibling : over); }
     }, { passive: false });
     const end = () => {
