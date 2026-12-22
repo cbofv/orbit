@@ -595,7 +595,7 @@
   [data-ui="glass"] #o .gl-trail .gl-ri { width: 40px; height: 40px; border-radius: 14px; }
   [data-ui="glass"] #o .gl-trail .gl-rsep { margin: 3px 8px; }
 }
-@media (min-width: 900px) { [data-ui="glass"] #o .subject-view { padding-right: 76px; } }
+@media (min-width: 900px) { [data-ui="glass"] #o .subject-view:not(.split) { padding-left: 76px; } }
 
 /* ---------- An open subtopic: its tools live on the right-hand rail ---------- */
 [data-ui="glass"] #o .subject-view .sub-detail .res-grid { display: none; }
@@ -627,13 +627,13 @@
 /* ---------- An open subtopic on a computer: the topic list floats beside the rail ---------- */
 @media (min-width: 900px) {
   [data-ui="glass"] #o .subject-view.split > .s-tnav {
-    left: 100px; top: calc(var(--o-safe-top) + 76px); bottom: 18px; border-radius: 26px; overflow: hidden;
+    left: auto; right: 0; top: calc(var(--o-safe-top) + 76px); bottom: 18px; border-radius: 26px; overflow: hidden;
     background: var(--g-glass); border: 1px solid var(--g-edge); box-shadow: var(--g-shine), var(--g-lift);
     backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
-  [data-ui="glass"]:root.notes-full #o .subject-view.split > .s-tnav { transform: translateX(calc(-100% - 120px)); }
-  [data-ui="glass"] #o main > .subject-view.split:not([hidden]) { margin-left: calc(var(--o-tnav-w) + 24px); }
-  [data-ui="glass"]:root.notes-full #o main > .subject-view.split:not([hidden]) { margin-left: 0; }
-  [data-ui="glass"] #o .tn-show { left: 100px; top: calc(var(--o-safe-top) + 76px); background: var(--g-solid); border: 1px solid var(--g-edge); color: var(--ink); box-shadow: var(--g-shine), var(--g-lift); }
+  [data-ui="glass"]:root.notes-full #o .subject-view.split > .s-tnav { transform: translateX(100%); }
+  [data-ui="glass"] #o main > .subject-view.split:not([hidden]) { margin-left: 0; margin-right: var(--o-tnav-w); transition-property: margin-right; }
+  [data-ui="glass"]:root.notes-full #o main > .subject-view.split:not([hidden]) { margin-right: 0; }
+  [data-ui="glass"] #o .tn-show { left: auto; right: 12px; top: calc(var(--o-safe-top) + 76px); background: var(--g-solid); border: 1px solid var(--g-edge); color: var(--ink); box-shadow: var(--g-shine), var(--g-lift); }
   [data-ui="glass"] #o .s-tnav :is(.tn-head, .tn-top) { border-color: var(--g-edge); }
 }
 /* Key terms in notes were white (from the dark Original look): black in Glass. */

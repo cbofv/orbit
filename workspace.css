@@ -109,7 +109,7 @@
     display:flex; flex-direction:column; align-items:center; gap:12px;
   }
   [data-ui=glass] #o .gl-side { left:0; width:var(--g-rail); border-right:1px solid var(--line) }
-  [data-ui=glass] #o .gl-tools:not([hidden]) { right:0; width:76px; border-left:1px solid var(--line) }
+  [data-ui=glass] #o .gl-tools:not([hidden]) { left:0; right:auto; width:76px; border-right:1px solid var(--line) }
   [data-ui=glass] #o :is(.gl-side,.gl-tools) :is(.gl-rail,.gl-trail,.gl-search,.desk-collapse) {
     border:0!important; background:transparent!important; box-shadow:none!important;
     backdrop-filter:none; padding:0; border-radius:10px;
@@ -280,8 +280,8 @@
 #o#o .gl-pop {max-height:76dvh;overflow:auto}
 #o#o .gl-tabs a {color:var(--ink-soft)}
 @media(min-width:900px){
- #o#o .subject-view.split>.s-tnav {left:0;top:calc(var(--o-safe-top) + 96px);bottom:68px;border-radius:0}
- #o#o .tn-show {left:12px;top:calc(var(--o-safe-top) + 104px)}
+ #o#o .subject-view.split>.s-tnav {left:auto;right:0;top:calc(var(--o-safe-top) + 96px);bottom:68px;border-radius:0}
+ #o#o .tn-show {left:auto;right:12px;top:calc(var(--o-safe-top) + 104px)}
  #o#o .gl-side .desk-collapse {position:fixed;bottom:18px;right:5px;z-index:48;width:26px;height:30px;display:grid;place-content:center}
  #o#o .gl-rail {padding-right:30px}
  #o#o .gl-tools:not(:has([data-sd])) {top:calc(var(--o-safe-top) + 65px);bottom:68px;overflow:auto}
@@ -291,7 +291,8 @@
  #o#o .gl-dockwrap {bottom:72px}
  #o#o #topic-tutor[open] {position:fixed;inset:calc(var(--o-safe-top) + 96px) 0 68px auto;margin:0;width:34vw;height:auto;max-height:none;border-radius:0;background:#101014;padding:25px;z-index:42}
  #o:has(#topic-tutor[open]) .subject-view.split>.s-tnav {visibility:hidden}
- :root #o#o:has(#topic-tutor[open]) main>.subject-view.split:not([hidden]) {margin-left:0;margin-right:32vw}
+ #o#o:has(#topic-tutor[open]) .tn-show {display:none}
+ :root #o#o:has(#topic-tutor[open]) main>.subject-view.split:not([hidden]) {margin-left:0;margin-right:34vw}
 }
 #o#o .nfig .lq-go {color:white;background:#242634}
 #o#o .nfig[data-fig$="-cell"] .fp {fill:#c6a9f5}
@@ -445,7 +446,7 @@
 #o .sub-detail :is(button,a,summary,[tabindex]) {scroll-margin-block:118px 80px}
 @media(min-width:900px){
  #o#o .gl-trail:has([data-sd]) {height:100%;gap:5px}
- #o#o .subject-view.split>.s-detail {padding-left:12px}
+ #o#o .subject-view.split>.s-detail {padding-left:0;padding-right:12px}
  #o#o .subject-view.split>.s-tnav {width:var(--o-tnav-w);background:#101014}
  #o#o .subject-view.split .crumbs {display:none}
  :root.notes-full #o#o .subject-view.split .crumbs {display:block}
@@ -492,8 +493,9 @@ html[data-ui=glass] {scroll-padding-block:calc(var(--o-safe-top) + 108px) calc(8
  #o .gl-tools .gl-trail [data-tool] {display:flex;flex-direction:column;gap:5px;justify-content:center;align-items:center;width:68px;height:auto;min-height:56px;padding:7px 3px;flex:none}
  #o .gl-tools [data-tool] .gl-rl {display:block;font:500 .68rem/1.2 var(--body)}
  #o .gl-tools [data-tool] .gl-tip {display:none}
+ #o#o main:has(> .subject-view:not([hidden])) {width:100%;max-width:none;box-sizing:border-box}
  #o .gl-tools:not([hidden]):not(:has([data-sd])) {scrollbar-width:thin;padding-block:6px}
- #o .subject-view:not(.split) .s-main {padding-right:10px}
+ #o .subject-view:not(.split) .s-main {padding-left:10px}
 }
 @media(max-width:899px){
  /* Group tabs live under the header, leaving the bottom rail clear. */
