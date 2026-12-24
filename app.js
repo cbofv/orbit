@@ -6,7 +6,7 @@ const TABS = [
   { id: "exams", label: "Exams" },
   { id: "practice", label: "Practice" },
   { id: "readiness", label: "Readiness" },
-  { id: "plan", label: "Revision timetable" },
+  { id: "plan", label: "Method" },
   { id: "grades",   label: "Grades" },
   { id: "past-papers", label: "The Vault" },
   { id: "vault", label: "Past papers" },
@@ -14,7 +14,7 @@ const TABS = [
   { id: "quests", label: "Quests" },
   { id: "guide", label: "The Guide" },
   { id: "tutor", label: "Tutor" },
-  { id: "sessions", label: "Sessions" },
+  { id: "sessions", label: "Method · Session", noDock: true },
   { id: "settings", label: "Settings" },
   { id: "practicals", label: "Practicals lab", noDock: true }, // reached from each science's Practicals lab tab
   { id: "games", label: "Games" },
@@ -10218,7 +10218,7 @@ renderPapers();
      "seg:name" opens that tab of the subject you're reading about. */
   const PLACES = {
     cards: "Flashcards due", vault: "Past papers", redo: "Questions to redo",
-    focus: "Focus timer", exams: "Exam dates", plan: "Revision timetable", log: "Log a session",
+    focus: "Focus timer", exams: "Exam dates", plan: "Method", log: "Log a session",
     "seg:topics": "Notes", "seg:practice": "Practice questions", "seg:cards": "Flashcards", "seg:mistakes": "Mistakes",
     "seg:blurt": "Blurt", "seg:quotes": "Key quotations", "seg:essays": "Essay plans", "seg:maps": "Mind maps",
     "seg:mastery": "Mastery", "seg:lab": "Practicals lab", "seg:diagrams": "Label diagrams", "seg:eqsheet": "Equation sheet",

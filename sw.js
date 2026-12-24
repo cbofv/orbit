@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-f5973c29";
+const CACHE = "orbit-95499119";
 const SHELL = [
   "./",
   "horizon.webp",
@@ -20,29 +20,31 @@ const SHELL = [
   "icon-maskable-512.png?v=o6",
   "manifest.webmanifest?v=o6",
   "account.css?v=f863a7c262",
-  "account.js?v=261ef8e6da",
+  "account.js?v=5e60d405b2",
   "app.css?v=176c756780",
-  "app.js?v=470df2d0c9",
+  "app.js?v=916c96e132",
   "aqa-papers.js?v=d47d6fa3c1",
   "coach.css?v=8d6c3433e2",
-  "coach.js?v=2cd4a3baa6",
+  "coach.js?v=265562541c",
   "fc.css?v=373c2b61a0",
   "fonts.css?v=c199887188",
   "fun.css?v=88d80007f4",
   "fun.js?v=f1b240feb6",
   "glass.css?v=c6c0edcec8",
-  "glass.js?v=8c48b6e39c",
+  "glass.js?v=daf0fdde88",
   "home-orbit.js?v=8b6d94f269",
   "labels.js?v=07435b2bc8",
   "labs.js?v=43df7a5617",
   "layouts.css?v=64e18092a9",
+  "method.css?v=9f99bbc483",
+  "method.js?v=9d4a5921e0",
   "minimal.css?v=6913d2afb6",
   "nav.js?v=e3282a809c",
   "notes.css?v=550e9ca4e8",
   "phone.css?v=a900662d3a",
   "phone.js?v=d0b9d5e490",
-  "plan.css?v=bf7770de08",
-  "plan.js?v=a1ded364a9",
+  "plan.css?v=46050ce6d3",
+  "plan.js?v=4c903a025c",
   "practice.css?v=5cbe55869c",
   "practice.js?v=7a07fc04a8",
   "prefs.css?v=09022d4c0b",
@@ -56,12 +58,12 @@ const SHELL = [
   "revision-data.js?v=cb36d088e4",
   "revision.css?v=617b926ecb",
   "revision.js?v=cb3fcc7714",
-  "sessions.js?v=e681823ca0",
+  "sessions.js?v=a28450c189",
   "spanish-data.js?v=29e02a1a8d",
   "spanish-verbs.js?v=e1cfb091c1",
   "spanish.css?v=55ab4688ed",
   "spanish.js?v=03b8c543ba",
-  "studio.css?v=f74bb3bcb3",
+  "studio.css?v=918116f44c",
   "studio.js?v=c6f395b79b",
   "study.css?v=d56be139cc",
   "supabase.js?v=59d39487c3",
@@ -75,7 +77,7 @@ const SHELL = [
   "vault.css?v=0465e57d91",
   "vault.js?v=55811ac3e0",
   "workspace.css?v=137ac6111c",
-  "workspace.js?v=d88e0711b4"
+  "workspace.js?v=c8fad5717a"
 ];
 /* stamp:end */
 

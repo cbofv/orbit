@@ -3,7 +3,8 @@
   "private": true,
   "description": "Development tools only. The site itself needs no build step.",
   "scripts": {
-    "test": "node tests/smoke.mjs",
+    "test": "node --test tests/method.mjs && node tests/smoke.mjs",
+    "test:method": "node --test tests/method.mjs && METHOD_ONLY=1 node tests/smoke.mjs",
     "check": "python3 tools/stamp.py --check"
   },
   "devDependencies": {
