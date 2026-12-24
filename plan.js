@@ -67,7 +67,7 @@
     return out;
   }
   // Manual edits follow their topic even if the automatic plan is regenerated.
-  let scale="week", cursor="", dragged="", columns=false;
+  let scale="day", cursor="", dragged="", columns=false;
   const gapAfter=s=>s.min>=45?10:5;
   function applyEdits(days) {
     const edits=Object.values(P.edits||{}).filter(e=>e.date>=days[0]?.key || e.source.slice(0,10)>=days[0]?.key);
@@ -137,27 +137,33 @@
     };
     dialog.showModal();
   }
-  function calendar(days) {
-    const base=atDay(cursor||days[0].key);
-    const start=scale==="month"?new Date(base.getFullYear(),base.getMonth(),1):base;
-    const stop=scale==="month"?new Date(base.getFullYear(),base.getMonth()+1,1):addDays(start,1);
-    const shownDays=days.filter(d=>d.day>=start && d.day<stop);
-    const offset=scale==="month"?(shownDays[0].day.getDay()+6)%7:0;
-    return `<section class="desk-calendar">
-      <div class="desk-actions"><button class="chip" data-shift="-1" ${start<=days[0].day?"disabled":""}>Earlier</button>
-      <b>${start.toLocaleDateString("en-GB",scale==="month"?{month:"long",year:"numeric"}:{weekday:"long",day:"numeric",month:"long"})}</b>
-      <button class="chip" data-shift="1" ${stop>days.at(-1).day?"disabled":""}>Later</button>
-      <button class="chip" data-shift="0">Today</button></div>
-      <div class="desk-dates ${scale}">${scale==="month"?DOW.map(d=>`<b>${d}</b>`).join(""):""}
-      ${shownDays.map((d,i)=>`<section class="desk-box glass" data-drop-day="${d.key}" ${!i?`style="grid-column-start:${offset+1}"`:""}>
-        <button class="chip sm" data-open-day="${d.key}">${shortDay(d.day)}</button>
-        ${d.exams.map(x=>`<p>Exam · ${H(x.subject)}</p>`).join("")}
-        ${d.sessions.map((s,j)=>`${j && scale==="day"?`<small>${s.at-d.sessions[j-1].at-d.sessions[j-1].min} min break</small>`:""}
-          <div class="desk-event" draggable="${!tick(s.id,s)}" data-drag-id="${H(s.id)}">
-          <b>${hhmm(s.at)} · ${H(s.title)}</b>
-          ${scale==="day"?`<p>${H(s.topic)} · ${s.min} min</p>`:""}
-          ${tick(s.id,s)?"✓":`<button class="chip sm" data-adjust="${H(s.id)}">Edit</button>
-          ${scale==="day"?`<button class="chip sm" data-start="${H(s.id)}">Start</button>`:""}`}</div>`).join("")||`<small>${d.off?"Day off":"Free"}</small>`}</section>`).join("")}</div></section>`;
+  // All three views use the same slots and editing actions.
+  const glyph = path => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+  const editIcon=glyph("M14 5l5 5M4 20l5-1L21 7l-4-4L5 15Z");
+  const moreIcon=glyph("M5 12h.1M12 12h.1M19 12h.1");
+  const gridIcon=glyph("M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z");
+  const listIcon=glyph("M3 5h18M3 12h18M3 19h18");
+  const clockIcon=glyph("M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2");
+  const arrow=(attr,label,disabled,left)=>`<button class="mt-icon" ${attr} aria-label="${label}" ${disabled?"disabled":""}>${left?ICON.left:ICON.right}</button>`;
+  function changeWeek(last){
+    return `${weekAt?`<button class="mt-link" data-week="-${weekAt}">Today</button>`:""}
+      ${arrow('data-week="-1"',"Earlier week",weekAt===0,true)}
+      ${arrow('data-week="1"',"Later week",weekAt===last)}`;
+  }
+  function monthView(days){
+    const d=atDay(cursor), start=new Date(d.getFullYear(),d.getMonth(),1);
+    const group=days.filter(x=>x.key.slice(0,7)===cursor.slice(0,7));
+    return `<div class="mt-line"><h2>${d.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h2>
+      <button data-shift="0">Today</button>
+      ${arrow('data-shift="-1"',"Earlier month",start<=days[0].day,true)}
+      ${arrow('data-shift="1"',"Later month",group.at(-1)===days.at(-1))}</div>
+      <div class="mt-month">${DOW.map(d=>`<small>${d}</small>`).join("")}
+      ${group.map((x,i)=>`<button data-open-day="${x.key}" data-drop-day="${x.key}" ${i?"":`style="grid-column-start:${x.dow+1}"`}
+        aria-label="${longDay(x.day)}, ${x.sessions.length} sessions, ${x.exams.length} exams" ${x===days[0]?'aria-current="date"':""}>
+        <b>${x.day.getDate()}</b>${x.exams.length?'<em>Exam</em>':""}
+        ${x.sessions.slice(0,2).map(s=>`<span draggable="${!tick(s.id,s)}" data-drag-id="${H(s.id)}">${H(s.title)}</span>`).join("")}
+        ${x.sessions.length>2?`<span>+${x.sessions.length-2}</span>`:""}
+        <i>${x.sessions.map(()=>"<u></u>").join("")}</i></button>`).join("")}</div>`;
   }
   root.addEventListener("dragstart",e=>{
     dragged=e.target.closest("[data-drag-id]")?.dataset.dragId;
@@ -282,142 +288,109 @@
     left: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     right: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   };
-  function agenda(items) {
-    const next=items.find(s=>!tick(s.id,s));
-    const rows=items.map((s,i)=>{
-      const prev=items[i-1];
-      const gap=prev ? s.at-prev.at-prev.min : 0;
-      const rest=gap>0 ? `<li class="method-break">${hhmm(prev.at+prev.min)} · ${Math.min(gap,gapAfter(prev))} min break</li>` : "";
-      return rest+sessionRow(s,true);
-    });
-    return (next ? nextTask(next) : "")+'<ol class="rp-list">'+rows.join("")+'</ol>';
-  }
-  function nextTask(s) {
+  const examLine=d=>d.exams.map(x=>`<p class="mt-exam">Exam · ${H(x.subject)} ${H(x.paper)}</p>`).join("");
+  function stepList(s){
     const topic=s.key && subByKey(s.key);
-    const steps=topic ? methodGuide(topic,s.min,syl.ratings[s.key]) : [
+    const steps=topic?methodGuide(topic,s.min,syl.ratings[s.key]):[
       {title:"Timed paper",min:s.min-Math.ceil(s.min*.2)},
       {title:"Mark and correct",min:Math.ceil(s.min*.2)}
     ];
-    return `<div class="method-next">
-      <small>Up next · ${hhmm(s.at)} · ${s.min} min</small>
-      <h3>${H(s.topic)}</h3><p>${H(s.title)}</p>
-      <details><summary>Session plan</summary>
-        <ol>${steps.map(t=>`<li>${H(t.title)}<span>${t.min} min</span></li>`).join("")}</ol>
-      </details>
-      <div><button class="primary" data-start="${H(s.id)}">Start session</button>
-      <button class="chip" data-adjust="${H(s.id)}">Reschedule</button></div>
-    </div>`;
+    return `<details class="mt-steps"><summary>Session plan ${glyph("M6 9l6 6 6-6")}</summary>
+      <ol>${steps.map(t=>`<li>${H(t.title)}<span>${t.min} min</span></li>`).join("")}</ol></details>`;
   }
-  function sessionRow(s, actions) {
-    const done = tick(s.id, s);
-    return `<li class="rp-s${done ? " done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}">
-      <button type="button" class="rp-tick" data-tick="${H(s.id)}" aria-pressed="${done}" aria-label="${done ? "Done. Tap to undo" : "Mark as done"}">${ICON.check}</button>
-      <span class="rp-s-ic">${icon(s.view)}</span>
-      <div class="rp-s-main"><b>${H(s.title)} · ${H(s.topic)}</b><span class="rp-s-when">${hhmm(s.at)}–${hhmm(s.at + s.min)} · ${s.min} min${s.kind === "paper" ? " · Timed past paper" : ""}</span></div>
-      ${actions ? `<span class="rp-s-acts">${s.kind === "paper" ? `<a class="chip sm" href="#vault">Vault</a>` : `<a class="chip sm" href="#${H(s.view)}">Open</a>`}${done ? "" : `<button type="button" class="primary sm" data-start="${H(s.id)}">${ICON.play}Start</button>`}</span>` : ""}
-    </li>`;
+  function slot(s,featured=false) {
+    const done=tick(s.id,s), id=H(s.id), label=H(s.topic);
+    return `<li class="mt-slot${featured?" mt-next":""}${done?" mt-done":""}" data-drag-id="${id}" draggable="${!done}">
+      <time>${hhmm(s.at)}</time>
+      <button class="mt-check" data-tick="${id}" aria-pressed="${done}" aria-label="${done?"Undo completion":"Mark complete"} · ${label}">${ICON.check}</button>
+      <div class="mt-item">
+        <div class="mt-meta">${featured?"<strong>Up next</strong>":""}<a href="#${s.kind==="paper"?"vault":H(s.view)}">${H(s.title)}</a><span>·</span>${s.min} min</div>
+        <h3>${label}</h3>
+        ${featured?stepList(s):""}
+        ${done?"":`<div class="mt-actions">
+          <button class="${featured?"mt-primary":"mt-icon"}" data-start="${id}" aria-label="Start session · ${label}">${ICON.play}${featured?"Start session":""}</button>
+          <button class="mt-icon" data-adjust="${id}" title="Reschedule" aria-label="Reschedule · ${label}">${editIcon}</button>
+        </div>`}
+      </div></li>`;
   }
-  /* Days in a row with at least one session ticked */
-  function streak(days) {
-    let n = 0;
-    for (let d = addDays(today0(), -1), i = 0; i < 90; i++, d = addDays(d, -1)) {
-      const k = dayStr(d) + "|";
-      if (!Object.keys(P.done).some(x => x.startsWith(k))) break;
-      n++;
-    }
-    const t = days[0];
-    if (t && t.sessions.some(s => tick(s.id, s))) n++;
-    return n;
+  function dayView(d,week,last) {
+    const next=d.sessions.find(s=>!tick(s.id,s));
+    const remaining=d.sessions.reduce((sum,s)=>sum+(tick(s.id,s)?0:s.min),0);
+    const date=d.day.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+    const slots=d.sessions.map((s,i)=>{
+      const prev=d.sessions[i-1], gap=prev?s.at-prev.at-prev.min:0;
+      return (gap>0?`<li class="mt-break"><time>${hhmm(prev.at+prev.min)}</time>
+        ${glyph("M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 10h2a3 3 0 0 1 0 6h-2M6 3v2M10 3v2M14 3v2")}
+        ${Math.min(gap,gapAfter(prev))} min break</li>`:"")+slot(s,s===next);
+    }).join("");
+    return `<section class="rp-today">
+      <div class="mt-line"><div><strong>${date}</strong></div>${changeWeek(last)}</div>
+      <div class="mt-strip">${week.map(x=>`<button data-open-day="${x.key}" data-drop-day="${x.key}" aria-pressed="${d===x}" aria-label="${longDay(x.day)}">
+        <span>${DOW[x.dow]}</span><b>${x.day.getDate()}</b><i>${x.sessions.map(s=>`<u class="${tick(s.id,s)?"finished":""}"></u>`).join("")}</i></button>`).join("")}</div>
+      <div class="mt-summary"><h2>${d===plan.days[0]?"Today":d===plan.days[1]?"Tomorrow":shortDay(d.day)}</h2>
+      <span>${remaining?`${clockIcon} ${remaining} min left`:d.sessions.length?"All done":d.off?"Day off":"Free"}</span></div>
+      ${examLine(d)}
+      ${slots?`<ol class="mt-agenda">${slots}</ol>`:`<div class="mt-empty"><p>${d.off?"Enjoy your day off.":"No sessions scheduled."}</p>
+        ${d.off?`<button data-off="${d.key}">Restore sessions</button>`:'<a href="#sessions">Build a session</a>'}</div>`}
+    </section>`;
+  }
+  function weekView(week,last) {
+    return `<div class="rp-board${columns?" rp-columns":""}"><section class="rp-week">
+      <div class="mt-line"><h2>${!weekAt?"Next 7 days":shortDay(week[0].day)+" – "+shortDay(week.at(-1).day)}</h2>
+        <button class="mt-icon" data-columns aria-label="${columns?"List view":"Week grid"}" aria-pressed="${columns}">${columns?listIcon:gridIcon}</button>
+        ${changeWeek(last)}</div>
+      <ol class="mt-week">${week.map(d=>`<li class="rp-drow" data-drop-day="${d.key}">
+        <div class="rp-dwhen"><button data-open-day="${d.key}">${d===plan.days[0]?"Today":DOW[d.dow]} ${d.day.getDate()}</button>
+          <button data-off="${d.key}">${d.off?"Restore":"Take day off"}</button></div>
+        <div>${examLine(d)}<ol>${d.sessions.map(s=>slot(s)).join("")||`<li class="mt-none">${d.off?"Day off":"Free"}</li>`}</ol></div></li>`).join("")}</ol>
+    </section></div>`;
   }
   let plan = null;
   function render() {
-    logged = loggedToday();
-    plan = build();
-    const t0 = today0(), { days } = plan;
-    const upcoming = EXAMS.filter(x => x.end > new Date());
-    const first = upcoming[0];
-    if (!first) { root.innerHTML = `<div class="page-head"><h1 class="page-title">Method</h1><p class="page-sub">No upcoming exams. <a href="#sessions">Start a revision session</a></p></div>`; return; }
-    // Setting up (or changing) your timetable takes over the page until it's done
-    if (wiz !== null || !P.setUp) { root.innerHTML = wizardHTML(); return; }
-    const all = days.flatMap(d => d.sessions), mins = all.reduce((a, s) => a + s.min, 0);
-    const today = days[0];
-    if(!days.some(d=>d.key===cursor))cursor=days[0].key;
-    weekAt=Math.min(weekAt,Math.floor((days.length-1)/7));
-    const mon = addDays(t0, weekAt * 7);
-    const week = Array.from({ length: 7 }, (_, i) => { const d = addDays(mon, i), k = dayStr(d); return days.find(x => x.key === k) || { key: k, day: d, dow: i, exams: EXAMS.filter(x => x.date === k), sessions: [] }; });
-    const lastWeek = Math.floor((days.length-1)/7);
-    const wkN = week.reduce((a, d) => a + d.sessions.length, 0), wkMin = week.reduce((a, d) => a + d.sessions.reduce((b, s) => b + s.min, 0), 0);
-    const share = plan.subjects.filter(s => s.count).sort((a, b) => b.mins - a.mins);
-    const totalShare = share.reduce((a, s) => a + s.mins, 0) || 1;
-    const doneToday = today ? today.sessions.filter(s => tick(s.id, s)).length : 0;
-    const remaining = today?.sessions.reduce((sum,s) => sum + (tick(s.id,s) ? 0 : s.min), 0) || 0;
-    const st = streak(days);
-    // The first exam still to come in each subject, soonest first
-    const nextBy = [];
-    upcoming.slice().sort((a, b) => a.end - b.end).forEach(x => { if (!nextBy.some(y => y.subject === x.subject)) nextBy.push(x); });
-    const weekHours = P.hours.reduce((a, h) => a + (+h || 0), 0);
-    const end = (s) => hhmm(s.at + s.min);
-
-    root.innerHTML = `
-      <div class="page-head rp-head">
-        <div><h1 class="page-title">Method</h1>
-        <p class="page-sub">Until your last exam · ${all.length} sessions · about ${Math.round(mins / 60)} hours. Your plan updates daily as you revise and rate topics.</p></div>
-        <div class="rp-head-acts">
-          <a href="#sessions" class="chip">Build a session</a>
-          <button type="button" class="chip" data-edit>Change my timetable</button>
-          <button type="button" class="chip" data-panel="cal" aria-expanded="${panel === "cal"}">Add to phone calendar</button>
-        </div>
-      </div>
-      ${panel === "cal" ? calHTML() : ""}
-      <div class="desk-actions">
-      ${["day","week","month"].map(v=>`<button class="chip" data-scale="${v}" aria-pressed="${scale===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}
-      <small>Drag between days or edit a session to move or resize it.</small></div>
-      ${scale!=="week"?calendar(days):`<div class="rp-board${columns?" rp-columns":""}">
-      <section class="rp-today glass">
-        <div class="rp-today-head"><div><p class="eyebrow">Today · ${H(longDay(t0))}</p><h2>${today && today.sessions.length ? (doneToday === today.sessions.length ? "All done. Nice work." : `${today.sessions.length - doneToday} session${today.sessions.length - doneToday === 1 ? "" : "s"} · ${remaining} min left`) : "Nothing to do today"}</h2></div>
-          ${today && today.sessions.length ? `<div class="rp-ring" style="--p:${doneToday / today.sessions.length}" aria-label="${doneToday} of ${today.sessions.length} done"><b>${doneToday}/${today.sessions.length}</b></div>` : ""}</div>
-        ${today && today.exams.length ? `<p class="rp-exam">Exam today: ${today.exams.map(x => H(`${x.subject} ${x.paper}`)).join(", ")}. Good luck.</p>` : ""}
-        ${today && today.sessions.length ? agenda(today.sessions)
-          : `<p class="empty">${today && today.off ? "You’ve taken today off. Rest is part of revising." : "You haven’t given today any revision time. Change your timetable if you want some."}</p>`}
-        <div class="rp-today-foot">
-          <span>${st ? `🔥 ${st} day${st === 1 ? "" : "s"} in a row` : "Tick a session to start a streak"}</span>
-          ${today && (today.off || today.sessions.length) ? `<button type="button" class="chip sm" data-off="${today.key}" aria-pressed="${!!today.off}">${today.off ? "Plan today after all" : "Can’t do today? Move it on"}</button>` : ""}
-        </div>
-      </section>
-      <section class="rp-week">
-        <div class="rp-week-head">
-          <h2>${weekAt === 0 ? "Next 7 days" : `${shortDay(mon)} to ${shortDay(addDays(mon, 6))}`}<small>${wkN} session${wkN === 1 ? "" : "s"} · ${+(wkMin / 60).toFixed(1)} hours</small></h2>
-          <button class="chip sm" data-columns aria-pressed="${columns}">${columns?"List view":"Week grid"}</button>
-          ${weekAt ? `<button class="chip sm" data-week="-${weekAt}">Today</button>` : ""}
-          <button type="button" class="icon-btn" data-week="-1" aria-label="Earlier"${weekAt <= 0 ? " disabled" : ""}>${ICON.left}</button>
-          <button type="button" class="icon-btn" data-week="1" aria-label="Later"${weekAt >= lastWeek ? " disabled" : ""}>${ICON.right}</button>
-        </div>
-        <ol class="rp-dlist">${week.map(d => {
-          const isToday = d.key === dayStr(t0), tot = d.sessions.reduce((a, s) => a + s.min, 0), got = d.sessions.filter(s => tick(s.id, s)).length;
-          return `<li data-drop-day="${d.key}" class="rp-drow${isToday ? " today" : ""}${d.off ? " off" : ""}">
-            <div class="rp-dwhen"><b>${isToday ? "Today" : d.key === dayStr(addDays(t0, 1)) ? "Tomorrow" : d.day.toLocaleDateString("en-GB", { weekday: "long" })}</b><span>${d.day.getDate()} ${d.day.toLocaleDateString("en-GB", { month: "short" })}${tot ? ` · ${tot >= 60 ? `${+(tot / 60).toFixed(1)}h` : tot + " min"}` : ""}${got ? ` · ${got}/${d.sessions.length} done` : ""}</span>
-              <button type="button" class="rp-off" data-off="${d.key}" aria-pressed="${!!d.off}">${d.off ? "Day off ✓" : "Take day off"}</button></div>
-            <div class="rp-dwhat">
-              ${d.exams.map(x => `<p class="rp-ex" style="--c:${colour((SUBJECTS.find(s => s.subject === x.subject) || {}).view)}">📝 Exam: ${H(x.subject)} ${H(x.paper)}</p>`).join("")}
-              ${d.sessions.length ? `<ul class="rp-wk">${d.sessions.map(s => `<li data-drag-id="${H(s.id)}" draggable="${!tick(s.id,s)}" class="${tick(s.id, s) ? "done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}"><time>${hhmm(s.at)}–${end(s)}</time><span class="rp-wk-ic">${icon(s.view)}</span><span class="rp-wk-t"><b>${H(s.title)}</b><span>${H(s.topic)}</span>${tick(s.id,s)?"":`<button class="chip sm" data-start="${H(s.id)}">Start session</button><button class="chip sm" data-adjust="${H(s.id)}">Edit · ${s.min} min</button>`}</span></li>`).join("")}</ul>` : `<p class="rp-none">${d.off ? "Day off" : d.exams.length ? "Rest after your exam" : "No revision planned"}</p>`}
-            </div></li>`;
-        }).join("")}</ol>
-        <div class="rp-week-foot"><button type="button" class="chip sm" data-addweek>Copy these days into Orbit’s calendar</button></div>
-      </section>
-      </div>`}
+    logged=loggedToday();
+    plan=build();
+    const {days}=plan;
+    if(!days.length){
+      root.innerHTML='<h1>Method</h1><p>No upcoming exams.</p><a href="#sessions">Build a session</a>';return;
+    }
+    if(wiz!==null||!P.setUp){root.innerHTML=wizardHTML();return;}
+    const d=days.find(x=>x.key===cursor)||days[0];
+    cursor=d.key;
+    weekAt=Math.floor(days.indexOf(d)/7);
+    const week=days.slice(weekAt*7,weekAt*7+7),last=Math.floor((days.length-1)/7);
+    const nextBy=EXAMS.filter(x=>x.end>new Date()).filter((x,i,xs)=>xs.findIndex(y=>y.subject===x.subject)===i);
+    const t0=days[0].day;
+    const share=plan.subjects.filter(s=>s.count).sort((a,b)=>b.mins-a.mins);
+    const totalShare=share.reduce((a,s)=>a+s.mins,0)||1;
+    const weekHours=P.hours.reduce((a,h)=>a+(+h||0),0);
+    root.dataset.scale=scale;
+    root.innerHTML=`
+      <header class="mt-top"><h1>Method</h1>
+      <div class="mt-tabs">${["day","week","month"].map(v=>`<button data-scale="${v}" aria-pressed="${scale===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}</div>
+      <details class="mt-menu"><summary aria-label="Plan options">${moreIcon}</summary><div>
+        <a href="#sessions">Build a session</a>
+        <button data-edit>Change timetable</button>
+        ${scale==="day"?`<button data-off="${cursor}">${d.off?"Restore sessions":"Take day off"}</button>`:""}
+        <button data-addweek>Copy week to Orbit calendar</button>
+        <button data-panel="cal">Export calendar</button>
+        <button data-panel="info">Exams &amp; plan details</button>
+      </div></details></header>
+      ${panel==="cal"?calHTML():""}
+      ${panel==="info"?`<div class="mt-info"><button data-panel="">Close details</button>
       <section class="rp-count-wrap"><p class="block-label">Next exam in each subject</p><div class="rp-count">${nextBy.map(x => { const d = Math.round((atDay(x.date) - t0) / DAY); const def = SUBJECTS.find(s => s.subject === x.subject) || {}; return `<span style="--c:${colour(def.view)}"><i class="rp-count-ic">${icon(def.view)}</i><span><b>${d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d + " days"}</b><em>${H(def.title || x.subject)}</em><small>${H(x.paper || "")} · ${H(shortDay(atDay(x.date)))}</small></span></span>`; }).join("")}</div></section>
       <details class="rp-explain glass"${explainOpen ? " open" : ""}><summary>How your plan is made</summary>
         <ol class="rp-how-list">
           <li><b>Your timetable.</b> You give ${+weekHours.toFixed(1)} hours a week, in ${+P.len} minute sessions with breaks between. Change it any time.</li>
           <li><b>Which subject.</b> Subjects you rate weaker, and ones with exams sooner, get more sessions. Every subject keeps coming round, and drops out after its last exam. The day before an exam is all that subject.</li>
-          <li><b>What to revise.</b> The timetable suggests topics based on ratings and recent reviews. You can change the focus before starting.</li>
+          <li><b>What to revise.</b> The timetable suggests topics based on ratings and recent reviews. Build a session to choose another topic.</li>
           <li><b>Saturdays</b> with two hours or more start with a timed past paper from the Vault.</li>
           <li><b>Missed something?</b> Nothing is lost. Tomorrow’s plan picks up whatever you didn’t do.</li>
         </ol>
         ${share.length ? `<p class="block-label">Where your time goes</p>
           <div class="rp-bar">${share.map(s => `<i style="--c:${colour(s.def.view)};flex:${s.mins}" title="${H(s.def.title)}: ${Math.round(s.mins / 60)} hours"></i>`).join("")}</div>
           <ul class="rp-legend">${share.map(s => `<li style="--c:${colour(s.def.view)}">${icon(s.def.view)}${H(s.def.title)}${s.boost !== 1 ? `<em>${s.boost > 1 ? "more" : "less"}</em>` : ""}<span>${Math.round(s.mins / totalShare * 100)}% · ${Math.round(s.mins / 60)}h</span></li>`).join("")}</ul>` : ""}
-      </details>`;
+      </details></div>`:""}
+      ${scale==="day"?dayView(d,week,last):scale==="week"?weekView(week,last):monthView(days)}`;
   }
 
   /* ---------- setting up your timetable: three short steps ---------- */
@@ -436,30 +409,29 @@
   }
   function wizardHTML() {
     const step = wiz || 0, w = perWeek();
-    const dots = `<ol class="wz-dots">${["Your week", "Session length", "Subjects"].map((l, i) => `<li class="${i === step ? "on" : i < step ? "done" : ""}"><b>${i + 1}</b>${l}</li>`).join("")}</ol>`;
+    const dots = `<div class="mt-stage">Step ${step+1} of 3 · ${["Availability","Session length","Priorities"][step]}</div>`;
     const nav = `<div class="wz-nav">${step ? `<button type="button" class="chip" data-wz="${step - 1}">Back</button>` : P.setUp ? `<button type="button" class="chip" data-wzcancel>Cancel</button>` : "<span></span>"}
       <span class="wz-sum">${w.hrs} hours a week · about ${w.n} sessions</span>
       ${step < 2 ? `<button type="button" class="primary" data-wz="${step + 1}">Next</button>` : `<button type="button" class="primary" data-saveset>${P.setUp ? "Save my timetable" : "Make my plan"}</button>`}</div>`;
     let body = "";
     if (step === 0) {
       const match = PRESETS.find(p => p[2].every((h, i) => h === +P.hours[i]));
-      body = `<h2>When can you revise?</h2><p class="wz-lede">Pick a starting point, then change any day. Be realistic: a plan you actually stick to beats an ambitious one you don’t.</p>
-        <div class="wz-presets">${PRESETS.map(([n, d], i) => `<button type="button" class="wz-preset" data-preset="${i}" aria-pressed="${match && match[0] === n}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>
+      body = `<h2>When can you revise?</h2><p class="wz-lede">Choose a routine and adjust individual days.</p>
+        <div class="wz-presets">${PRESETS.map(([n, d], i) => `<button type="button" class="wz-preset" data-preset="${i}" aria-pressed="${match && match[0] === n}"><b>${n}</b><span>${PRESETS[i][2].reduce((a,b)=>a+b,0)}h / week</span></button>`).join("")}</div>
         <ul class="wz-days">${FULL_DOW.map((d, i) => { const h = +P.hours[i] || 0, on = h > 0; return `<li class="${on ? "" : "rest"}">
-          <b>${d}</b>
-          <div class="wz-toggle" role="group" aria-label="${d}"><button type="button" data-dayon="${i}" aria-pressed="${on}">Revise</button><button type="button" data-dayoff="${i}" aria-pressed="${!on}">Rest</button></div>
+          <button class="mt-on" data-${on?"dayoff":"dayon"}="${i}" aria-pressed="${on}" aria-label="Revise on ${d}">${ICON.check}<span>${d}</span></button>
           ${on ? `<div class="rp-stepper"><button type="button" class="icon-btn" data-hr="${i}" data-by="-0.5" aria-label="Less time on ${d}">−</button><b>${h % 1 ? h.toFixed(1) : h}h</b><button type="button" class="icon-btn" data-hr="${i}" data-by="0.5" aria-label="More time on ${d}">+</button></div>
-          <label class="wz-from">from <input type="time" class="input rp-time" data-st="${i}" value="${H(P.start[i])}" step="900" aria-label="Start time on ${d}"></label>` : `<span class="wz-restnote">No revision</span>`}</li>`; }).join("")}</ul>`;
+          <label class="wz-from"><input type="time" class="input rp-time" data-st="${i}" value="${H(P.start[i])}" step="900" aria-label="Start time on ${d}"></label>` : `<span class="wz-restnote">No revision</span>`}</li>`; }).join("")}</ul>`;
     } else if (step === 1) {
-      body = `<h2>How long is one session?</h2><p class="wz-lede">Each session is one topic. Breaks are added between them automatically.</p>
-        <div class="wz-presets">${[[25, "Short and sharp", "Good if you find it hard to focus. 5 minute breaks."], [45, "The sweet spot", "Enough to get into a topic properly. 10 minute breaks. Most people pick this."], [60, "Deep work", "For when you can really settle in. 10 minute breaks."]].map(([m, n, d]) => `<button type="button" class="wz-preset" data-len="${m}" aria-pressed="${+P.len === m}"><b>${m} minutes</b><span><em>${n}.</em> ${d}</span></button>`).join("")}</div>`;
+      body = `<h2>How long is one session?</h2><p class="wz-lede">Each session covers one topic. Breaks are included automatically.</p>
+        <div class="wz-presets">${[25,45,60].map(m => `<button type="button" class="wz-preset" data-len="${m}" aria-pressed="${+P.len === m}"><b>${m} minutes</b><span>${m===25?5:10} min break</span></button>`).join("")}</div>`;
     } else {
       const subs = SUBJECTS.filter(d => d.subs && d.subs.length && EXAMS.some(x => x.subject === d.subject && x.end > new Date()));
-      body = `<h2>Do any subjects need more time?</h2><p class="wz-lede">You can leave these all on Normal: the plan already gives more time to subjects where you’ve rated topics as Struggled, and to exams that come sooner. Use this if you know a subject needs extra (or less) work, or to Pause one completely.</p>
-        <div class="rp-pri">${subs.map(d => { const b = P.boost[d.subject] ?? 1; return `<div class="rp-pri-row" style="--c:${colour(d.view)}"><span>${icon(d.view)}${H(d.title)}</span><div class="rp-pri-opts" role="group" aria-label="${H(d.title)} priority">${BOOST.map(([v, l]) => `<button type="button" data-boost="${H(d.subject)}" data-bv="${v}" aria-pressed="${b === v}">${l}</button>`).join("")}</div></div>`; }).join("")}</div>`;
+      body = `<h2>Do any subjects need more time?</h2><p class="wz-lede">Method already prioritises difficult topics and upcoming exams.</p>
+        <div class="rp-pri">${subs.map(d => { const b = P.boost[d.subject] ?? 1; return `<div class="rp-pri-row" style="--c:${colour(d.view)}"><span>${icon(d.view)}${H(d.title)}</span><select aria-label="${H(d.title)} priority" data-priority="${H(d.subject)}">${BOOST.map(([v,l])=>`<option value="${v}" ${b===v?'selected':''}>${l}</option>`).join("")}</select></div>`; }).join("")}</div>`;
     }
-    return `<div class="page-head"><p class="eyebrow">Method</p><h1 class="page-title">${P.setUp ? "Change your timetable" : "Set up Method"}</h1><a class="chip" href="#sessions">Revise now</a></div>
-      <section class="wz glass">${dots}<div class="wz-body">${body}</div>${nav}</section>`;
+    return `<header class="mt-top"><h1>Method</h1><a href="#sessions">Revise now →</a></header>
+      <section class="wz">${dots}<div class="wz-body">${body}</div>${nav}</section>`;
   }
 
   /* ---------- phone calendar (.ics) ---------- */
@@ -519,6 +491,7 @@
     if(a.adjust)return editor(a.adjust);
     if(a.scale || a.openDay) {
       if(a.openDay)cursor=a.openDay;
+      panel=null;
       if(a.scale==="week")weekAt=Math.floor(plan.days.findIndex(d=>d.key===cursor)/7);
       scale=a.scale||"day";
       render();return;
@@ -532,15 +505,15 @@
     if (b.dataset.panel !== undefined) { panel = panel === b.dataset.panel || !b.dataset.panel ? null : b.dataset.panel; render(); return; }
     if (b.dataset.ics) { downloadICS(b.dataset.ics); return; }
     if (b.dataset.edit !== undefined) { wiz = 0; render(); scrollTo(0, 0); return; }
-    if (b.dataset.wz !== undefined) { wiz = +b.dataset.wz; render(); return; }
+    if (b.dataset.wz !== undefined) { wiz = +b.dataset.wz; render(); scrollTo(0,0); return; }
     if (b.dataset.wzcancel !== undefined) { wiz = null; render(); return; }
     if (b.dataset.preset !== undefined) { P.hours = PRESETS[+b.dataset.preset][2].slice(); save(); render(); return; }
     if (b.dataset.dayon !== undefined) { const i = +b.dataset.dayon; if (!(+P.hours[i] > 0)) P.hours[i] = i >= 5 ? 2 : 1; save(); render(); return; }
     if (b.dataset.dayoff !== undefined) { P.hours[+b.dataset.dayoff] = 0; save(); render(); return; }
     if (b.dataset.hr !== undefined) { const i = +b.dataset.hr; P.hours[i] = Math.max(0.5, Math.min(10, (+P.hours[i] || 0) + +b.dataset.by)); save(); render(); return; }
     if (b.dataset.len) { P.len = +b.dataset.len; save(); render(); return; }
-    if (b.dataset.boost) { const v = +b.dataset.bv; if (v === 1) delete P.boost[b.dataset.boost]; else P.boost[b.dataset.boost] = v; save(); render(); return; }
-    if (b.dataset.saveset !== undefined) { const first = !P.setUp; P.setUp = true; wiz = null; save(); render(); scrollTo(0, 0); say(first ? "Your plan is ready. Start with today’s sessions." : "Timetable saved. The plan has been rebuilt."); return; }
+
+    if (b.dataset.saveset !== undefined) { P.setUp = true; wiz = null; save(); render(); scrollTo(0, 0);  return; }
     if (b.dataset.week) { weekAt = Math.max(0, weekAt + +b.dataset.week); cursor=dayStr(addDays(today0(),weekAt*7)); render(); return; }
     if (b.dataset.off) {
       const k = b.dataset.off, was = P.off.includes(k);
@@ -578,10 +551,22 @@
   });
   root.addEventListener("change", e => {
     const t = e.target;
+    if(t.dataset.priority){
+      P.boost[t.dataset.priority]=+t.value;
+      save();return;
+    }
     if (t.dataset.st !== undefined) { if (/^\d\d:\d\d$/.test(t.value)) { P.start[+t.dataset.st] = t.value; save(); render(); } return; }
   });
+  document.addEventListener("click",e=>{
+    const menu=root.querySelector(".mt-menu[open]");
+    if(menu&&!menu.contains(e.target.closest("summary")))menu.open=false;
+  });
+  root.addEventListener("keydown",e=>{
+    const menu=root.querySelector(".mt-menu[open]");
+    if(menu&&e.key==="Escape"){menu.open=false;menu.querySelector("summary").focus();}
+  });
   root.addEventListener("toggle", e => { if (e.target.matches && e.target.matches(".rp-explain")) explainOpen = e.target.open; }, true);
-  addEventListener("hashchange", () => { if (shown()) { weekAt = 0; cursor=""; render(); } });
+  addEventListener("hashchange", () => { if (shown()) { weekAt=0;cursor='';scale='day';panel=null;render(); } });
   document.addEventListener("orbit-data", () => { if (shown()) render(); });
   if (shown()) setTimeout(render, 0);
   let fingerprint, upcoming;

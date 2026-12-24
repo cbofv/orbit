@@ -1016,6 +1016,15 @@ await check("Method starts a planned topic immediately and keeps the Orbit study
     if(await pg.locator("#view-plan [data-wz]").count()) {
       for(const sel of ['[data-wz="1"]','[data-wz="2"]','[data-saveset]'])await pg.click("#view-plan "+sel);
     }
+    await pg.click(".mt-menu summary");
+    await pg.waitForSelector(".mt-menu [data-edit]");
+    await pg.keyboard.press("Escape");
+    await pg.click(".mt-strip button:nth-child(2)");
+    if(await pg.innerText(".mt-summary h2")!=="Tomorrow")throw Error("Agenda did not switch days");
+    await pg.click(".mt-strip button:first-child");
+    await pg.click(".mt-steps summary");
+    await pg.waitForSelector(".mt-steps li");
+    if(await pg.locator(".rp-today .mt-slot").count()!==2)throw Error("Duplicate agenda entry");
     const start=pg.locator(".rp-today [data-start]").first();
     const id=await start.getAttribute("data-start");
     await start.click();
@@ -1054,14 +1063,15 @@ await check("Timetable shows today's workload and returns from later weeks", asy
     await pg.clock.setFixedTime(new Date("2027-01-11T12:00:00"));
     await pg.evaluate(()=>location.hash="#plan");
     for (const selector of ['[data-wz="1"]','[data-wz="2"]','[data-saveset]']) await pg.click("#view-plan "+selector);
-    const heading = pg.locator(".rp-today h2");
+    const heading = pg.locator(".mt-summary");
     if (!/min left/.test(await heading.innerText())) throw Error("Missing remaining minutes");
+    await pg.click('[data-scale="week"]');
     await pg.click('.rp-week [data-week="1"]');
     await pg.locator(".rp-week").getByRole("button",{name:"Today",exact:true}).first().click();
     if (!(await pg.locator(".rp-week h2").innerText()).includes("Next 7 days")) throw Error("Week did not reset");
     for(const width of [1440,390]) {
       await pg.setViewportSize({width,height:900});
-      const dims = await pg.locator(".rp-board").evaluate(el=>[getComputedStyle(el).display,el.scrollWidth,el.clientWidth]);
+      const dims = await pg.locator(".rp-board").evaluate(el=>[getComputedStyle(el.querySelector(".rp-drow")).display,el.scrollWidth,el.clientWidth]);
       if ((dims[0]==="grid") !== (width===1440) || dims[1]>dims[2]+1) throw Error("Unexpected layout at "+width+"px "+dims);
     }
     await pg.setViewportSize({width:1440,height:900});

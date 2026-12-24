@@ -6,7 +6,7 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-385d8dfe";
+const CACHE = "orbit-95499119";
 const SHELL = [
   "./",
   "horizon.webp",
@@ -36,14 +36,15 @@ const SHELL = [
   "labels.js?v=07435b2bc8",
   "labs.js?v=43df7a5617",
   "layouts.css?v=64e18092a9",
+  "method.css?v=9f99bbc483",
   "method.js?v=9d4a5921e0",
   "minimal.css?v=6913d2afb6",
   "nav.js?v=e3282a809c",
   "notes.css?v=550e9ca4e8",
   "phone.css?v=a900662d3a",
   "phone.js?v=d0b9d5e490",
-  "plan.css?v=ce74bc67cf",
-  "plan.js?v=3ca9178fa4",
+  "plan.css?v=46050ce6d3",
+  "plan.js?v=4c903a025c",
   "practice.css?v=5cbe55869c",
   "practice.js?v=7a07fc04a8",
   "prefs.css?v=09022d4c0b",
@@ -57,7 +58,7 @@ const SHELL = [
   "revision-data.js?v=cb36d088e4",
   "revision.css?v=617b926ecb",
   "revision.js?v=cb3fcc7714",
-  "sessions.js?v=0f9adcafdd",
+  "sessions.js?v=a28450c189",
   "spanish-data.js?v=29e02a1a8d",
   "spanish-verbs.js?v=e1cfb091c1",
   "spanish.css?v=55ab4688ed",
