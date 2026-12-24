@@ -75,7 +75,7 @@ window.orbitDesk = (() => {
     const items=window.orbitUpcoming?.().filter(x=>x.id.startsWith(t+"|")) || [];
     return `<div class="desk-stack">
       ${box("Today’s plan",`${items.map(x=>`<button class="desk-link" data-slot-id="${esc(x.id)}"><b>${esc(x.topic)}</b><small>${esc(x.title)} · ${x.min} min</small></button>`).join("")}
-        <nav class="desk-actions"><a href="#plan">Timetable →</a><a href="#sessions">Build a session</a></nav>`)}
+        <nav class="desk-actions"><a href="#plan">Method →</a><a href="#sessions">Build a session</a></nav>`)}
       ${last?box("Continue reading",link(last)):""}
       ${box("Quick access",`<nav class="desk-actions" aria-label="Revision tools">
         <button type="button" class="chip" data-g-cards>Review flashcards</button>
@@ -114,7 +114,7 @@ window.orbitDesk = (() => {
       b.textContent=(has(saveTopic)?"★":"☆")+b.textContent.slice(1);
     }
     if(noteKey)goToSub(noteKey);
-    if(slotId)orbitSessions.open(orbitUpcoming().find(x=>x.id===slotId));
+    if(slotId)orbitSessions.start(orbitUpcoming().find(x=>x.id===slotId));
     if(deskSeg)setSeg(SUBJECTS.find(d=>d.el.root.contains(b)),deskSeg);
   });
   // Preserve the order and visibility of each dashboard column on this device.

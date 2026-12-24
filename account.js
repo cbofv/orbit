@@ -501,8 +501,10 @@
   };
 
   /* ---------- account panel ---------- */
-  const DATA_KEYS = ["orbit-sessions", "orbit-events", "orbit-grades", "orbit-papers", "orbit-ratings", "orbit-syl-extra", "orbit-goal", "orbit-targets", "orbit-timer", "orbit-last", "orbit-reading", "orbit-vault-attempts", "orbit-vault-prefs"];
-  const clearLocal = () => { try { DATA_KEYS.forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith("orbit-vault-ink:")).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+  const DATA_KEYS = ["orbit-revplan", "orbit-sessions", "orbit-events", "orbit-grades", "orbit-papers", "orbit-ratings", "orbit-syl-extra", "orbit-goal", "orbit-targets", "orbit-timer", "orbit-last", "orbit-reading", "orbit-vault-attempts", "orbit-vault-prefs"];
+  const clearLocal = () => {
+    window.orbitSessions?.clearDraft();
+    try { localStorage.removeItem("orbit-revplan:"+uid); DATA_KEYS.forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith("orbit-vault-ink:")).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
   const escH = OrbitUtil.esc;
   const say = msg => (typeof window.toast === "function" ? window.toast(msg) : alert(msg));
 

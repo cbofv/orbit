@@ -64,15 +64,15 @@
   /* ---------- Places ---------- */
   const PLACES = [
     { id: "home", label: "Home", href: "#home", views: ["home"] },
-    { id: "plan", label: "Plan", href: "#plan", views: ["plan", "calendar", "study-log", "exams"],
-      tabs: [["plan", "Timetable"], ["calendar", "Calendar"], ["exams", "Exam dates"], ["study-log", "Study log"]] },
+    { id: "plan", label: "Method", href: "#plan", views: ["plan", "sessions", "calendar", "study-log", "exams"],
+      tabs: [["plan", "Timetable"], ["sessions", "Session"], ["calendar", "Calendar"], ["exams", "Exam dates"], ["study-log", "Study log"]] },
     { id: "subjects", label: "Subjects", panel: true, views: () => subjectViews().concat(["guide", "games", "practicals"]) },
     { id: "exams", label: "Practice", href: "#practice", views: ["practice", "vault", "past-papers"],
       tabs: [["practice", "Practice"], ["vault", "Past papers", ["vault", "past-papers"]]] },
     { id: "progress", label: "Progress", href: "#readiness", views: ["readiness", "grades", "quests"],
       tabs: [["readiness", "Readiness"], ["grades", "Grades"], ["quests", "Quests"]] },
     { id: "tutor", label: "Tutor", icon: "tutor", href: "#tutor", views: ["tutor"], note: "Ask Mr Orbit" },
-    { id: "sessions", label: "Sessions", icon: "focus", href: "#sessions", views: ["sessions"], note: "Build a study session" }
+
   ];
   /* Shortcuts you can add to the sidebar in Settings: one page each */
   const EXTRAS = [
@@ -84,7 +84,7 @@
     { id: "quests", label: "Quests", href: "#quests", views: ["quests"], icon: "quests", note: "Goals and rewards" },
     { id: "due", label: "Flashcards due", action: "cards", views: [], icon: "cards", note: "Review the cards due today" }
   ];
-  const NOTE = { home: "Today and your solar system", plan: "Timetable, Calendar, Study log", subjects: "Every subject, the Guide and Games", exams: "Questions, mistakes and past papers", progress: "Readiness, grades and quests" };
+  const NOTE = { home: "Today and your solar system", plan: "Guided revision, timetable and study log", subjects: "Every subject, the Guide and Games", exams: "Questions, mistakes and past papers", progress: "Readiness, grades and quests" };
   const ALL = PLACES.concat(EXTRAS);
   const PHONE_FIT = 6; // a phone's bottom bar fits six; past that, the first five and a More button
   const RAIL_KEY = "orbit-glass-rail";
@@ -100,6 +100,7 @@
       c.order = c.order.flatMap(expand);
       c.on = c.on.flatMap(expand);
     }
+    if (c.on.includes("sessions") && !c.on.includes("plan")) c.on.push("plan");
     const known = new Set(d.order);
     const order = c.order.filter(id => known.has(id));
     d.order.forEach(id => { if (!order.includes(id)) order.push(id); });
@@ -449,7 +450,7 @@
       <header><h1 class="gl-head">${greeting}${firstName?", "+esc(firstName):""}</h1>
       ${slots.length?slots.length+" session"+(slots.length===1?"":"s")+" left　·　"+minutes+" min":minsToday()+" min studied today"}</header>
       <div class="daily">
-        <section><h2>Today’s plan <a href="#plan">Edit plan</a></h2>
+        <section><h2>Today’s plan <a href="#plan">Open Method</a></h2>
         ${!slots.length?"<p>Suggested revision</p>":""}
         ${rows.map((x,i)=>`<article>
           <time>${x.id?String(Math.floor(x.at/60)).padStart(2,"0")+":"+String(x.at%60).padStart(2,"0"):String(i+1).padStart(2,"0")}</time>
@@ -457,7 +458,7 @@
           <small>${esc(x.title)}　·　${x.min} min</small>
           ${!i&&x.key?orbitSessions.split(x.key,x.min).map(([label,m])=>`<div class="stage">${label}<small>${m} min</small></div>`).join(""):""}</div></article>`).join("")}
         ${!rows.length&&sg?'<button data-g-start>'+esc(sg.title)+'</button>':""}
-        <a href="#sessions">＋　Add session</a></section>
+        <a href="#sessions">＋　Build a session</a></section>
         <section><h2>Study activity</h2><a class="activity" href="#study-log" aria-label="Study log, last 23 weeks">${heat}</a>
         <h2>${recent.length?"Recent materials":"Suggested materials"}</h2>
         ${materials.map(s=>`<button class="material" data-note-key="${esc(s.key)}">${ic('<path d="M5 3h9l5 5v13H5zM14 3v6h5"/>')}${esc(s.name)}<small>${esc(s.topic.def.title)}</small></button>`).join("")}

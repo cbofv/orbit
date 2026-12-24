@@ -40,7 +40,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="util.js?v=55a7a27466"></script>
 <script src="config.js" defer></script>
 <script src="supabase.js?v=59d39487c3" defer></script>
-<script src="account.js?v=261ef8e6da" defer></script>
+<script src="account.js?v=5e60d405b2" defer></script>
 <link rel="stylesheet" href="app.css?v=176c756780">
 <link rel="stylesheet" href="ui.css?v=db6738b541">
 <link rel="stylesheet" href="prefs.css?v=09022d4c0b">
@@ -51,7 +51,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <link rel="stylesheet" href="study.css?v=d56be139cc">
 <link rel="stylesheet" href="tests.css?v=f70bb11f24">
 <link rel="stylesheet" href="spanish.css?v=55ab4688ed">
-<link rel="stylesheet" href="plan.css?v=bf7770de08">
+<link rel="stylesheet" href="plan.css?v=ce74bc67cf">
 <link rel="stylesheet" href="revision.css?v=617b926ecb">
 <link rel="stylesheet" href="fun.css?v=88d80007f4">
 <link rel="stylesheet" href="phone.css?v=a900662d3a">
@@ -61,7 +61,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <link rel="stylesheet" href="notes.css?v=550e9ca4e8">
 <link rel="stylesheet" href="glass.css?v=c6c0edcec8">
 <link rel="stylesheet" href="coach.css?v=8d6c3433e2">
-<link rel="stylesheet" href="studio.css?v=f74bb3bcb3">
+<link rel="stylesheet" href="studio.css?v=918116f44c">
 <link rel="stylesheet" href="workspace.css?v=137ac6111c">
 <script src="prefs.js?v=19cb80ffb6"></script>
 <script src="phone.js?v=d0b9d5e490"></script>
@@ -232,10 +232,10 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
   <section class="view" id="view-tutor" hidden><div class="page-head"><h1 class="page-title">Tutor</h1></div><div id="studio"></div></section>
   <section class="view" id="view-sessions" hidden>
     <div id="rs-panel">
-      <div class="page-head"><h1 class="page-title">Sessions</h1><button class="chip" id="rs-full" aria-pressed="false">Full screen</button></div>
+      <div class="page-head"><h1 class="page-title">Method</h1><a class="chip" href="#plan">Timetable</a><button class="chip" id="rs-full" aria-pressed="false">Full screen</button></div>
       <section id="session-root"></section>
     </div>
-    <dialog id="rs-focus" aria-label="Sessions"></dialog>
+    <dialog id="rs-focus" aria-label="Method session"></dialog>
   </section>
   <section class="view" id="view-guide" hidden>
     <nav class="seg gx-tabs" id="gd-seg" role="tablist" aria-label="Guide sections"><button type="button" role="tab" data-seg="start" data-gdtab="start" aria-selected="true">Start</button><button type="button" role="tab" data-seg="subjects" data-gdtab="subjects" aria-selected="false">Subjects</button><button type="button" role="tab" data-seg="tutors" data-gdtab="tutors" aria-selected="false">Mr Orbit</button><button type="button" role="tab" data-seg="exam" data-gdtab="exam" aria-selected="false">Exam day</button></nav>
@@ -547,7 +547,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="notes/g9-psychology.js?v=fac00ecfed" data-for="psychology"></script>
 <script src="notes/videos-science.js?v=022e8f7950" data-for="biology chemistry physics"></script>
 </template>
-<script src="app.js?v=470df2d0c9" defer></script>
+<script src="app.js?v=916c96e132" defer></script>
 <script src="spanish-verbs.js?v=e1cfb091c1" defer></script>
 <script src="spanish-data.js?v=29e02a1a8d" defer></script>
 <script src="spanish.js?v=03b8c543ba" defer></script>
@@ -585,7 +585,8 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
   sync();
 })();
 </script>
-<script src="plan.js?v=a1ded364a9" defer></script>
+<script src="method.js?v=9d4a5921e0" defer></script>
+<script src="plan.js?v=3ca9178fa4" defer></script>
 <script src="ui.js?v=bcd96eab47" defer></script>
 <script src="home-orbit.js?v=8b6d94f269" defer></script>
 <script src="revision-data.js?v=cb36d088e4" defer></script>
@@ -604,10 +605,10 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="tests.js?v=3eec45eefe" defer></script>
 <script src="nav.js?v=e3282a809c" defer></script>
 <script src="reviews.js?v=4fa0c5742c" defer></script>
-<script src="workspace.js?v=d88e0711b4" defer></script>
-<script src="glass.js?v=8c48b6e39c" defer></script>
-<script src="sessions.js?v=e681823ca0" defer></script>
+<script src="workspace.js?v=c8fad5717a" defer></script>
+<script src="glass.js?v=daf0fdde88" defer></script>
+<script src="sessions.js?v=0f9adcafdd" defer></script>
 <script src="studio.js?v=c6f395b79b" defer></script>
-<script src="coach.js?v=2cd4a3baa6" defer></script>
+<script src="coach.js?v=265562541c" defer></script>
 </body>
 </html>

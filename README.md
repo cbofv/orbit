@@ -6,6 +6,25 @@ Orbit study planner as a free website with accounts.
 - **Supabase** handles sign-in and stores each person's data: study sessions, exams,
   grades, past papers and revision progress. It all follows them to any device.
 
+## Method
+
+Open **Method → Timetable** to choose your weekly hours and priorities. Select
+**Start session** to work through the next topic straight away. Open **Session**
+to choose a different subject, topic or duration. Each topic has five timed steps
+using Orbit's flashcards, notes, practice questions and mark schemes. You can type
+answers or use paper. Planned past papers use the Vault.
+
+Method uses the current Orbit account. Timetable edits and ticks use the existing
+`revplan` document. Completed work goes to the study log and confidence updates
+the same syllabus ratings used for planning. An unfinished session is paused when
+you leave it and its draft stays in the current browser tab through a reload.
+No extra service, account or database migration is needed.
+
+The old links `#plan` and `#sessions` still open the corresponding Method tabs.
+Edit the guidance in `method.js`, the session runner in `sessions.js`, and
+scheduling in `plan.js`. Run `python3 tools/stamp.py` after changing assets.
+Use `npm run test:method` for the focused guidance and browser checks.
+
 ## One-time setup
 
 ### 1. Create the Supabase project

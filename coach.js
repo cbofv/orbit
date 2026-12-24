@@ -82,7 +82,7 @@
       <h1 tabindex="-1">${step}</h1>
       <div class="coach-row">${def?button("data-back","All subjects"):""}
         ${pick?button("data-topics",esc(def.title)):def?esc(def.title):""}
-        ${button("data-dashboard","Dashboard")}<a href="#plan">Timetable</a><a href="#settings">Settings</a>
+        ${button("data-dashboard","Dashboard")}<a href="#plan">Method</a><a href="#settings">Settings</a>
         ${current?button("data-resume","Resume session · "+state.plan.index+"/"+tasks.length):""}</div></header>
       ${!pick ? `<input type="search" placeholder="Search ${def?"topics":"subjects"}" aria-label="Search ${def?"topics":"subjects"}">
         <div class="coach-grid">${!def ? subjects.map((d,i)=>

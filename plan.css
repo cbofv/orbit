@@ -289,3 +289,22 @@
   .rp-board .rp-s { grid-template-columns:34px 34px minmax(0,1fr) }
   .rp-board .rp-s-acts { grid-column:3 }
 }
+
+/* Method uses the same daily slot as the timetable and Orbit Home. */
+.method-next {
+  color:#f7f9ff; background:#20242d; border-radius:18px;
+  padding:20px; margin:0 0 18px; overflow-wrap:anywhere;
+}
+.method-next small { color:#c3d5ff; font-weight:600; font-variant-numeric:tabular-nums }
+#view-plan .method-next h3 { font:600 1.38rem/1.2 var(--display); color:inherit; margin:12px 0 3px }
+#view-plan .method-next p { color:#c5cbd9; margin:0; font-size:.92rem }
+.method-next details { margin:16px 0; padding:12px 0; border-block:1px solid #ffffff29; font-size:.88rem }
+.method-next summary { cursor:pointer; font-weight:600 }
+.method-next ol { margin:12px 0 0; padding:0 }
+.method-next li { display:flex; justify-content:space-between; gap:6px; padding:3px 0 }
+.method-next li span { color:#c5cbd9; white-space:nowrap }
+.method-next>div { display:flex; flex-wrap:wrap; gap:8px }
+#view-plan .method-next button { color:#fff; border:1px solid #ffffff42; background:transparent; font-size:.9rem; padding:10px 14px }
+#view-plan .method-next .primary { background:#365ed1; border-color:transparent }
+#view-plan .method-next button:hover { filter:brightness(1.16); border-color:white }
+.method-break { color:var(--ink-soft); font-size:.8rem; padding:3px 14px }

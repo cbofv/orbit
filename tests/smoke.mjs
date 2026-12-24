@@ -129,6 +129,7 @@ page.on("pageerror", e => errors.push(String(e && e.stack || e)));
 
 let failed = 0;
 async function check(name, fn) {
+  if (process.env.METHOD_ONLY && !/^(Method |Timetable |Tutor, |Glass|Installed tablet)/.test(name)) return;
   const before = errors.length;
   try { await fn(); if (errors.length > before) throw new Error("Script error:\n  " + errors.slice(before).join("\n  ")); console.log("  ✓ " + name); }
   catch (e) { failed++; console.log("  ✗ " + name + "\n    " + String(e.message || e).split("\n").join("\n    ")); }
@@ -1003,6 +1004,49 @@ await check("Dashboard, subject tools, pins and flashcard search", async()=>{
     await pg.emulateMedia({colorScheme:"light"});
     await pg.waitForFunction(()=>document.documentElement.dataset.sky==="Day");
   } finally {await ctx.close();}
+});
+await check("Method starts a planned topic immediately and keeps the Orbit study log in sync", async()=>{
+  const before=structuredClone(docs);
+  const {ctx,pg}=await glassContext({viewport:{width:390,height:844}});
+  pg.setDefaultTimeout(10000);
+  try {
+    await pg.clock.setFixedTime(new Date("2027-01-11T12:00:00"));
+    await pg.evaluate(()=>location.hash="#plan");
+    await pg.waitForSelector("#view-plan [data-wz],.rp-today");
+    if(await pg.locator("#view-plan [data-wz]").count()) {
+      for(const sel of ['[data-wz="1"]','[data-wz="2"]','[data-saveset]'])await pg.click("#view-plan "+sel);
+    }
+    const start=pg.locator(".rp-today [data-start]").first();
+    const id=await start.getAttribute("data-start");
+    await start.click();
+    await pg.waitForSelector("#rs-pause");
+    await pg.clock.setFixedTime(new Date("2027-01-11T12:02:00"));
+    await pg.click("#rs-pause");
+    await pg.click("[data-run=next]");
+    await pg.click("[data-run=next]");
+    const prompt=await pg.innerText("#session-root article > div");
+    await pg.fill("#session-root textarea","My example answer");
+    await pg.reload();
+    await pg.waitForSelector("#rs-pause");
+    if(await pg.innerText("#session-root article > div")!==prompt) throw Error("Question changed on refresh");
+    if(await pg.inputValue("#session-root textarea")!=="My example answer")throw Error("Lost the draft");
+    await pg.click("#rs-pause");
+    await pg.click("[data-run=next]");
+    if(!(await pg.innerText("#session-root article")).includes("My example answer"))throw Error("No marking review");
+    await pg.click("[data-run=next]");
+    await pg.click("[data-run=amber]");
+    await pg.click("[data-run=next]");
+    await pg.waitForSelector("[data-run=new]");
+    await pg.waitForFunction(id=>store.sessions.some(s=>s.planId===id && s.minutes===2 && s.rag==="amber"),id);
+    await pg.click('#session-root [href="#plan"]');
+    await pg.waitForSelector('[data-tick="'+id+'"][aria-pressed=true]');
+    await pg.reload();
+    await pg.waitForFunction(id=>!orbitUpcoming().some(x=>x.id===id) && store.sessions.filter(s=>s.planId===id).length===1,id);
+  }finally{
+    await ctx.close();
+    docs.clear();
+    for(const [path,row] of before)docs.set(path,row);
+  }
 });
 await check("Timetable shows today's workload and returns from later weeks", async () => {
   const {ctx,pg}=await glassContext({viewport:{width:1440,height:900}});

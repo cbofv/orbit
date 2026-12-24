@@ -1,4 +1,4 @@
-/* Orbit: Revision timetable.
+/* Orbit: Method.
    A timetable from today to your last exam. It is rebuilt from today every time it's opened,
    so a missed day just rolls forward, and it adapts as you rate topics and tick sessions off.
    - Time goes to each subject by how weak it is, how close its next exam is, and the priority
@@ -35,15 +35,18 @@
   const DEFAULT = { hours: [1.5, 1.5, 1.5, 1.5, 1, 3, 3], start: ["17:00", "17:00", "17:00", "17:00", "17:00", "10:00", "10:00"], len: 45, off: [], done: {}, boost: {}, setUp: false };
   const fresh = () => JSON.parse(JSON.stringify(DEFAULT));
   let P = fresh(), doc = null, weekAt = 0, wiz = null, panel = null, explainOpen = false;
-  const LS = "orbit-revplan";
+  let LS = "orbit-revplan";
   const merge = d => { const x = { ...fresh(), ...d }; if (!Array.isArray(x.start) || x.start.length !== 7) x.start = fresh().start; x.boost = x.boost || {}; return x; };
-  try { P = merge(JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
+  function readLocal() { try { P = merge(JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {} }
   (async () => {
     try {
-      if (!window.orbitStore) throw new Error("local");
+      if (!window.orbitStore) return readLocal();
       const db = await window.orbitStore.use("db"), user = await window.orbitStore.use("user");
-      doc = db.doc(`data/users/${await user.id()}/revplan`);
-      doc.onSnapshot(s => { if (s.exists) P = merge(s.data()); if (shown()) render(); }, () => {});
+      const uid = await user.id();
+      LS += ":" + uid;
+      readLocal();
+      doc = db.doc(`data/users/${uid}/revplan`);
+      doc.onSnapshot(s => { if (s.exists) { P = merge(s.data()); try { localStorage.setItem(LS, JSON.stringify(P)); } catch {} } if (shown()) render(); }, () => {});
     } catch (e) {}
   })();
   function save() {
@@ -279,6 +282,32 @@
     left: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     right: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   };
+  function agenda(items) {
+    const next=items.find(s=>!tick(s.id,s));
+    const rows=items.map((s,i)=>{
+      const prev=items[i-1];
+      const gap=prev ? s.at-prev.at-prev.min : 0;
+      const rest=gap>0 ? `<li class="method-break">${hhmm(prev.at+prev.min)} · ${Math.min(gap,gapAfter(prev))} min break</li>` : "";
+      return rest+sessionRow(s,true);
+    });
+    return (next ? nextTask(next) : "")+'<ol class="rp-list">'+rows.join("")+'</ol>';
+  }
+  function nextTask(s) {
+    const topic=s.key && subByKey(s.key);
+    const steps=topic ? methodGuide(topic,s.min,syl.ratings[s.key]) : [
+      {title:"Timed paper",min:s.min-Math.ceil(s.min*.2)},
+      {title:"Mark and correct",min:Math.ceil(s.min*.2)}
+    ];
+    return `<div class="method-next">
+      <small>Up next · ${hhmm(s.at)} · ${s.min} min</small>
+      <h3>${H(s.topic)}</h3><p>${H(s.title)}</p>
+      <details><summary>Session plan</summary>
+        <ol>${steps.map(t=>`<li>${H(t.title)}<span>${t.min} min</span></li>`).join("")}</ol>
+      </details>
+      <div><button class="primary" data-start="${H(s.id)}">Start session</button>
+      <button class="chip" data-adjust="${H(s.id)}">Reschedule</button></div>
+    </div>`;
+  }
   function sessionRow(s, actions) {
     const done = tick(s.id, s);
     return `<li class="rp-s${done ? " done" : ""}${s.kind === "paper" ? " is-paper" : ""}" style="--c:${colour(s.view)}">
@@ -307,7 +336,7 @@
     const t0 = today0(), { days } = plan;
     const upcoming = EXAMS.filter(x => x.end > new Date());
     const first = upcoming[0];
-    if (!first) { root.innerHTML = `<div class="page-head"><h1 class="page-title">Revision timetable</h1><p class="page-sub">Your exams are over. Well done.</p></div>`; return; }
+    if (!first) { root.innerHTML = `<div class="page-head"><h1 class="page-title">Method</h1><p class="page-sub">No upcoming exams. <a href="#sessions">Start a revision session</a></p></div>`; return; }
     // Setting up (or changing) your timetable takes over the page until it's done
     if (wiz !== null || !P.setUp) { root.innerHTML = wizardHTML(); return; }
     const all = days.flatMap(d => d.sessions), mins = all.reduce((a, s) => a + s.min, 0);
@@ -331,9 +360,10 @@
 
     root.innerHTML = `
       <div class="page-head rp-head">
-        <div><h1 class="page-title">Revision timetable</h1>
+        <div><h1 class="page-title">Method</h1>
         <p class="page-sub">Until your last exam · ${all.length} sessions · about ${Math.round(mins / 60)} hours. Your plan updates daily as you revise and rate topics.</p></div>
         <div class="rp-head-acts">
+          <a href="#sessions" class="chip">Build a session</a>
           <button type="button" class="chip" data-edit>Change my timetable</button>
           <button type="button" class="chip" data-panel="cal" aria-expanded="${panel === "cal"}">Add to phone calendar</button>
         </div>
@@ -347,7 +377,7 @@
         <div class="rp-today-head"><div><p class="eyebrow">Today · ${H(longDay(t0))}</p><h2>${today && today.sessions.length ? (doneToday === today.sessions.length ? "All done. Nice work." : `${today.sessions.length - doneToday} session${today.sessions.length - doneToday === 1 ? "" : "s"} · ${remaining} min left`) : "Nothing to do today"}</h2></div>
           ${today && today.sessions.length ? `<div class="rp-ring" style="--p:${doneToday / today.sessions.length}" aria-label="${doneToday} of ${today.sessions.length} done"><b>${doneToday}/${today.sessions.length}</b></div>` : ""}</div>
         ${today && today.exams.length ? `<p class="rp-exam">Exam today: ${today.exams.map(x => H(`${x.subject} ${x.paper}`)).join(", ")}. Good luck.</p>` : ""}
-        ${today && today.sessions.length ? `<p class="rp-steps-hint">Start opens a preview where you can change the subject, topic and time.</p><ol class="rp-list">${today.sessions.map(s => sessionRow(s, true)).join("")}</ol>`
+        ${today && today.sessions.length ? agenda(today.sessions)
           : `<p class="empty">${today && today.off ? "You’ve taken today off. Rest is part of revising." : "You haven’t given today any revision time. Change your timetable if you want some."}</p>`}
         <div class="rp-today-foot">
           <span>${st ? `🔥 ${st} day${st === 1 ? "" : "s"} in a row` : "Tick a session to start a streak"}</span>
@@ -428,7 +458,7 @@
       body = `<h2>Do any subjects need more time?</h2><p class="wz-lede">You can leave these all on Normal: the plan already gives more time to subjects where you’ve rated topics as Struggled, and to exams that come sooner. Use this if you know a subject needs extra (or less) work, or to Pause one completely.</p>
         <div class="rp-pri">${subs.map(d => { const b = P.boost[d.subject] ?? 1; return `<div class="rp-pri-row" style="--c:${colour(d.view)}"><span>${icon(d.view)}${H(d.title)}</span><div class="rp-pri-opts" role="group" aria-label="${H(d.title)} priority">${BOOST.map(([v, l]) => `<button type="button" data-boost="${H(d.subject)}" data-bv="${v}" aria-pressed="${b === v}">${l}</button>`).join("")}</div></div>`; }).join("")}</div>`;
     }
-    return `<div class="page-head"><p class="eyebrow">Revision timetable</p><h1 class="page-title">${P.setUp ? "Change your timetable" : "Set up your revision timetable"}</h1></div>
+    return `<div class="page-head"><p class="eyebrow">Method</p><h1 class="page-title">${P.setUp ? "Change your timetable" : "Set up Method"}</h1><a class="chip" href="#sessions">Revise now</a></div>
       <section class="wz glass">${dots}<div class="wz-body">${body}</div>${nav}</section>`;
   }
 
@@ -463,11 +493,11 @@
         ev.push(["BEGIN:VEVENT", `UID:plan-${d.key}-${s.at}@orbit`, `DTSTAMP:${now}`,
           `DTSTART:${icsLocal(d.day, s.at)}`, `DTEND:${icsLocal(d.day, s.at + s.min)}`,
           `SUMMARY:${icsEsc(`${s.title}${s.kind === "paper" ? " past paper" : " revision"}`)}`,
-          `DESCRIPTION:${icsEsc(`${s.min} minutes of ${s.title}. Tick it off in Orbit's Revision timetable.`)}`,
+          `DESCRIPTION:${icsEsc(`${s.min} minutes of ${s.title}. Tick it off in Method.`)}`,
           "CATEGORIES:Revision", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(`${s.title} in 10 minutes`)}`, "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT"]);
       }));
     }
-    return { n: ev.length, text: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Orbit//Revision timetable//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Orbit", ...ev.flat(), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n" };
+    return { n: ev.length, text: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Orbit//Method//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Orbit", ...ev.flat(), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n" };
   }
   function downloadICS(scope) {
     const { n, text } = icsText(scope);
@@ -531,7 +561,7 @@
     if (b.dataset.open) { if (typeof goToSub === "function") goToSub(b.dataset.open); return; }
     if (b.dataset.start) {
       const s = find(b.dataset.start); if (!s) return;
-      window.orbitSessions.open(s);
+      window.orbitSessions.start(s);
       return;
     }
     if (b.dataset.addweek !== undefined && plan && typeof addEvent === "function") {
@@ -571,7 +601,7 @@
     }
     return upcoming;
   };
-  window.orbitFinishPlan = id => { P.done[id] = Date.now(); save(); };
+  window.orbitFinishPlan = id => { P.done[id] = Date.now(); save(); if(shown())render(); };
   window.orbitReview = (s,r,last) => {
     const slot=orbitUpcoming().find(x=>x.key===s.key);
     const today=dayStr(new Date());

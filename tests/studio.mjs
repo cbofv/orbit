@@ -50,17 +50,18 @@ export async function studioTour(page) {
   await page.fill('#rs-min','25');
   assert.equal(await page.locator('#rs-preview section').count(),2);
   const splits=await page.evaluate(()=>{
-    const key="temporary-rating";
+    const key=SUBJECTS.find(s=>s.view==="maths").subs[0].key;
+    const previous=syl.ratings[key];
     const result=["red","amber","green"].map(r=>{
       syl.ratings[key]=r;
       return orbitSessions.split(key,25);
     });
-    delete syl.ratings[key];
+    if(previous)syl.ratings[key]=previous;else delete syl.ratings[key];
     return result;
   });
   for(const split of splits) assert.equal(split.reduce((sum,[,n])=>sum+n,0),25);
-  assert.equal(splits[0][0][0],"Notes");
-  assert.ok(Object.fromEntries(splits[2]).Questions>Object.fromEntries(splits[0]).Questions);
+  assert.equal(splits[0][1][0],"Worked example");
+  assert.ok(Object.fromEntries(splits[2])["Problem solving"]>Object.fromEntries(splits[0])["Problem solving"]);
   await page.fill('#rs-min','5');
   await page.click('#session-root .primary');
   await page.click('[data-run=pause]');
@@ -78,6 +79,8 @@ export async function studioTour(page) {
   await page.waitForSelector('.rs-scheme aside');
   await page.click('#rs-full');
   assert.equal(await page.inputValue('#session-root textarea'),'Working');
+  await page.click('[data-run=next]');
+  assert.match(await page.innerText('#session-root article'),/Working/);
   await page.click('[data-run=next]');
   await page.click('[data-run=amber]');
   await page.click('[data-run=next]');
