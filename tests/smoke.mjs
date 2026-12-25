@@ -885,6 +885,9 @@ await check("Topic reader covers the syllabus, with mobile tabs and Spanish reca
       goToSub(ALL_SUBS.find(s=>s.name==="Animal and plant cells").key);
     });
     await pg.waitForSelector('[data-fig="animal-cell"]');
+    // The subject tools mount separately from the note and its diagrams.
+    await pg.waitForSelector('.gl-trail [data-sd="notes"]:visible');
+    await pg.waitForSelector('.sub-detail:visible h1:visible');
     const tabs=await pg.locator(".gl-trail").boundingBox();
     const title=await pg.locator(".sub-detail:visible h1").boundingBox();
     if(tabs.y+tabs.height>title.y)throw Error("Reading tabs obscure the topic");
