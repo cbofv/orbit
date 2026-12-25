@@ -1,0 +1,148 @@
+/* Dusk · common palette for public pages and the study workspace */
+:root[data-ui=glass][data-palette], :root:has(.entry) {
+  color-scheme:dark;
+  --bg:#0b1120; --ink:#f5f6fc; --ink-soft:#c0cbe0; --ink-faint:#9eafcb;
+  --line:#29354b; --glass:#121d31; --glass-edge:var(--line);
+  --g-glass:var(--glass); --g-glass-hi:#1c2b43; --g-solid:#162239;
+  --g-edge:var(--line); --g-edge-hi:#415372; --g-shine:none; --g-drop:none;
+  --g-lift:0 12px 32px #03081540; --scrim:#030818b5;
+  --acc:#ffc69c; --acc-ink:#311c13; --acc-soft:#ffc0961c; --grad:var(--acc);
+  --serif:Georgia,"Times New Roman",serif;
+  background:var(--bg); scrollbar-color:#3b4b67 transparent; accent-color:var(--acc);
+}
+:root[data-ui=glass][data-palette] #o {
+  --body:"Geist",system-ui,sans-serif; --display:var(--body);
+  --o-surface:var(--g-glass); --o-raised:#1b2941; --o-sunken:#0a1222;
+  --o-tile:#18253c; --o-tile-ink:var(--ink); --o-border:var(--line);
+  --o-border-strong:#415372; --o-hover:#9cbfff13; --o-active:#31415d;
+  background:radial-gradient(ellipse at 66% 0%,var(--sky-light,#14213b),transparent 58%) fixed var(--bg);
+}
+::selection {background:#ffbc8950}
+#o#o :is(.topbar,.reading-head,.reading-actions) {background:#0b1120f5}
+#o#o .gl-brand,.entry .logo {font:620 23px Geist,system-ui;letter-spacing:-.055em;gap:11px}
+#o#o .gl-mark,.entry .logo i {
+  display:inline-block; position:relative; width:31px; height:12px;
+  border:1.6px solid var(--acc); transform:rotate(-31deg);border-radius:100%;
+}
+#o#o .gl-mark:after,.entry .logo i:after {
+  content:"";position:absolute;inset:-5px 5px;border-radius:50%;
+  background:linear-gradient(155deg,#ffe2c7 32%,#e89a78 50%,var(--bg) 52% 59%,#ffa471 63%);
+}
+#o#o .gl-tabs {padding:4px;border-radius:14px}
+#o#o .gl-tabs a {font-weight:500;border-radius:10px}
+#o#o .gl-tabs a[aria-current],#o#o .gl-side .gl-rail .gl-ri:not([hidden]):is(.on,[aria-current],[aria-expanded=true]),
+#o#o .gl-tools .gl-ri[aria-current],#o#o .gl-pop-list a:is(:hover,[aria-current]) {
+  background:var(--acc-soft);color:var(--acc)
+}
+#o#o .gl-rail .gl-ri .gl-rl:before {display:none}
+#o#o .gl-side .gl-rail {
+  background:#132037!important;border:1px solid #31405b!important;
+  box-shadow:0 10px 35px #03081566!important;
+}
+@media(min-width:900px){
+  #o#o .gl-side .gl-rail {
+    width:max-content;max-width:90vw;margin:auto;bottom:10px;height:58px;
+    padding:6px;gap:5px;border-radius:20px;justify-content:safe center
+  }
+  #o#o .gl-rail .gl-ri[data-place]:not([hidden]) {padding-inline:clamp(12px,1.6vw,26px);height:44px;border-radius:14px}
+  #o#o .gl-rail [data-place] .gl-rl {font-size:14px}
+  #o#o .gl-pop:not([hidden]) {inset:auto auto 80px max(18px,calc(50% - 310px));transform:none;animation:none}
+  #o#o .gl-side .gl-search {border:0!important}
+}
+#o#o .gl-dots [aria-selected=true] i {background:var(--acc)}
+#o#o :is(.page-title,.gl-h1) {font:400 clamp(34px,3.5vw,52px)/1.12 var(--serif);letter-spacing:-.035em}
+#o#o .page-head>p {max-width:74ch;color:var(--ink-soft);line-height:1.65}
+#o#o :is(.chip,.gl-chip,.gl-ghost) {border-radius:10px;font-weight:500}
+#o#o :is(.chip,.gl-chip):is(:hover,[aria-selected=true],[aria-pressed=true]) {background:var(--o-active)}
+#o#o :is(.primary,.gl-go) {border-radius:12px;background:var(--acc);color:var(--acc-ink)}
+#o#o :is(.desk-box,.drop,.gl-widget,.gl-pop) {background:var(--glass);border:1px solid var(--line);border-radius:18px}
+#o#o .desk-box h3 {font-size:1.18rem;letter-spacing:-.03em}
+#o#o .desk-box p {color:var(--ink-soft);line-height:1.6}
+#o#o #view-readiness .desk-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+#o#o #view-readiness .desk-box a {text-decoration:none}
+#o#o #view-readiness .desk-box a:hover {text-decoration:underline}
+#o#o #view-readiness .desk-box h3 {border-bottom:1px solid var(--line);padding-bottom:16px;color:var(--acc)}
+#o#o :focus-visible,.entry :focus-visible {outline:2px solid var(--acc);outline-offset:3px}
+
+/* Wallpaper choices share the same type and navigation. */
+:root[data-ui=glass][data-sky=Midnight][data-palette] {
+  --bg:#060a13; --glass:#101828; --sky-light:#101a31;
+}
+:root[data-ui=glass][data-sky=Aurora][data-palette] {
+  --bg:#111124; --glass:#1b203a; --sky-light:#283a51; --acc:#9ae5dc; --acc-soft:#87f0ea1f;
+}
+#o#o .gl-p2 header {background-color:var(--glass)}
+[data-sky=Midnight] #horizon header {background-blend-mode:luminosity}
+[data-sky=Aurora] #horizon header {background-blend-mode:screen}
+/* Today */
+#horizon,#o#o .gl-p2 .extra-day {width:min(1200px,92%);margin-inline:auto;text-align:left}
+#horizon {padding-top:calc(var(--o-safe-top) + 82px);font:400 15px/1.5 var(--body)}
+#o#o #horizon header {
+  padding:clamp(24px,3vw,48px);border-radius:24px;border:1px solid #314159;
+  background:#121d31 url(dusk.webp) center 48%/cover;display:flex;flex-direction:column;
+  justify-content:center;min-height:clamp(182px,17vw,242px);color:var(--ink-soft)
+}
+#o #horizon .eyebrow,.entry .eyebrow {text-transform:uppercase;font:550 11px/1.6 Geist,system-ui;letter-spacing:.15em;color:var(--acc)}
+#o#o #horizon h1 {font:400 clamp(34px,3.8vw,58px)/1.12 var(--serif);letter-spacing:-.04em;color:#fff9f2;margin:12px 0;width:65%;overflow-wrap:anywhere}
+.daily {display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:20px;align-items:start}
+.daily section {background:var(--glass);border:1px solid var(--line);padding:clamp(18px,2vw,30px);border-radius:20px;min-width:0}
+.daily section:first-child {grid-row:span 2}
+.daily h2 {font:570 20px/1.25 var(--body);letter-spacing:-.035em;margin:0 0 18px}
+#horizon a {color:var(--acc);font:500 14px var(--body);text-decoration:none}
+#horizon h2 a {float:right;margin-top:4px}
+#horizon a:hover {text-decoration:underline}
+#horizon :is(small,time,p,summary) {font-size:13px;font-weight:450;color:var(--ink-faint)}
+#horizon button {background:none;border:none;color:inherit;text-align:left;font:550 16px/1.45 var(--body);padding:0;width:100%;cursor:pointer;overflow-wrap:anywhere}
+#horizon button:hover {color:var(--acc)}
+#horizon article {display:grid;grid-template-columns:auto 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+#horizon article:first-of-type {background:linear-gradient(120deg,#25344f,#19263e);padding:18px;border:1px solid #394965;border-radius:15px}
+#horizon time {font:500 12px "Geist Mono",monospace;color:var(--acc);padding-top:5px}
+#horizon em {float:right;font:500 24px/1 var(--body);color:var(--ink-faint);margin-left:12px}
+#horizon article:first-of-type em {background:var(--acc);color:var(--acc-ink);padding:10px 15px;font-size:14px;border-radius:10px}
+#horizon details {margin-top:10px}
+#horizon summary {cursor:pointer}
+#horizon .stage {display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
+#horizon .build {display:block;margin-top:18px;text-align:center}
+#horizon .activity {display:grid;grid-template-columns:30px repeat(23,1fr);gap:clamp(2px,.29vw,5px);align-items:center;text-decoration:none;font-size:10px;color:var(--ink-faint)}
+.activity i {aspect-ratio:1;background:#263651;border-radius:3px}
+.activity i.now {outline:1px solid var(--acc)}
+.activity i.lit {background:color-mix(in srgb,var(--acc) var(--lit),#263651)}
+#horizon .material {display:flex;align-items:center;gap:12px;font:500 14px var(--body);padding:10px 0}
+#horizon .material small {margin-left:auto;text-align:right;font-size:12px}
+.material svg {width:17px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.6}
+@media(min-width:900px) and (max-height:960px){
+  #o#o #horizon header {min-height:185px;padding-block:28px}
+  #horizon .daily section {padding:22px}
+}
+@media(max-width:899px){
+  .daily {display:flex;flex-direction:column;align-items:stretch;gap:14px;margin-top:14px}
+  #horizon {padding-top:calc(var(--o-safe-top) + 70px)}
+  #o#o #horizon header {background-position:66% center}
+  #horizon .activity {gap:3px}
+}
+@media(max-width:540px){
+  #o#o #horizon header {padding:20px;background-image:linear-gradient(90deg,#101b31dd,#101b3166 60%,transparent),url(dusk.webp);background-position:73% center}
+  #o#o #horizon h1 {font-size:31px;width:58%;text-shadow:0 1px 8px #071124}
+  #horizon article,#horizon article:first-of-type {gap:9px;padding:16px 8px}
+  #horizon article:first-of-type em {padding:9px;font-size:13px}
+  #horizon button {font-size:15px}
+  #horizon .activity {gap:2px}
+}
+.entry .logo {display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+
+/* Keep subject symbols consistent in the picker, notes and results. */
+#o#o :is(.gl-pop-list,.material,#view-readiness) .o-sicon {
+  display:inline-grid;place-items:center;vertical-align:middle;width:22px;height:22px;flex:none;
+  background:transparent;color:var(--acc);margin:0 9px 0 0
+}
+#o#o :is(.gl-pop-list,.material,#view-readiness) .o-sicon svg {height:19px;width:19px}
+#o#o .material .o-sicon {margin:0}
+#o#o #view-readiness .page-head details {max-width:68ch;color:var(--ink-soft);line-height:1.55;margin-top:14px}
+#o#o #view-readiness progress {display:block;width:100%;height:6px;margin:12px 0 18px;border:0;border-radius:6px;overflow:hidden;background:var(--line)}
+#view-readiness progress::-webkit-progress-bar {background:var(--line)}
+#view-readiness progress::-webkit-progress-value {background:var(--acc)}
+#o#o #view-practice [data-start] button {min-height:40px;font-size:14px;padding-inline:16px}
+#o#o #view-practice [data-start] button:first-child {background:var(--acc);color:var(--acc-ink)}
+#o#o #view-practice .desk-box:has([data-start]) {background:linear-gradient(115deg,#1d304d,var(--glass))}
+#o#o #view-practice .desk-box details {border-top:1px solid var(--line);padding-block:4px;font-size:14px;color:var(--ink-soft)}
+#o#o #view-practice select {min-height:44px}

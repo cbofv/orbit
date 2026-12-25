@@ -97,7 +97,7 @@ window.orbitReviews = (() => {
       return `<article><b>${esc(hit.m.subject)} · ${esc(hit.m.paper)} · ${esc(hit.pid)}</b>
         <p>${hit.lost} marks to recover</p>${s?topic(s,"Past paper")+tryButton(s):""}</article>`;
     }).join("");
-    return `${box("Mistake bank · "+due+" due",`<p>Missed quiz questions return tomorrow. Get full marks on the due date or later to advance to a 3-day gap, then a 7-day gap. Early practice is optional.</p>
+    return `${box("Mistake bank · "+due+" due",`<details><summary>How reviews work</summary><p>Missed quiz questions return tomorrow. Get full marks on the due date or later to advance to a 3-day gap, then a 7-day gap. Early practice is optional.</p></details>
         ${rows.length ? rows.slice(0,5).map(renderRow).join("") : "<p>No quiz reviews scheduled. Mark a topic question to get started.</p>"}
         ${rows.length>5?`<details><summary>All other reviews (${rows.length-5})</summary>${rows.slice(5).map(renderRow).join("")}</details>`:""}`)}
       ${cards?box("Flashcard mistakes",`<p>Get each one right twice in a row.</p><nav class="desk-actions">${cards}</nav>`):""}
@@ -110,17 +110,17 @@ window.orbitReviews = (() => {
     return `<header class="page-head"><h1 class="page-title">Practice</h1>
       <nav class="desk-actions"><a class="chip" href="#vault">Past papers</a><a class="chip" href="#sessions">Build a session</a>
       <a class="chip" href="#tutor">Ask the tutor</a><button class="chip" data-quiet>Focus mode</button></nav></header>
-      <div class="review-grid"><div class="desk-stack" data-history></div><div class="desk-stack">
+      <div class="review-grid"><div class="desk-stack">
       ${box("Topic practice",`<label>Subject<select class="input" data-course>${SUBJECTS.map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join("")}</select></label>
         <label>Topic<select class="input" data-topic></select></label><nav class="desk-actions" data-start></nav><div data-tip></div>${optionalNotes()}`)}
       ${box("Exam technique",technique.map(([title,body])=>`<details><summary>${title}</summary><p>${body}</p></details>`).join(""))}
-      </div></div>`;
+      </div><div class="desk-stack" data-history></div></div>`;
   }
 
   function readiness(index) {
     const marks = orbitPracticeMarks(), reviews = queue();
     return `<header class="page-head"><h1 class="page-title">Readiness</h1>
-      <p>Confidence comes from your ratings. Quiz marks cover counted attempts in the last 28 days. Paper marks use completed papers with recorded marks. These are separate measures, not grade predictions.</p></header>
+      <details><summary>How to read your results</summary><p>Confidence comes from your ratings. Quiz marks cover counted attempts in the last 28 days. Paper marks use completed papers with recorded marks. These are separate measures, not grade predictions.</p></details></header>
       <div class="desk-grid">${SUBJECTS.map(def=>{
         const c=ragCounts(def.subs);
         let got=0,total=0,tested=0,pg=0,pt=0;
@@ -139,7 +139,7 @@ window.orbitReviews = (() => {
           }
         }
         const score=(g,t)=>t?Math.round(100*g/t)+"% · "+g+"/"+t:"No marks yet";
-        return box(`<a href="#${def.view}">${esc(def.title)}</a>`,`
+        return box(`<a href="#${def.view}">${orbitSubjectIcon(def.view)}${esc(def.title)}</a>`,`
           <div class="desk-line">Confidence <b>${c.rated?c.score+"%":"Unrated"}</b></div>
           <div class="desk-line">Quiz marks <b>${score(got,total)}</b></div>
           <div class="desk-line">Paper marks <b>${index?score(pg,pt):"Unavailable"}</b></div>
