@@ -27,8 +27,8 @@ ASSETS = ["orbit.css", "vault-public.js", "aqa-papers.js", "reviews.js", "worksp
 ASSETS += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "notes").glob("*.js"))
 PAGES = ["welcome.html", "index.html", "login.html"]
 # Not fingerprinted: config.js (you edit it by hand) and the icons.
-PLAIN = ["./", "dusk.webp", "index.html", "login.html", "welcome.html", "config.js", "icon-192.png?v=o6", "apple-touch-icon.png?v=o6",
-         "icon-512.png?v=o6", "icon-maskable-512.png?v=o6", "manifest.webmanifest?v=o7"]
+PLAIN = ["./", "icon.svg?v=o8", "dusk.webp", "index.html", "login.html", "welcome.html", "config.js", "icon-192.png?v=o8", "apple-touch-icon.png?v=o8",
+         "icon-512.png?v=o8", "icon-maskable-512.png?v=o8", "manifest.webmanifest?v=o8"]
 
 def code(name):
     return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:10]

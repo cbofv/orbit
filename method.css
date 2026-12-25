@@ -4,9 +4,9 @@
   --mt-card:var(--glass); --mt-hover:var(--o-raised);
   font:450 15px/1.5 var(--body); color:var(--ink); letter-spacing:-.012em;
 }
-#o #view-plan:not([hidden]),#o #rs-panel {max-width:780px; margin:0 auto; padding:12px 0 38px}
-#o #view-plan:has(.wz),#o #rs-panel {max-width:680px}
-#o #view-plan:has(.rp-columns) {max-width:1320px}
+#o #view-plan:not([hidden]),#o #rs-panel {max-width:980px; margin:0 auto; padding:12px 0 38px}
+#o #view-plan:has(.wz),#o #rs-panel {max-width:840px}
+#o #view-plan:has(.rp-columns) {max-width:var(--workspace-width,1560px)}
 #view-plan :is(button,summary),#rs-panel summary {cursor:pointer}
 #view-plan button:disabled {opacity:.28;cursor:default}
 #o #view-plan :is(header,.mt-line,.mt-strip,.rp-today,.mt-month,.rp-week,.wz) button:not(.primary,.chip,.icon-btn,.wz-preset),

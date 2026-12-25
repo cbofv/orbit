@@ -128,7 +128,7 @@
 
   /* ---------- Left rail ---------- */
   const placeIcon = p => p.id === "tutor"
-    ? '<img src="icon-192.png?v=o6" alt="" width="26" height="26" class="studio-icon"><svg class="tutor-bubble" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>'
+    ? '<img src="icon.svg?v=o8" alt="" width="26" height="26" class="studio-icon"><svg class="tutor-bubble" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>'
     : ic(ICON[p.icon || p.id]);
   const rail = document.createElement("nav");
   rail.className = "gl-rail"; rail.setAttribute("aria-label", "Main");
@@ -449,17 +449,16 @@
       <header><span class="eyebrow">${now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}</span><h1 class="gl-head">${greeting}${firstName?", "+esc(firstName):""}</h1>
       ${slots.length?slots.length+" session"+(slots.length===1?"":"s")+" left　·　"+minutes+" min":minsToday()+" min studied today"}</header>
       <div class="daily">
-        <section><h2>Today’s plan <a href="#plan">Method →</a></h2>
-        ${!slots.length?"<p>Suggested sessions</p>":""}
+        <section><h2>${slots.length?"Today’s plan":"Suggested sessions"} <a href="#plan">Open Method</a></h2>
         ${rows.map((x,i)=>`<article>
           <time>${x.id?String(Math.floor(x.at/60)).padStart(2,"0")+":"+String(x.at%60).padStart(2,"0"):String(i+1).padStart(2,"0")}</time>
           <div><button ${x.id?'data-slot-id="'+esc(x.id)+'"':'data-study="'+esc(x.key)+'"'}>${esc(x.topic)} ${!i?'<em>Start →</em>':'<em>›</em>'}</button>
           <small>${esc(x.title)}　·　${x.min} min</small>
           ${!i&&x.key?'<details><summary>Session steps</summary>'+orbitSessions.split(x.key,x.min).map(([label,m])=>`<div class="stage">${label}<small>${m} min</small></div>`).join("")+"</details>":""}</div></article>`).join("")}
         ${!rows.length&&sg?'<button data-g-start>'+esc(sg.title)+'</button>':""}
-        <a class="build" href="#sessions">＋ Build a session</a></section>
-        <section><h2>Study activity <a href="#study-log">View log →</a></h2><a class="activity" href="#study-log" aria-label="Study log, last 23 weeks">${heat}</a>
-        </section><section><h2>${recent.length?"Recent materials":"Suggested materials"}</h2>
+        <a class="build" href="#sessions">Build a session</a></section>
+        <section><h2>Study activity <a href="#study-log">View log</a></h2><a class="activity" href="#study-log" aria-label="Study log, last 23 weeks">${heat}</a>
+        </section><section><h2>${recent.length?"Recently opened":"Related notes"}</h2>
         ${materials.map(s=>`<button class="material" data-note-key="${esc(s.key)}">${orbitSubjectIcon(s.topic.def.view)}${esc(s.name)}<small>${esc(s.topic.def.title)}</small></button>`).join("")}
         </section>
       </div>`;

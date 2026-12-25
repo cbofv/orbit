@@ -8,7 +8,7 @@
   modal.id="topic-tutor";
   modal.setAttribute("aria-label","Mr Orbit");
   document.body.append(modal);
-  const identity = '<img class="mr-logo" src="icon-192.png?v=o6" alt="" width="40" height="40">Mr Orbit';
+  const identity = '<img class="mr-logo" src="icon.svg?v=o8" alt="" width="40" height="40">Mr Orbit';
   let catalogue;
   document.getElementById("nav-q").addEventListener("focus", async()=>{
     if(catalogue) return;

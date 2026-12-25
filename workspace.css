@@ -191,7 +191,6 @@
   --g-rail:0px!important;
 }
 #o .gl-bg,#o .topbar:before {display:none!important}
-#o#o .gl-mark {width:29px;height:12px;transform:rotate(-29deg);border:2px solid;border-radius:100%;background:none}
 #o#o .gl-brand {margin-left:10px;font-size:22px;font-weight:550}
 #o#o .topbar {background:var(--bg)f5;border-bottom:1px solid var(--line)}
 #o#o .gl-page:not(.gl-p1) {height:calc(100% - 98px - env(safe-area-inset-bottom,0px));padding-bottom:22px;scroll-padding-block:76px 20px}

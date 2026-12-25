@@ -10363,7 +10363,7 @@ renderPapers();
     },
 
     tutors: () => `
-      <p class="gx-lede"><a class="mr-name" href="#tutor"><img class="mr-logo" src="icon-192.png?v=o6" width="40" height="40" alt="">Ask Mr Orbit</a> Choose a topic for explanations, hints and practice.</p>
+      <p class="gx-lede"><a class="mr-name" href="#tutor"><img class="mr-logo" src="icon.svg?v=o8" width="40" height="40" alt="">Ask Mr Orbit</a> Choose a topic for explanations, hints and practice.</p>
       <section class="gx-sec"><h2>Getting started</h2>
         <ol class="gx-rules gx-rules4">${T_RULES.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol></section>
       <section class="gx-sec"><h2>Prompts that work</h2><p class="gx-sub">Replace the brackets with your topic.</p>
