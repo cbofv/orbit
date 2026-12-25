@@ -6,10 +6,10 @@
    Requests to other sites (Supabase, fonts) are never cached here.
    The list below is written by tools/stamp.py. */
 /* stamp:start */
-const CACHE = "orbit-95499119";
+const CACHE = "orbit-314f75f3";
 const SHELL = [
   "./",
-  "horizon.webp",
+  "dusk.webp",
   "index.html",
   "login.html",
   "welcome.html",
@@ -18,11 +18,11 @@ const SHELL = [
   "apple-touch-icon.png?v=o6",
   "icon-512.png?v=o6",
   "icon-maskable-512.png?v=o6",
-  "manifest.webmanifest?v=o6",
+  "manifest.webmanifest?v=o7",
   "account.css?v=f863a7c262",
   "account.js?v=5e60d405b2",
   "app.css?v=176c756780",
-  "app.js?v=916c96e132",
+  "app.js?v=a745c96144",
   "aqa-papers.js?v=d47d6fa3c1",
   "coach.css?v=8d6c3433e2",
   "coach.js?v=265562541c",
@@ -31,16 +31,17 @@ const SHELL = [
   "fun.css?v=88d80007f4",
   "fun.js?v=f1b240feb6",
   "glass.css?v=c6c0edcec8",
-  "glass.js?v=daf0fdde88",
+  "glass.js?v=f0afea057a",
   "home-orbit.js?v=8b6d94f269",
   "labels.js?v=07435b2bc8",
   "labs.js?v=43df7a5617",
   "layouts.css?v=64e18092a9",
-  "method.css?v=9f99bbc483",
+  "method.css?v=363b0f27d6",
   "method.js?v=9d4a5921e0",
   "minimal.css?v=6913d2afb6",
   "nav.js?v=e3282a809c",
   "notes.css?v=550e9ca4e8",
+  "orbit.css?v=28ec891f60",
   "phone.css?v=a900662d3a",
   "phone.js?v=d0b9d5e490",
   "plan.css?v=46050ce6d3",
@@ -54,7 +55,7 @@ const SHELL = [
   "psy-studies.css?v=27dcbd8ea0",
   "psy-studies.js?v=5de4b60bdc",
   "quotes.css?v=042b8513ce",
-  "reviews.js?v=4fa0c5742c",
+  "reviews.js?v=648f79adbe",
   "revision-data.js?v=cb36d088e4",
   "revision.css?v=617b926ecb",
   "revision.js?v=cb3fcc7714",
@@ -63,7 +64,7 @@ const SHELL = [
   "spanish-verbs.js?v=e1cfb091c1",
   "spanish.css?v=55ab4688ed",
   "spanish.js?v=03b8c543ba",
-  "studio.css?v=918116f44c",
+  "studio.css?v=f2f94be023",
   "studio.js?v=c6f395b79b",
   "study.css?v=d56be139cc",
   "supabase.js?v=59d39487c3",
@@ -76,7 +77,7 @@ const SHELL = [
   "vault-public.js?v=dabd526ce4",
   "vault.css?v=0465e57d91",
   "vault.js?v=55811ac3e0",
-  "workspace.css?v=137ac6111c",
+  "workspace.css?v=6eb3bc453e",
   "workspace.js?v=c8fad5717a"
 ];
 /* stamp:end */

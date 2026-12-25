@@ -7253,7 +7253,7 @@ function applyPrefs() {
   reduceMotion = rm;
   if (rm) document.querySelectorAll(".section").forEach(s => s.classList.add("in"));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = "#f2f2f4"; // Glass: the light grey behind the page
+  if (meta) meta.content = "#0b1120";
   prefsEl.querySelectorAll("[data-pref]").forEach(b => b.setAttribute("aria-pressed", String(prefs[b.dataset.pref] === b.dataset.val)));
   requestAnimationFrame(() => SUBJECTS.forEach(positionSeg));
 }

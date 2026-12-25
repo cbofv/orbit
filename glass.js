@@ -191,7 +191,6 @@
   side.className = "gl-side";
   side.innerHTML = `<button type="button" class="gl-search" aria-label="Search (⌘K)">${ic(ICON.search)}<span class="gl-tip">Search (⌘K)</span></button>`;
   side.appendChild(rail);
-  topbar.querySelector(".gl-brand").insertAdjacentHTML("afterend",'<span class="day-date">'+new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+'</span>');
   const collapse=document.createElement("button");
   collapse.className="desk-collapse chip";
   function toggleRail(hidden) {
@@ -229,7 +228,7 @@
     const v = here();
     pop.innerHTML = `<p class="gl-k">Subjects</p><div class="gl-pop-list">${subs.map(d => {
       const c = ragCounts(d.papers.flatMap(p => p.topics.flatMap(t => t.subs)));
-      return `<a href="#${esc(d.view)}"${d.view === v ? ' aria-current="page"' : ""}><b>${esc(d.title)}</b><span class="gl-bar" aria-hidden="true"><i style="width:${c.score}%"></i></span><span class="gl-pct">${c.score}%</span></a>`;
+      return `<a href="#${esc(d.view)}"${d.view === v ? ' aria-current="page"' : ""}><b>${orbitSubjectIcon(d.view)}${esc(d.title)}</b><span class="gl-bar" aria-hidden="true"><i style="width:${c.score}%"></i></span><span class="gl-pct">${c.score}%</span></a>`;
     }).join("")}</div><div class="gl-pop-foot"><a href="#guide">${ic(ICON.guide)}The Guide</a><a href="#games">${ic(ICON.games)}Games</a></div>`;
   }
   function setPop(open) {
@@ -447,21 +446,21 @@
     const materials=recent.length?recent:picks.map(x=>x.s);
     const greeting=now.getHours()<12?"Good morning":now.getHours()<18?"Good afternoon":"Good evening";
     document.getElementById("horizon").innerHTML=`
-      <header><h1 class="gl-head">${greeting}${firstName?", "+esc(firstName):""}</h1>
+      <header><span class="eyebrow">${now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}</span><h1 class="gl-head">${greeting}${firstName?", "+esc(firstName):""}</h1>
       ${slots.length?slots.length+" session"+(slots.length===1?"":"s")+" left　·　"+minutes+" min":minsToday()+" min studied today"}</header>
       <div class="daily">
-        <section><h2>Today’s plan <a href="#plan">Open Method</a></h2>
-        ${!slots.length?"<p>Suggested revision</p>":""}
+        <section><h2>Today’s plan <a href="#plan">Method →</a></h2>
+        ${!slots.length?"<p>Suggested sessions</p>":""}
         ${rows.map((x,i)=>`<article>
           <time>${x.id?String(Math.floor(x.at/60)).padStart(2,"0")+":"+String(x.at%60).padStart(2,"0"):String(i+1).padStart(2,"0")}</time>
-          <div><button ${x.id?'data-slot-id="'+esc(x.id)+'"':'data-study="'+esc(x.key)+'"'}>${esc(x.topic)} ${!i?'<em>▷　Start</em>':""}</button>
+          <div><button ${x.id?'data-slot-id="'+esc(x.id)+'"':'data-study="'+esc(x.key)+'"'}>${esc(x.topic)} ${!i?'<em>Start →</em>':'<em>›</em>'}</button>
           <small>${esc(x.title)}　·　${x.min} min</small>
-          ${!i&&x.key?orbitSessions.split(x.key,x.min).map(([label,m])=>`<div class="stage">${label}<small>${m} min</small></div>`).join(""):""}</div></article>`).join("")}
+          ${!i&&x.key?'<details><summary>Session steps</summary>'+orbitSessions.split(x.key,x.min).map(([label,m])=>`<div class="stage">${label}<small>${m} min</small></div>`).join("")+"</details>":""}</div></article>`).join("")}
         ${!rows.length&&sg?'<button data-g-start>'+esc(sg.title)+'</button>':""}
-        <a href="#sessions">＋　Build a session</a></section>
-        <section><h2>Study activity</h2><a class="activity" href="#study-log" aria-label="Study log, last 23 weeks">${heat}</a>
-        <h2>${recent.length?"Recent materials":"Suggested materials"}</h2>
-        ${materials.map(s=>`<button class="material" data-note-key="${esc(s.key)}">${ic('<path d="M5 3h9l5 5v13H5zM14 3v6h5"/>')}${esc(s.name)}<small>${esc(s.topic.def.title)}</small></button>`).join("")}
+        <a class="build" href="#sessions">＋ Build a session</a></section>
+        <section><h2>Study activity <a href="#study-log">View log →</a></h2><a class="activity" href="#study-log" aria-label="Study log, last 23 weeks">${heat}</a>
+        </section><section><h2>${recent.length?"Recent materials":"Suggested materials"}</h2>
+        ${materials.map(s=>`<button class="material" data-note-key="${esc(s.key)}">${orbitSubjectIcon(s.topic.def.view)}${esc(s.name)}<small>${esc(s.topic.def.title)}</small></button>`).join("")}
         </section>
       </div>`;
   }

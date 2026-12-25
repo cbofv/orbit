@@ -1,7 +1,7 @@
-/* Method inherits Orbit's neutral surfaces, with a single lilac focus colour. */
+/* Method inherits Orbit's shared surfaces and accent. */
 #o :is(#view-plan,#rs-panel) {
-  --mt:#cdb4ff; --mt-dim:#aaa8b4; --mt-rule:#2a292f;
-  --mt-card:#17171d; --mt-hover:#222229;
+  --mt:var(--acc); --mt-dim:var(--ink-faint); --mt-rule:var(--line);
+  --mt-card:var(--glass); --mt-hover:var(--o-raised);
   font:450 15px/1.5 var(--body); color:var(--ink); letter-spacing:-.012em;
 }
 #o #view-plan:not([hidden]),#o #rs-panel {max-width:780px; margin:0 auto; padding:12px 0 38px}
@@ -36,7 +36,7 @@
 #view-plan .mt-menu {position:relative}
 .mt-menu summary svg {stroke-width:3}
 #o #view-plan .mt-menu[open] summary,#o #view-plan .mt-icon:not(:disabled):hover,#o #view-plan .mt-menu :is(summary,a,button):hover {background:var(--mt-hover);color:white}
-.mt-menu>div {position:absolute;top:44px;right:0;z-index:4;width:min(245px,85vw);padding:6px;border-radius:14px;background:#1c1c22;border:1px solid #36353d;box-shadow:0 14px 36px #0006}
+.mt-menu>div {position:absolute;top:44px;right:0;z-index:4;width:min(245px,85vw);padding:6px;border-radius:14px;background:var(--o-raised);border:1px solid #36353d;box-shadow:0 14px 36px #0006}
 #o #view-plan header .mt-menu div :is(a,button) {display:block;font:450 14px var(--body);text-align:left;width:100%;padding:12px;border-radius:8px;text-decoration:none;color:var(--ink)}
 #o #view-plan .mt-line {gap:4px;margin-bottom:14px}
 .mt-line>:first-child {margin-right:auto}
@@ -46,7 +46,7 @@
 #o #view-plan .mt-strip {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;border-block:1px solid var(--mt-rule);padding:12px 0}
 #o #view-plan .mt-strip button[data-open-day] {display:grid;justify-items:center;gap:5px;padding:10px 0;border-radius:12px;font-size:13px}
 #o #view-plan .mt-strip button:hover {background:var(--mt-card)}
-#o #view-plan .mt-strip button[aria-pressed=true] {background:#282332;color:var(--mt)}
+#o #view-plan .mt-strip button[aria-pressed=true] {background:var(--acc-soft);color:var(--mt)}
 .mt-strip b {font-size:19px;color:var(--ink);font-weight:550}
 .mt-strip [aria-pressed=true] b {color:inherit}
 :is(.mt-strip,.mt-month) i {display:flex;gap:3px;height:4px;max-width:90%;justify-content:center;overflow:hidden}
@@ -64,7 +64,7 @@
 .mt-agenda>li:after {top:0}
 #o #view-plan .mt-slot button.mt-check {height:36px;width:36px;margin:0 -8px}
 #view-plan .mt-check svg {width:17px;height:17px;border-radius:50%;padding:2px;border:1.5px solid #696971;stroke-width:3;stroke:transparent}
-#view-plan .mt-next .mt-check svg {background:var(--mt);border:4px solid #302939;outline:1px solid var(--mt)}
+#view-plan .mt-next .mt-check svg {background:var(--mt);border:4px solid var(--o-active);outline:1px solid var(--mt)}
 #view-plan .mt-check:hover svg,#view-plan .mt-done .mt-check svg {stroke:#15111b;background:var(--mt);border-color:var(--mt)}
 #view-plan .mt-item {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;padding:19px 12px 19px 22px;overflow-wrap:anywhere}
 #view-plan .mt-item h3 {font:550 17px/1.3 var(--body);letter-spacing:-.025em;margin:4px 0 0;grid-column:1}
@@ -126,13 +126,13 @@
 #view-plan .wz-lede {font-size:14px;color:var(--mt-dim);margin-bottom:22px}
 #o #view-plan .wz-presets {display:flex;gap:7px}
 #o #view-plan button.wz-preset {flex:1;min-width:0;text-align:center;padding:14px 6px;border:1px solid var(--mt-rule);border-radius:11px;background:transparent}
-#o #view-plan button.wz-preset[aria-pressed=true] {background:#282332;border-color:#a38ac6;box-shadow:none;color:var(--mt)}
+#o #view-plan button.wz-preset[aria-pressed=true] {background:var(--acc-soft);border-color:var(--acc);box-shadow:none;color:var(--mt)}
 #view-plan .wz-preset b {font:550 15px var(--body)}
 #view-plan .wz-preset span {font-size:12px;color:var(--mt-dim)}
 #o #view-plan .wz-days li {display:grid;grid-template-columns:1fr auto auto;gap:20px;align-items:center;background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--mt-rule);padding:6px 0}
 #view-plan .wz-days {gap:0}
 #o #view-plan .wz-days button.mt-on {display:flex;align-items:center;gap:10px;color:var(--ink);height:38px}
-#view-plan .mt-on svg {background:var(--mt);color:#16151a;border-radius:5px;padding:2px;stroke-width:2.6}
+#view-plan .mt-on svg {background:var(--mt);color:var(--glass);border-radius:5px;padding:2px;stroke-width:2.6}
 #view-plan .mt-on[aria-pressed=false] svg {background:none;stroke:none;border:1px solid var(--line)}
 #o #view-plan .wz-from input,#o #view-plan .rp-pri-row select {width:114px;font:450 14px var(--body);padding:6px 9px;border-radius:8px;background:var(--mt-card);border:1px solid var(--mt-rule)}
 #o #view-plan .rp-pri {grid-template-columns:1fr;gap:0}

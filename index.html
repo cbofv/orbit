@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Orbit</title>
+<meta name="theme-color" content="#0b1120">
 <link rel="stylesheet" href="fonts.css?v=c199887188">
 <script>
 /* This site used to be called The Orchard: anything saved on this device under
@@ -12,13 +13,11 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
   oldKeys.forEach(function (k) { var n = "orbit-" + k.slice(8); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); }); } catch (e) {}
 </script>
 <script>
-/* Settings are applied before the page draws, so nothing flashes.
-   One look: Obsidian, deep black with light grey. */
+/* Settings are applied before the page draws, so nothing flashes. */
 (function () {
   var p = {};
   try { p = JSON.parse(localStorage.getItem("orbit-prefs") || "{}") || {}; } catch (e) {}
   var d = document.documentElement, sizes = { s: "93.75%", m: "100%", l: "112.5%", xl: "125%" };
-  // One theme: Obsidian, deep black with light grey
   d.dataset.theme = "tinted";
   d.dataset.style = "basic";
   // One look: Glass (glass.css, glass.js)
@@ -30,7 +29,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 })();
 </script>
 <link rel="icon" href="icon-192.png?v=o6" type="image/png">
-<link rel="manifest" href="manifest.webmanifest?v=o6">
+<link rel="manifest" href="manifest.webmanifest?v=o7">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=o6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -61,11 +60,12 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <link rel="stylesheet" href="notes.css?v=550e9ca4e8">
 <link rel="stylesheet" href="glass.css?v=c6c0edcec8">
 <link rel="stylesheet" href="coach.css?v=8d6c3433e2">
-<link rel="stylesheet" href="studio.css?v=918116f44c">
-<link rel="stylesheet" href="workspace.css?v=137ac6111c">
-<link rel="stylesheet" href="method.css?v=9f99bbc483">
+<link rel="stylesheet" href="studio.css?v=f2f94be023">
+<link rel="stylesheet" href="workspace.css?v=6eb3bc453e">
+<link rel="stylesheet" href="method.css?v=363b0f27d6">
 <script src="prefs.js?v=19cb80ffb6"></script>
 <script src="phone.js?v=d0b9d5e490"></script>
+<link rel="stylesheet" href="orbit.css?v=28ec891f60">
 </head>
 <body id="o">
 
@@ -548,7 +548,7 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="notes/g9-psychology.js?v=fac00ecfed" data-for="psychology"></script>
 <script src="notes/videos-science.js?v=022e8f7950" data-for="biology chemistry physics"></script>
 </template>
-<script src="app.js?v=916c96e132" defer></script>
+<script src="app.js?v=a745c96144" defer></script>
 <script src="spanish-verbs.js?v=e1cfb091c1" defer></script>
 <script src="spanish-data.js?v=29e02a1a8d" defer></script>
 <script src="spanish.js?v=03b8c543ba" defer></script>
@@ -605,9 +605,9 @@ try { var oldKeys = []; for (var i = 0; i < localStorage.length; i++) { var k = 
 <script src="practice.js?v=7a07fc04a8" defer></script>
 <script src="tests.js?v=3eec45eefe" defer></script>
 <script src="nav.js?v=e3282a809c" defer></script>
-<script src="reviews.js?v=4fa0c5742c" defer></script>
+<script src="reviews.js?v=648f79adbe" defer></script>
 <script src="workspace.js?v=c8fad5717a" defer></script>
-<script src="glass.js?v=daf0fdde88" defer></script>
+<script src="glass.js?v=f0afea057a" defer></script>
 <script src="sessions.js?v=a28450c189" defer></script>
 <script src="studio.js?v=c6f395b79b" defer></script>
 <script src="coach.js?v=265562541c" defer></script>
