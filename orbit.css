@@ -11,7 +11,7 @@
   background:var(--bg); scrollbar-color:#3b4b67 transparent; accent-color:var(--acc);
 }
 :root[data-ui=glass][data-palette] #o {
-  --body:"Geist",system-ui,sans-serif; --display:var(--body);
+  --workspace-width:1560px; --body:"Geist",system-ui,sans-serif; --display:var(--body);
   --o-surface:var(--g-glass); --o-raised:#1b2941; --o-sunken:#0a1222;
   --o-tile:#18253c; --o-tile-ink:var(--ink); --o-border:var(--line);
   --o-border-strong:#415372; --o-hover:#9cbfff13; --o-active:#31415d;
@@ -21,12 +21,8 @@
 #o#o :is(.topbar,.reading-head,.reading-actions) {background:#0b1120f5}
 #o#o .gl-brand,.entry .logo {font:620 23px Geist,system-ui;letter-spacing:-.055em;gap:11px}
 #o#o .gl-mark,.entry .logo i {
-  display:inline-block; position:relative; width:31px; height:12px;
-  border:1.6px solid var(--acc); transform:rotate(-31deg);border-radius:100%;
-}
-#o#o .gl-mark:after,.entry .logo i:after {
-  content:"";position:absolute;inset:-5px 5px;border-radius:50%;
-  background:linear-gradient(155deg,#ffe2c7 32%,#e89a78 50%,var(--bg) 52% 59%,#ffa471 63%);
+  display:inline-block;flex:none;width:32px;height:32px;border-radius:0;
+  background:url("icon.svg?v=o8") center/contain no-repeat;
 }
 #o#o .gl-tabs {padding:4px;border-radius:14px}
 #o#o .gl-tabs a {font-weight:500;border-radius:10px}
@@ -75,35 +71,37 @@
 [data-sky=Midnight] #horizon header {background-blend-mode:luminosity}
 [data-sky=Aurora] #horizon header {background-blend-mode:screen}
 /* Today */
-#horizon,#o#o .gl-p2 .extra-day {width:min(1200px,92%);margin-inline:auto;text-align:left}
+#horizon,#o#o .gl-p2 .extra-day {width:min(var(--workspace-width),92%);margin-inline:auto;text-align:left}
 #horizon {padding-top:calc(var(--o-safe-top) + 82px);font:400 15px/1.5 var(--body)}
 #o#o #horizon header {
-  padding:clamp(24px,3vw,48px);border-radius:24px;border:1px solid #314159;
-  background:#121d31 url(dusk.webp) center 48%/cover;display:flex;flex-direction:column;
+  padding:clamp(24px,3vw,48px);border-radius:18px;border:1px solid #314159;
+  background:#121d31 url(dusk.webp) center 44%/cover;display:flex;flex-direction:column;
   justify-content:center;min-height:clamp(182px,17vw,242px);color:var(--ink-soft)
 }
 #o #horizon .eyebrow,.entry .eyebrow {text-transform:uppercase;font:550 11px/1.6 Geist,system-ui;letter-spacing:.15em;color:var(--acc)}
 #o#o #horizon h1 {font:400 clamp(34px,3.8vw,58px)/1.12 var(--serif);letter-spacing:-.04em;color:#fff9f2;margin:12px 0;width:65%;overflow-wrap:anywhere}
 .daily {display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:20px;align-items:start}
-.daily section {background:var(--glass);border:1px solid var(--line);padding:clamp(18px,2vw,30px);border-radius:20px;min-width:0}
+.daily section {background:var(--glass);border:1px solid var(--line);padding:clamp(18px,2vw,30px);border-radius:16px;min-width:0}
 .daily section:first-child {grid-row:span 2}
-.daily h2 {font:570 20px/1.25 var(--body);letter-spacing:-.035em;margin:0 0 18px}
+.daily h2 {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;font:570 20px/1.25 var(--body);letter-spacing:-.035em;margin:0 0 18px}
 #horizon a {color:var(--acc);font:500 14px var(--body);text-decoration:none}
-#horizon h2 a {float:right;margin-top:4px}
+#horizon h2 a {white-space:nowrap}
 #horizon a:hover {text-decoration:underline}
 #horizon :is(small,time,p,summary) {font-size:13px;font-weight:450;color:var(--ink-faint)}
 #horizon button {background:none;border:none;color:inherit;text-align:left;font:550 16px/1.45 var(--body);padding:0;width:100%;cursor:pointer;overflow-wrap:anywhere}
 #horizon button:hover {color:var(--acc)}
 #horizon article {display:grid;grid-template-columns:auto 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
-#horizon article:first-of-type {background:linear-gradient(120deg,#25344f,#19263e);padding:18px;border:1px solid #394965;border-radius:15px}
+#horizon article:first-of-type {background:var(--o-raised);padding:18px;border-radius:10px}
 #horizon time {font:500 12px "Geist Mono",monospace;color:var(--acc);padding-top:5px}
-#horizon em {float:right;font:500 24px/1 var(--body);color:var(--ink-faint);margin-left:12px}
+#horizon article button {display:flex;justify-content:space-between;align-items:center}
+#horizon article em {flex:none;white-space:nowrap}
+#horizon em {font:500 24px/1 var(--body);color:var(--ink-faint);margin-left:12px}
 #horizon article:first-of-type em {background:var(--acc);color:var(--acc-ink);padding:10px 15px;font-size:14px;border-radius:10px}
 #horizon details {margin-top:10px}
 #horizon summary {cursor:pointer}
 #horizon .stage {display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
 #horizon .build {display:block;margin-top:18px;text-align:center}
-#horizon .activity {display:grid;grid-template-columns:30px repeat(23,1fr);gap:clamp(2px,.29vw,5px);align-items:center;text-decoration:none;font-size:10px;color:var(--ink-faint)}
+#horizon .activity {display:grid;grid-template-columns:30px repeat(23,1fr);gap:clamp(2px,.25vw,5px);align-items:center;text-decoration:none;font-size:10px;color:var(--ink-faint)}
 .activity i {aspect-ratio:1;background:#263651;border-radius:3px}
 .activity i.now {outline:1px solid var(--acc)}
 .activity i.lit {background:color-mix(in srgb,var(--acc) var(--lit),#263651)}
@@ -143,6 +141,29 @@
 #view-readiness progress::-webkit-progress-value {background:var(--acc)}
 #o#o #view-practice [data-start] button {min-height:40px;font-size:14px;padding-inline:16px}
 #o#o #view-practice [data-start] button:first-child {background:var(--acc);color:var(--acc-ink)}
-#o#o #view-practice .desk-box:has([data-start]) {background:linear-gradient(115deg,#1d304d,var(--glass))}
+#o#o #view-practice .desk-box:has([data-start]) {border-color:var(--o-border-strong)}
 #o#o #view-practice .desk-box details {border-top:1px solid var(--line);padding-block:4px;font-size:14px;color:var(--ink-soft)}
 #o#o #view-practice select {min-height:44px}
+
+/* Give working views room without stretching the topic reader and forms. */
+@media(min-width:900px){
+  #o#o main > :is(.subject-view:not(.split),#view-practice,#view-readiness,#view-settings,#view-grades,#view-vault,#view-calendar,#view-exams,#view-study-log),
+  #o#o .subject-view:not(.split) .s-main {max-width:var(--workspace-width)}
+  #o#o .gl-page :is(#gl-today,#gl-grades,#gl-prog) {max-width:1120px}
+  #o#o .gl-p2 .daily {gap:24px;grid-template-columns:1.35fr 1fr}
+  #horizon .daily section:first-child {align-self:stretch}
+  #horizon .daily section:not(:first-child) {background:none;border:none;padding-block:6px}
+  #horizon .daily section:last-child {border-top:1px solid var(--line);border-radius:0;padding-top:22px}
+  #horizon .material {font-size:15px}
+  #horizon .material small {font-size:13px}
+  #horizon .material:hover,.gl-pop-list a:hover {text-decoration:underline;text-underline-offset:4px}
+  #horizon .build {text-align:left}
+  #o#o .gl-p2 .extra-day {font-size:14px;color:var(--ink-faint)}
+}
+@media(min-width:1440px){
+  #o#o #horizon header {min-height:clamp(210px,24vh,280px)}
+  #horizon .daily h2 {font-size:22px}
+  #horizon article {padding-block:24px}
+  #horizon button {font-size:18px}
+  #horizon :is(small,time,p,summary) {font-size:14px}
+}
